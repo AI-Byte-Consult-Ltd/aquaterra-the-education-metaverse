@@ -125,6 +125,7 @@ export default function MyTowerNfts({ me, session, reload, errorText, only }: { 
         const g = byTower.find((x) => x.id === id)!;
         const mine = owned.filter((a) => a.tower === id);
         const L = LOOK[id];
+        if (scan && !g.list.length && !mine.length) return null;
         return (
           <section key={id} className={`space-y-1.5 rounded-lg border p-2.5 ${L.box}`}>
             <div className="flex items-center gap-3">

@@ -1,4 +1,6 @@
 import MyTowerNfts from "@/game/heritage/MyTowerNfts";
+import MyCollections from "@/game/heritage/MyCollections";
+import type { Holdings } from "@/game/heritage/holdings";
 import { sendNftToVault } from "@/game/heritage/wallet";
 import ApartmentPreview, { towerMetaFolder } from "@/game/heritage/ApartmentPreview";
 import { useCallback, useEffect, useState } from "react";
@@ -36,6 +38,7 @@ const Heritage = () => {
   const [busy, setBusy] = useState<string | null>(null);
   const [search] = useSearchParams();
   const [colId, setColId] = useState<number | null>(null);
+  const [held, setHeld] = useState<Holdings | null>(null);
   // /heritage?token=5601 comes from a Rainbowland cell
   const [token, setToken] = useState(() => (search.get("token") ?? "").replace(/\D/g, "").slice(0, 78));
   const [choice, setChoice] = useState<"plot" | "tide">("plot");
@@ -142,6 +145,16 @@ const Heritage = () => {
             </div>
           </Panel>
 
+          {me.wallets.some((w) => w.family === "evm") && (
+            <Panel title="Your NFTs" icon={Sparkles} className="md:col-span-2">
+              <MyCollections me={me} onHeld={setHeld} onPick={(c) => {
+                setColId(c.id);
+                setToken("");
+                document.getElementById("new-swap")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }} />
+            </Panel>
+          )}
+          <div id="new-swap" className="scroll-mt-20" />
           <Panel title={t.newSwap} icon={Repeat}>
             <dl className="grid grid-cols-2 gap-2 text-xs">
               {t.facts(me.fee, me.district, me.reserve, me.swapped).map((f) => (
@@ -245,7 +258,7 @@ const Heritage = () => {
               </ul>
             </Panel>
           )}
-          {me.wallets.some((w) => w.family === "evm") && me.collections.some((c) => c.kind === "tower") && (
+          {me.wallets.some((w) => w.family === "evm") && me.collections.some((c) => c.kind === "tower") && (!held || me.apartments.length > 0 || me.collections.some((c) => c.kind === "tower" && (held[c.id] ?? 1) > 0)) && (
             <Panel title="Your tower apartments" icon={Building2} className="md:col-span-2">
               <MyTowerNfts me={me} session={session!} reload={load} errorText={(e) => t.errors[e] ?? e} />
             </Panel>
