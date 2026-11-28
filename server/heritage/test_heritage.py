@@ -162,6 +162,8 @@ check(r["ok"] and chk["rpc"] == "https://evm.cronos.org" and chk["contract"] == 
 check(internal(action="owner", swapId=chk["swapId"], step="open", owner="0x" + "77" * 20)["error"] == "not_owner", "someone elses token")
 check(psql(f"SELECT status FROM aquaterra_nft_swaps WHERE id = {chk['swapId']}") == "rejected", "rejected kept")
 r = her("bea", action="swap", collectionId=land_id, tokenId="42", choice="plot")
+check(internal(action="owner", swapId=r["check"]["swapId"], step="open", owner=VAULT)["error"] == "in_vault", "a token in the vault is never swapped again")
+r = her("bea", action="swap", collectionId=land_id, tokenId="42", choice="plot")
 treas = bal("state:treasury")
 o = internal(action="owner", swapId=r["check"]["swapId"], step="open", owner=B1.upper().replace("0X", "0x"))
 sid = r["check"]["swapId"]
