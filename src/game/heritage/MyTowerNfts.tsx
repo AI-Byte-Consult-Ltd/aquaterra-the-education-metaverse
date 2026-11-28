@@ -14,7 +14,7 @@ import { sendNftToVault } from "./wallet";
 const NAMES: Record<TowerId, string> = { "first-light": "First Light Tower", "second-light": "Second Light Tower" };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export default function MyTowerNfts({ me, session, reload, errorText }: { me: HeritageMe; session: string; reload: () => Promise<void>; errorText: (e: HeritageError) => string }) {
+export default function MyTowerNfts({ me, session, reload, errorText, only }: { me: HeritageMe; session: string; reload: () => Promise<void>; errorText: (e: HeritageError) => string; /** the tower chosen above: show only its NFTs */ only?: TowerId }) {
   const wallets = useMemo(() => me.wallets.filter((w) => w.family === "evm").map((w) => w.address.toLowerCase()), [me.wallets]);
   const [scan, setScan] = useState<ScanResult | null>(() => lastScan(wallets));
   const [progress, setProgress] = useState<number | null>(null);
@@ -22,6 +22,7 @@ export default function MyTowerNfts({ me, session, reload, errorText }: { me: He
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [step, setStep] = useState<string | null>(null);
 
+  useEffect(() => setPicked(new Set()), [only]);
   useEffect(() => {
     for (const id of Object.keys(TOWER_CONTRACTS) as TowerId[])
       void fetchTower(id, session).then((r) => r.ok && setRows((x) => ({ ...x, [id]: new Map(r.data.apartments.map((a) => [a[0], a])) })));
@@ -38,7 +39,7 @@ export default function MyTowerNfts({ me, session, reload, errorText }: { me: He
     return openSwap(h) ? "open" : "ready";
   };
   const key = (h: HeldApartment) => `${h.tower}:${h.tokenId}`;
-  const items = scan?.items ?? [];
+  const items = (scan?.items ?? []).filter((h) => !only || h.tower === only);
   const ready = items.filter((h) => state(h) === "ready");
   const sel = items.filter((h) => picked.has(key(h)) && state(h) === "ready");
   const canPay = Math.floor(me.feeFree / Math.max(1, me.fee));
@@ -50,7 +51,8 @@ export default function MyTowerNfts({ me, session, reload, errorText }: { me: He
       const r = await scanTowers(wallets, setProgress);
       setScan(r);
       setPicked(new Set());
-      toast.success(r.items.length ? `Found ${r.items.length} apartment NFTs in your wallets` : "No tower NFTs in your linked wallets");
+      const n = r.items.filter((h) => !only || h.tower === only).length;
+      toast.success(n ? `Found ${n} ${only ? NAMES[only] : "apartment"} NFTs in your wallets` : `No ${only ? NAMES[only] : "tower"} NFTs in your linked wallets`);
       if (r.unchecked) toast.warning(`${r.unchecked} numbers could not be checked: the Cronos network was busy. Search again to finish.`);
     } catch (e) {
       console.warn("tower scan", e);
@@ -105,13 +107,13 @@ export default function MyTowerNfts({ me, session, reload, errorText }: { me: He
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        Finds every First Light and Second Light apartment NFT in your linked wallets on Cronos and swaps them together. Each swap costs {me.fee} TIDE; your wallet asks once per NFT.
+        Finds every {only ? NAMES[only] : "First Light and Second Light"} apartment NFT in your linked wallets on Cronos and swaps them together. Each swap costs {me.fee} TIDE; your wallet asks once per NFT.
       </p>
       <button className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-cyan-300 text-sm font-semibold text-cyan-200 hover:bg-cyan-400/10 disabled:opacity-50" disabled={progress != null || !!step} onClick={() => void find()}>
         {progress != null ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
         {progress != null ? `Looking through the towers… ${Math.round(progress * 100)}%` : scan ? "Search my wallets again" : "Find my apartments"}
       </button>
-      {scan && items.length === 0 && <p className="text-sm text-muted-foreground">No tower NFTs in your linked wallets.</p>}
+      {scan && items.length === 0 && <p className="text-sm text-muted-foreground">No {only ? NAMES[only] : "tower"} NFTs in your linked wallets.</p>}
       {byTower.filter((g) => g.list.length).map((g) => (
         <div key={g.id} className="space-y-1.5">
           <p className="flex items-center gap-1.5 text-sm font-semibold"><Building2 className="h-4 w-4 text-primary" />{NAMES[g.id]} · {g.list.length}</p>
