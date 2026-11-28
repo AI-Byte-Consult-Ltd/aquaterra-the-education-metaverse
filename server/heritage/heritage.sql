@@ -680,7 +680,7 @@ BEGIN
       v_fee := aquaterra_hlaw('nft_swap_fee');
       IF aquaterra_balance(me) - aquaterra_swap_locked(me) < v_fee THEN RAISE EXCEPTION 'insufficient'; END IF;
       DELETE FROM aquaterra_nft_swaps WHERE email = me AND status = 'checking' AND created_at < now() - interval '5 minutes';
-      IF (SELECT count(*) FROM aquaterra_nft_swaps WHERE email = me AND created_at > now() - interval '1 hour') > 30 THEN RAISE EXCEPTION 'too_many'; END IF;
+      IF (SELECT count(*) FROM aquaterra_nft_swaps WHERE email = me AND created_at > now() - interval '1 hour') > 300 THEN RAISE EXCEPTION 'too_many'; END IF;
       INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice) VALUES (me, col.id, v_tok, v_choice) RETURNING * INTO s;
       res := jsonb_build_object('check', aquaterra_h_check(s, 'open'));
 
