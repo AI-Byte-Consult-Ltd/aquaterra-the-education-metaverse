@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { ipfsImage } from "./api";
+import { ipfsImage, nextGateway } from "./api";
 
 /** Metadata folder of each tower collection (contract in lower case). */
 const META: Record<string, string> = {
@@ -16,6 +16,7 @@ export const TOWER_META_BY_ID: Record<string, string> = {
   "second-light": META["0xb4b898ee60185facc247aadb8d061661590f167f"],
 };
 const GATEWAY = "https://gateway.pinata.cloud/ipfs/";
+const FALLBACK = "https://ipfs.ebisusbay.com/ipfs/";
 
 interface Meta { name: string; image: string | null; traits: [string, string][] }
 const cache = new Map<string, Meta | null>();
@@ -39,7 +40,9 @@ export default function ApartmentPreview({ folder, tokenId }: { folder: string; 
     const ctl = new AbortController();
     const timer = window.setTimeout(() => {
       fetch(GATEWAY + key, { signal: ctl.signal })
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => (r.ok ? r : fetch(FALLBACK + key, { signal: ctl.signal })))
+        .catch(() => (ctl.signal.aborted ? null : fetch(FALLBACK + key, { signal: ctl.signal })))
+        .then((r) => (r && r.ok ? r.json() : null))
         .then((m) => {
           const v: Meta | null = m && typeof m === "object"
             ? {
@@ -75,7 +78,7 @@ export default function ApartmentPreview({ folder, tokenId }: { folder: string; 
   const img = ipfsImage(meta.image);
   return (
     <figure className="overflow-hidden rounded-lg border border-cyan-300/60 bg-background/60">
-      {img && <img src={img} alt={meta.name} loading="lazy" className="w-full object-contain" />}
+      {img && <img src={img} alt={meta.name} loading="lazy" className="w-full object-contain" onError={(e) => nextGateway(e.currentTarget, meta.image)} />}
       <figcaption className="space-y-0.5 px-2 py-1.5 text-xs">
         <div className="font-semibold">{meta.name}</div>
         <div className="text-muted-foreground">{meta.traits.map(([k, v]) => `${k}: ${v}`).join(" · ")}</div>
