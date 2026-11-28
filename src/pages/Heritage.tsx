@@ -1,4 +1,5 @@
 import MyTowerNfts from "@/game/heritage/MyTowerNfts";
+import { TOWER_CONTRACTS } from "@/game/heritage/towerScan";
 import { sendNftToVault } from "@/game/heritage/wallet";
 import ApartmentPreview, { towerMetaFolder } from "@/game/heritage/ApartmentPreview";
 import { useCallback, useEffect, useState } from "react";
@@ -15,6 +16,7 @@ import {
   cancelSwap, confirmSwap, fetchHeritageMe, linkChallenge, linkWallet, startSwap, unlinkWallet,
   type HeritageError, type HeritageMe, type Swap,
 } from "@/game/heritage/api";
+import type { TowerId } from "@/game/heritage/api";
 import { connectWallet, hasWalletApp, metamaskLink, signText } from "@/game/heritage/wallet";
 import { heritageStrings, shortAddr } from "@/game/heritage/strings";
 import { RAINBOW_CONTRACT, TOTAL as RAINBOW_TOTAL, landName } from "@/game/rainbowland/grid";
@@ -246,7 +248,8 @@ const Heritage = () => {
           )}
           {me.wallets.some((w) => w.family === "evm") && me.collections.some((c) => c.kind === "tower") && (
             <Panel title="Your tower apartments" icon={Building2} className="md:col-span-2">
-              <MyTowerNfts me={me} session={session!} reload={load} errorText={(e) => t.errors[e] ?? e} />
+              <MyTowerNfts me={me} session={session!} reload={load} errorText={(e) => t.errors[e] ?? e}
+                only={isTower ? (Object.keys(TOWER_CONTRACTS) as TowerId[]).find((id) => TOWER_CONTRACTS[id].contract === col!.contract.toLowerCase()) : undefined} />
             </Panel>
           )}
           {me.swaps.length > 0 && (
