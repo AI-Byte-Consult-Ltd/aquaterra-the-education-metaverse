@@ -79,5 +79,44 @@ export async function sendNftToVault(from: string | null, contract: string, vaul
   }
 }
 
+/**
+ * Sends many ERC-721 tokens from one wallet to the vault with as few confirmations as the wallet allows.
+ * First EIP-5792 wallet_sendCalls: wallets that support it show ONE confirmation for the whole list.
+ * Otherwise one transferFrom per token, with the account and the Cronos network settled once up front.
+ * onSent reports each token once its transaction is in the wallet's hands. Nothing but transferFrom is sent.
+ */
+export async function sendManyToVault(
+  from: string, vault: string, items: { contract: string; tokenId: number | string }[], onSent?: (done: number, batched: boolean) => void,
+): Promise<{ ok: true; sent: number; batched: boolean } | { ok: false; error: "no_wallet_app" | "rejected" | "wrong_account"; sent: number }> {
+  const p = provider();
+  if (!p) return { ok: false, error: "no_wallet_app", sent: 0 };
+  let sent = 0;
+  try {
+    const accounts = ((await p.request({ method: "eth_requestAccounts" })) as string[]).map((a) => a.toLowerCase());
+    if (!accounts.includes(from.toLowerCase())) return { ok: false, error: "wrong_account", sent: 0 };
+    if (!(await onCronos(p))) return { ok: false, error: "rejected", sent: 0 };
+    const calls = items.map((i) => ({ to: i.contract, value: "0x0", data: "0x23b872dd" + word(from) + word(vault) + word(BigInt(i.tokenId).toString(16)) }));
+    if (calls.length > 1) {
+      try {
+        await p.request({ method: "wallet_sendCalls", params: [{ version: "2.0.0", chainId: "0x19", from, atomicRequired: false, calls }] });
+        onSent?.(calls.length, true);
+        return { ok: true, sent: calls.length, batched: true };
+      } catch (e) {
+        // 4001: the resident said no, stop here. Anything else: the wallet cannot batch, go one by one.
+        if ((e as { code?: number })?.code === 4001) return { ok: false, error: "rejected", sent: 0 };
+      }
+    }
+    for (const c of calls) {
+      const hash = (await p.request({ method: "eth_sendTransaction", params: [{ from, to: c.to, data: c.data }] })) as string;
+      if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) break;
+      sent++;
+      onSent?.(sent, false);
+    }
+    return { ok: true, sent, batched: false };
+  } catch {
+    return sent ? { ok: true, sent, batched: false } : { ok: false, error: "rejected", sent };
+  }
+}
+
 /** Deep link that opens this page inside the MetaMask app on a phone without a wallet browser. */
 export const metamaskLink = () => `https://metamask.app.link/dapp/${location.host}${location.pathname}`;

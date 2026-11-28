@@ -10,7 +10,7 @@ import { confirmSwap, fetchTower, startSwap, type ApartmentRow, type HeritageErr
 import { floorLabel, PlanThumb, TOWER_META_BY_ID } from "./ApartmentPreview";
 import TowerSilhouette from "./TowerSilhouette";
 import { lastScan, scanTowers, TOWER_CONTRACTS, type HeldApartment, type ScanResult } from "./towerScan";
-import { sendNftToVault } from "./wallet";
+import { sendManyToVault } from "./wallet";
 
 const NAMES: Record<TowerId, string> = { "first-light": "First Light Tower", "second-light": "Second Light Tower" };
 /** Each tower gets its own colour and facts, so the two never look alike. */
@@ -86,21 +86,35 @@ export default function MyTowerNfts({ me, session, reload, errorText, only }: { 
       }
     }
     let sent = 0;
-    for (const [i, o] of opened.entries()) {
-      setStep(`Approve transfer ${i + 1} of ${opened.length} in your wallet…`);
-      const r = await sendNftToVault(o.h.owner, TOWER_CONTRACTS[o.h.tower].contract, me.vault, o.h.tokenId);
-      if (r.ok) sent++;
-      else if (r.error === "wrong_account") toast.error(`Switch your wallet to ${o.h.owner.slice(0, 6)}…${o.h.owner.slice(-4)} for #${o.h.tokenId}`);
-      else break;
+    // One wallet at a time: all its NFTs in one go (one confirmation where the wallet can batch).
+    const owners = [...new Set(opened.map((o) => o.h.owner))];
+    for (const owner of owners) {
+      const mine = opened.filter((o) => o.h.owner === owner);
+      setStep(`Confirm ${mine.length} transfer${mine.length > 1 ? "s" : ""} in your wallet…`);
+      const r = await sendManyToVault(owner, me.vault, mine.map((o) => ({ contract: TOWER_CONTRACTS[o.h.tower].contract, tokenId: o.h.tokenId })),
+        (done, batched) => setStep(batched ? `Sent ${done} in one batch…` : `Sent ${done} of ${mine.length}… confirm the next in your wallet`));
+      sent += r.sent;
+      if (r.ok && r.batched) toast.success(`Your wallet sent ${r.sent} NFTs in one batch.`);
+      if ("error" in r && r.error === "wrong_account") toast.error(`Switch your wallet to ${owner.slice(0, 6)}…${owner.slice(-4)} and press Swap again.`);
+      else if (!r.ok) break;
     }
     let got = 0;
     if (sent > 0) {
       setStep("Waiting for the Cronos network…");
-      await sleep(20000);
-      for (const [i, o] of opened.entries()) {
-        setStep(`Checking transfer ${i + 1} of ${opened.length}…`);
-        const r = await confirmSwap(session, o.swap.id);
-        if (r.ok && r.data.swap.status === "done") got++;
+      // Transactions land one block after another: check, then check the rest again a little later.
+      let left = opened;
+      for (const wait of [20000, 30000, 45000]) {
+        if (!left.length) break;
+        setStep(`Waiting for the Cronos network… (${left.length} to check)`);
+        await sleep(wait);
+        const still: typeof opened = [];
+        for (const [i, o] of left.entries()) {
+          setStep(`Checking transfer ${i + 1} of ${left.length}…`);
+          const r = await confirmSwap(session, o.swap.id);
+          if (r.ok && r.data.swap.status === "done") got++;
+          else still.push(o);
+        }
+        left = still;
       }
     }
     setStep(null);
