@@ -105,6 +105,8 @@ const en = {
     not_open: "This swap is no longer open.",
     not_owner: "None of your linked wallets holds this token.",
     not_received: "The vault does not hold this NFT yet. Transfers can take a minute.",
+    in_vault: "This NFT is already in the Heritage vault, so it cannot be swapped again.",
+    vault_wallet: "This is the Heritage vault wallet. It cannot be linked to an account.",
     chain: "The network did not answer. Please try again in a minute.",
     forbidden: "Only the Founder can do this.",
     district: "No such district.",

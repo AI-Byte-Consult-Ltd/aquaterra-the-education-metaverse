@@ -615,6 +615,8 @@ BEGIN
     ELSIF act = 'link' THEN
       ch := aquaterra_h_redeem(req, 'link');
       IF ch.email <> me THEN RAISE EXCEPTION 'signature'; END IF;
+      -- The vault keeps swapped NFTs: linking it would let its tokens be swapped again with a self transfer.
+      IF ch.address = lower(coalesce(aquaterra_hs('vault_address'), '-')) THEN RAISE EXCEPTION 'vault_wallet'; END IF;
       IF (SELECT count(*) FROM aquaterra_wallet_links WHERE email = me) >= 10 THEN RAISE EXCEPTION 'wallet_limit'; END IF;
       INSERT INTO aquaterra_wallet_links (chain_family, address, email) VALUES ('evm', ch.address, me) ON CONFLICT DO NOTHING;
       IF NOT FOUND THEN RAISE EXCEPTION 'linked_elsewhere'; END IF;
@@ -801,6 +803,11 @@ BEGIN
         DELETE FROM aquaterra_nft_swaps WHERE id = s.id;
         RETURN jsonb_build_object('ok', false, 'error', 'chain', 'status', 400);
       END IF;
+      -- A token the vault already holds has been swapped (or belongs to the vault): never again.
+      IF own = lower(coalesce(aquaterra_hs('vault_address'), '-')) THEN
+        UPDATE aquaterra_nft_swaps SET status = 'rejected', reason = 'already in the vault' WHERE id = s.id;
+        RETURN jsonb_build_object('ok', false, 'error', 'in_vault', 'status', 400);
+      END IF;
       SELECT address INTO s.owner_address FROM aquaterra_wallet_links WHERE email = s.email AND chain_family = 'evm' AND address = own;
       IF s.owner_address IS NULL THEN
         UPDATE aquaterra_nft_swaps SET status = 'rejected', reason = 'not in a linked wallet' WHERE id = s.id;
@@ -824,6 +831,7 @@ BEGIN
     ELSIF req->>'step' = 'confirm' AND s.status = 'open' THEN
       IF own = '' THEN RAISE EXCEPTION 'chain'; END IF;
       IF own <> coalesce(aquaterra_hs('vault_address'), '-') THEN RAISE EXCEPTION 'not_received'; END IF;
+      IF s.owner_address = own THEN RAISE EXCEPTION 'in_vault'; END IF;
       IF s.choice = 'planet' THEN
         IF NOT aquaterra_orbit_give(s.token_id, s.email) THEN RAISE EXCEPTION 'swapped'; END IF;
         UPDATE aquaterra_nft_swaps SET status = 'done', done_at = now() WHERE id = s.id;
