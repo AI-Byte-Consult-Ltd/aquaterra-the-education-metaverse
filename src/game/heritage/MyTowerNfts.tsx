@@ -39,7 +39,9 @@ export default function MyTowerNfts({ me, session, reload, errorText, only }: { 
     return openSwap(h) ? "open" : "ready";
   };
   const key = (h: HeldApartment) => `${h.tower}:${h.tokenId}`;
-  const items = (scan?.items ?? []).filter((h) => !only || h.tower === only);
+  const found = (scan?.items ?? []).filter((h) => !only || h.tower === only);
+  const items = found.filter((h) => state(h) !== "swapped");
+  const owned = me.apartments.filter((a) => !only || a.tower === only).sort((a, b) => a.tower.localeCompare(b.tower) || a.floor - b.floor);
   const ready = items.filter((h) => state(h) === "ready");
   const sel = items.filter((h) => picked.has(key(h)) && state(h) === "ready");
   const canPay = Math.floor(me.feeFree / Math.max(1, me.fee));
@@ -113,7 +115,7 @@ export default function MyTowerNfts({ me, session, reload, errorText, only }: { 
         {progress != null ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
         {progress != null ? `Looking through the towers… ${Math.round(progress * 100)}%` : scan ? "Search my wallets again" : "Find my apartments"}
       </button>
-      {scan && items.length === 0 && <p className="text-sm text-muted-foreground">No {only ? NAMES[only] : "tower"} NFTs in your linked wallets.</p>}
+      {scan && items.length === 0 && owned.length === 0 && <p className="text-sm text-muted-foreground">No {only ? NAMES[only] : "tower"} NFTs in your linked wallets.</p>}
       {byTower.filter((g) => g.list.length).map((g) => (
         <div key={g.id} className="space-y-1.5">
           <p className="flex items-center gap-1.5 text-sm font-semibold"><Building2 className="h-4 w-4 text-primary" />{NAMES[g.id]} · {g.list.length}</p>
@@ -154,6 +156,19 @@ export default function MyTowerNfts({ me, session, reload, errorText, only }: { 
           </button>
           {sel.length * me.fee > me.feeFree && <p className="text-xs text-destructive">Not enough Tide for {sel.length} swaps: you can pay for {canPay}.</p>}
         </div>
+      )}
+      {owned.length > 0 && (
+        <details className="rounded-md border border-border px-2 py-1.5 text-xs">
+          <summary className="cursor-pointer font-semibold text-emerald-300">Owned · Exchanged ({owned.length})</summary>
+          <ul className="mt-1.5 max-h-64 space-y-1 overflow-y-auto">
+            {owned.map((a) => (
+              <li key={`${a.tower}:${a.tokenId}`} className="flex gap-2 rounded-md border border-border px-2 py-1">
+                <span className="flex-1"><span className="font-semibold">#{a.tokenId}</span>{only ? "" : ` · ${a.towerName}`} · Floor {floorLabel(a.floor)} · Unit {a.number} · {a.type}{a.view ? ` · ${a.view} view` : ""}</span>
+                <span className="text-emerald-300">in game</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {scan && <p className="text-[11px] text-muted-foreground">Last search: {new Date(scan.at).toLocaleString()}</p>}
     </div>
