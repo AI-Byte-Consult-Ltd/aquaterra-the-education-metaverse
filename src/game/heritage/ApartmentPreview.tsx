@@ -86,3 +86,56 @@ export default function ApartmentPreview({ folder, tokenId }: { folder: string; 
     </figure>
   );
 }
+
+const inflight = new Map<string, Promise<string | null>>();
+let running = 0;
+const waiting: (() => void)[] = [];
+/** The image CID of one apartment NFT, a few requests at a time, remembered for the page's life. */
+function planImage(folder: string, tokenId: string): Promise<string | null> {
+  const key = `${folder}/${tokenId}`;
+  if (cache.has(key)) return Promise.resolve(cache.get(key)?.image ?? null);
+  let p = inflight.get(key);
+  if (!p) {
+    p = (async () => {
+      if (running >= 4) await new Promise<void>((r) => waiting.push(r));
+      running++;
+      try {
+        for (const g of [GATEWAY, FALLBACK]) {
+          try {
+            const r = await fetch(g + key);
+            if (!r.ok) continue;
+            const m = await r.json();
+            return typeof m?.image === "string" ? m.image.replace(/^ipfs:\/\//, "") : null;
+          } catch {
+            /* next gateway */
+          }
+        }
+        return null;
+      } finally {
+        running--;
+        waiting.shift()?.();
+      }
+    })();
+    inflight.set(key, p);
+  }
+  return p;
+}
+
+/** A small square of the apartment's floor plan, for tiles. */
+export function PlanThumb({ folder, tokenId, className = "" }: { folder: string; tokenId: string; className?: string }) {
+  const [cid, setCid] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void planImage(folder, tokenId).then((c) => live && setCid(c));
+    return () => {
+      live = false;
+    };
+  }, [folder, tokenId]);
+  const src = ipfsImage(cid);
+  return (
+    <div className={`overflow-hidden rounded-md bg-slate-900/70 ${className}`}>
+      {cid === undefined && <div className="h-full w-full animate-pulse bg-slate-700/40" />}
+      {src && <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" onError={(e) => nextGateway(e.currentTarget, cid)} />}
+    </div>
+  );
+}

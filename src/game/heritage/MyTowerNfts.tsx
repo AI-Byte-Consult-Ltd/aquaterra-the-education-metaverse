@@ -4,14 +4,20 @@
  * vault from the wallet (one approval per NFT in the wallet app), then check the transfers.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Loader2, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { confirmSwap, fetchTower, startSwap, type ApartmentRow, type HeritageError, type HeritageMe, type Swap, type TowerId } from "./api";
-import { floorLabel } from "./ApartmentPreview";
+import { floorLabel, PlanThumb, TOWER_META_BY_ID } from "./ApartmentPreview";
+import TowerSilhouette from "./TowerSilhouette";
 import { lastScan, scanTowers, TOWER_CONTRACTS, type HeldApartment, type ScanResult } from "./towerScan";
 import { sendNftToVault } from "./wallet";
 
 const NAMES: Record<TowerId, string> = { "first-light": "First Light Tower", "second-light": "Second Light Tower" };
+/** Each tower gets its own colour and facts, so the two never look alike. */
+const LOOK: Record<TowerId, { box: string; title: string; pick: string; badge: string; facts: string }> = {
+  "first-light": { box: "border-cyan-400/50 bg-cyan-500/5", title: "text-cyan-200", pick: "border-cyan-300 bg-cyan-400/10", badge: "bg-cyan-400/20 text-cyan-100", facts: "Tower 1 · 108 floors · 1,200 apartments · home of NICS AI" },
+  "second-light": { box: "border-violet-400/50 bg-violet-500/5", title: "text-violet-200", pick: "border-violet-300 bg-violet-400/10", badge: "bg-violet-400/20 text-violet-100", facts: "Tower 2 · 791 floors · 2,002 apartments · the tall spire by the lake" },
+};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function MyTowerNfts({ me, session, reload, errorText, only }: { me: HeritageMe; session: string; reload: () => Promise<void>; errorText: (e: HeritageError) => string; /** the tower chosen above: show only its NFTs */ only?: TowerId }) {
@@ -115,34 +121,67 @@ export default function MyTowerNfts({ me, session, reload, errorText, only }: { 
         {progress != null ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
         {progress != null ? `Looking through the towers… ${Math.round(progress * 100)}%` : scan ? "Search my wallets again" : "Find my apartments"}
       </button>
-      {scan && items.length === 0 && owned.length === 0 && <p className="text-sm text-muted-foreground">No {only ? NAMES[only] : "tower"} NFTs in your linked wallets.</p>}
-      {byTower.filter((g) => g.list.length).map((g) => (
-        <div key={g.id} className="space-y-1.5">
-          <p className="flex items-center gap-1.5 text-sm font-semibold"><Building2 className="h-4 w-4 text-primary" />{NAMES[g.id]} · {g.list.length}</p>
-          <p className="text-xs text-muted-foreground">Floors: {[...new Set(g.list.map((h) => rows[g.id]?.get(h.tokenId)?.[1]).filter((f): f is number => f != null))].sort((a, b) => a - b).map(floorLabel).join(", ")}</p>
-          <ul className="max-h-64 space-y-1 overflow-y-auto text-xs">
-            {g.list.map((h) => {
-              const r = rows[g.id]?.get(h.tokenId);
-              const st = state(h);
-              return (
-                <li key={key(h)}>
-                  <label className={`flex items-center gap-2 rounded-md border px-2 py-1.5 ${picked.has(key(h)) ? "border-cyan-300 bg-cyan-400/10" : "border-border"}`}>
-                    <input type="checkbox" disabled={st !== "ready" || !!step} checked={picked.has(key(h)) && st === "ready"}
-                      onChange={(e) => setPicked((p) => { const n = new Set(p); if (e.target.checked) n.add(key(h)); else n.delete(key(h)); return n; })} />
-                    <span className="flex-1">
-                      <span className="font-semibold">#{h.tokenId}</span>
-                      {r && <> · Floor {floorLabel(r[1])} · Unit {r[2]} · {r[3]}{r[4] ? ` · ${r[4]} view` : ""}</>}
-                    </span>
-                    <span className={st === "swapped" ? "text-emerald-300" : st === "open" ? "text-amber-300" : "text-muted-foreground"}>
-                      {st === "swapped" ? "in game" : st === "open" ? "swap open" : "ready"}
-                    </span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      {(Object.keys(TOWER_CONTRACTS) as TowerId[]).filter((id) => !only || id === only).map((id) => {
+        const g = byTower.find((x) => x.id === id)!;
+        const mine = owned.filter((a) => a.tower === id);
+        const L = LOOK[id];
+        return (
+          <section key={id} className={`space-y-1.5 rounded-lg border p-2.5 ${L.box}`}>
+            <div className="flex items-center gap-3">
+              <TowerSilhouette tower={id} className="h-16 w-10 shrink-0 drop-shadow-[0_0_8px_rgba(255,255,255,0.25)]" />
+              <div className="min-w-0 flex-1">
+                <p className={`text-base font-bold tracking-wide ${L.title}`}>{NAMES[id]}</p>
+                <p className="text-[11px] text-muted-foreground">{L.facts}</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${L.badge}`}>{g.list.length} in your wallet</span>
+                  <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">{mine.length} yours in the world</span>
+                </div>
+              </div>
+            </div>
+            {scan && g.list.length === 0 && <p className="text-xs text-muted-foreground">No NFTs of this tower in your linked wallets.</p>}
+            {g.list.length > 0 && <p className="text-xs text-muted-foreground">Floors: {[...new Set(g.list.map((h) => rows[id]?.get(h.tokenId)?.[1]).filter((f): f is number => f != null))].sort((a, b) => a - b).map(floorLabel).join(", ")}</p>}
+            {g.list.length > 0 && (
+              <ul className="grid max-h-96 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+                {g.list.map((h) => {
+                  const r = rows[id]?.get(h.tokenId);
+                  const st = state(h);
+                  const on = picked.has(key(h)) && st === "ready";
+                  return (
+                    <li key={key(h)}>
+                      <label className={`relative block cursor-pointer overflow-hidden rounded-lg border transition ${on ? L.pick + " ring-1 ring-white/30" : "border-border hover:border-white/30"}`}>
+                        <PlanThumb folder={TOWER_META_BY_ID[id]} tokenId={String(h.tokenId)} className="aspect-square w-full" />
+                        <input type="checkbox" className="absolute left-1.5 top-1.5 h-4 w-4" disabled={st !== "ready" || !!step} checked={on}
+                          onChange={(e) => setPicked((p) => { const n = new Set(p); if (e.target.checked) n.add(key(h)); else n.delete(key(h)); return n; })} />
+                        {st === "open" && <span className="absolute right-1.5 top-1.5 rounded bg-amber-400/90 px-1 text-[10px] font-semibold text-black">swap open</span>}
+                        <div className="space-y-0.5 bg-background/80 px-1.5 py-1 text-[11px] leading-tight">
+                          <div className="font-semibold">{r ? `Floor ${floorLabel(r[1])} · Unit ${r[2]}` : `#${h.tokenId}`}</div>
+                          {r && <div className="truncate text-muted-foreground">{r[3]}{r[4] ? ` · ${r[4]} view` : ""}</div>}
+                        </div>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {mine.length > 0 && (
+              <details className="rounded-md border border-border bg-background/40 px-2 py-1.5 text-xs">
+                <summary className="cursor-pointer font-semibold text-emerald-300">Owned · Exchanged ({mine.length})</summary>
+                <ul className="mt-2 grid max-h-80 grid-cols-3 gap-1.5 overflow-y-auto sm:grid-cols-4">
+                  {mine.map((a) => (
+                    <li key={a.tokenId} className="overflow-hidden rounded-md border border-emerald-400/30">
+                      <PlanThumb folder={TOWER_META_BY_ID[id]} tokenId={String(a.tokenId)} className="aspect-square w-full" />
+                      <div className="bg-background/80 px-1 py-0.5 text-[10px] leading-tight">
+                        <div className="font-semibold">Floor {floorLabel(a.floor)} · {a.number}</div>
+                        <div className="truncate text-muted-foreground">{a.type}{a.view ? ` · ${a.view}` : ""}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
+        );
+      })}
       {ready.length > 0 && (
         <div className="space-y-2">
           <div className="flex gap-2 text-xs">
@@ -156,19 +195,6 @@ export default function MyTowerNfts({ me, session, reload, errorText, only }: { 
           </button>
           {sel.length * me.fee > me.feeFree && <p className="text-xs text-destructive">Not enough Tide for {sel.length} swaps: you can pay for {canPay}.</p>}
         </div>
-      )}
-      {owned.length > 0 && (
-        <details className="rounded-md border border-border px-2 py-1.5 text-xs">
-          <summary className="cursor-pointer font-semibold text-emerald-300">Owned · Exchanged ({owned.length})</summary>
-          <ul className="mt-1.5 max-h-64 space-y-1 overflow-y-auto">
-            {owned.map((a) => (
-              <li key={`${a.tower}:${a.tokenId}`} className="flex gap-2 rounded-md border border-border px-2 py-1">
-                <span className="flex-1"><span className="font-semibold">#{a.tokenId}</span>{only ? "" : ` · ${a.towerName}`} · Floor {floorLabel(a.floor)} · Unit {a.number} · {a.type}{a.view ? ` · ${a.view} view` : ""}</span>
-                <span className="text-emerald-300">in game</span>
-              </li>
-            ))}
-          </ul>
-        </details>
       )}
       {scan && <p className="text-[11px] text-muted-foreground">Last search: {new Date(scan.at).toLocaleString()}</p>}
     </div>
