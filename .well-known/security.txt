@@ -1,0 +1,9 @@
+# AquaTerra World, a browser economic game by AI Byte Consult Ltd (Bulgaria).
+# Wallet use: /heritage only. It asks for the address, a Sign-In with Ethereum message
+# (no funds move), and, when the player presses the button, one ERC-721 transferFrom of a
+# legacy AquaTerra NFT to the Heritage vault. No approvals, permits or token spending.
+Contact: mailto:info@aibyteconsult.com
+Expires: 2027-11-28T00:00:00.000Z
+Preferred-Languages: en, ru, bg
+Canonical: https://aquaterra.aibyteconsult.com/.well-known/security.txt
+Policy: https://github.com/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse
