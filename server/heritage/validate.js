@@ -21,6 +21,8 @@ if (req.action.startsWith('admin_')) {
   if (b.swapTide !== undefined) { const n = Math.trunc(Number(b.swapTide)); if (Number.isFinite(n)) req.swapTide = n; }
   for (const k of ['allowPlot', 'enabled']) if (typeof b[k] === 'boolean') req[k] = b[k];
 }
+// Sign-In with Ethereum messages name the wallet in its EIP-55 form; the rules still store it in lower case.
+if ((req.action === 'link_challenge' || req.action === 'login_challenge') && req.address && req.address !== 'bad') req.checksum = toChecksum(req.address);
 if (req.action === 'link' || req.action === 'wallet_login') {
   const message = str(b.message, 600), signature = str(b.signature, 140);
   let address = null;

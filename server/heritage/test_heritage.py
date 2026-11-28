@@ -51,6 +51,7 @@ for f in ["schema.sql", "functions.sql", "api.sql"]:
 load(os.path.join(ROOT, "server", "travel", "travel.sql"))
 load(os.path.join(ROOT, "server", "treasury", "treasury.sql"))
 load(os.path.join(ROOT, "server", "exchange", "exchange.sql"))
+load(os.path.join(ROOT, "server", "limits", "limits.sql"))
 VAULT = "0x" + "5c" * 20
 psql(f"INSERT INTO aquaterra_exchange_settings (key, value) VALUES ('deposit_address', {lit(VAULT)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value")
 # Heritage district with 3 land plots and 1 water plot; one land plot already sold.
