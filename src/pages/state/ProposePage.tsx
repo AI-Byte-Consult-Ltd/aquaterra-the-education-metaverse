@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
-import { fetchDistricts, fetchState, propose, type Kind, type Post } from "@/game/state/api";
+import { fetchDistricts, fetchLaws, fetchState, propose, type Kind, type Post } from "@/game/state/api";
 import { Shell, useLoad, useStateT } from "@/game/state/ui";
 
-const KINDS: Kind[] = ["resolution", "set_param", "budget", "building", "skyscraper", "new_district", "district_merge", "district_split", "strategy", "charter", "appoint_director", "dismiss"];
+const KINDS: Kind[] = ["resolution", "set_param", "budget", "building", "skyscraper", "new_district", "district_merge", "district_split", "strategy", "charter", "appoint_director", "dismiss", "repeal"];
 const POSTS: Post[] = ["president", "treasury", "works", "civic"];
 
 const input = "h-10 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus:border-primary";
@@ -18,6 +18,8 @@ const ProposePage = () => {
   const navigate = useNavigate();
   const state = useLoad(fetchState, []);
   const districts = useLoad(fetchDistricts, []);
+  const laws = useLoad(fetchLaws, []);
+  const inForce = (laws.data?.laws ?? []).filter((l) => l.inForce && (l.kind === "resolution" || l.kind === "strategy"));
   const [kind, setKind] = useState<Kind>("resolution");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -37,6 +39,7 @@ const ProposePage = () => {
       case "new_district": return { name: f.name, land: f.land, climate: f.climate };
       case "district_merge": return { district: f.district, into: f.into, name: f.name };
       case "district_split": return { district: f.district };
+      case "repeal": return { law: f.law };
       case "appoint_director": return { post: f.post, name: f.name };
       case "dismiss":
         return f.office === "director" ? { office: "director", post: f.post } : f.office === "mayor" ? { office: "mayor", district: f.district } : { office: f.office, seat: f.seat };
@@ -98,6 +101,19 @@ const ProposePage = () => {
             </label>
             {param && text("value", `${t.valueLabel} (${t.current(param.value, param.min, param.max)})`, "number", { min: param.min, max: param.max, step: "any" })}
           </>
+        )}
+        {kind === "repeal" && (
+          <label className="block space-y-1 text-sm">
+            <span className="text-muted-foreground">{t.lawLabel}</span>
+            {inForce.length === 0 ? (
+              <p className="text-muted-foreground">{t.noLawsInForce}</p>
+            ) : (
+              <select value={f.law ?? ""} onChange={set("law")} className={input} required>
+                <option value="">…</option>
+                {inForce.map((l) => <option key={l.id} value={l.id}>#{l.id} {l.title}</option>)}
+              </select>
+            )}
+          </label>
         )}
         {kind === "budget" && (<>{text("amount", t.amountLabel, "number", { min: 1, step: 1 })}{districtSelect("district", `${t.districtLabel} (optional)`)}</>)}
         {(kind === "building" || kind === "skyscraper") && (

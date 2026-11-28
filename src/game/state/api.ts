@@ -11,11 +11,11 @@ export const GOV_ENDPOINT = (import.meta.env.VITE_GOV_ENDPOINT as string | undef
 export type GovError =
   | "session" | "forbidden" | "not_found" | "closed" | "not_eligible" | "no_name" | "no_home" | "cooldown" | "office" | "too_many"
   | "kind" | "title" | "body" | "district" | "param" | "amount" | "address" | "floors" | "name" | "post" | "citizen" | "choice"
-  | "funds" | "ledger" | "action" | "network";
+  | "funds" | "ledger" | "action" | "law" | "network";
 
 const KNOWN = new Set<GovError>([
   "session", "forbidden", "not_found", "closed", "not_eligible", "no_name", "no_home", "cooldown", "office", "too_many",
-  "kind", "title", "body", "district", "param", "amount", "address", "floors", "name", "post", "citizen", "choice", "funds", "ledger", "action",
+  "kind", "title", "body", "district", "param", "amount", "address", "floors", "name", "post", "citizen", "choice", "funds", "ledger", "action", "law",
 ]);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: GovError };
@@ -24,7 +24,7 @@ export type Body = "council" | "assembly" | "mayors" | "district" | "referendum"
 export type Rule = "majority" | "3/5" | "2/3" | "council" | "advisory";
 export type Kind =
   | "resolution" | "set_param" | "budget" | "building" | "skyscraper" | "new_district" | "district_merge" | "district_split"
-  | "strategy" | "charter" | "appoint_director" | "dismiss" | "election";
+  | "strategy" | "charter" | "appoint_director" | "dismiss" | "election" | "repeal";
 export type Status = "signatures" | "voting" | "passed" | "rejected" | "expired" | "withdrawn" | "closed";
 export type Post = "president" | "treasury" | "works" | "civic";
 
@@ -196,6 +196,8 @@ export const stand = (session: string, id: number, statement: string) => call<{ 
 export const disburse = (session: string, line: number, to: string, amount: number, memo: string) =>
   call<{ ok: true }>({ action: "disburse", session, line, to, amount, memo });
 export const markBuilt = (session: string, project: number) => call<{ ok: true }>({ action: "mark_built", session, project });
+/** The Founder ends a law from /admin; it stays in the statute book as ended. */
+export const repealLaw = (session: string, law: number) => call<{ ok: true; outcome: string }>({ action: "repeal_law", session, law });
 export const announce = (session: string, text: string) => call<{ ok: true }>({ action: "announce", session, text });
 
 /** Bodies whose chambers stand on the plaza, and which stage bodies each one hosts. */

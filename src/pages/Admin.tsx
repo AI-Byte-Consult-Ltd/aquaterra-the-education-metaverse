@@ -8,6 +8,7 @@ import { accountLocale, accountStrings } from "@/game/account/strings";
 import AdminEconomy from "@/game/economy/AdminEconomy";
 import { AdminTreasury } from "@/game/bank/ui";
 import AdminBuild from "@/game/build/AdminBuild";
+import AdminLaws from "@/game/state/AdminLaws";
 import AdminExchange from "@/game/exchange/AdminExchange";
 import AdminHeritage from "@/game/heritage/AdminHeritage";
 import AdminVisits from "@/game/visits/AdminVisits";
@@ -120,6 +121,11 @@ const Admin = () => {
         {!denied && player && isStaff(player) && (
           <section className="mt-10 border-t border-border pt-6">
             <AdminBuild founder={player.role === "founder"} />
+          </section>
+        )}
+        {!denied && player && isStaff(player) && (
+          <section className="mt-10 border-t border-border pt-6">
+            <AdminLaws founder={player.role === "founder"} />
           </section>
         )}
         {!denied && player && isStaff(player) && (

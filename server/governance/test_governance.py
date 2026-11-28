@@ -299,4 +299,19 @@ check(any(m["name"] == "Zara" and m["seat"] == 3 for m in gov({"action": "state"
 
 check(as_("Alexander", action="propose", kind="dismiss", title="Dismiss seat 3", payload={"office": "councillor", "seat": 3})["error"] == "office", "a permanent seat cannot be put to a dismissal vote")
 
+# --- repeal: by a passed proposal, or by the Founder from /admin
+anyp = psql("SELECT min(id) FROM aquaterra_gov_proposals")
+l1 = int(psql(f"INSERT INTO aquaterra_gov_laws (proposal_id, kind, title, body) VALUES ({anyp}, 'resolution', 'Low roofs', 'Buildings max 5 floors') RETURNING id"))
+l2 = int(psql(f"INSERT INTO aquaterra_gov_laws (proposal_id, kind, title, body) VALUES ({anyp}, 'resolution', 'Quiet nights', 'No horns after midnight') RETURNING id"))
+check(as_("Ava", action="repeal_law", law=l1)["error"] == "forbidden", "only the Founder repeals from /admin")
+check("repealed" in as_("Alexander", action="repeal_law", law=l1)["outcome"], "Founder repeals a law")
+check(psql(f"SELECT in_force FROM aquaterra_gov_laws WHERE id={l1}") == "f", "repealed law is no longer in force")
+check(as_("Alexander", action="repeal_law", law=l1)["error"] == "law", "a repealed law cannot be repealed again")
+check(as_("Alexander", action="propose", kind="repeal", title="Repeal it", payload={"law": l1})["error"] == "law", "no repeal vote on an ended law")
+r = as_("Alexander", action="propose", kind="repeal", title="Repeal quiet nights", payload={"law": l2})
+check(r["ok"] and r["proposal"]["payload"]["lawTitle"] == "Quiet nights", "repeal proposal names the law")
+rid = r["proposal"]["id"]
+check("repealed" in psql(f"SELECT aquaterra_gov_execute({rid})"), "a passed repeal ends the law")
+check(psql(f"SELECT in_force FROM aquaterra_gov_laws WHERE id={l2}") == "f", "and the statute book shows it ended")
+
 print(f"ok: {passed} checks passed")
