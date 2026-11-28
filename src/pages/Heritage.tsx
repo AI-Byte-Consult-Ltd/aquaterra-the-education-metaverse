@@ -1,7 +1,9 @@
+import MyTowerNfts from "@/game/heritage/MyTowerNfts";
+import { sendNftToVault } from "@/game/heritage/wallet";
 import ApartmentPreview, { towerMetaFolder } from "@/game/heritage/ApartmentPreview";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Anchor, Check, Copy, Loader2, Repeat, Sparkles, Wallet as WalletIcon } from "lucide-react";
+import { Anchor, Building2, Check, Copy, Loader2, Repeat, Sparkles, Wallet as WalletIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -242,8 +244,30 @@ const Heritage = () => {
               </ul>
             </Panel>
           )}
+          {me.wallets.some((w) => w.family === "evm") && me.collections.some((c) => c.kind === "tower") && (
+            <Panel title="Your tower apartments" icon={Building2} className="md:col-span-2">
+              <MyTowerNfts me={me} session={session!} reload={load} errorText={(e) => t.errors[e] ?? e} />
+            </Panel>
+          )}
           {me.swaps.length > 0 && (
             <Panel title={t.mySwaps} icon={Anchor} className="md:col-span-2">
+              {me.swaps.filter((s) => s.status === "open").length > 1 && (
+                <button className={btnSoft} disabled={!!busy} onClick={async () => {
+                  setBusy("call");
+                  let got = 0;
+                  const open = me.swaps.filter((s) => s.status === "open");
+                  for (const s of open) {
+                    const r = await confirmSwap(session!, s.id);
+                    if (r.ok && r.data.swap.status === "done") got++;
+                  }
+                  setBusy(null);
+                  toast.success(`${got} of ${open.length} transfers received`);
+                  await load();
+                  void refresh();
+                }}>
+                  {busy === "call" && <Loader2 className="h-4 w-4 animate-spin" />}Check all open transfers
+                </button>
+              )}
               <ul className="space-y-3">
                 {me.swaps.map((s) => (
                   <li key={s.id} className="rounded-xl border border-border p-3 text-sm">
@@ -264,6 +288,17 @@ const Heritage = () => {
                         </div>
                         <p className="text-xs text-muted-foreground">{t.sendHelp(chainName(s.chain))}</p>
                         <div className="flex flex-wrap gap-2">
+                          {hasWalletApp() && s.chain === "cronos" && (
+                            <button className={btnSoft} disabled={!!busy} onClick={async () => {
+                              setBusy(`w${s.id}`);
+                              const r = await sendNftToVault(s.owner, s.contract, me.vault!, s.tokenId);
+                              setBusy(null);
+                              if (r.ok) toast.success("Sent. Press Check transfer in a few seconds.");
+                              else if (r.error === "wrong_account") toast.error(`Switch your wallet to ${shortAddr(s.owner ?? "")}`);
+                            }}>
+                              {busy === `w${s.id}` && <Loader2 className="h-4 w-4 animate-spin" />}Send from my wallet
+                            </button>
+                          )}
                           <button className={btnMain} disabled={!!busy} onClick={() => run(`c${s.id}`, () => confirmSwap(session!, s.id), (x) => x.status === "done" && toast.success(t.received))}>
                             {busy === `c${s.id}` && <Loader2 className="h-4 w-4 animate-spin" />}{t.confirm}
                           </button>

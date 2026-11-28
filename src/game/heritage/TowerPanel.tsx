@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { collectApartments, fetchTower, type TowerId, type TowerView } from "./api";
 import { heritageStrings } from "./strings";
 import ApartmentPreview, { floorLabel, TOWER_META_BY_ID } from "./ApartmentPreview";
+import { lastScan } from "./towerScan";
 import type { Language } from "@/i18n/translations";
 
 const en = {
@@ -69,6 +70,11 @@ export default function TowerPanel({ tower, session, language, children }: { tow
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [rows]);
   const mine = rows.filter((a) => a[8]).length;
+  // NFTs still in my wallets (from the last search on /heritage): highlighted floors and a quick jump.
+  const held = useMemo(() => new Set((lastScan()?.items ?? []).filter((h) => h.tower === tower).map((h) => h.tokenId)), [tower]);
+  const isMine = (a: (typeof rows)[number]) => a[8] || held.has(a[0]);
+  const myFloors = useMemo(() => new Set(rows.filter(isMine).map((a) => a[1])), [rows, held]); // eslint-disable-line react-hooks/exhaustive-deps
+  const myRows = rows.filter(isMine);
   const shown = floor ?? floors[0] ?? null;
   const onFloor = rows.filter((a) => a[1] === shown);
 
@@ -109,6 +115,23 @@ export default function TowerPanel({ tower, session, language, children }: { tow
           {t.types}: {types.map(([k, v]) => `${k} ${v.toLocaleString("en")}`).join(" · ")}
         </p>
       )}
+      {myRows.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-cyan-200">Yours here · {myRows.length}</p>
+          <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto">
+            {myRows.map((a) => (
+              <button key={a[0]} className={`rounded-full border px-2 py-0.5 text-[11px] ${picked === a[0] ? "border-cyan-300 bg-cyan-400/20" : a[8] ? "border-cyan-300/60" : "border-amber-300/60"}`}
+                onClick={() => { setFloor(a[1]); setPicked(a[0]); }}>
+                {floorLabel(a[1])}·{a[2]}
+              </button>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground">Blue: in the game. Amber: still in your wallet, <Link to="/heritage" className="underline">swap it</Link>.</p>
+        </div>
+      )}
+      {session && myRows.length === 0 && (
+        <p className="text-xs text-muted-foreground"><Link to="/heritage" className="underline">Find my apartment NFTs</Link> to see them in the tower.</p>
+      )}
       {floors.length > 0 && (
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm">
@@ -123,7 +146,7 @@ export default function TowerPanel({ tower, session, language, children }: { tow
             >
               {floors.map((f) => (
                 <option key={f} value={f}>
-                  {floorLabel(f)} · {rows.filter((a) => a[1] === f).length}
+                  {myFloors.has(f) ? "★ " : ""}{floorLabel(f)} · {rows.filter((a) => a[1] === f).length}
                 </option>
               ))}
             </select>
@@ -131,7 +154,7 @@ export default function TowerPanel({ tower, session, language, children }: { tow
           <ul className="max-h-44 space-y-1 overflow-y-auto text-xs">
             {onFloor.map((a) => (
               <li key={a[0]} onClick={() => setPicked(picked === a[0] ? null : a[0])}
-                className={`cursor-pointer rounded-md border px-2 py-1.5 ${a[8] || picked === a[0] ? "border-cyan-300 bg-cyan-400/10" : "border-border"}`}>
+                className={`cursor-pointer rounded-md border px-2 py-1.5 ${a[8] || picked === a[0] ? "border-cyan-300 bg-cyan-400/10" : held.has(a[0]) ? "border-amber-300/70" : "border-border"}`}>
                 <div className="flex justify-between gap-2">
                   <span className="font-semibold">
                     {a[2]} · {a[3]}
@@ -141,7 +164,7 @@ export default function TowerPanel({ tower, session, language, children }: { tow
                 <div className="text-muted-foreground">
                   {[a[4] && `${a[4]} view`, a[5] && t.m2(a[5]), a[6] && t.beds(a[6])].filter(Boolean).join(" · ")}
                   {" · "}
-                  <span className={a[8] ? "text-cyan-200" : a[7] ? "text-foreground" : ""}>{a[8] ? t.mine : a[7] ?? t.free}</span>
+                  <span className={a[8] ? "text-cyan-200" : a[7] ? "text-foreground" : ""}>{a[8] ? t.mine : held.has(a[0]) && !a[7] ? "In your wallet" : a[7] ?? t.free}</span>
                 </div>
               </li>
             ))}
