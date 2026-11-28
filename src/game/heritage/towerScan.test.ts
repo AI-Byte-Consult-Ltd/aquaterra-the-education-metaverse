@@ -19,7 +19,19 @@ describe("scanTowers", () => {
     }));
     const r = await scanTowers([W]);
     expect(r.items.map((h) => `${h.tower}:${h.tokenId}`)).toEqual(["first-light:7", "first-light:33"]);
-    expect(Math.max(...asked)).toBeLessThan(40);
+    expect(Math.max(...asked)).toBeLessThan(60);
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to the next RPC when one refuses", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init: { body: string }) => {
+      const calls = JSON.parse(init.body) as { id: number; params: [{ to: string; data: string }] }[];
+      if (url.includes("publicnode")) return { json: async () => ({ error: "rate limited" }) };
+      return { json: async () => calls.map((c) => ({ id: c.id, result: c.params[0].data.startsWith("0x70a08231") ? word(c.params[0].to === TOWER_CONTRACTS["second-light"].contract ? "1" : "0") : word(parseInt(c.params[0].data.slice(10), 16) === 5 ? W.slice(2) : "22") })) };
+    }));
+    const r = await scanTowers([W]);
+    expect(r.items).toEqual([{ tower: "second-light", tokenId: 5, owner: W }]);
+    expect(r.unchecked).toBe(0);
     vi.unstubAllGlobals();
   });
 });

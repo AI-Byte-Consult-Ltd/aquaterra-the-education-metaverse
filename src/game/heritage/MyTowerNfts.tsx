@@ -51,7 +51,9 @@ export default function MyTowerNfts({ me, session, reload, errorText }: { me: He
       setScan(r);
       setPicked(new Set());
       toast.success(r.items.length ? `Found ${r.items.length} apartment NFTs in your wallets` : "No tower NFTs in your linked wallets");
-    } catch {
+      if (r.unchecked) toast.warning(`${r.unchecked} numbers could not be checked: the Cronos network was busy. Search again to finish.`);
+    } catch (e) {
+      console.warn("tower scan", e);
       toast.error("The Cronos network did not answer. Try again in a minute.");
     } finally {
       setProgress(null);
