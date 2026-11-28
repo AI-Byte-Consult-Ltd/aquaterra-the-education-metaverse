@@ -1,7 +1,7 @@
 /*
  * The resident's browser wallet (EIP-1193: MetaMask, Crypto.com DeFi Wallet, Rabby, Trust,
- * Coinbase Wallet, or the browser inside a mobile wallet app). Only two things are asked:
- * the address, a free signature of a text message, and, only when the resident presses the button,
+ * Coinbase Wallet, or the browser inside a mobile wallet app). Only three things are asked:
+ * the address, a free Sign-In with Ethereum (EIP-4361) signature, and, only when the resident presses the button,
  * one transfer of an old NFT to the vault (the wallet app shows it and asks before anything is sent).
  */
 interface Eip1193 { request(args: { method: string; params?: unknown[] }): Promise<unknown> }

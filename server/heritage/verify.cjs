@@ -102,4 +102,13 @@ function recoverPersonal(message, signature) {
   return '0x' + bytesToHex(keccak256(pub).slice(12));
 }
 
-if (typeof module !== 'undefined') module.exports = { recoverPersonal, keccak256 };
+// EIP-55 mixed-case checksum of an address, as Sign-In with Ethereum (EIP-4361) messages require.
+function toChecksum(address) {
+  if (typeof address !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(address)) return null;
+  const a = address.slice(2).toLowerCase(), h = bytesToHex(keccak256(utf8(a)));
+  let out = '0x';
+  for (let i = 0; i < 40; i++) out += parseInt(h[i], 16) >= 8 ? a[i].toUpperCase() : a[i];
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { recoverPersonal, keccak256, toChecksum };

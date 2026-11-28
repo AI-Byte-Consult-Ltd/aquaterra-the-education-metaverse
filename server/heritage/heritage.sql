@@ -515,16 +515,25 @@ BEGIN
   UPDATE aquaterra_nft_swaps SET status = 'cancelled', reason = why WHERE id = s.id;
 END $fn$;
 
-CREATE OR REPLACE FUNCTION aquaterra_h_challenge(purpose text, who text, addr text, display text) RETURNS jsonb LANGUAGE plpgsql AS $fn$
-DECLARE n text := replace(gen_random_uuid()::text, '-', ''); msg text;
+-- The message follows Sign-In with Ethereum (EIP-4361), so wallets show it as a sign-in to this
+-- site and check the domain, instead of an unknown text. The statement stays plain ASCII (no names).
+DROP FUNCTION IF EXISTS aquaterra_h_challenge(text, text, text, text);
+CREATE OR REPLACE FUNCTION aquaterra_h_challenge(purpose text, who text, addr text, display text, shown text DEFAULT NULL) RETURNS jsonb LANGUAGE plpgsql AS $fn$
+DECLARE n text := replace(gen_random_uuid()::text, '-', ''); msg text; t0 timestamptz := now();
+  iso text := 'YYYY-MM-DD"T"HH24:MI:SS"Z"';
 BEGIN
   DELETE FROM aquaterra_wallet_challenges WHERE expires_at < now() - interval '1 day';
-  msg := 'AquaTerra World' || E'\n' ||
-    CASE purpose WHEN 'link' THEN 'Link this wallet to the account of ' || display ELSE 'Sign in with this wallet' END || E'\n' ||
-    'Wallet: ' || addr || E'\n' || 'Code: ' || n || E'\n' ||
-    'This signature costs nothing and moves no funds.';
+  IF shown IS NULL OR lower(shown) <> addr THEN shown := addr; END IF;
+  msg := 'aquaterra.aibyteconsult.com wants you to sign in with your Ethereum account:' || E'\n' ||
+    shown || E'\n\n' ||
+    CASE purpose WHEN 'link' THEN 'Link this wallet to your AquaTerra World account.' ELSE 'Sign in to AquaTerra World with this wallet.' END ||
+    ' This signature costs nothing and moves no funds.' || E'\n\n' ||
+    'URI: https://aquaterra.aibyteconsult.com/heritage' || E'\n' ||
+    'Version: 1' || E'\n' || 'Chain ID: 25' || E'\n' || 'Nonce: ' || n || E'\n' ||
+    'Issued At: ' || to_char(t0 AT TIME ZONE 'UTC', iso) || E'\n' ||
+    'Expiration Time: ' || to_char((t0 + interval '10 minutes') AT TIME ZONE 'UTC', iso);
   INSERT INTO aquaterra_wallet_challenges (nonce, purpose, email, address, message, expires_at)
-  VALUES (n, purpose, who, addr, msg, now() + interval '10 minutes');
+  VALUES (n, purpose, who, addr, msg, t0 + interval '10 minutes');
   RETURN jsonb_build_object('message', msg);
 END $fn$;
 
@@ -601,7 +610,7 @@ BEGIN
       IF (SELECT count(*) FROM aquaterra_wallet_challenges WHERE address = addr AND expires_at > now() - interval '1 hour') > 20 THEN
         RAISE EXCEPTION 'too_many';
       END IF;
-      res := aquaterra_h_challenge(CASE act WHEN 'link_challenge' THEN 'link' ELSE 'login' END, me, addr, my_name);
+      res := aquaterra_h_challenge(CASE act WHEN 'link_challenge' THEN 'link' ELSE 'login' END, me, addr, my_name, req->>'checksum');
 
     ELSIF act = 'link' THEN
       ch := aquaterra_h_redeem(req, 'link');
