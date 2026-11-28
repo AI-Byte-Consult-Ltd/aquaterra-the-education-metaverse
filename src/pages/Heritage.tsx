@@ -13,6 +13,7 @@ import { Shell } from "@/game/state/ui";
 import { Panel, btnMain, btnSoft, input } from "@/game/bank/ui";
 import {
   ipfsImage,
+  nextGateway,
   cancelSwap, confirmSwap, fetchHeritageMe, linkChallenge, linkWallet, startSwap, unlinkWallet,
   type HeritageError, type HeritageMe, type Swap,
 } from "@/game/heritage/api";
@@ -236,7 +237,7 @@ const Heritage = () => {
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {me.companions!.map((c) => (
                   <li key={c.token} className="overflow-hidden rounded-lg border border-border">
-                    {ipfsImage(c.image) && <img src={ipfsImage(c.image)!} alt={c.name} loading="lazy" className="aspect-square w-full object-cover" />}
+                    {ipfsImage(c.image) && <img src={ipfsImage(c.image)!} alt={c.name} loading="lazy" className="aspect-square w-full object-cover" onError={(e) => nextGateway(e.currentTarget, c.image)} />}
                     <div className="px-2 py-1.5 text-xs">
                       <p className="font-semibold">{c.name}</p>
                       <p className="text-muted-foreground">{[c.pantheon, c.domain].filter(Boolean).join(" · ")}</p>

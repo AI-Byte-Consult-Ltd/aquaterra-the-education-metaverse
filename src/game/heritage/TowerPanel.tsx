@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { collectApartments, fetchTower, type TowerId, type TowerView } from "./api";
 import { heritageStrings } from "./strings";
 import ApartmentPreview, { floorLabel, TOWER_META_BY_ID } from "./ApartmentPreview";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { lastScan } from "./towerScan";
 import type { Language } from "@/i18n/translations";
 
@@ -77,6 +78,7 @@ export default function TowerPanel({ tower, session, language, children }: { tow
   const myRows = rows.filter(isMine);
   const shown = floor ?? floors[0] ?? null;
   const onFloor = rows.filter((a) => a[1] === shown);
+  const pickedRow = picked == null ? null : rows.find((a) => a[0] === picked) ?? null;
 
   const collect = async () => {
     if (!session) return;
@@ -169,7 +171,20 @@ export default function TowerPanel({ tower, session, language, children }: { tow
               </li>
             ))}
           </ul>
-          {picked != null && <ApartmentPreview folder={TOWER_META_BY_ID[tower]} tokenId={String(picked)} />}
+          <Dialog open={picked != null} onOpenChange={(o) => !o && setPicked(null)}>
+            <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto p-4">
+              <DialogTitle className="text-base">{pickedRow ? `Apartment ${pickedRow[2]} · Floor ${floorLabel(pickedRow[1])}` : "Apartment"}</DialogTitle>
+              {pickedRow && (
+                <p className="text-xs text-muted-foreground">
+                  {[pickedRow[3], pickedRow[4] && `${pickedRow[4]} view`, pickedRow[5] && t.m2(pickedRow[5]), pickedRow[6] && t.beds(pickedRow[6])].filter(Boolean).join(" · ")}
+                  {" · "}
+                  <span className={pickedRow[8] ? "text-cyan-200" : ""}>{pickedRow[8] ? t.mine : held.has(pickedRow[0]) && !pickedRow[7] ? "In your wallet" : pickedRow[7] ?? t.free}</span>
+                </p>
+              )}
+              {picked != null && <ApartmentPreview folder={TOWER_META_BY_ID[tower]} tokenId={String(picked)} />}
+              {pickedRow && !pickedRow[7] && <Link to="/heritage" className="text-sm text-cyan-300 underline">Swap your NFT for this apartment</Link>}
+            </DialogContent>
+          </Dialog>
           {picked == null && <p className="text-xs text-muted-foreground">Tap an apartment to see its plan.</p>}
         </div>
       )}
