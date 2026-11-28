@@ -124,6 +124,7 @@ LANGUAGE sql IMMUTABLE AS $fn$
   SELECT CASE kind
     WHEN 'resolution' THEN '[{"body":"assembly","rule":"majority"},{"body":"council","rule":"council"}]'
     WHEN 'set_param' THEN '[{"body":"assembly","rule":"majority"},{"body":"council","rule":"council"}]'
+    WHEN 'repeal' THEN '[{"body":"assembly","rule":"majority"},{"body":"council","rule":"council"}]'
     WHEN 'budget' THEN '[{"body":"assembly","rule":"majority"},{"body":"council","rule":"council"}]'
     WHEN 'building' THEN '[{"body":"district","rule":"majority"}]'
     WHEN 'skyscraper' THEN '[{"body":"district","rule":"majority"},{"body":"assembly","rule":"majority"},{"body":"council","rule":"council"}]'
@@ -327,6 +328,17 @@ BEGIN
   PERFORM aquaterra_gov_log_add('passed', pid, format('Adopted: "%s". %s', p.title, v_outcome));
 END $fn$;
 
+-- Ends a law in the statute book. Returns what happened, in plain words.
+CREATE OR REPLACE FUNCTION aquaterra_gov_repeal(law_id int, how text) RETURNS text
+LANGUAGE plpgsql AS $fn$
+DECLARE l aquaterra_gov_laws;
+BEGIN
+  UPDATE aquaterra_gov_laws SET in_force = false, ended_at = now() WHERE id = law_id AND in_force RETURNING * INTO l;
+  IF l.id IS NULL THEN RETURN 'The law was no longer in force.'; END IF;
+  PERFORM aquaterra_gov_log_add('repealed', l.proposal_id, format('Law #%s "%s" is repealed, %s.', l.id, l.title, how));
+  RETURN format('Law #%s "%s" is repealed.', l.id, l.title);
+END $fn$;
+
 -- Puts a passed decision into effect. Returns what happened, in plain words.
 CREATE OR REPLACE FUNCTION aquaterra_gov_execute(pid int) RETURNS text
 LANGUAGE plpgsql AS $fn$
@@ -341,6 +353,8 @@ BEGIN
     UPDATE aquaterra_gov_laws SET in_force = false, ended_at = now() WHERE kind = 'strategy' AND in_force;
     INSERT INTO aquaterra_gov_laws (proposal_id, kind, title, body) VALUES (pid, p.kind, p.title, p.body);
     RETURN 'This is now the Strategic Plan of the Commonwealth.';
+  WHEN 'repeal' THEN
+    RETURN aquaterra_gov_repeal((p.payload->>'law')::int, format('repealed by "%s"', p.title));
   WHEN 'set_param' THEN
     UPDATE aquaterra_gov_params SET value = LEAST(max_value, GREATEST(min_value, (p.payload->>'value')::numeric)), updated_at = now(), proposal_id = pid
       WHERE key = p.payload->>'key';

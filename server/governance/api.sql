@@ -136,6 +136,10 @@ BEGIN
     IF NOT (payload->>'district') ~ '^\d{1,5}\Z' OR NOT EXISTS (SELECT 1 FROM aquaterra_districts WHERE id = (payload->>'district')::int) THEN err := 'district'; RETURN; END IF;
   END IF;
   CASE kind
+  WHEN 'repeal' THEN
+    IF NOT COALESCE(payload->>'law', '') ~ '^\d{1,6}\Z' OR NOT EXISTS (SELECT 1 FROM aquaterra_gov_laws gl WHERE gl.id = (payload->>'law')::int AND gl.in_force AND gl.kind IN ('resolution', 'strategy'))
+      THEN err := 'law'; RETURN; END IF;
+    payload := (SELECT jsonb_build_object('law', gl.id, 'lawTitle', gl.title) FROM aquaterra_gov_laws gl WHERE gl.id = (payload->>'law')::int);
   WHEN 'set_param' THEN
     SELECT * INTO prm FROM aquaterra_gov_params WHERE key = payload->>'key';
     IF prm.key IS NULL OR NOT (payload->>'value') ~ '^-?\d+(\.\d+)?\Z' THEN err := 'param'; RETURN; END IF;
@@ -387,6 +391,12 @@ BEGIN
     IF pid IS NULL THEN RETURN aquaterra_gov_err('not_found'); END IF;
     PERFORM aquaterra_gov_log_add('built', pid, format('Works completed: "%s".', (SELECT title FROM aquaterra_gov_proposals WHERE id = pid)));
     RETURN jsonb_build_object('ok', true);
+  END IF;
+  IF act = 'repeal_law' THEN
+    IF NOT EXISTS (SELECT 1 FROM aquaterra_players WHERE email = me AND role = 'founder') THEN RETURN aquaterra_gov_err('forbidden'); END IF;
+    IF NOT COALESCE(req->>'law', '') ~ '^\d{1,6}\Z' OR NOT EXISTS (SELECT 1 FROM aquaterra_gov_laws WHERE id = (req->>'law')::int AND in_force AND kind IN ('resolution', 'strategy'))
+      THEN RETURN aquaterra_gov_err('law'); END IF;
+    RETURN jsonb_build_object('ok', true, 'outcome', aquaterra_gov_repeal((req->>'law')::int, 'by the Founder'));
   END IF;
   IF act = 'announce' THEN
     IF NOT (aquaterra_gov_can_act(me, 'civic') OR aquaterra_gov_can_act(me, 'president')) THEN RETURN aquaterra_gov_err('forbidden'); END IF;

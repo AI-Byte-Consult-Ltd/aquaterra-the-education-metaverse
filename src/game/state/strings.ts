@@ -79,6 +79,7 @@ const en = {
   // proposal kinds
   kinds: {
     resolution: "Law",
+    repeal: "Repeal a law",
     set_param: "Change a number of the state",
     budget: "Budget",
     building: "Building 11–39 floors",
@@ -94,6 +95,7 @@ const en = {
   } satisfies Record<Kind, string>,
   kindHelp: {
     resolution: "A law in words. Assembly by majority, then the Council.",
+    repeal: "Ends a law in force. Assembly by majority, then the Council.",
     set_param: "A tax rate, a threshold or a term. Takes effect by itself when adopted.",
     budget: "Moves TIDE from the State Treasury to a budget line that the Director of Treasury pays out from.",
     building: "Residents of the district decide. Up to 10 floors needs no vote at all.",
@@ -173,6 +175,12 @@ const en = {
   floorsLabel: "Floors",
   amountLabel: "Amount, TIDE",
   paramLabel: "Number",
+  lawLabel: "Law",
+  noLawsInForce: "There are no laws in force to repeal.",
+  adminLaws: "Laws in force",
+  adminLawsHelp: "The Founder can repeal a law here. It stays in the statute book, marked as ended.",
+  repeal: "Repeal",
+  repealConfirm: "Tap again to repeal",
   valueLabel: "New value",
   current: (v: number, min: number, max: number) => `Now ${v}. Allowed ${min} to ${max}.`,
   districtNameLabel: "Name of the new district",
@@ -267,6 +275,7 @@ const en = {
     choice: "Choose an option.",
     funds: "Not enough money on that line or in the treasury.",
     ledger: "The TIDE ledger is not live yet.",
+    law: "That law is not in force, or it cannot be repealed this way.",
     action: "Unknown action.",
     network: "Connection problem. Check your internet and try again.",
   } satisfies Record<GovError, string>,

@@ -108,6 +108,7 @@ function Details({ kind, pay }: { kind: string; pay: Record<string, unknown> }) 
   const rows: [string, string][] = [];
   const v = (k: string) => (pay[k] == null || pay[k] === "" ? null : String(pay[k]));
   if (kind === "set_param") rows.push([String(pay.label ?? pay.key), `${v("current")} → ${v("value")}`]);
+  if (kind === "repeal") rows.push([t.lawLabel, `#${v("law")} ${v("lawTitle") ?? ""}`]);
   if (kind === "budget") rows.push([t.amountLabel, Number(pay.amount).toLocaleString("en")]);
   if (v("districtName")) rows.push([t.districtLabel, v("districtName")!]);
   if (v("intoName")) rows.push([t.intoLabel, v("intoName")!]);
