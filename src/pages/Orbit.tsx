@@ -7,7 +7,8 @@ import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
 import { Shell } from "@/game/state/ui";
 import { Panel, btnMain, btnSoft } from "@/game/bank/ui";
-import { fetchBody, fetchMyOrbit, fetchSky, ipfsUrl, mineAll, sellResource, type BodyView, type MyOrbit, type OrbitError, type Sky } from "@/game/orbit/api";
+import { PlanetDialog } from "@/game/orbit/PlanetCard";
+import { fetchBody, fetchMyOrbit, fetchSky, ipfsUrl, nextIpfs, mineAll, sellResource, type BodyView, type MyOrbit, type OrbitError, type Sky } from "@/game/orbit/api";
 import { buildSystems, ringRadius, systemPos, type SkySystem } from "@/game/orbit/sky";
 import { orbitStrings, type OrbitStrings } from "@/game/orbit/strings";
 
@@ -154,6 +155,7 @@ const Orbit = () => {
   const t = orbitStrings(language);
   const { session, signOut } = useAccount();
   const { refresh } = useEconomy();
+  const [zoom, setZoom] = useState<string | null>(null);
   const [sky, setSky] = useState<Sky | null>(null);
   const [me, setMe] = useState<MyOrbit | null>(null);
   const [error, setError] = useState<OrbitError | null>(null);
@@ -231,7 +233,7 @@ const Orbit = () => {
                   <li key={b.name}>
                     <button type="button" onClick={() => void openBody(b.name)}
                       className={`flex w-full items-center gap-3 rounded-xl border p-2 text-left hover:border-indigo-300 ${body?.name === b.name ? "border-indigo-300 bg-indigo-400/10" : "border-border bg-background/40"}`}>
-                      {b.image ? <img src={ipfsUrl(b.image) ?? ""} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-full object-cover" /> : <span className="h-12 w-12 shrink-0 rounded-full bg-muted" />}
+                      {b.image ? <img src={ipfsUrl(b.image) ?? ""} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-full object-cover" onError={(e) => nextIpfs(e.currentTarget, b.image)} /> : <span className="h-12 w-12 shrink-0 rounded-full bg-muted" />}
                       <span className="min-w-0">
                         <span className="block truncate font-semibold">{b.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{b.type} · <span className={RARITY_TONE[b.top]}>{t.rarity(b.top)}</span></span>
@@ -255,9 +257,11 @@ const Orbit = () => {
               </ul>
               <ul className="grid max-h-64 grid-cols-2 gap-1 overflow-y-auto text-xs sm:grid-cols-4">
                 {body.claims.map(([tok, res, rar, owner, mine]) => (
-                  <li key={tok} className={`rounded border px-2 py-1 ${mine ? "border-emerald-400 text-emerald-200" : "border-border"}`}>
-                    #{tok} · {res} · {rar}
-                    <span className="block text-muted-foreground">{mine ? t.yours : owner ?? t.free}</span>
+                  <li key={tok}>
+                    <button type="button" onClick={() => setZoom(String(tok))} className={`w-full rounded border px-2 py-1 text-left hover:border-indigo-300 ${mine ? "border-emerald-400 text-emerald-200" : "border-border"}`}>
+                      #{tok} · {res} · {rar}
+                      <span className="block text-muted-foreground">{mine ? t.yours : owner ?? t.free}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -282,8 +286,8 @@ const Orbit = () => {
                     </div>
                     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {me.claims.map((c) => (
-                        <li key={c.tokenId} className="flex items-center gap-3 rounded-xl border border-border bg-background/40 p-2">
-                          {c.image ? <img src={ipfsUrl(c.image) ?? ""} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-full object-cover" /> : <span className="h-12 w-12 shrink-0 rounded-full bg-muted" />}
+                        <li key={c.tokenId} onClick={() => setZoom(String(c.tokenId))} className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-background/40 p-2 hover:border-indigo-300">
+                          {c.image ? <img src={ipfsUrl(c.image) ?? ""} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-full object-cover" onError={(e) => nextIpfs(e.currentTarget, c.image)} /> : <span className="h-12 w-12 shrink-0 rounded-full bg-muted" />}
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-semibold">{c.name} <span className="text-xs text-muted-foreground">#{c.tokenId}</span></span>
                             <span className="block truncate text-xs text-muted-foreground">{c.type} of {c.orbits} · {c.rarity}</span>
@@ -336,6 +340,7 @@ const Orbit = () => {
           </Panel>
         </div>
       )}
+      <PlanetDialog tokenId={zoom} onClose={() => setZoom(null)} />
     </Shell>
   );
 };

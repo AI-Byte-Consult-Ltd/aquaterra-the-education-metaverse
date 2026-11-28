@@ -84,6 +84,15 @@ export const mineAll = (session: string) => call<MyOrbit>({ action: "mine", sess
 export const sellResource = (session: string, resource: string, units?: number) =>
   call<MyOrbit>({ action: "sell", session, resource, ...(units ? { units } : {}) });
 
-/** ipfs://cid/file → a public gateway URL. */
-export const ipfsUrl = (u: string | null | undefined) =>
-  !u ? null : u.startsWith("ipfs://") ? "https://gateway.pinata.cloud/ipfs/" + u.slice(7).split("/").map(encodeURIComponent).join("/") : u;
+/** IPFS gateways for planet images, best first: Ebisu's Bay keeps the Milky Way Marvels pinned. */
+const GATEWAYS = ["https://ipfs.ebisusbay.com/ipfs/", "https://gateway.pinata.cloud/ipfs/", "https://dweb.link/ipfs/"];
+/** ipfs://cid/file → a gateway URL (gateway: index in the list above). */
+export const ipfsUrl = (u: string | null | undefined, gateway = 0) =>
+  !u ? null : u.startsWith("ipfs://") ? GATEWAYS[Math.min(gateway, GATEWAYS.length - 1)] + u.slice(7).split("/").map(encodeURIComponent).join("/") : u;
+/** onError of an <img> from ipfsUrl: tries the next gateway. */
+export const nextIpfs = (img: HTMLImageElement, u: string | null | undefined) => {
+  const i = Number(img.dataset.gw ?? 0) + 1;
+  if (!u || !u.startsWith("ipfs://") || i >= GATEWAYS.length) return;
+  img.dataset.gw = String(i);
+  img.src = ipfsUrl(u, i)!;
+};

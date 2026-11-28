@@ -1,4 +1,5 @@
 import MyTowerNfts from "@/game/heritage/MyTowerNfts";
+import { PlanetPreview } from "@/game/orbit/PlanetCard";
 import MyCollections from "@/game/heritage/MyCollections";
 import type { Holdings } from "@/game/heritage/holdings";
 import { sendNftToVault } from "@/game/heritage/wallet";
@@ -212,7 +213,10 @@ const Heritage = () => {
                     {token !== "" && !item && <p className="text-xs text-destructive">{t.notListed}</p>}
                   </div>
                 ) : isPlanet ? (
-                  <p className="rounded-lg border border-indigo-300 bg-indigo-400/10 px-2 py-2 text-sm">{t.getPlanet} <Link to="/orbit" className="underline">Orbit</Link></p>
+                  <div className="space-y-2">
+                    <p className="rounded-lg border border-indigo-300 bg-indigo-400/10 px-2 py-2 text-sm">{t.getPlanet} <Link to="/orbit" className="underline">Orbit</Link></p>
+                    {token !== "" && <PlanetPreview tokenId={String(Number(token))} />}
+                  </div>
                 ) : isTower ? (
                   <div className="space-y-2">
                     <p className="rounded-lg border border-cyan-300 bg-cyan-400/10 px-2 py-2 text-sm">{t.getApartment(col!.name)}</p>
