@@ -179,7 +179,11 @@ export class WorldRenderer {
         for (let x = land.x0; x <= land.x1; x += 5) {
           const jx = Math.min(world.size - 1, Math.max(0, x + Math.floor(r() * 5)));
           const jy = Math.min(world.size - 1, Math.max(0, y + Math.floor(r() * 5)));
-          if (this.fogTile[jy * world.size + jx]) this.fog.puffs.push({ x: jx, y: jy, r: 3.2 + r() * 2.6, ph: r() * Math.PI * 2 });
+          if (!this.fogTile[jy * world.size + jx]) continue;
+          // a puff never spills over charted tiles next to the mist (owned sea farms run along it)
+          const want = 3.2 + r() * 2.6;
+          const room = this.fogRoom(jx, jy, Math.ceil(want) + 2);
+          if (room >= 1.5) this.fog.puffs.push({ x: jx, y: jy, r: Math.min(want, room - 0.5), ph: r() * Math.PI * 2 });
         }
     }
     // the edge of the known world: a wall of mist where the sea ends on all four sides,
@@ -187,16 +191,31 @@ export class WorldRenderer {
     const re = rngOf(11);
     const S = world.size;
     for (let k = -FRONTIER_MARGIN; k <= S + FRONTIER_MARGIN; k += 6)
-      for (const off of [-Math.round(FRONTIER_MARGIN * 0.55), -5, 1, 6]) {
-        const big = off < -10 ? 2.2 : off < 0 ? 1.5 : off > 4 ? 0.8 : 1.15;
-        const j = () => Math.floor(re() * 5) - 2;
-        const rr = () => (5 + re() * 4) * big;
+      // only outside the known world: the mist never covers a tile of it (owned water plots run up to the edge)
+      for (const off of [-Math.round(FRONTIER_MARGIN * 0.55), -16, -8]) {
+        const big = off < -20 ? 2.2 : off < -10 ? 1.5 : 1;
+        const j = () => Math.floor(re() * 3) - 1;
+        // never wider than the distance to the world edge, so no puff reaches a charted tile
+        const rr = () => Math.min((5 + re() * 4) * big, (-off - 3) * 0.75);
         this.fog.puffs.push({ x: k + j(), y: off + j(), r: rr(), ph: re() * Math.PI * 2 });
         this.fog.puffs.push({ x: k + j(), y: S - 1 - off + j(), r: rr(), ph: re() * Math.PI * 2 });
         this.fog.puffs.push({ x: off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
         this.fog.puffs.push({ x: S - 1 - off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
       }
     this.refreshDaylight();
+  }
+
+  /** Distance in tiles from a fog tile to the nearest charted tile (up to max). */
+  private fogRoom(x: number, y: number, max: number): number {
+    const n = this.world.size;
+    let best = max;
+    for (let dy = -max; dy <= max; dy++)
+      for (let dx = -max; dx <= max; dx++) {
+        const X = x + dx, Y = y + dy;
+        if (X < 0 || Y < 0 || X >= n || Y >= n || this.fogTile[Y * n + X]) continue;
+        best = Math.min(best, Math.hypot(dx, dy));
+      }
+    return best;
   }
 
   private elevationOf(i: number): number {
