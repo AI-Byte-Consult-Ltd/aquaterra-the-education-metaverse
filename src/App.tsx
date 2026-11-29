@@ -33,6 +33,7 @@ import Orbit from "./pages/Orbit";
 import Farm from "./pages/Farm";
 import Industry from "./pages/Industry";
 import Orders from "./pages/Orders";
+import Projects from "./pages/Projects";
 import Caravan from "./pages/Caravan";
 import Ideas from "./pages/Ideas";
 import Agency from "./pages/Agency";
@@ -84,6 +85,7 @@ const App = () => (
             <Route path="/farm" element={<Farm />} />
             <Route path="/industry" element={<Industry />} />
             <Route path="/orders" element={<Orders />} />
+            <Route path="/projects" element={<Projects />} />
             <Route path="/caravan" element={<Caravan />} />
             <Route path="/ideas" element={<Ideas />} />
             <Route path="/agency" element={<Agency />} />

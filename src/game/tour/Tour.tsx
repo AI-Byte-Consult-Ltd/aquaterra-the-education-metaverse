@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Building2, Coins, Droplet, MapPin, TrainFront, X } from "lucide-react";
+import { Building2, Coins, Droplet, Flag, MapPin, TrainFront, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { tourStrings } from "./strings";
 
@@ -22,18 +22,19 @@ const markDone = (email: string) => {
   }
 };
 
-type StepId = "drop" | "plot" | "buy" | "build" | "travel";
+type StepId = "drop" | "plot" | "buy" | "build" | "travel" | "goal";
 const STEPS: { id: StepId; icon: typeof Droplet; tint: string }[] = [
   { id: "drop", icon: Droplet, tint: "text-cyan-300" },
   { id: "plot", icon: MapPin, tint: "text-primary" },
   { id: "buy", icon: Coins, tint: "text-cyan-300" },
   { id: "build", icon: Building2, tint: "text-amber-300" },
   { id: "travel", icon: TrainFront, tint: "text-emerald-300" },
+  { id: "goal", icon: Flag, tint: "text-amber-300" },
 ];
 
 /**
- * First-visit tour of the world map: five short cards (drop, plots, buying for
- * Tide, building, travel). Shown once per resident on this device; the Tour
+ * First-visit tour of the world map: six short cards (drop, plots, buying for
+ * Tide, building, travel, and the goal: Terra Incognita). Shown once per resident on this device; the Tour
  * button on the map replays it.
  */
 const Tour = ({ email, balance, onFindMe, onClose }: { email: string; balance: number | null; onFindMe: () => void; onClose: () => void }) => {
@@ -86,6 +87,11 @@ const Tour = ({ email, balance, onFindMe, onClose }: { email: string; balance: n
             <button onClick={onFindMe} className="mt-2 text-sm font-semibold text-cyan-300 hover:text-cyan-200">
               {t.steps.drop.action} →
             </button>
+          )}
+          {step.id === "goal" && (
+            <Link to="/projects" onClick={() => markDone(email)} className="mt-2 inline-block text-sm font-semibold text-amber-300 hover:text-amber-200">
+              {t.steps.goal.action} →
+            </Link>
           )}
           {step.id === "buy" && (
             <Link to="/wallet" onClick={() => markDone(email)} className="mt-2 inline-block text-sm font-semibold text-cyan-300 hover:text-cyan-200">

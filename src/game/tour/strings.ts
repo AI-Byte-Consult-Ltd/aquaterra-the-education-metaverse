@@ -32,6 +32,11 @@ const en = {
       title: "Travel the world",
       body: "To buy land elsewhere, travel there. Tap a station, harbour or airport and pick a car, train, ferry or plane. Fares are paid in Tide, and a travel tax goes to the treasury.",
     },
+    goal: {
+      title: "Your goal: reach Terra Incognita",
+      body: "Far in the west, beyond the strait, lies uncharted land under a mist. Grow from Settler to Builder: buy land, build, and help the whole city bridge the strait. The first explorers will name its coasts.",
+      action: "See the bridge",
+    },
   },
 };
 

@@ -1532,7 +1532,25 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
     const hw = (x1 - x0) / 2;
     const hh = (y1 - y0) / 2;
     const count = Math.max(3, Math.round((x1 - x0) / 30));
-    const bigs = Array.from({ length: ex.shape === "airport" ? 0 : count }, (_, b) => {
+    // a frontier: one long land of big overlapping masses laid along its tall area (Terra Incognita)
+    const tall = ex.shape === "frontier";
+    const countT = Math.max(3, Math.round((y1 - y0) / 24));
+    const bigs = tall
+      ? Array.from({ length: countT }, (_, b) => {
+          const mountain = b % 3 !== 1;
+          const r = Math.min(hw * 0.9, 15 + er() * 7);
+          return {
+            x: cx + (er() * 2 - 1) * hw * 0.2,
+            y: y0 + ((b + 0.5) / countT) * (y1 - y0) + (er() * 2 - 1) * 5,
+            rx: r * (0.85 + er() * 0.25),
+            ry: r * (1 + er() * 0.4),
+            rot: er() * Math.PI,
+            top: mountain ? 0.7 + er() * 0.28 : 0.3 + er() * 0.1,
+            mountain,
+            bays: Array.from({ length: 1 + Math.floor(er() * 2) }, () => ({ ang: er() * Math.PI * 2, w: 0.16 + er() * 0.18, depth: 0.4 + er() * 0.3 })),
+          };
+        })
+      : Array.from({ length: ex.shape === "airport" ? 0 : count }, (_, b) => {
       const mountain = b % 3 !== 1;
       const r = Math.min(hh * 0.8, 9 + er() * 8);
       return {
