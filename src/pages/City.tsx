@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -12,6 +12,8 @@ import type { TowerId } from "@/game/heritage/api";
 import { towerOnPlot } from "@/game/world/landmarks";
 import PlotPreview from "@/game/build/PlotPreview";
 import { fetchFields } from "@/game/farm/api";
+import { caravanSpot, fetchCaravan } from "@/game/caravan/api";
+import { caravanStrings } from "@/game/caravan/strings";
 import { loadStaff, staffPlan, type Walker } from "@/game/orders/workers";
 import type { MapField } from "@/game/farm/map";
 import { fetchBuildMap, fetchMyBuildings, toBuilt, type BuildRules, type MyBuilding } from "@/game/build/api";
@@ -91,6 +93,7 @@ const HUB_TILES: Partial<Record<Kind, [number, HubKind]>> = {
 
 const City = () => {
   const { language } = useLanguage();
+  const navigate = useNavigate();
   const t = worldStrings(language);
   const ta = accountStrings(language);
   const { player, session, signOut } = useAccount();
@@ -213,6 +216,37 @@ const City = () => {
     if (rendererRef.current) rendererRef.current.owned = ownedRef.current;
   }, [economy.owners]);
   const city = useMemo(() => generateWorld(DEFAULT_WORLD), []);
+  // the Star Caravan: the merchant camps on the plaza while he is in town
+  const tcar = caravanStrings(language);
+  const caravanRef = useRef<{ x: number; y: number; label: string } | null>(null);
+  const caravanSeen = useRef(false);
+  const [caravan, setCaravan] = useState<{ here: boolean; until: number } | null>(null);
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    let stop = false;
+    const load = async () => {
+      const r = await fetchCaravan();
+      if (stop || !r.ok) return;
+      const skew = r.data.now - Date.now() / 1000;
+      const until = (r.data.here ? r.data.leaves ?? r.data.now : r.data.next) - skew;
+      setCaravan({ here: r.data.here, until });
+      caravanRef.current = r.data.here ? { ...caravanSpot(city.center), label: `✦ ${tcar.merchant}` } : null;
+      if (rendererRef.current) rendererRef.current.caravan = caravanRef.current;
+      // from the caravan page: look at his camp
+      if (caravanRef.current && !caravanSeen.current && new URLSearchParams(window.location.search).get("caravan")) {
+        caravanSeen.current = true;
+        rendererRef.current?.focusPoint(caravanRef.current.x, caravanRef.current.y, 1.2);
+      }
+    };
+    void load();
+    const id = window.setInterval(load, 60_000);
+    const tick = window.setInterval(() => setNowTick(Date.now()), 30_000);
+    return () => {
+      stop = true;
+      window.clearInterval(id);
+      window.clearInterval(tick);
+    };
+  }, [tcar, city]);
   // piers on the shore (server/build/piers.sql): drawn on the map, priced into boats
   const [piers, setPiers] = useState<Map<number, Pier>>(new Map());
   const [pierRules, setPierRules] = useState<PierRules>(DEFAULT_PIER_RULES);
@@ -326,7 +360,7 @@ const City = () => {
       // on arrival in the world, the camera looks at the resident's drop
       if (!centred.current && rendererRef.current) {
         centred.current = true;
-        if (!params.get("at") && !params.get("plot")) rendererRef.current.focusPoint(r.data.me.x, r.data.me.y, 0.7);
+        if (!params.get("at") && !params.get("plot") && !params.get("caravan")) rendererRef.current.focusPoint(r.data.me.x, r.data.me.y, 0.7);
       }
     }
   }, [session, signOut, placeDrop, params]);
@@ -384,13 +418,14 @@ const City = () => {
     if (fieldsRef.current.map.size) r.setFields(fieldsRef.current.map, fieldsRef.current.wilt, Date.now() / 1000 + fieldsRef.current.skew);
     r.residents = crowdRef.current;
     r.workers = workersRef.current;
+    r.caravan = caravanRef.current;
     r.myCompanion = companionRef.current;
     r.fit();
     centred.current = false;
     if (netRef.current) r.ports = netRef.current.hubs.filter((h) => h.kind === "port").map((h) => ({ x: h.x, y: h.y }));
     if (meRef.current) {
       r.player = { x: meRef.current.x, y: meRef.current.y, hue: hueRef.current, label: labelRef.current, style: styleRef.current };
-      if (!new URLSearchParams(window.location.search).get("at")) r.focusPoint(meRef.current.x, meRef.current.y, 0.7);
+      if (!new URLSearchParams(window.location.search).get("at") && !new URLSearchParams(window.location.search).get("caravan")) r.focusPoint(meRef.current.x, meRef.current.y, 0.7);
       centred.current = true;
     }
     const ro = new ResizeObserver(size);
@@ -522,7 +557,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -561,7 +596,8 @@ const City = () => {
       if (pointers.size < 2) pinchDist = 0;
       if (!r || !wasTap) return;
       const pick = r.pick(p.x, p.y);
-      if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
+      if (pick?.kind === "caravan") navigate("/caravan");
+      else if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
       else if (pick?.kind === "plot") select({ kind: "plot", plot: city.plots[pick.plotId] });
       else if (pick?.kind === "tower") select({ kind: "tower", id: pick.id });
       else if (pick?.kind === "civic") select({ kind: "civic", id: pick.id });
@@ -599,7 +635,7 @@ const City = () => {
       canvas.removeEventListener("pointercancel", up);
       canvas.removeEventListener("wheel", wheel);
     };
-  }, [city, select]);
+  }, [city, select, navigate]);
 
   /** Send a trip to the server; when it is paid, play it on the map. */
   const go = useCallback(
@@ -775,6 +811,17 @@ const City = () => {
             <span className="hidden sm:inline">My plots</span>
           </Link>
         )}
+        <Link
+          to="/caravan"
+          title={tcar.title}
+          aria-label={tcar.title}
+          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold ${caravan?.here ? "animate-pulse border-amber-300 bg-gradient-to-r from-violet-600/40 to-amber-500/30 text-amber-100" : "border-violet-400/50 bg-violet-400/10 text-violet-200 hover:border-violet-300"}`}
+        >
+          <Tent className="h-4 w-4 text-amber-300" />
+          <span className="hidden sm:inline">
+            {caravan?.here ? `${tcar.short} · ${tcar.span(caravan.until - nowTick / 1000)}` : tcar.short}
+          </span>
+        </Link>
         <Link
           to="/farm"
           title={tfarm.title}
