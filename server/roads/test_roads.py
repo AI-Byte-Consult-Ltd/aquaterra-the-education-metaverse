@@ -57,6 +57,7 @@ psql("INSERT INTO aquaterra_travel_routes (mode, a, b, dist) VALUES ('car', 1, 2
 for _ in range(2):
     load(os.path.join(HERE, "roads.sql"))
 load(os.path.join(ROOT, "server", "treasury", "treasury.sql"))  # a rerun of treasury keeps the roads in the tick
+load(os.path.join(ROOT, "server", "limits", "limits.sql"))  # as in prod: routes the road cap through aquaterra_limit_for
 
 S, EMAIL = {}, {}
 
