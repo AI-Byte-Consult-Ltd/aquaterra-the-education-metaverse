@@ -18,7 +18,7 @@ const Projects = () => {
   const t = projectStrings(language);
   const tf = farmStrings(language);
   const ti = industryStrings(language);
-  const good = useCallback((k: string | null) => (k ? goodName(tf, k) : t.tide), [tf, t.tide]);
+  const good = useCallback((k: string | null) => (k ? t.food[k] ?? goodName(tf, k) : t.tide), [tf, t]);
   const { session, signOut } = useAccount();
   const { refresh } = useEconomy();
   const [data, setData] = useState<ProjectsView | null>(null);
@@ -161,8 +161,9 @@ function PartRow({ part, name, have, open, busy, t, onGive }: {
     <li className={`rounded-xl border p-3 ${full ? "border-emerald-400/50 bg-emerald-400/10" : "border-border bg-background/40"}`}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="flex items-center gap-1.5 font-semibold">{part.good === null && <Coins className="h-4 w-4 text-cyan-300" />}{name}</span>
-        <span className="text-xs text-muted-foreground">{t.partLine(part.given, part.goal)}</span>
+        <span className="text-xs text-muted-foreground">{part.good && t.food[part.good] ? t.tideValue(part.given) + " / " + part.goal.toLocaleString("en") : t.partLine(part.given, part.goal)}</span>
       </div>
+      {part.good && t.foodHint[part.good] && <p className="text-xs text-muted-foreground">{t.foodHint[part.good]}</p>}
       <div className="my-1.5 h-1.5 overflow-hidden rounded-full bg-muted"><div className={`h-full ${full ? "bg-emerald-400" : "bg-amber-400"}`} style={{ width: `${Math.min(100, (part.given / Math.max(1, part.goal)) * 100)}%` }} /></div>
       {open && !full && have !== null && (
         <div className="mt-2 space-y-1">
