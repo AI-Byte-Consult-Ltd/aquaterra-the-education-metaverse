@@ -23,6 +23,9 @@ const en = {
     const m = Math.max(1, Math.ceil(ms / 60000));
     return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
   },
+  finishNow: (fee: number) => `Finish now · ${tide(fee)}`,
+  finishNote: "Pay a fee to the State Treasury and the builders finish at once. The less time is left, the less it costs.",
+  finished: (fee: number) => `Finished. ${tide(fee)} paid to the State Treasury.`,
   income: (n: number, tax: number) => `Earns ${tide(n)} a day, ${tax}% income tax to the State Treasury`,
   noIncome: "No income until the first 10 floors are finished.",
   pending: (n: number) => `Unclaimed income: ${tide(n)}`,
@@ -73,6 +76,8 @@ const en = {
     forbidden: "Not allowed.",
     param: "Wrong value.",
     amount: "Wrong amount.",
+    not_building: "This building is already finished.",
+    price_changed: "The price changed. Check it and tap again.",
     network: "The construction office did not answer. Try again.",
   } satisfies Record<BuildError, string>,
   // admin
@@ -103,6 +108,8 @@ const en = {
     hours_2: "30 floors time, hours",
     hours_3: "60 floors time, hours",
     max_towers_per_citizen: "Skyscrapers per resident",
+    rush_pct: "Finish now, % of cost",
+    rush_min: "Finish now, smallest fee, TIDE",
   } satisfies Record<BuildParamKey, string>,
 };
 
