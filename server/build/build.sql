@@ -284,6 +284,12 @@ BEGIN
       -- does something stand there now: a built building, or the starter building of the map
       v_has := CASE WHEN b.plot_id IS NOT NULL THEN b.kind <> 'empty' ELSE COALESCE(site.starter, 'none') <> 'none' END;
       v_free := greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me));
+      -- Era designs (design >= 100000) need their era of the city technology tree (server/tech/tech.sql) to be open.
+      -- Checked before anything is demolished. What already stands is never touched.
+      IF act = 'build' AND COALESCE((req->>'design')::int, 0) >= 100000 THEN
+        IF to_regprocedure('aquaterra_tech_design_ok(integer)') IS NULL THEN RAISE EXCEPTION 'era_locked'; END IF;
+        IF NOT aquaterra_tech_design_ok((req->>'design')::int) THEN RAISE EXCEPTION 'era_locked'; END IF;
+      END IF;
 
       IF act IN ('demolish', 'sell') OR (act = 'build' AND v_has) THEN
         IF NOT v_has THEN RAISE EXCEPTION 'nothing_here'; END IF;

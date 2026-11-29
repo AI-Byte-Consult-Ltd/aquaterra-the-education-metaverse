@@ -29,6 +29,10 @@ import { fetchCatalog, materialsSaving, recipeFor, type MyIndustry } from "@/gam
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { loadStaff, staffPlan, type PlotStaff } from "@/game/orders/workers";
 import PierPanel from "./PierPanel";
+import { ERAS, ERA_CHOICES, eraDesign, type Era } from "@/game/world/eras";
+import { fetchTech, openEras, type TechTree } from "@/game/tech/api";
+import { techStrings } from "@/game/tech/strings";
+import { ERA_TONE } from "@/game/tech/EraArt";
 import { isCoastal, pierDraw, type Pier, type PierRules } from "./piers";
 
 const tfarm = farmStrings("en");
@@ -103,6 +107,13 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
   useEffect(() => {
     if (session) void fetchCatalog(session).then((r) => r.ok && setCat(r.data));
   }, [session, busy]);
+  const [tech, setTech] = useState<TechTree | null>(null);
+  const [era, setEra] = useState<Era>(1);
+  useEffect(() => {
+    void fetchTech().then((r) => r.ok && setTech(r.data));
+  }, []);
+  const opened = openEras(tech);
+  const tt = techStrings("en");
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 30000);
@@ -385,6 +396,49 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">{t.towerNeedsLand}</p>
+                )}
+                {/* designs of the eras of the city technology tree */}
+                <p className="pt-1 text-xs font-medium text-muted-foreground">{tt.buildEra}</p>
+                <div className="flex gap-1 overflow-x-auto pb-1">
+                  {ERAS.map((e) => {
+                    const key = ["", "steam", "electric", "ocean", "space", "nics"][e];
+                    return (
+                      <button key={e} type="button" onClick={() => setEra(e)} aria-pressed={era === e}
+                        className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${era === e ? `${ERA_TONE[e].ring} ${ERA_TONE[e].text}` : "border-border text-muted-foreground"}`}
+                        style={era === e ? { background: `linear-gradient(135deg, ${ERA_TONE[e].from}, ${ERA_TONE[e].to})` } : undefined}>
+                        {!opened.has(e) && <span aria-hidden>🔒</span>}{tt.eras[key].name}
+                      </button>
+                    );
+                  })}
+                </div>
+                {!opened.has(era) ? (
+                  <Link to="/tech" className="block rounded-md border border-dashed border-border p-2 text-xs text-cyan-300 underline">{tt.eraLocked}</Link>
+                ) : (
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {Array.from({ length: ERA_CHOICES }, (_, k) => {
+                      const d = eraDesign(era, k);
+                      const on = choice?.kind === "cottage" && choice.design === d;
+                      return (
+                        <button key={"c" + k} onClick={() => setChoice(on ? null : { kind: "cottage", design: d })} aria-pressed={on}
+                          className={`rounded-md border p-1 ${on ? "border-cyan-400 bg-cyan-400/10" : "border-border hover:border-primary"}`}>
+                          <CottageThumb world={world} plot={plot} design={d} />
+                          <span className="block text-[10px] text-muted-foreground">{t.design(k + 1)}</span>
+                        </button>
+                      );
+                    })}
+                    {towerOk && Array.from({ length: ERA_CHOICES }, (_, k) => {
+                      const d = eraDesign(era, k);
+                      const tower = designTower(world, plot, 60, d).tower!;
+                      const on = choice?.kind === "tower" && choice.design === d;
+                      return (
+                        <button key={"t" + k} onClick={() => setChoice(on ? null : { kind: "tower", design: d })} aria-pressed={on}
+                          className={`rounded-md border p-1.5 text-left ${on ? "border-cyan-400 bg-cyan-400/10" : "border-border hover:border-primary"}`}>
+                          <span className="mb-1 block h-8 rounded-sm" style={{ background: `linear-gradient(180deg, rgb(${tower.glass.join(",")}), rgb(${tower.frame.join(",")}))` }} />
+                          <span className="block truncate text-[10px] leading-tight">{tower.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
                 {choice && (
                   <div className="space-y-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/5 p-3">

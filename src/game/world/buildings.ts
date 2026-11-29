@@ -2,6 +2,7 @@ import type { Plot, World } from "./generator";
 import { region } from "./regions";
 import type { RGB } from "./palette";
 import { cottageDesign, designCottages, type Cottage } from "./cottages";
+import { eraCottage, eraOf, eraTowerLook, ERA_BASE } from "./eras";
 
 export type Roof = "flat" | "gable" | "dome" | "cone" | "pagoda" | "factory" | "mansion" | "deco";
 
@@ -45,7 +46,7 @@ export const STYLES: Record<string, BuildingStyle> = {
 
 
 export type Facade = "grid" | "bands" | "fins" | "curtain";
-export type Top = "roofbox" | "spire" | "antenna" | "crown" | "helipad" | "dome" | "beacon";
+export type Top = "roofbox" | "spire" | "antenna" | "crown" | "helipad" | "dome" | "beacon" | "clock" | "deco" | "wave" | "needle" | "halo";
 export type Profile = "slab" | "stepped" | "podium" | "taper" | "twin";
 
 /** A downtown skyscraper. It fills most of its plot and follows its shape. */
@@ -263,6 +264,17 @@ export const towerChoice = (plot: Plot, k: number) => hash(plot.id * 31 + k * 97
 
 /** A skyscraper of the given height and design on a plot. Foundations are 1 floor high. */
 export function designTower(world: World, plot: Plot, floors: number, design: number): Building {
+  const era = eraOf(design);
+  if (era) {
+    // an era skyscraper: the founding geometry of its plot, dressed in the era's own look
+    const k = design % ERA_BASE;
+    const look = eraTowerLook(plot, era, k);
+    const b = designTower(world, plot, floors, k);
+    const f = Math.max(1, floors);
+    const shaped = f >= 10 ? shapeTower(world, b.tower!.tiles, f, look.profile) : null;
+    const top = f >= 10 ? look.top : "roofbox";
+    return { ...b, tower: { ...b.tower!, ...look, top, ...(shaped ? { heights: shaped.heights, crown: shaped.crown } : {}) } };
+  }
   let c = ((design % TOWER_DESIGNS) + TOWER_DESIGNS) % TOWER_DESIGNS;
   const glass = GLASS[c % GLASS.length];
   c = Math.floor(c / GLASS.length);
@@ -300,7 +312,8 @@ export const LEVEL_FLOORS = [0, 10, 30, 60] as const;
 /** A resident's cottage of a given design. */
 export function designCottage(world: World, plot: Plot, design: number): Building {
   const biome = plot.district >= 0 ? world.districts[plot.district].biome : "temperate";
-  const c = cottageDesign(plot, biome, design);
+  const era = eraOf(design);
+  const c = era ? eraCottage(plot, cottageDesign(plot, biome, design % ERA_BASE), era, design % ERA_BASE) : cottageDesign(plot, biome, design);
   const style = STYLES.cottage;
   return { style, floors: c.floors, ...looks(style, hash(plot.id + design), c.floors), wall: c.wall, roofColor: c.roofColor, cottage: c };
 }

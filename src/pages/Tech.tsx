@@ -1,0 +1,168 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Check, Cpu, FlaskConical, Gift, Loader2, Lock } from "lucide-react";
+import { toast } from "sonner";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { useAccount } from "@/game/account/AccountContext";
+import { Shell } from "@/game/state/ui";
+import { btnMain, btnSoft, inputBase } from "@/game/bank/ui";
+import { farmStrings, goodName } from "@/game/farm/strings";
+import { eraProgress, fetchTech, giveGood, giveTide, type EraState, type TechError, type TechTree } from "@/game/tech/api";
+import { techStrings, type TechStrings } from "@/game/tech/strings";
+import { ERA_TONE, EraHomes, EraTowers } from "@/game/tech/EraArt";
+
+function Bar({ p, glow }: { p: number; glow?: boolean }) {
+  return (
+    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+      <div className={`h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-300 ${glow ? "animate-pulse" : ""}`} style={{ width: `${Math.max(2, p * 100)}%` }} />
+    </div>
+  );
+}
+
+function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
+  e: EraState; tree: TechTree; t: TechStrings; good: (k: string) => string; session: string | null; busy: string | null; now: number;
+  onTide: (era: number, v: number) => void; onGood: (era: number, k: string, v: number) => void;
+}) {
+  const s = t.eras[e.key] ?? { name: e.key, tag: "", unlocks: "" };
+  const tone = ERA_TONE[e.era];
+  const current = tree.current === e.era;
+  const founding = e.done && e.tideGoal === 0;
+  const researching = !!e.fundedAt && !e.done;
+  const [tide, setTide] = useState("");
+  const [qty, setQty] = useState<Record<string, string>>({});
+  const p = eraProgress(e);
+  const left = e.doneAt ? (new Date(e.doneAt).getTime() - now) / 3600000 : 0;
+  return (
+    <li className={`relative overflow-hidden rounded-2xl border ${tone.ring} p-4`} style={{ background: `linear-gradient(135deg, ${tone.from}, ${tone.to})` }}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-widest text-white/60">Era {e.era}</p>
+          <h2 className={`text-xl font-bold ${tone.text}`}>{s.name}</h2>
+          <p className="text-sm text-white/80">{s.tag}</p>
+        </div>
+        <span className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${e.done ? "bg-emerald-400/20 text-emerald-200" : researching ? "bg-cyan-400/20 text-cyan-100" : current ? "bg-amber-400/20 text-amber-100" : "bg-white/10 text-white/60"}`}>
+          {e.done ? <Check className="h-3.5 w-3.5" /> : researching ? <Cpu className="h-3.5 w-3.5" /> : current ? <Gift className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+          {founding ? t.founding : e.done ? t.open : researching ? t.researching : current ? t.current : t.locked}
+        </span>
+      </div>
+
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <EraHomes era={e.era} night={e.era >= 4} seed={e.era * 5} />
+        <div className="hidden shrink-0 sm:block"><EraTowers era={e.era} seed={e.era * 5} /></div>
+      </div>
+      <p className="mt-2 text-sm text-white/85">{s.unlocks}</p>
+
+      {researching && (
+        <div className="mt-3 space-y-1.5 rounded-xl bg-black/30 p-3">
+          <Bar p={1 - Math.max(0, left) / Math.max(1, e.hours)} glow />
+          <p className="text-xs text-cyan-100">{t.researching} · {t.readyIn(Math.max(0, left))}</p>
+        </div>
+      )}
+
+      {!e.done && !researching && (
+        <div className="mt-3 space-y-2 rounded-xl bg-black/30 p-3">
+          <div className="flex items-baseline justify-between text-xs text-white/80">
+            <span className="font-semibold">{t.goal}</span>
+            <span>{t.progress(p)} · {t.research(e.hours)}</span>
+          </div>
+          <Bar p={p} />
+          <ul className="space-y-2 text-sm">
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="min-w-[8rem] flex-1">TIDE · {t.n(e.tideIn)} / {t.n(e.tideGoal)}</span>
+              {current && session && e.tideIn < e.tideGoal && (
+                <span className="flex gap-1.5">
+                  <input aria-label={t.giveTide} inputMode="numeric" className={`${inputBase} w-24 text-black dark:text-white`} value={tide} placeholder="100" onChange={(x) => setTide(x.target.value.replace(/\D/g, ""))} />
+                  <button type="button" className={btnMain} disabled={busy !== null || !Number(tide)} onClick={() => onTide(e.era, Number(tide))}>
+                    {busy === "tide" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}{t.give}
+                  </button>
+                </span>
+              )}
+            </li>
+            {Object.entries(e.goods).map(([k, g]) => {
+              const have = tree.store?.[k] ?? 0;
+              return (
+                <li key={k} className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-[8rem] flex-1">{good(k)} · {t.n(g.in)} / {t.n(g.goal)}{session && current ? <span className="text-white/60"> · {t.have(have)}</span> : null}</span>
+                  {current && session && g.in < g.goal && (
+                    <span className="flex gap-1.5">
+                      <input aria-label={good(k)} inputMode="numeric" className={`${inputBase} w-20 text-black dark:text-white`} value={qty[k] ?? ""} placeholder={String(Math.min(have, g.goal - g.in))} onChange={(x) => setQty({ ...qty, [k]: x.target.value.replace(/\D/g, "") })} />
+                      <button type="button" className={btnSoft} disabled={busy !== null || have < 1} onClick={() => onGood(e.era, k, Number(qty[k] || Math.min(have, g.goal - g.in)))}>
+                        {busy === "good:" + k ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}{t.give}
+                      </button>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {!founding && (
+        <div className="mt-3 text-xs text-white/75">
+          <p className="font-semibold text-white/90">{t.patrons}</p>
+          {e.patrons.length ? (
+            <p>{e.patrons.map((x) => `${x.name} (${t.n(Math.round(x.value))})`).join(" · ")}</p>
+          ) : (
+            <p>{t.noPatrons}</p>
+          )}
+          {e.mine && (e.mine.tide > 0 || e.mine.units > 0) && <p className="mt-1 text-emerald-200">{t.yourGifts(e.mine.tide, e.mine.units)}</p>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export default function Tech() {
+  const { language } = useLanguage();
+  const t = techStrings(language);
+  const fs = farmStrings(language);
+  const good = (k: string) => goodName(fs, k);
+  const { session, signOut } = useAccount();
+  const [tree, setTree] = useState<TechTree | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 60000);
+    return () => window.clearInterval(id);
+  }, []);
+  const fail = useCallback((e: TechError) => (e === "session" ? signOut() : toast.error(t.errors[e])), [signOut, t]);
+  useEffect(() => {
+    void fetchTech(session).then((r) => (r.ok ? setTree(r.data) : fail(r.error)));
+  }, [session, fail]);
+
+  const act = async (key: string, run: () => ReturnType<typeof fetchTech>) => {
+    setBusy(key);
+    const before = tree?.current;
+    const r = await run();
+    setBusy(null);
+    if (!r.ok) return fail(r.error);
+    setTree(r.data);
+    toast.success(r.data.current !== before ? t.opened : t.thanks);
+  };
+
+  return (
+    <Shell title={t.title} icon={FlaskConical} back={{ to: "/world", label: t.backToWorld }} accent="text-cyan-300">
+      <main className="mx-auto max-w-3xl space-y-4 px-4 pb-safe pb-12">
+        <p className="text-sm text-muted-foreground">{t.intro}</p>
+        {!session && (
+          <p className="text-sm">
+            <Link to="/login" className="text-cyan-300 underline">{t.signIn}</Link>
+          </p>
+        )}
+        {session && tree?.free != null && <p className="text-xs text-muted-foreground">{t.free(tree.free)}</p>}
+        {!tree ? (
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
+        ) : (
+          <ol className="space-y-3">
+            {tree.eras.map((e) => (
+              <EraCard key={e.era} e={e} tree={tree} t={t} good={good} session={session} busy={busy} now={now}
+                onTide={(era, v) => void act("tide", () => giveTide(session!, era, v))}
+                onGood={(era, k, v) => void act("good:" + k, () => giveGood(session!, era, k, v))} />
+            ))}
+          </ol>
+        )}
+      </main>
+    </Shell>
+  );
+}

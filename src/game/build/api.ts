@@ -11,12 +11,12 @@ export const BUILD_ENDPOINT = (import.meta.env.VITE_BUILD_ENDPOINT as string | u
 export type BuildError =
   | "session" | "not_found" | "not_owner" | "not_buildable" | "tower_site" | "kind" | "occupied" | "nothing_here" | "building"
   | "max_level" | "height_limit" | "tower_limit" | "insufficient" | "nothing_to_claim" | "treasury_empty" | "forbidden" | "param"
-  | "amount" | "not_building" | "price_changed" | "network";
+  | "amount" | "not_building" | "price_changed" | "era_locked" | "network";
 
 const KNOWN = new Set<BuildError>([
   "session", "not_found", "not_owner", "not_buildable", "tower_site", "kind", "occupied", "nothing_here", "building", "max_level",
   "height_limit", "tower_limit", "insufficient", "nothing_to_claim", "treasury_empty", "forbidden", "param", "amount",
-  "not_building", "price_changed",
+  "not_building", "price_changed", "era_locked",
 ]);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: BuildError };

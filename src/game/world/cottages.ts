@@ -53,7 +53,7 @@ export interface Cottage {
   roof: CottageRoof;
   floors: 1 | 2;
   material: MaterialId;
-  glazing: (typeof GLAZINGS)[number];
+  glazing: (typeof GLAZINGS)[number] | "full";
   /** Design swapped across the tile diagonal (u <-> v). */
   flip: boolean;
   pool: boolean;
@@ -64,6 +64,8 @@ export interface Cottage {
   wall: RGB;
   wall2: RGB;
   roofColor: RGB;
+  /** Era of the city technology tree (eras.ts): its ornament is drawn on top. */
+  era?: 1 | 2 | 3 | 4 | 5;
 }
 
 /** What makes a cottage look different at a glance. */
@@ -264,7 +266,10 @@ const FP = 5.5;
 export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: number, c: Cottage, pal: CottagePalette, tw: number, th: number, turn = 0) {
   const hw = tw / 2;
   const hh = th / 2;
-  const P = (u: number, v: number, z: number): [number, number] => [px + (u - v) * hw, py + (u + v) * hh - z];
+  // Ocean era homes stand on stilts above the water line
+  const lift = c.era === 3 ? 3.2 : 0;
+  const G = (u: number, v: number, z: number): [number, number] => [px + (u - v) * hw, py + (u + v) * hh - z];
+  const P = (u: number, v: number, z: number): [number, number] => G(u, v, z + lift);
   const poly = (pts: [number, number][], fill: string) => {
     ctx.fillStyle = fill;
     ctx.beginPath();
@@ -314,10 +319,143 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
   };
   shrubs.filter(([u, v]) => u + v < 0.2).forEach(shrub);
 
+  if (lift) {
+    // a lagoon under the house and the posts it stands on
+    const q = G(-0.08, -0.08, 0);
+    ctx.fillStyle = pal.water;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.ellipse(q[0], q[1], hw * 0.62, hh * 0.62, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = pal.frame;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    for (const b of boxes) {
+      if (b.z0 > 0) continue;
+      for (const [u, v] of [[b.u0, b.v1], [b.u1, b.v1], [b.u1, b.v0]] as [number, number][]) {
+        const a = G(u, v, 0);
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(a[0], a[1] - lift);
+      }
+    }
+    ctx.stroke();
+  }
+
   const order = [...boxes].sort((a, b) => a.u0 + a.u1 + a.v0 + a.v1 - (b.u0 + b.u1 + b.v0 + b.v1) || a.z0 - b.z0);
   for (const b of order) drawBox(b);
 
   shrubs.filter(([u, v]) => u + v >= 0.2).forEach(shrub);
+  if (c.era) ornament(boxes.find((b) => b.main) ?? boxes[0]);
+
+  /** What marks the era of the house, drawn above its main volume. */
+  function ornament(b: Box) {
+    const um = (b.u0 + b.u1) / 2;
+    const vm = (b.v0 + b.v1) / 2;
+    const zt = (b.z0 + b.h) * FP;
+    const night = pal.night;
+    const glow = (x: number, y: number, r: number, rgb: string, a: number) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${a})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    switch (c.era) {
+      case 1: {
+        // coal smoke from the chimney
+        const q = P(b.u0 + 0.14, vm, zt + 13);
+        ctx.fillStyle = night ? "rgba(120,120,130,0.35)" : "rgba(214,214,220,0.6)";
+        for (const [dx, dy, r] of [[0, 0, 1.6], [1.6, -2.6, 2.1], [3.6, -5.4, 2.6]]) {
+          ctx.beginPath();
+          ctx.arc(q[0] + dx, q[1] + dy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case 2: {
+        // neon line along the parapet and a radio mast with a red light
+        ctx.strokeStyle = night ? "rgba(255,80,190,0.95)" : "rgba(212,176,96,0.95)";
+        ctx.lineWidth = night ? 1.1 : 0.8;
+        ctx.beginPath();
+        const a = P(b.u0, b.v1, zt);
+        const m = P(b.u1, b.v1, zt);
+        const e = P(b.u1, b.v0, zt);
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(m[0], m[1]);
+        ctx.lineTo(e[0], e[1]);
+        ctx.stroke();
+        const base = P(um - 0.08, vm - 0.08, zt);
+        ctx.strokeStyle = pal.frame;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(base[0], base[1]);
+        ctx.lineTo(base[0], base[1] - 10);
+        ctx.stroke();
+        glow(base[0], base[1] - 10, night ? 4 : 2.4, "255,70,60", 0.95);
+        if (night) glow(m[0], m[1], 7, "255,80,190", 0.35);
+        break;
+      }
+      case 3: {
+        // a glass sea-view dome on the roof
+        const q = P(um, vm, zt);
+        ctx.fillStyle = night ? "rgba(120,230,255,0.55)" : "rgba(160,226,240,0.75)";
+        ctx.beginPath();
+        ctx.ellipse(q[0], q[1], hw * 0.2, hw * 0.16, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.8)";
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+        break;
+      }
+      case 4: {
+        // a habitat dome and a satellite dish
+        const q = P(um + 0.04, vm + 0.04, zt);
+        ctx.fillStyle = pal.wall2L;
+        ctx.beginPath();
+        ctx.ellipse(q[0], q[1], hw * 0.24, hw * 0.22, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.35)";
+        ctx.beginPath();
+        ctx.ellipse(q[0] - 1.2, q[1] - 2.6, hw * 0.08, hw * 0.06, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        const d = P(b.u0 + 0.1, b.v0 + 0.1, zt);
+        ctx.strokeStyle = pal.frame;
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(d[0], d[1]);
+        ctx.lineTo(d[0], d[1] - 5);
+        ctx.stroke();
+        ctx.fillStyle = "rgb(236,240,246)";
+        ctx.beginPath();
+        ctx.ellipse(d[0], d[1] - 6, 3.2, 1.6, -0.6, 0, Math.PI * 2);
+        ctx.fill();
+        if (night) glow(d[0], d[1] - 6, 3, "255,150,80", 0.9);
+        break;
+      }
+      case 5: {
+        // a floating holo ring and a crystal core, NICS cyan
+        const q = P(um, vm, zt + 7);
+        glow(q[0], q[1], night ? 14 : 9, "80,230,240", night ? 0.45 : 0.25);
+        ctx.strokeStyle = night ? "rgba(110,240,255,0.95)" : "rgba(60,200,230,0.9)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.ellipse(q[0], q[1], hw * 0.34, hh * 0.34, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = night ? "rgba(170,140,255,0.95)" : "rgba(150,120,250,0.9)";
+        ctx.beginPath();
+        ctx.moveTo(q[0], q[1] - 4.5);
+        ctx.lineTo(q[0] + 2, q[1]);
+        ctx.lineTo(q[0], q[1] + 2.5);
+        ctx.lineTo(q[0] - 2, q[1]);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      }
+    }
+  }
 
   function drawBox(b: Box) {
     const zb = b.z0 * FP;

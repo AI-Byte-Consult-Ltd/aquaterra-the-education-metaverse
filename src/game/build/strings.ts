@@ -78,6 +78,7 @@ const en = {
     amount: "Wrong amount.",
     not_building: "This building is already finished.",
     price_changed: "The price changed. Check it and tap again.",
+    era_locked: "This design belongs to an era the city has not researched yet. See City Technology.",
     network: "The construction office did not answer. Try again.",
   } satisfies Record<BuildError, string>,
   // admin
