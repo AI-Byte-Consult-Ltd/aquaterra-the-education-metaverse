@@ -4,7 +4,7 @@
 -- Simple goods become complex ones: timber and iron make furniture, steel, copper and oil make an engine, an engine
 -- makes a car or a boat. A resident discovers a recipe the first time the storehouse holds every ingredient of it
 -- (and its era of the city technology tree is open). Crafted goods sit in the same storehouse and trade on the same
--- market and Reserve as harvest and materials (source 'craft'); their price is about 35% above their inputs.
+-- market and Reserve as harvest and materials (source craft); their price is about 35% above their inputs.
 -- An automatic line on a plot crafts one recipe by itself, craft_line_rate units an hour from the storehouse.
 
 INSERT INTO aquaterra_crops (key, grp, hours, seed_per_tile, yield_per_tile, price, sort, water, source) VALUES
@@ -99,7 +99,7 @@ BEGIN
   INSERT INTO aquaterra_craft_log (email, recipe, units, plot_id) VALUES (who, r, n, pid);
 END $fn$;
 
--- Run the resident's automatic lines for the hours passed. Returns {recipe: units} made.
+-- Run the residents automatic lines for the hours passed. Returns {recipe: units} made.
 CREATE OR REPLACE FUNCTION aquaterra_craft_run(who text) RETURNS jsonb LANGUAGE plpgsql AS $fn$
 DECLARE l record; h bigint; n bigint; v_made jsonb := '{}'::jsonb;
 BEGIN

@@ -9,7 +9,7 @@
 -- eras there again one by one. Residents give TIDE and goods to the era being researched in a realm; when its goal is
 -- met NICS AI runs the research for research_hours and the era opens in that realm.
 -- Building designs: era designs are era * 100000 + k (era = id below, not pos). The founding catalogue (designs
--- below 100000: modern cottages and skyscrapers) needs the Electric Age in the plot's realm. Stone and Middle Ages
+-- below 100000: modern cottages and skyscrapers) needs the Electric Age in the plots realm. Stone and Middle Ages
 -- have homes only, no skyscrapers.
 
 CREATE TABLE IF NOT EXISTS aquaterra_tech_eras (
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS aquaterra_tech_realms (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 INSERT INTO aquaterra_tech_realms (realm, name, start_pos, created_at) VALUES ('founding', 'Founding lands', 4, '2026-11-22') ON CONFLICT DO NOTHING;
--- Terra Incognita (thread of the Bridge): its districts come with land 'Terra Incognita' once expeditions open the fog.
+-- Terra Incognita (thread of the Bridge): its districts come with land Terra Incognita once expeditions open the fog.
 INSERT INTO aquaterra_tech_realms (realm, name, lands, start_pos) VALUES ('incognita', 'Terra Incognita', ARRAY['Terra Incognita'], 1) ON CONFLICT DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS aquaterra_tech_progress (
@@ -136,7 +136,7 @@ CREATE OR REPLACE FUNCTION aquaterra_tech_good_in(rl text, e int, g text) RETURN
   SELECT COALESCE(sum(units), 0)::bigint FROM aquaterra_tech_gifts WHERE realm = rl AND era = e AND good = g
 $fn$;
 
--- Is the era's goal met in the realm? Then NICS AI starts the research.
+-- Is the eras goal met in the realm? Then NICS AI starts the research.
 CREATE OR REPLACE FUNCTION aquaterra_tech_check(rl text, e int) RETURNS void LANGUAGE plpgsql AS $fn$
 DECLARE t aquaterra_tech_eras; r record;
 BEGIN
