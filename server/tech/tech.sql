@@ -189,7 +189,7 @@ BEGIN
   END IF;
   IF act <> 'tech' AND me IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401); END IF;
   -- the plot window asks by plot: the realm its land belongs to
-  IF COALESCE(req->>'plotId', '') ~ '^[0-9]{1,9}$' THEN rl := aquaterra_tech_realm_of((req->>'plotId')::int); END IF;
+  IF COALESCE(req->>'plotId', '') ~ '^[0-9]' AND NOT req->>'plotId' ~ '[^0-9]' AND length(req->>'plotId') <= 9 THEN rl := aquaterra_tech_realm_of((req->>'plotId')::int); END IF;
   IF NOT EXISTS (SELECT 1 FROM aquaterra_tech_realms WHERE realm = rl) THEN rl := 'founding'; END IF;
   BEGIN
     IF act = 'techgive' THEN
