@@ -20,7 +20,7 @@
 --  * The owner can demolish (small fee), sell the building back to the Reserve
 --    (sell_back_pct of what was invested on it), or replace it with another.
 --  * Plots without a row here show the starter building of the map (a cottage,
---    a works building, or nothing). 'empty' means it was cleared.
+--    a works building, or nothing). empty means it was cleared.
 
 CREATE TABLE IF NOT EXISTS aquaterra_build_params (
   key text PRIMARY KEY,
@@ -134,7 +134,7 @@ $fn$ SELECT CASE WHEN b.plot_id IS NULL OR b.kind = 'empty' OR b.ready_at <= now
         3600.0 * (CASE WHEN b.kind = 'cottage' THEN aquaterra_build_param('hours_cottage') ELSE aquaterra_build_param('hours_' || b.level) END)))))::bigint
   END $fn$;
 
--- Pay and tag the ledger row. Raises 'insufficient' and friends.
+-- Pay and tag the ledger row. Raises insufficient and friends.
 CREATE OR REPLACE FUNCTION aquaterra_build_pay(src text, dst text, amt bigint, k text, plot int, note text, who text) RETURNS void
 LANGUAGE plpgsql AS $fn$
 DECLARE lid bigint;
@@ -284,7 +284,7 @@ BEGIN
       -- does something stand there now: a built building, or the starter building of the map
       v_has := CASE WHEN b.plot_id IS NOT NULL THEN b.kind <> 'empty' ELSE COALESCE(site.starter, 'none') <> 'none' END;
       v_free := greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me));
-      -- The design must belong to an era open in the plot's realm of the technology tree (server/tech/tech.sql):
+      -- The design must belong to an era open in the plots realm of the technology tree (server/tech/tech.sql):
       -- era designs are era * 100000 + k, the founding catalogue needs the Electric Age (new lands start in the
       -- Stone Age). Checked before anything is demolished. What already stands is never touched.
       IF act = 'build' THEN
