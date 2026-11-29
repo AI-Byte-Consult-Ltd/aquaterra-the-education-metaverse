@@ -404,6 +404,7 @@ const City = () => {
     if (!canvas || !wrap) return;
     const r = new WorldRenderer(canvas, city, { tower: t.tower });
     rendererRef.current = r;
+    if (import.meta.env.DEV) (window as unknown as { __world?: WorldRenderer }).__world = r;
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle };
     const size = () => {
       const rect = wrap.getBoundingClientRect();

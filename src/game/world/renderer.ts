@@ -6,6 +6,8 @@ import { LAGOON, baseColor, daylight, shade, skyColor, treeColor, type RGB } fro
 import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./view";
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
+import { drawVehicle, flightHeight, isVehicle } from "../travel/vehicles";
+import type { Mode } from "../travel/network";
 import { drawFieldTile, fieldStage, fieldTint, type FieldStage, type MapField } from "../farm/map";
 import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/avatars";
 import { walkerAt, type Walker } from "../orders/workers";
@@ -97,6 +99,9 @@ export class WorldRenderer {
   /** A trip being played: the drop moves along it, the camera follows while `follow` is on. */
   trip: TripPlayer | null = null;
   follow = false;
+  /** Which way the vehicle of a trip faces on screen, and the last height of a flight (for the pitch). */
+  private facing = 1;
+  private lastLift = 0;
   /** Harbours, marked on the shore when zoomed in. */
   ports: Point[] = [];
   /** The Star Caravan while the merchant is in town (server/caravan): where it camps, world tiles. */
@@ -676,14 +681,19 @@ export class WorldRenderer {
     const me = this.player;
     if (!me) return;
     let lift = 0;
-    let afloat = false;
+    let mode: Mode = "walk";
     if (this.trip) {
       const st = this.trip.at(time);
       me.x = st.pos.x;
       me.y = st.pos.y;
       lift = st.lift;
-      afloat = st.mode === "boat" || st.mode === "ferry";
-      drawTrail(ctx, st.ahead.map((q) => this.atPoint(q.x, q.y)), s, me.hue, time);
+      mode = st.mode;
+      const pts = st.ahead.map((q) => this.atPoint(q.x, q.y));
+      drawTrail(ctx, pts, s, me.hue, time);
+      // face the way of travel on screen; keep the old side on straight up/down stretches
+      const here = pts[0];
+      const next = here && pts.find((q) => Math.hypot(q.px - here.px, q.py - here.py) > 6 * k);
+      if (next && Math.abs(next.px - here.px) > 2 * k) this.facing = next.px > here.px ? 1 : -1;
       if (this.trip.done) this.trip = null;
     }
     const { px, py } = this.atPoint(me.x, me.y);
@@ -691,8 +701,19 @@ export class WorldRenderer {
       this.camera.cx += (px - this.camera.cx) * 0.12;
       this.camera.cy += (py - this.camera.cy) * 0.12;
     }
-    if (afloat) drawHull(ctx, px, py, s, time);
-    drawAvatar(ctx, px, py, s, { style: me.style ?? "drop", hue: me.hue }, time, { lift, label: me.label, online: true });
+    const av = { style: me.style ?? "drop", hue: me.hue };
+    if (isVehicle(mode)) {
+      const pitch = Math.max(-0.25, Math.min(0.25, (lift - this.lastLift) * 40));
+      this.lastLift = lift;
+      drawVehicle(ctx, mode, px, py, s, time, { facing: this.facing, lift, pitch, hue: me.hue, label: me.label }, (x, y, size) =>
+        drawAvatar(ctx, x, y, s, av, time, { size }),
+      );
+      const air = mode === "plane" ? lift * flightHeight(s) : 0;
+      if (this.myCompanion) drawCompanion(ctx, px - this.facing * 30 * k, py - air - 18 * k, s, this.myCompanion, time, { label: false });
+      return;
+    }
+    this.lastLift = 0;
+    drawAvatar(ctx, px, py, s, av, time, { lift, label: me.label, online: true });
     if (this.myCompanion) drawCompanion(ctx, px, py - lift * 70 / s, s, this.myCompanion, time, { label: s >= 0.9 });
   }
 
@@ -1980,32 +2001,6 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-}
-
-/** A small boat under the drop while it is on the water (boat or ferry). */
-function drawHull(ctx: CanvasRenderingContext2D, px: number, py: number, s: number, time: number) {
-  const k = Math.max(0.6, Math.min(1.6, s));
-  const bob = Math.sin(time / 260) * 1.2 * k;
-  const w = 15 * k;
-  const h = 5 * k;
-  const y = py + bob;
-  ctx.save();
-  ctx.fillStyle = "rgba(255,255,255,0.35)";
-  ctx.beginPath();
-  ctx.ellipse(px, y + h + 1.5 * k, w * 1.15, 2.2 * k, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#7c4a24";
-  ctx.strokeStyle = "#f5e6c8";
-  ctx.lineWidth = Math.max(1, k);
-  ctx.beginPath();
-  ctx.moveTo(px - w, y - h * 0.4);
-  ctx.lineTo(px + w, y - h * 0.4);
-  ctx.quadraticCurveTo(px + w * 0.7, y + h, px, y + h);
-  ctx.quadraticCurveTo(px - w * 0.7, y + h, px - w, y - h * 0.4);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
 }
 
 /** Crops of the open lowland on wild palm isles: patches of fields in rows, some fallow. */
