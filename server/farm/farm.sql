@@ -275,6 +275,7 @@ BEGIN
   IF act IN ('projects', 'give', 'briefing') THEN RETURN aquaterra_projects(req); END IF;
   -- City technology tree and crafting: server/tech/tech.sql, same webhook.
   IF act IN ('tech', 'techgive') THEN RETURN aquaterra_tech(req); END IF;
+  IF act IN ('crafts', 'craft', 'autoline') THEN RETURN aquaterra_craft(req); END IF;
   IF act NOT IN ('market', 'book', 'fields') AND me IS NULL THEN
     RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401);
   END IF;

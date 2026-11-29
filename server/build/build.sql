@@ -220,7 +220,7 @@ DECLARE
   pid int; v_plot aquaterra_plots; site aquaterra_build_sites; b aquaterra_buildings; v_owner text;
   v_kind text; v_level int; v_cost bigint; v_fee bigint; v_hours bigint; v_free bigint; v_floors int; v_got jsonb;
   v_total bigint := 0; v_tax bigint := 0; v_refund bigint; v bigint; r record; v_has boolean;
-  v_save bigint := 0; v_salvage jsonb := '{}'::jsonb;
+  v_save bigint := 0; v_salvage jsonb := '{}'::jsonb; v_err text;
 BEGIN
   IF COALESCE(req->>'session', '') <> '' THEN
     SELECT p.email, p.role INTO me, my_role
@@ -284,11 +284,16 @@ BEGIN
       -- does something stand there now: a built building, or the starter building of the map
       v_has := CASE WHEN b.plot_id IS NOT NULL THEN b.kind <> 'empty' ELSE COALESCE(site.starter, 'none') <> 'none' END;
       v_free := greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me));
-      -- Era designs (design >= 100000) need their era of the city technology tree (server/tech/tech.sql) to be open.
-      -- Checked before anything is demolished. What already stands is never touched.
-      IF act = 'build' AND COALESCE((req->>'design')::int, 0) >= 100000 THEN
-        IF to_regprocedure('aquaterra_tech_design_ok(integer)') IS NULL THEN RAISE EXCEPTION 'era_locked'; END IF;
-        IF NOT aquaterra_tech_design_ok((req->>'design')::int) THEN RAISE EXCEPTION 'era_locked'; END IF;
+      -- The design must belong to an era open in the plot's realm of the technology tree (server/tech/tech.sql):
+      -- era designs are era * 100000 + k, the founding catalogue needs the Electric Age (new lands start in the
+      -- Stone Age). Checked before anything is demolished. What already stands is never touched.
+      IF act = 'build' THEN
+        IF to_regprocedure('aquaterra_tech_build_check(integer,integer,text)') IS NULL THEN
+          IF COALESCE((req->>'design')::int, 0) >= 100000 THEN RAISE EXCEPTION 'era_locked'; END IF;
+        ELSE
+          v_err := aquaterra_tech_build_check(COALESCE((req->>'design')::int, 0), pid, req->>'kind');
+          IF v_err IS NOT NULL THEN RAISE EXCEPTION '%', v_err; END IF;
+        END IF;
       END IF;
 
       IF act IN ('demolish', 'sell') OR (act = 'build' AND v_has) THEN

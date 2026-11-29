@@ -65,7 +65,7 @@ export interface Cottage {
   wall2: RGB;
   roofColor: RGB;
   /** Era of the city technology tree (eras.ts): its ornament is drawn on top. */
-  era?: 1 | 2 | 3 | 4 | 5;
+  era?: number;
 }
 
 /** What makes a cottage look different at a glance. */
@@ -364,6 +364,63 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
       ctx.fill();
     };
     switch (c.era) {
+      case 6: {
+        // a campfire ringed with stones in the yard, smoke rising
+        const q = P(b.u1 + 0.12, b.v1 + 0.12, 0);
+        ctx.fillStyle = "rgb(120,118,112)";
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(q[0] + Math.cos(a) * 3, q[1] + Math.sin(a) * 1.5, 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        glow(q[0], q[1] - 1, night ? 9 : 5, "255,150,60", night ? 0.7 : 0.5);
+        ctx.fillStyle = "rgb(255,170,60)";
+        ctx.beginPath();
+        ctx.moveTo(q[0] - 1.6, q[1]);
+        ctx.lineTo(q[0], q[1] - 3.6);
+        ctx.lineTo(q[0] + 1.6, q[1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = night ? "rgba(120,120,130,0.3)" : "rgba(210,210,214,0.55)";
+        for (const [dx, dy, r] of [[0.5, -6, 1.4], [1.8, -9, 1.9]]) {
+          ctx.beginPath();
+          ctx.arc(q[0] + dx, q[1] + dy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        break;
+      }
+      case 7: {
+        // timber beams on the walls and a banner on a pole
+        ctx.strokeStyle = pal.wall2L;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        for (const s of [0, 0.33, 0.66, 1]) {
+          const a = P(b.u0 + (b.u1 - b.u0) * s, b.v1, b.z0 * FP);
+          const e = P(b.u0 + (b.u1 - b.u0) * s, b.v1, zt);
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(e[0], e[1]);
+        }
+        const m0 = P(b.u0, b.v1, zt - FP * 0.5);
+        const m1 = P(b.u1, b.v1, zt - FP * 0.5);
+        ctx.moveTo(m0[0], m0[1]);
+        ctx.lineTo(m1[0], m1[1]);
+        ctx.stroke();
+        const p0 = P(b.u1 + 0.1, b.v1 + 0.06, 0);
+        ctx.strokeStyle = "rgb(70,56,44)";
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.lineTo(p0[0], p0[1] - 16);
+        ctx.stroke();
+        ctx.fillStyle = "rgb(178,40,52)";
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1] - 16);
+        ctx.lineTo(p0[0] + 5, p0[1] - 14.5);
+        ctx.lineTo(p0[0], p0[1] - 12.5);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      }
       case 1: {
         // coal smoke from the chimney
         const q = P(b.u0 + 0.14, vm, zt + 13);

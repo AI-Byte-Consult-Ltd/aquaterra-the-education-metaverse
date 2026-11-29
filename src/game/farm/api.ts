@@ -14,7 +14,7 @@ const KNOWN = new Set<string>(FARM_ERRORS);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: FarmError };
 
-export type CropGroup = "flowers" | "fruit" | "vegetables" | "grain" | "plantation" | "sea" | "raw" | "material" | "orbit";
+export type CropGroup = "flowers" | "fruit" | "vegetables" | "grain" | "plantation" | "sea" | "raw" | "material" | "orbit" | "crafted";
 export interface Crop {
   key: string;
   group: CropGroup;

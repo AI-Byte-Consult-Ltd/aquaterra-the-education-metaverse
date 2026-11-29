@@ -32,7 +32,7 @@ import PierPanel from "./PierPanel";
 import { ERAS, ERA_CHOICES, eraDesign, type Era } from "@/game/world/eras";
 import { fetchTech, openEras, type TechTree } from "@/game/tech/api";
 import { techStrings } from "@/game/tech/strings";
-import { ERA_TONE } from "@/game/tech/EraArt";
+import { eraTone } from "@/game/tech/EraArt";
 import { isCoastal, pierDraw, type Pier, type PierRules } from "./piers";
 
 const tfarm = farmStrings("en");
@@ -108,10 +108,11 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
     if (session) void fetchCatalog(session).then((r) => r.ok && setCat(r.data));
   }, [session, busy]);
   const [tech, setTech] = useState<TechTree | null>(null);
-  const [era, setEra] = useState<Era>(1);
+  const [era, setEra] = useState<Era>(7);
   useEffect(() => {
-    void fetchTech().then((r) => r.ok && setTech(r.data));
-  }, []);
+    // the era tree of the realm this plot's land belongs to
+    void fetchTech(null, null, plot.id).then((r) => r.ok && setTech(r.data));
+  }, [plot.id]);
   const opened = openEras(tech);
   const tt = techStrings("en");
   const [now, setNow] = useState(() => Date.now());
@@ -360,6 +361,8 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
 
               {/* new building: choose a design, see it on the plot, pay */}
               <div className="space-y-2">
+                {/* the founding catalogue: modern homes and skyscrapers need the Electric Age in this land */}
+                {opened.has(2) ? (<>
                 <p className="text-xs font-medium text-muted-foreground">{t.buildCottage}</p>
                 <div className="grid grid-cols-3 gap-1.5">
                   {Array.from({ length: COTTAGE_CHOICES }, (_, k) => (
@@ -397,16 +400,18 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
                 ) : (
                   <p className="text-xs text-muted-foreground">{t.towerNeedsLand}</p>
                 )}
+                </>) : (
+                  <p className="rounded-md border border-dashed border-border p-2 text-xs text-muted-foreground">{tt.modernLocked}</p>
+                )}
                 {/* designs of the eras of the city technology tree */}
                 <p className="pt-1 text-xs font-medium text-muted-foreground">{tt.buildEra}</p>
                 <div className="flex gap-1 overflow-x-auto pb-1">
-                  {ERAS.map((e) => {
-                    const key = ["", "steam", "electric", "ocean", "space", "nics"][e];
+                  {(tech ? tech.eras.map((x) => x.era) : [...ERAS]).map((e) => {
                     return (
                       <button key={e} type="button" onClick={() => setEra(e)} aria-pressed={era === e}
-                        className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${era === e ? `${ERA_TONE[e].ring} ${ERA_TONE[e].text}` : "border-border text-muted-foreground"}`}
-                        style={era === e ? { background: `linear-gradient(135deg, ${ERA_TONE[e].from}, ${ERA_TONE[e].to})` } : undefined}>
-                        {!opened.has(e) && <span aria-hidden>🔒</span>}{tt.eras[key].name}
+                        className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${era === e ? `${eraTone(e).ring} ${eraTone(e).text}` : "border-border text-muted-foreground"}`}
+                        style={era === e ? { background: `linear-gradient(135deg, ${eraTone(e).from}, ${eraTone(e).to})` } : undefined}>
+                        {!opened.has(e) && <span aria-hidden>🔒</span>}{tt.eraName(e)}
                       </button>
                     );
                   })}
@@ -426,7 +431,7 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
                         </button>
                       );
                     })}
-                    {towerOk && Array.from({ length: ERA_CHOICES }, (_, k) => {
+                    {towerOk && (tech?.eras.find((x) => x.era === era)?.towers ?? (era !== 6 && era !== 7)) && Array.from({ length: ERA_CHOICES }, (_, k) => {
                       const d = eraDesign(era, k);
                       const tower = designTower(world, plot, 60, d).tower!;
                       const on = choice?.kind === "tower" && choice.design === d;
