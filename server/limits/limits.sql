@@ -15,6 +15,13 @@ LANGUAGE sql STABLE AS $fn$
   SELECT CASE WHEN EXISTS (SELECT 1 FROM aquaterra_limit_exempt WHERE email = who) THEN 1000000000 ELSE normal END
 $fn$;
 
+-- Same for laws stored as numeric (roads, agency): without this overload
+-- aquaterra_limit_for(text, unknown, numeric) does not resolve and the buy fails.
+CREATE OR REPLACE FUNCTION aquaterra_limit_for(who text, key text, normal numeric) RETURNS numeric
+LANGUAGE sql STABLE AS $fn$
+  SELECT CASE WHEN EXISTS (SELECT 1 FROM aquaterra_limit_exempt WHERE email = who) THEN 1000000000 ELSE normal END
+$fn$;
+
 -- Route every deployed limit check through aquaterra_limit_for (idempotent: a patched check no longer matches).
 DO $do$
 DECLARE f record;
