@@ -12,15 +12,21 @@ import type { Cottage, CottageForm, CottageRoof, MaterialId } from "./cottages";
 import type { Facade, Profile, Top } from "./buildings";
 
 export const ERA_BASE = 100000;
-export const ERAS = [1, 2, 3, 4, 5] as const;
-export type Era = (typeof ERAS)[number];
-export const ERA_KEYS: Record<Era, string> = { 1: "steam", 2: "electric", 3: "ocean", 4: "space", 5: "nics" };
+/** Eras with their own art so far. The tree grows into the future: a newer era (6, 7, ...) is added as a row
+ * of aquaterra_tech_eras and works at once, dressed like the latest era with art until its own art is added here. */
+/** Era ids in the order of the tree (Stone Age 6 and Middle Ages 7 were added before Steam 1). */
+export const ERAS = [6, 7, 1, 2, 3, 4, 5] as const;
+export type Era = number;
+export const ERA_KEYS: Record<number, string> = { 6: "stone", 7: "medieval", 1: "steam", 2: "electric", 3: "ocean", 4: "space", 5: "nics" };
+const LAST_ART = 5;
+/** The era whose art an era uses (later eras look like the latest one with art). */
+export const artEra = (e: number) => (e in ERA_KEYS ? e : LAST_ART);
 /** Era designs offered on one plot, per era and kind. */
 export const ERA_CHOICES = 3;
 
 export const eraOf = (design: number): Era | 0 => {
   const e = Math.floor(design / ERA_BASE);
-  return e >= 1 && e <= 5 ? (e as Era) : 0;
+  return e >= 1 ? e : 0;
 };
 export const eraDesign = (era: Era, k: number) => era * ERA_BASE + k;
 
@@ -43,7 +49,27 @@ interface CottageEra {
   pool?: boolean;
 }
 
-const COTTAGE_ERAS: Record<Era, CottageEra> = {
+const COTTAGE_ERAS: Record<number, CottageEra> = {
+  // first settlers: huts of mud, wood and thatch around a fire
+  6: {
+    forms: ["cube", "long", "barn"], roofs: ["gable", "hip"],
+    materials: [
+      { id: "cedar", wall: [150, 112, 78], wall2: [118, 92, 66] },
+      { id: "sandstone", wall: [176, 146, 104], wall2: [130, 100, 70] },
+      { id: "cedar", wall: [122, 96, 70], wall2: [168, 136, 96] },
+    ],
+    roofTones: [[196, 168, 96], [176, 150, 84], [150, 128, 72]], glazing: ["slits"],
+  },
+  // timber-framed houses, red tile roofs, a banner on the gable
+  7: {
+    forms: ["long", "ell", "twin", "split"], roofs: ["gable", "hip"],
+    materials: [
+      { id: "cream", wall: [236, 222, 192], wall2: [92, 66, 46] },
+      { id: "sandstone", wall: [212, 196, 164], wall2: [80, 60, 44] },
+      { id: "white", wall: [240, 234, 220], wall2: [110, 78, 52] },
+    ],
+    roofTones: [[168, 72, 52], [140, 64, 50], [92, 96, 104]], glazing: ["panes"], chimney: true,
+  },
   // Victorian brick, slate and copper, chimneys with smoke
   1: {
     forms: ["long", "ell", "barn", "twin", "split"], roofs: ["gable", "hip"],
@@ -98,7 +124,7 @@ const COTTAGE_ERAS: Record<Era, CottageEra> = {
 
 /** An era cottage: its own form, roof, materials and ornament, still different on every plot. */
 export function eraCottage(plot: Plot, base: Cottage, era: Era, k: number): Cottage {
-  const e = COTTAGE_ERAS[era];
+  const e = COTTAGE_ERAS[artEra(era)];
   const h = hash(plot.id * 7919 + era * 104729 + k * 613);
   const g = hash(h + 17);
   const form = pick(e.forms, h);
@@ -113,13 +139,14 @@ export function eraCottage(plot: Plot, base: Cottage, era: Era, k: number): Cott
     floors,
     material: mat.id,
     glazing: pick(e.glazing, g >>> 3),
-    pool: e.pool ?? base.pool,
+    pool: era === 6 || era === 7 ? false : e.pool ?? base.pool,
+    deck: era === 6 ? false : base.deck,
     solar: e.solar ? roof === "flat" : false,
     chimney: !!e.chimney && (roof === "gable" || roof === "hip"),
     wall: mat.wall,
     wall2: mat.wall2,
     roofColor: pick(e.roofTones, g >>> 7),
-    era,
+    era: artEra(era),
   };
 }
 
@@ -131,7 +158,7 @@ interface TowerEra {
   profiles: Profile[];
   names: string[];
 }
-export const TOWER_ERAS: Record<Era, TowerEra> = {
+export const TOWER_ERAS: Record<number, TowerEra> = {
   1: { glass: [[150, 78, 58], [126, 66, 52], [170, 104, 76]], frame: [[226, 212, 186], [70, 64, 60]], facades: ["grid", "bands"], top: "clock", profiles: ["slab", "podium"], names: ["Foundry", "Clockworks", "Ironside", "Gaslight"] },
   2: { glass: [[40, 44, 56], [62, 58, 52], [228, 214, 184]], frame: [[212, 176, 96], [230, 222, 200]], facades: ["fins"], top: "deco", profiles: ["stepped", "taper"], names: ["Voltaire", "Lumen", "Edison", "Neon"] },
   3: { glass: [[70, 180, 200], [96, 200, 210], [50, 140, 180]], frame: [[244, 248, 248], [180, 214, 220]], facades: ["curtain", "bands"], top: "wave", profiles: ["taper", "twin", "slab"], names: ["Tidewater", "Coral", "Leviathan", "Atoll"] },
@@ -141,7 +168,7 @@ export const TOWER_ERAS: Record<Era, TowerEra> = {
 
 /** Look of an era skyscraper for a plot: picked from the era's own glass, frame, facade, top and profile. */
 export function eraTowerLook(plot: Plot, era: Era, k: number) {
-  const e = TOWER_ERAS[era];
+  const e = TOWER_ERAS[artEra(era)] ?? TOWER_ERAS[LAST_ART];
   const h = hash(plot.id * 104723 + era * 7907 + k * 911);
   return {
     glass: pick(e.glass, h),

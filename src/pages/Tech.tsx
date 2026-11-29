@@ -9,7 +9,7 @@ import { btnMain, btnSoft, inputBase } from "@/game/bank/ui";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { eraProgress, fetchTech, giveGood, giveTide, type EraState, type TechError, type TechTree } from "@/game/tech/api";
 import { techStrings, type TechStrings } from "@/game/tech/strings";
-import { ERA_TONE, EraHomes, EraTowers } from "@/game/tech/EraArt";
+import { eraTone, EraHomes, EraTowers } from "@/game/tech/EraArt";
 
 function Bar({ p, glow }: { p: number; glow?: boolean }) {
   return (
@@ -23,10 +23,10 @@ function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
   e: EraState; tree: TechTree; t: TechStrings; good: (k: string) => string; session: string | null; busy: string | null; now: number;
   onTide: (era: number, v: number) => void; onGood: (era: number, k: string, v: number) => void;
 }) {
-  const s = t.eras[e.key] ?? { name: e.key, tag: "", unlocks: "" };
-  const tone = ERA_TONE[e.era];
+  const s = t.eras[e.key] ?? { name: t.eraName(e.era), tag: "", unlocks: "" };
+  const tone = eraTone(e.era);
   const current = tree.current === e.era;
-  const founding = e.done && e.tideGoal === 0;
+  const founding = e.start;
   const researching = !!e.fundedAt && !e.done;
   const [tide, setTide] = useState("");
   const [qty, setQty] = useState<Record<string, string>>({});
@@ -36,19 +36,19 @@ function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
     <li className={`relative overflow-hidden rounded-2xl border ${tone.ring} p-4`} style={{ background: `linear-gradient(135deg, ${tone.from}, ${tone.to})` }}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-widest text-white/60">Era {e.era}</p>
+          <p className="text-[11px] uppercase tracking-widest text-white/60">Era {e.pos}</p>
           <h2 className={`text-xl font-bold ${tone.text}`}>{s.name}</h2>
           <p className="text-sm text-white/80">{s.tag}</p>
         </div>
         <span className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${e.done ? "bg-emerald-400/20 text-emerald-200" : researching ? "bg-cyan-400/20 text-cyan-100" : current ? "bg-amber-400/20 text-amber-100" : "bg-white/10 text-white/60"}`}>
           {e.done ? <Check className="h-3.5 w-3.5" /> : researching ? <Cpu className="h-3.5 w-3.5" /> : current ? <Gift className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
-          {founding ? t.founding : e.done ? t.open : researching ? t.researching : current ? t.current : t.locked}
+          {founding ? (tree.realm === "founding" ? t.founding : t.startHere) : e.done ? t.open : researching ? t.researching : current ? t.current : t.locked}
         </span>
       </div>
 
       <div className="mt-3 flex items-end justify-between gap-2">
         <EraHomes era={e.era} night={e.era >= 4} seed={e.era * 5} />
-        <div className="hidden shrink-0 sm:block"><EraTowers era={e.era} seed={e.era * 5} /></div>
+        {e.towers && <div className="hidden shrink-0 sm:block"><EraTowers era={e.era} seed={e.era * 5} /></div>}
       </div>
       <p className="mt-2 text-sm text-white/85">{s.unlocks}</p>
 
@@ -120,6 +120,7 @@ export default function Tech() {
   const good = (k: string) => goodName(fs, k);
   const { session, signOut } = useAccount();
   const [tree, setTree] = useState<TechTree | null>(null);
+  const [realm, setRealm] = useState("founding");
   const [busy, setBusy] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -128,8 +129,8 @@ export default function Tech() {
   }, []);
   const fail = useCallback((e: TechError) => (e === "session" ? signOut() : toast.error(t.errors[e])), [signOut, t]);
   useEffect(() => {
-    void fetchTech(session).then((r) => (r.ok ? setTree(r.data) : fail(r.error)));
-  }, [session, fail]);
+    void fetchTech(session, realm).then((r) => (r.ok ? setTree(r.data) : fail(r.error)));
+  }, [session, realm, fail]);
 
   const act = async (key: string, run: () => ReturnType<typeof fetchTech>) => {
     setBusy(key);
@@ -154,13 +155,30 @@ export default function Tech() {
         {!tree ? (
           <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
         ) : (
+          <>
+          {tree.realms.length > 1 && (
+            <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist">
+              {tree.realms.map((r) => (
+                <button key={r.realm} type="button" role="tab" aria-selected={tree.realm === r.realm} onClick={() => setRealm(r.realm)}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold ${tree.realm === r.realm ? "border-cyan-300 bg-cyan-400/15 text-cyan-100" : "border-border text-muted-foreground"}`}>
+                  {r.name} · {t.eraName(r.open?.[r.open.length - 1] ?? 6)}
+                </button>
+              ))}
+            </div>
+          )}
           <ol className="space-y-3">
             {tree.eras.map((e) => (
               <EraCard key={e.era} e={e} tree={tree} t={t} good={good} session={session} busy={busy} now={now}
-                onTide={(era, v) => void act("tide", () => giveTide(session!, era, v))}
-                onGood={(era, k, v) => void act("good:" + k, () => giveGood(session!, era, k, v))} />
+                onTide={(era, v) => void act("tide", () => giveTide(session!, realm, era, v))}
+                onGood={(era, k, v) => void act("good:" + k, () => giveGood(session!, realm, era, k, v))} />
             ))}
+            <li className="rounded-2xl border border-dashed border-teal-300/40 bg-gradient-to-br from-teal-900/40 to-slate-950 p-4">
+              <p className="text-[11px] uppercase tracking-widest text-white/60">Era {tree.eras.length + 1}+</p>
+              <h2 className="text-xl font-bold text-teal-100">{t.beyond}</h2>
+              <p className="mt-1 text-sm text-white/80">{t.beyondText}</p>
+            </li>
           </ol>
+          </>
         )}
       </main>
     </Shell>
