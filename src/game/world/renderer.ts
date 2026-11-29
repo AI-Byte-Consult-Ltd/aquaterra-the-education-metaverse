@@ -9,6 +9,7 @@ import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
 import { drawFieldTile, fieldStage, fieldTint, type FieldStage, type MapField } from "../farm/map";
 import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/avatars";
 import { walkerAt, type Walker } from "../orders/workers";
+import { drawCaravan } from "../caravan/draw";
 
 export const TW = 32;
 export const TH = 16;
@@ -24,7 +25,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "caravan" } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 const isoX = (x: number, y: number) => ((x - y) * TW) / 2;
 const isoY = (x: number, y: number) => ((x + y) * TH) / 2;
@@ -98,6 +99,8 @@ export class WorldRenderer {
   follow = false;
   /** Harbours, marked on the shore when zoomed in. */
   ports: Point[] = [];
+  /** The Star Caravan while the merchant is in town (server/caravan): where it camps, world tiles. */
+  caravan: { x: number; y: number; label: string } | null = null;
   /** Draw a preview house on every plot. */
   private showBuildings = true;
   private buildings: (Building | null)[];
@@ -472,6 +475,11 @@ export class WorldRenderer {
     const w = this.world;
     const n = w.size;
     const c = w.center;
+    if (this.caravan) {
+      const { px, py } = this.atPoint(this.caravan.x, this.caravan.y);
+      const z = Math.max(0.55, Math.min(1.6, this.camera.scale)) / this.camera.scale * 1.7;
+      if (Math.abs(wx - px) < 34 * z && wy < py + 14 * z && wy > py - 52 * z) return { kind: "caravan" };
+    }
     for (const b of CIVIC) {
       const { px, py } = this.at(c + b.dx, c + b.dy);
       if (civicHit(wx, wy, px, py)) return { kind: "civic", id: b.id };
@@ -658,6 +666,10 @@ export class WorldRenderer {
         ctx.fillStyle = "#ffffff";
         ctx.fillText("⚓", px, py - 9.5 * k);
       }
+    }
+    if (this.caravan) {
+      const { px, py } = this.atPoint(this.caravan.x, this.caravan.y);
+      drawCaravan(ctx, px, py, s, time, { night: this.isNight, label: this.caravan.label });
     }
     if (this.showResidents && this.workers.length) this.drawWorkers(time);
     if (this.showResidents && this.residents.length) this.drawResidents(time);
