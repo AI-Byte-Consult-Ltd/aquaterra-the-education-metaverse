@@ -305,7 +305,7 @@ const Farm = () => {
             <Panel title={t.history} icon={History}>
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {me.log.map((l, i) => (
-                  <li key={i}>{new Date(l.at).toLocaleString("en")}: {t.log[l.kind](name(l.crop ?? ""), l.units, l.tide)}</li>
+                  <li key={i}>{new Date(l.at).toLocaleString("en")}: {(t.log[l.kind] ?? t.logOther)(l.crop ? name(l.crop) : "", Number(l.units ?? 0), Number(l.tide ?? 0))}</li>
                 ))}
               </ul>
             </Panel>
