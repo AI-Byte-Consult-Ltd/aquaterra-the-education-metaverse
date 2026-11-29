@@ -658,6 +658,14 @@ const City = () => {
     e.preventDefault();
     const plot = findPlotByAddress(city, query);
     if (!plot) {
+      // a district name: fly to its town centre
+      const q = query.trim().toLowerCase();
+      const d = q.length >= 3 ? city.districts.find((x) => x.name.toLowerCase() === q) ?? city.districts.find((x) => x.name.toLowerCase().includes(q)) : undefined;
+      if (d && rendererRef.current) {
+        rendererRef.current.focusPoint(d.x, d.y, 1);
+        toast.success(d.name);
+        return;
+      }
       toast.error(t.notFound);
       return;
     }
