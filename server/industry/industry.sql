@@ -255,6 +255,11 @@ BEGIN
       INSERT INTO aquaterra_farm_log (email, kind, crop, plot_id, units) VALUES (who, 'salvage', NULL, pid,
         (SELECT sum(value::bigint) FROM jsonb_each_text(got)));
     END IF;
+  ELSIF to_regprocedure('aquaterra_state_stock_put(text,bigint,text,text,text)') IS NOT NULL THEN
+    -- a house sold to the Reserve: its materials go to the state storehouse (server/statestock)
+    FOR r IN SELECT * FROM aquaterra_building_materials WHERE plot_id = pid AND qty > 0 LOOP
+      PERFORM aquaterra_state_stock_put(r.resource, r.qty::bigint, 'house_sale', who, 'plot:' || pid);
+    END LOOP;
   END IF;
   DELETE FROM aquaterra_building_materials WHERE plot_id = pid;
   RETURN got;
