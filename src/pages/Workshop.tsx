@@ -34,7 +34,7 @@ function RecipeCard({ r, good, w, busy, onCraft }: {
         <>
           <p className="mt-2 text-sm text-white/90">{Object.entries(r.inputs).map(([k, q]) => `${q} × ${good(k)}`).join(" + ")}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <input aria-label={t.craft} inputMode="numeric" className={`${inputBase} w-20 text-black dark:text-white`} value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} />
+            <input aria-label={t.craft} inputMode="numeric" className={`${inputBase} w-20 bg-black/40 text-white`} value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} />
             <button type="button" className={btnMain} disabled={busy !== null || !Number(qty) || r.max < Number(qty)} onClick={() => onCraft(r.key, Number(qty))}>
               {busy === "craft:" + r.key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Hammer className="h-4 w-4" />}{t.craft}
             </button>
