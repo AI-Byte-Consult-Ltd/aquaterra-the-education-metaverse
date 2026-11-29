@@ -1310,6 +1310,111 @@ export class WorldRenderer {
         ctx.ellipse(c.x, c.y, a * 0.8, a * 0.7, 0, Math.PI, 0);
         ctx.fill();
         break;
+      case "clock": {
+        // steam era: a brick clock turret with a copper roof
+        ctx.fillStyle = shade(t.glass, this.day, 0.85);
+        ctx.fillRect(c.x - a * 0.3, c.y - 14, a * 0.6, 14);
+        ctx.fillStyle = night ? "rgba(255,230,160,0.95)" : "rgb(246,240,226)";
+        ctx.beginPath();
+        ctx.arc(c.x, c.y - 8, Math.max(2, a * 0.2), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgb(40,36,34)";
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y - 8);
+        ctx.lineTo(c.x, c.y - 10.5);
+        ctx.moveTo(c.x, c.y - 8);
+        ctx.lineTo(c.x + 1.6, c.y - 8);
+        ctx.stroke();
+        ctx.fillStyle = shade([92, 150, 128], this.day);
+        ctx.beginPath();
+        ctx.moveTo(c.x - a * 0.36, c.y - 14);
+        ctx.lineTo(c.x + a * 0.36, c.y - 14);
+        ctx.lineTo(c.x, c.y - 26);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      }
+      case "deco": {
+        // electric era: stepped gold crown, a needle and a red beacon
+        for (let k = 0; k < 3; k++) {
+          ctx.fillStyle = shade(t.frame, this.day, 1 - k * 0.08);
+          const w = a * (0.7 - k * 0.2);
+          ctx.fillRect(c.x - w, c.y - 6 * (k + 1), w * 2, 6);
+        }
+        ctx.strokeStyle = shade(t.frame, this.day, 1.1);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y - 18);
+        ctx.lineTo(c.x, c.y - 40);
+        ctx.stroke();
+        glow(3.5, c.y - 40);
+        if (night) {
+          ctx.strokeStyle = "rgba(255,90,200,0.9)";
+          ctx.strokeRect(c.x - a * 0.7, c.y - 6, a * 1.4, 6);
+        }
+        break;
+      }
+      case "wave": {
+        // ocean era: a sail-like curved glass crest
+        ctx.fillStyle = shade(t.glass, this.day, 1.2);
+        ctx.beginPath();
+        ctx.moveTo(c.x - a * 0.7, c.y);
+        ctx.quadraticCurveTo(c.x - a * 0.2, c.y - 34, c.x + a * 0.6, c.y - 30);
+        ctx.quadraticCurveTo(c.x + a * 0.1, c.y - 14, c.x + a * 0.5, c.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = night ? "rgba(120,240,255,0.9)" : "rgba(255,255,255,0.85)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        break;
+      }
+      case "needle": {
+        // space era: a launch needle with a dish and an orange tip
+        ctx.fillStyle = shade([236, 240, 246], this.day);
+        ctx.beginPath();
+        ctx.moveTo(c.x - a * 0.18, c.y);
+        ctx.lineTo(c.x + a * 0.18, c.y);
+        ctx.lineTo(c.x + 1, c.y - 52);
+        ctx.lineTo(c.x - 1, c.y - 52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = shade([236, 240, 246], this.day, 0.9);
+        ctx.beginPath();
+        ctx.ellipse(c.x - 4, c.y - 22, 5, 2.4, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = shade(t.frame, this.day, 1);
+        ctx.fillRect(c.x - a * 0.22, c.y - 30, a * 0.44, 3);
+        glow(4, c.y - 52);
+        break;
+      }
+      case "halo": {
+        // NICS era: floating holo rings above a crystal top
+        const rgb = t.frame.join(",");
+        const g = ctx.createRadialGradient(c.x, c.y - 18, 0, c.x, c.y - 18, night ? 34 : 18);
+        g.addColorStop(0, `rgba(${rgb},${night ? 0.5 : 0.28})`);
+        g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y - 18, night ? 34 : 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(${rgb},0.9)`;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.y - 30);
+        ctx.lineTo(c.x + a * 0.3, c.y - 8);
+        ctx.lineTo(c.x, c.y);
+        ctx.lineTo(c.x - a * 0.3, c.y - 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${rgb},0.95)`;
+        ctx.lineWidth = 1;
+        for (const [y, r] of [[c.y - 16, 1], [c.y - 26, 0.7]]) {
+          ctx.beginPath();
+          ctx.ellipse(c.x, y, a * r, b * r, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        break;
+      }
       case "beacon": {
         ctx.fillStyle = shade(t.frame, this.day, 0.85);
         ctx.fillRect(c.x - 2, c.y - 12, 4, 12);
