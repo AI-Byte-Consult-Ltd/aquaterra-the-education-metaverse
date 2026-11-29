@@ -6,7 +6,7 @@ const en = {
   short: "Bridge",
   backToWorld: "Back to the world",
   intro:
-    "Some things no resident can build alone. The whole city builds them together: give building materials from your storehouse and Tide, and watch the work grow on the map.",
+    "Some things no resident can build alone. The whole city builds them together: give building materials, food for the workers and Tide, and watch the work grow on the map.",
   projects: {
     bridge: {
       name: "Bridge to Terra Incognita",
@@ -19,6 +19,15 @@ const en = {
   doneOn: (d: string) => `Finished on ${d}. Thank you, builders!`,
   progress: (pct: number) => `${pct}% built`,
   tide: "Tide",
+  food: {
+    food: "Food for the workers",
+    seafood: "Seafood for the workers",
+  } as Record<string, string>,
+  foodHint: {
+    food: "Fruit, vegetables, grain, tea and coffee from your farms, counted in TIDE value. Flowers are not food.",
+    seafood: "Mussels, shrimp and fish from your sea farms, counted in TIDE value.",
+  } as Record<string, string>,
+  tideValue: (n: number) => `${n.toLocaleString("en")} TIDE`,
   partLine: (given: number, goal: number) => `${given.toLocaleString("en")} / ${goal.toLocaleString("en")}`,
   youHave: (n: number) => `you have ${n.toLocaleString("en")}`,
   give: "Give",

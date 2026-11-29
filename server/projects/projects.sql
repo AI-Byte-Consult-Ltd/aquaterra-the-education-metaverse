@@ -8,6 +8,9 @@
 --  * The whole city builds a project together: residents give building materials from their storehouse
 --    and Tide. Materials are used by the works (they leave the game); Tide goes to the account
 --    state:projects. Each part of the goal can be given only up to what is still missing.
+--  * Food for the workers (asked by Alexander 2026-11-29): the parts food (land crops: fruit, vegetables, grain,
+--    tea and coffee; not flowers) and seafood (sea farm crops) are counted in TIDE value at the Reserve price.
+--    A gift of food takes crops from the storehouse, the most valuable stock first, up to the value asked.
 --  * Progress = the mean of the parts (every material and the Tide count the same).
 --  * When every part is complete the project is done. The first project is the Bridge to Terra Incognita,
 --    across the strait to the uncharted land in the far west of the map (src/game/world/expansions.ts).
@@ -55,7 +58,11 @@ CREATE TABLE IF NOT EXISTS aquaterra_city_project_gifts (
   value numeric NOT NULL CHECK (value >= 0),
   at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS aquaterra_city_project_gifts_p ON aquaterra_city_project_gifts (project, good);
+-- part of the goal a gift counts for: the good itself, food or seafood, NULL for Tide
+ALTER TABLE aquaterra_city_project_gifts ADD COLUMN IF NOT EXISTS part text;
+UPDATE aquaterra_city_project_gifts SET part = good WHERE part IS NULL AND good IS NOT NULL;
+UPDATE aquaterra_city_projects SET goods = goods || '{"food": 250, "seafood": 150}'::jsonb WHERE key = 'bridge' AND NOT goods ? 'food';
+CREATE INDEX IF NOT EXISTS aquaterra_city_project_gifts_p ON aquaterra_city_project_gifts (project, part);
 CREATE INDEX IF NOT EXISTS aquaterra_city_project_gifts_e ON aquaterra_city_project_gifts (email);
 
 CREATE TABLE IF NOT EXISTS aquaterra_streaks (
@@ -65,9 +72,22 @@ CREATE TABLE IF NOT EXISTS aquaterra_streaks (
   best int NOT NULL DEFAULT 1
 );
 
--- Given so far to one part of a project (good NULL = Tide).
+-- Given so far to one part of a project (NULL = Tide; food and seafood in TIDE value).
 CREATE OR REPLACE FUNCTION aquaterra_proj_given(p text, g text) RETURNS bigint LANGUAGE sql STABLE AS $fn$
-  SELECT COALESCE(sum(units), 0)::bigint FROM aquaterra_city_project_gifts WHERE project = p AND good IS NOT DISTINCT FROM g
+  SELECT CASE WHEN g IN ('food', 'seafood') THEN COALESCE(floor(sum(value)), 0)::bigint ELSE COALESCE(sum(units), 0)::bigint END
+  FROM aquaterra_city_project_gifts WHERE project = p AND part IS NOT DISTINCT FROM g
+$fn$;
+
+-- Crops that feed the workers: food (land) or seafood (sea); flowers are not food.
+CREATE OR REPLACE FUNCTION aquaterra_proj_is_food(part text, crop text) RETURNS boolean LANGUAGE sql STABLE AS $fn$
+  SELECT EXISTS (SELECT 1 FROM aquaterra_crops c WHERE c.key = crop AND c.source = 'farm' AND c.grp <> 'flowers'
+    AND c.water = (part = 'seafood'))
+$fn$;
+
+-- TIDE value of the food of one kind in a storehouse.
+CREATE OR REPLACE FUNCTION aquaterra_proj_food_have(who text, part text) RETURNS bigint LANGUAGE sql STABLE AS $fn$
+  SELECT COALESCE(floor(sum(b.units * aquaterra_farm_price(b.crop))), 0)::bigint FROM aquaterra_farm_barn b
+  WHERE b.email = who AND b.units > 0 AND aquaterra_proj_is_food(part, b.crop)
 $fn$;
 
 -- Progress of a project, 0..1: the mean of its parts.
@@ -83,8 +103,9 @@ CREATE OR REPLACE FUNCTION aquaterra_proj_view(p text, me text) RETURNS jsonb LA
     'pct', aquaterra_proj_pct(c.key),
     'parts', (SELECT jsonb_agg(x ORDER BY x->>'good' NULLS LAST) FROM (
         SELECT jsonb_build_object('good', e.key, 'goal', (e.value)::text::bigint, 'given', aquaterra_proj_given(c.key, e.key),
-          'price', aquaterra_farm_price(e.key),
-          'have', CASE WHEN me IS NOT NULL THEN COALESCE((SELECT b.units FROM aquaterra_farm_barn b WHERE b.email = me AND b.crop = e.key), 0) END) AS x
+          'price', CASE WHEN e.key IN ('food', 'seafood') THEN 1 ELSE aquaterra_farm_price(e.key) END,
+          'have', CASE WHEN me IS NULL THEN NULL WHEN e.key IN ('food', 'seafood') THEN aquaterra_proj_food_have(me, e.key)
+            ELSE COALESCE((SELECT b.units FROM aquaterra_farm_barn b WHERE b.email = me AND b.crop = e.key), 0) END) AS x
         FROM jsonb_each(c.goods) e
         UNION ALL SELECT jsonb_build_object('good', NULL, 'goal', c.tide, 'given', aquaterra_proj_given(c.key, NULL), 'price', 1) WHERE c.tide > 0) y),
     'builders', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', COALESCE(pl.display_name, 'Resident'), 'handle', pl.handle,
@@ -152,7 +173,7 @@ DECLARE
   me text; res jsonb := '{}'::jsonb;
   today date := (now() AT TIME ZONE 'utc')::date;
   pr aquaterra_city_projects; v_good text; v_goal bigint; v_left bigint; v_have bigint; v_req bigint; v_units bigint;
-  v_price numeric; st aquaterra_streaks; v_order jsonb; v_open text;
+  v_price numeric; st aquaterra_streaks; v_order jsonb; v_open text; fc record; v_val numeric; v_take bigint; v_total numeric := 0;
 BEGIN
   IF coalesce(req->>'session', '') <> '' THEN
     SELECT s.email INTO me FROM aquaterra_sessions s
@@ -184,6 +205,22 @@ BEGIN
         PERFORM aquaterra_arc_pay(me, 'state:projects', v_units, 'project', NULL, 'City project: ' || pr.key, me,
           'project:' || pr.key || ':' || me || ':' || extract(epoch FROM clock_timestamp()));
         v_price := 1;
+      ELSIF v_good IN ('food', 'seafood') THEN
+        -- value asked in TIDE; take crops, the most valuable stock first
+        v_val := least(v_req, v_left);
+        FOR fc IN SELECT b.crop, b.units, aquaterra_farm_price(b.crop) AS price FROM aquaterra_farm_barn b
+            WHERE b.email = me AND b.units > 0 AND aquaterra_proj_is_food(v_good, b.crop) AND aquaterra_farm_price(b.crop) > 0
+            ORDER BY b.units * aquaterra_farm_price(b.crop) DESC, b.crop FOR UPDATE LOOP
+          EXIT WHEN v_val - v_total <= 0;
+          v_take := least(fc.units, ceil((v_val - v_total) / fc.price)::bigint);
+          CONTINUE WHEN v_take < 1;
+          UPDATE aquaterra_farm_barn SET units = units - v_take WHERE email = me AND crop = fc.crop;
+          INSERT INTO aquaterra_farm_log (email, kind, crop, units, tide) VALUES (me, 'project', fc.crop, v_take, 0);
+          INSERT INTO aquaterra_city_project_gifts (project, email, good, part, units, value) VALUES (pr.key, me, fc.crop, v_good, v_take, v_take * fc.price);
+          v_total := v_total + v_take * fc.price;
+        END LOOP;
+        IF v_total <= 0 THEN RAISE EXCEPTION 'nothing'; END IF;
+        v_units := floor(v_total)::bigint;
       ELSE
         SELECT units INTO v_have FROM aquaterra_farm_barn WHERE email = me AND crop = v_good FOR UPDATE;
         v_units := least(v_req, v_left, coalesce(v_have, 0));
@@ -192,7 +229,9 @@ BEGIN
         v_price := aquaterra_farm_price(v_good);
         INSERT INTO aquaterra_farm_log (email, kind, crop, units, tide) VALUES (me, 'project', v_good, v_units, 0);
       END IF;
-      INSERT INTO aquaterra_city_project_gifts (project, email, good, units, value) VALUES (pr.key, me, v_good, v_units, v_units * v_price);
+      IF v_good IS NULL OR v_good NOT IN ('food', 'seafood') THEN
+        INSERT INTO aquaterra_city_project_gifts (project, email, good, part, units, value) VALUES (pr.key, me, v_good, v_good, v_units, v_units * v_price);
+      END IF;
       IF aquaterra_proj_pct(pr.key) >= 1 THEN
         UPDATE aquaterra_city_projects SET status = 'done', done_at = now() WHERE key = pr.key;
       END IF;

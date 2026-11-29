@@ -137,7 +137,7 @@ P = lambda who=None, **kw: farm(who, **kw)
 v = P(action="projects")
 check(v["ok"] and len(v["projects"]) == 1 and "rank" not in v, f"public projects {v}")
 b = v["projects"][0]
-check(b["key"] == "bridge" and b["status"] == "open" and float(b["pct"]) == 0 and len(b["parts"]) == 6, f"bridge open, 6 parts {b}")
+check(b["key"] == "bridge" and b["status"] == "open" and float(b["pct"]) == 0 and len(b["parts"]) == 8, f"bridge open, 8 parts {b}")
 check(b["parts"][-1]["good"] is None and b["parts"][-1]["goal"] == 5000, "tide part last")
 d = {x["name"]: x for x in v["districts"]}
 check(d["Greenhaven"]["people"] == 3 and d["Greenhaven"]["level"] == 1 and "Obsidian Ridge" not in d, f"district scores {d}")
@@ -174,12 +174,33 @@ check(r["ok"] and r["given"] == 150 and store("ann", "steel") == 350, f"steel ca
 v = P("ann", action="projects")
 b = v["projects"][0]
 pct = float(b["pct"])
-check(abs(pct - (1 + 1 + 100 / 300) / 6) < 0.001, f"progress mean of parts {pct}")
+check(abs(pct - (1 + 1 + 100 / 300) / 8) < 0.001, f"progress mean of parts {pct}")
 check(v["rank"] == "builder" and b["mine"] > 0 and b["builders"][0]["me"] and b["builderCount"] == 2, f"ann is a builder {v['rank']} {b['builders']}")
 parts = {p["good"]: p for p in b["parts"]}
 check(parts["bricks"]["given"] == 100 and parts["bricks"]["have"] == 20, "parts show given and have")
 log = int(psql("SELECT count(*) FROM aquaterra_farm_log WHERE kind = 'project'"))
 check(log == 2, "farm log rows")
+
+# --- food for the workers (TIDE value; flowers are not food; sea crops only as seafood)
+check(P("ann", action="give", project="bridge", crop="food", units=10)["error"] == "nothing", "no food yet")
+put("ann", "rose", 1000)
+check(P("ann", action="give", project="bridge", crop="food", units=10)["error"] == "nothing", "flowers are not food")
+put("ann", "fish", 100)
+check(P("ann", action="give", project="bridge", crop="food", units=10)["error"] == "nothing", "fish is not land food")
+fp = psql("SELECT aquaterra_farm_price('fish')")
+r = P("ann", action="give", project="bridge", crop="seafood", units=10)
+check(r["ok"] and r["given"] >= 10 and store("ann", "fish") == 100 - __import__("math").ceil(10 / float(fp)), f"seafood by value {r} price {fp}")
+put("ann", "carrot", 5000)
+put("ann", "wheat", 5000)
+r = P("ann", action="give", project="bridge", crop="food", units=1000)
+check(r["ok"] and r["given"] == 250 and store("ann", "rose") == 1000, f"food capped at 250 TIDE {r}")
+check(P("ann", action="give", project="bridge", crop="food", units=1)["error"] == "complete", "food complete")
+parts = {p["good"]: p for p in P("ann", action="projects")["projects"][0]["parts"]}
+check(parts["food"]["given"] == 250 and parts["food"]["price"] == 1 and parts["seafood"]["have"] > 0, f"food parts {parts['food']} {parts['seafood']}")
+put("ann", "shrimp", 5000)
+P("ann", action="give", project="bridge", crop="seafood", units=1000)
+parts = {p["good"]: p for p in P(action="projects")["projects"][0]["parts"]}
+check(150 <= parts["seafood"]["given"] <= 151, f"seafood done {parts['seafood']}")
 
 # --- finish the bridge
 for g, q in [("bricks", 200), ("glass", 120), ("concrete", 300), ("materials", 200)]:
