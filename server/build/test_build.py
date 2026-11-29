@@ -43,6 +43,7 @@ psql(f"CREATE DATABASE {DB}", db="postgres")
 for f in ["base-tables.sql", "schema.sql", "functions.sql", "api.sql"]:
     load(os.path.join(GOV, f))
 load(ECONOMY)
+load(os.path.join(ROOT, "server", "limits", "limits.sql"))  # aquaterra_limit_for, used by build.sql
 for _ in range(2):
     load(os.path.join(HERE, "build.sql"))
 
@@ -117,6 +118,18 @@ check(build("Ava", action="collect")["error"] == "nothing_to_claim", "no income 
 r = build("Ava", action="build", plotId=centre_tower, kind="tower", design=17)
 check(r["ok"] and r["cost"] == 1500 and r["permit"] == 150 and r["floors"] == 0, "foundation laid")
 check(build("Ava", action="upgrade", plotId=centre_tower)["error"] == "building", "next level waits for the last one")
+# --- finish now: a fee to the State Treasury and the work is done at once
+fee = next(x for x in build("Ava", action="me")["mine"] if x["plotId"] == centre_tower)["rushFee"]
+check(fee == 150, f"finish-now fee is 10% of the cost with the whole time left ({fee})")
+check(build("Ava", action="rush", plotId=centre_tower, maxFee=10)["error"] == "price_changed", "fee above what the resident agreed is refused")
+check(build("Ben", action="rush", plotId=centre_tower)["error"] == "not_owner", "only the owner finishes early")
+st1, a1 = bal("state:treasury"), bal("ava@x")
+r = build("Ava", action="rush", plotId=centre_tower, maxFee=fee)
+check(r["ok"] and r["fee"] == 150, "finished now")
+check(bal("ava@x") == a1 - 150 and bal("state:treasury") == st1 + 150, "fee went to the State Treasury")
+check(build("Ava", action="rush", plotId=centre_tower)["error"] == "not_building", "nothing left to finish")
+psql("UPDATE aquaterra_buildings SET ready_at = now() + interval '3 minutes' WHERE plot_id = " + str(small))
+check(next(x for x in build("Ava", action="me")["mine"] if x["plotId"] == small)["rushFee"] == 5, "almost done: the smallest fee")
 ready_all()
 r = build("Ava", action="upgrade", plotId=centre_tower)
 check(r["ok"] and r["floors"] == 10 and r["cost"] == 3000 and r["building"][3] == 17, "raised to 10 floors, design kept")

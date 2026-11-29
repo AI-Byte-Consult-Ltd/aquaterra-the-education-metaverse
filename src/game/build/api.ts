@@ -11,11 +11,12 @@ export const BUILD_ENDPOINT = (import.meta.env.VITE_BUILD_ENDPOINT as string | u
 export type BuildError =
   | "session" | "not_found" | "not_owner" | "not_buildable" | "tower_site" | "kind" | "occupied" | "nothing_here" | "building"
   | "max_level" | "height_limit" | "tower_limit" | "insufficient" | "nothing_to_claim" | "treasury_empty" | "forbidden" | "param"
-  | "amount" | "network";
+  | "amount" | "not_building" | "price_changed" | "network";
 
 const KNOWN = new Set<BuildError>([
   "session", "not_found", "not_owner", "not_buildable", "tower_site", "kind", "occupied", "nothing_here", "building", "max_level",
   "height_limit", "tower_limit", "insufficient", "nothing_to_claim", "treasury_empty", "forbidden", "param", "amount",
+  "not_building", "price_changed",
 ]);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: BuildError };
@@ -23,7 +24,8 @@ export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; 
 export type BuildParamKey =
   | "cottage_cost" | "tower_cost_0" | "tower_cost_1" | "tower_cost_2" | "tower_cost_3" | "permit_pct" | "demolish_cost" | "sell_back_pct"
   | "cottage_income" | "tower_income_1" | "tower_income_2" | "tower_income_3" | "income_cap_days" | "tower_tax_step_pct"
-  | "hours_cottage" | "hours_0" | "hours_1" | "hours_2" | "hours_3" | "max_towers_per_citizen";
+  | "hours_cottage" | "hours_0" | "hours_1" | "hours_2" | "hours_3" | "max_towers_per_citizen"
+  | "rush_pct" | "rush_min";
 
 export interface BuildRules {
   params: Record<BuildParamKey, number>;
@@ -46,6 +48,8 @@ export interface MyBuilding {
   rate: number;
   taxPct: number;
   pending: number;
+  /** Finish now: the fee in TIDE to complete it at once, 0 when it is ready. */
+  rushFee?: number;
 }
 
 export interface BuildAdmin {
@@ -87,6 +91,8 @@ export const buildOn = (session: string, plotId: number, kind: "cottage" | "towe
 export const raiseTower = (session: string, plotId: number) => call<Done>({ action: "upgrade", session, plotId });
 export const demolish = (session: string, plotId: number) => call<Done>({ action: "demolish", session, plotId });
 export const sellBuilding = (session: string, plotId: number) => call<Done>({ action: "sell", session, plotId });
+/** Finish now: pay a fee to the State Treasury and the building is ready at once. maxFee = the price the resident saw. */
+export const finishNow = (session: string, plotId: number, maxFee: number) => call<Done>({ action: "rush", session, plotId, maxFee });
 export const collectIncome = (session: string) => call<{ amount: number; tax: number }>({ action: "collect", session });
 
 export const fetchBuildAdmin = (session: string) => call<BuildAdmin>({ action: "admin", session });
@@ -94,3 +100,17 @@ export const setBuildParam = (session: string, key: BuildParamKey, value: number
 
 /** Cost and permit of the next step, by the same rule as the server. */
 export const withPermit = (cost: number, rules: BuildRules) => cost + Math.round((cost * rules.params.permit_pct) / 100);
+
+/**
+ * Finish-now fee, by the same rule as the server (aquaterra_build_rush_fee): rush_pct of the cost of the level
+ * being built, times the share of its build time still left, at least rush_min. 0 when nothing is being built.
+ */
+export const rushFee = (b: Pick<Built, "kind" | "level" | "readyAt"> | null | undefined, rules: BuildRules | null | undefined, nowMs: number): number => {
+  if (!b || !rules || b.kind === "empty" || b.readyAt * 1000 <= nowMs) return 0;
+  const p = rules.params;
+  if (p.rush_pct === undefined) return 0;
+  const cost = b.kind === "cottage" ? p.cottage_cost : p[`tower_cost_${b.level}` as BuildParamKey];
+  const hours = b.kind === "cottage" ? p.hours_cottage : p[`hours_${b.level}` as BuildParamKey];
+  const left = Math.min(1, (b.readyAt * 1000 - nowMs) / 1000 / Math.max(60, hours * 3600));
+  return Math.max(p.rush_min ?? 0, Math.ceil((cost * p.rush_pct * left) / 100));
+};

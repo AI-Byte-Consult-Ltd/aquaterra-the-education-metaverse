@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Anchor, Box, Building2, Car, Coins, Factory, Hammer, Home, Loader2, RotateCcw, RotateCw, Scale, Sprout, Trash2, Users, X } from "lucide-react";
+import { Anchor, Box, Building2, Car, Coins, Factory, Hammer, Home, Loader2, RotateCcw, RotateCw, Scale, Sprout, Trash2, Users, X, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import type { Plot, World } from "@/game/world/generator";
@@ -23,7 +23,7 @@ import { cottagePalette, drawCottage } from "@/game/world/cottages";
 import { WorldRenderer } from "@/game/world/renderer";
 import type { WorldStrings } from "@/game/world/strings";
 import type { PlotOwner } from "@/game/economy/EconomyContext";
-import { buildOn, collectIncome, demolish, raiseTower, sellBuilding, withPermit, type BuildRules, type MyBuilding, type Result } from "./api";
+import { buildOn, collectIncome, demolish, finishNow, rushFee, raiseTower, sellBuilding, withPermit, type BuildRules, type MyBuilding, type Result } from "./api";
 import type { BuildStrings } from "./strings";
 import { fetchCatalog, materialsSaving, recipeFor, type MyIndustry } from "@/game/industry/api";
 import { farmStrings, goodName } from "@/game/farm/strings";
@@ -253,6 +253,22 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
               </p>
             )}
             {building && b && <p className="text-xs font-medium text-amber-300">{t.underConstruction(t.readyIn(b.readyAt * 1000 - now))}{b.kind === "tower" && b.level > 0 ? ` · ${t.floors(LEVEL_FLOORS[b.level])}` : ""}</p>}
+            {building && b && yours && session && rushFee(b, rules, now) > 0 && (
+              <div className="mt-1 space-y-1">
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    const fee = rushFee(b, rules, Date.now());
+                    void run("rush", () => finishNow(session, plot.id, fee), t.finished(fee));
+                  }}
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-gradient-to-r from-amber-300 to-orange-400 text-sm font-semibold text-black shadow-[0_0_18px_rgba(251,191,36,0.35)] hover:from-amber-200 hover:to-orange-300 disabled:opacity-50"
+                >
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+                  {arm === "rush" ? t.confirm : t.finishNow(rushFee(b, rules, now))}
+                </button>
+                <p className="text-[11px] leading-snug text-muted-foreground">{t.finishNote}</p>
+              </div>
+            )}
             {mine && !building && (mine.rate > 0 ? <p className="text-xs text-muted-foreground">{t.income(mine.rate, Number(mine.taxPct))}</p> : <p className="text-xs text-muted-foreground">{t.noIncome}</p>)}
             {mine && mine.pending > 0 && (
               <button

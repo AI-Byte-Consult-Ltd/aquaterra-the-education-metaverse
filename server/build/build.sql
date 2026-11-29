@@ -47,7 +47,9 @@ INSERT INTO aquaterra_build_params (key, value, note) VALUES
   ('hours_1', 6, 'Hours to build up to 10 floors'),
   ('hours_2', 12, 'Hours to build up to 30 floors'),
   ('hours_3', 24, 'Hours to build up to 60 floors'),
-  ('max_towers_per_citizen', 5, 'Skyscrapers one resident may own')
+  ('max_towers_per_citizen', 5, 'Skyscrapers one resident may own'),
+  ('rush_pct', 10, 'Finish now: fee to skip the whole build time, percent of the construction cost (less once part of the time has passed), to the State Treasury'),
+  ('rush_min', 5, 'Finish now: smallest fee, TIDE')
 ON CONFLICT (key) DO NOTHING;
 
 -- Laws of the Commonwealth: they live with the other state numbers and change by vote.
@@ -86,7 +88,7 @@ CREATE TABLE IF NOT EXISTS aquaterra_build_log (
   at timestamptz NOT NULL DEFAULT now(),
   plot_id int NOT NULL,
   actor text,
-  action text NOT NULL,        -- build | upgrade | demolish | sell | collect
+  action text NOT NULL,        -- build | upgrade | demolish | sell | collect | rush
   kind text,
   level int,
   cost bigint NOT NULL DEFAULT 0,
@@ -119,6 +121,18 @@ $fn$ SELECT CASE WHEN b.kind = 'empty' OR b.ready_at > now() THEN 0 ELSE
 
 CREATE OR REPLACE FUNCTION aquaterra_build_public(b aquaterra_buildings) RETURNS jsonb LANGUAGE sql STABLE AS
 $fn$ SELECT jsonb_build_array(b.plot_id, b.kind, b.level, b.design, floor(extract(epoch FROM b.ready_at))::bigint) $fn$;
+
+-- Finish now (2026-11-29): the fee to complete a building that is still going up. It is rush_pct of the
+-- construction cost of the level being built, scaled by the share of the build time still left, at least rush_min.
+-- Bigger buildings and more time left cost more; 0 when nothing is being built.
+CREATE OR REPLACE FUNCTION aquaterra_build_rush_fee(b aquaterra_buildings) RETURNS bigint LANGUAGE sql STABLE AS
+$fn$ SELECT CASE WHEN b.plot_id IS NULL OR b.kind = 'empty' OR b.ready_at <= now() THEN 0 ELSE
+  greatest(aquaterra_build_param('rush_min'), ceil(
+    (CASE WHEN b.kind = 'cottage' THEN aquaterra_build_param('cottage_cost') ELSE aquaterra_build_param('tower_cost_' || b.level) END)
+    * aquaterra_build_param('rush_pct') / 100.0
+    * least(1.0, extract(epoch FROM b.ready_at - now()) / greatest(60.0,
+        3600.0 * (CASE WHEN b.kind = 'cottage' THEN aquaterra_build_param('hours_cottage') ELSE aquaterra_build_param('hours_' || b.level) END)))))::bigint
+  END $fn$;
 
 -- Pay and tag the ledger row. Raises 'insufficient' and friends.
 CREATE OR REPLACE FUNCTION aquaterra_build_pay(src text, dst text, amt bigint, k text, plot int, note text, who text) RETURNS void
@@ -227,7 +241,7 @@ BEGIN
       res := jsonb_build_object('mine', COALESCE((SELECT jsonb_agg(jsonb_build_object('plotId', b2.plot_id, 'kind', b2.kind, 'level', b2.level,
           'floors', aquaterra_build_floors(b2.kind, b2.level), 'readyAt', b2.ready_at, 'invested', b2.invested,
           'rate', aquaterra_build_rate(b2.kind, b2.level), 'taxPct', aquaterra_build_tax_pct(b2.kind, b2.level),
-          'pending', aquaterra_build_pending(b2)) ORDER BY b2.plot_id)
+          'pending', aquaterra_build_pending(b2), 'rushFee', aquaterra_build_rush_fee(b2)) ORDER BY b2.plot_id)
         FROM aquaterra_buildings b2 JOIN aquaterra_plot_owners o ON o.plot_id = b2.plot_id WHERE o.owner = me AND b2.kind <> 'empty'), '[]'::jsonb),
         'free', greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me)),
         'rules', aquaterra_build_rules());
@@ -239,6 +253,25 @@ BEGIN
       END LOOP;
       IF v_total < 1 THEN RAISE EXCEPTION 'nothing_to_claim'; END IF;
       res := jsonb_build_object('amount', v_total, 'tax', v_tax);
+
+    ELSIF act = 'rush' THEN
+      -- Finish now: pay the fee to the State Treasury and the building is ready at once.
+      pid := (req->>'plotId')::int;
+      SELECT owner INTO v_owner FROM aquaterra_plot_owners WHERE plot_id = pid FOR UPDATE;
+      IF v_owner IS DISTINCT FROM me THEN RAISE EXCEPTION 'not_owner'; END IF;
+      SELECT * INTO b FROM aquaterra_buildings WHERE plot_id = pid FOR UPDATE;
+      IF b.plot_id IS NULL OR b.kind = 'empty' OR b.ready_at <= now() THEN RAISE EXCEPTION 'not_building'; END IF;
+      v_fee := aquaterra_build_rush_fee(b);
+      -- the fee only falls with time; the client says the most it agreed to pay
+      IF req ? 'maxFee' AND v_fee > (req->>'maxFee')::bigint THEN RAISE EXCEPTION 'price_changed'; END IF;
+      v_free := greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me));
+      IF v_free < v_fee THEN RAISE EXCEPTION 'insufficient'; END IF;
+      PERFORM aquaterra_build_pay(me, 'state:treasury', v_fee, 'build_rush', pid,
+        'Finish now, ' || COALESCE((SELECT address FROM aquaterra_plots WHERE id = pid), ''), me);
+      UPDATE aquaterra_buildings SET ready_at = now(), income_from = now(), updated_at = now() WHERE plot_id = pid;
+      INSERT INTO aquaterra_build_log (plot_id, actor, action, kind, level, cost, fee) VALUES (pid, me, 'rush', b.kind, b.level, 0, v_fee);
+      SELECT * INTO b FROM aquaterra_buildings WHERE plot_id = pid;
+      res := jsonb_build_object('fee', v_fee, 'building', aquaterra_build_public(b), 'floors', aquaterra_build_floors(b.kind, b.level));
 
     ELSIF act IN ('build', 'upgrade', 'demolish', 'sell') THEN
       pid := (req->>'plotId')::int;
@@ -336,6 +369,7 @@ BEGIN
         'spent', (SELECT COALESCE(sum(cost), 0) FROM aquaterra_build_log WHERE action IN ('build', 'upgrade')),
         'permits', (SELECT COALESCE(sum(fee), 0) FROM aquaterra_build_log WHERE action IN ('build', 'upgrade')),
         'incomeTax', (SELECT COALESCE(sum(fee), 0) FROM aquaterra_build_log WHERE action = 'collect'),
+        'rushFees', (SELECT COALESCE(sum(fee), 0) FROM aquaterra_build_log WHERE action = 'rush'),
         'recent', COALESCE((SELECT jsonb_agg(jsonb_build_object('at', l.at, 'plotId', l.plot_id, 'who', aquaterra_name(l.actor), 'action', l.action,
             'kind', l.kind, 'level', l.level, 'cost', l.cost, 'fee', l.fee) ORDER BY l.id DESC)
           FROM (SELECT * FROM aquaterra_build_log ORDER BY id DESC LIMIT 30) l), '[]'::jsonb));
