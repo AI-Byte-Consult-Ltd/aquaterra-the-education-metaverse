@@ -18,6 +18,8 @@ export const TW = 32;
 export const TH = 16;
 const TOWER_HEIGHT = 300;
 const MIN_SCALE = 0.05;
+/** Tiles of uncharted sea under mist around the known world on each side, reserved for future lands. */
+export const FRONTIER_MARGIN = 50;
 const MAX_SCALE = 4;
 /** Below this zoom the whole world is drawn from one pre-rendered image. */
 const OVERVIEW_SCALE = 0.3;
@@ -184,9 +186,9 @@ export class WorldRenderer {
     // so nobody can see where the world grows next
     const re = rngOf(11);
     const S = world.size;
-    for (let k = -8; k <= S + 8; k += 6)
-      for (const off of [-5, 1, 6]) {
-        const big = off < 0 ? 1.5 : off > 4 ? 0.8 : 1.15;
+    for (let k = -FRONTIER_MARGIN; k <= S + FRONTIER_MARGIN; k += 6)
+      for (const off of [-Math.round(FRONTIER_MARGIN * 0.55), -5, 1, 6]) {
+        const big = off < -10 ? 2.2 : off < 0 ? 1.5 : off > 4 ? 0.8 : 1.15;
         const j = () => Math.floor(re() * 5) - 2;
         const rr = () => (5 + re() * 4) * big;
         this.fog.puffs.push({ x: k + j(), y: off + j(), r: rr(), ph: re() * Math.PI * 2 });
@@ -566,6 +568,8 @@ export class WorldRenderer {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.fillStyle = this.sky;
       g.fillRect(0, 0, this.ground.width, this.ground.height);
+      g.setTransform(...world);
+      this.drawFrontier(g);
       if (s <= OVERVIEW_SCALE) {
         const ov = this.getOverview();
         g.setTransform(...world);
@@ -881,8 +885,7 @@ export class WorldRenderer {
     c.width = Math.ceil((maxX - minX) * s);
     c.height = Math.ceil((maxY - minY) * s);
     const g = c.getContext("2d")!;
-    g.fillStyle = this.sky;
-    g.fillRect(0, 0, c.width, c.height);
+    // transparent around the island diamond: the misty frontier ring drawn under it stays visible
     g.setTransform(s, 0, 0, s, -minX * s, -minY * s);
     this.drawTiles(g, { x0: 0, x1: n - 1, y0: 0, y1: n - 1 }, false);
     this.overview = c;
@@ -2070,6 +2073,41 @@ export class WorldRenderer {
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  /**
+   * The frontier: FRONTIER_MARGIN tiles of uncharted sea around the known world on all four sides, under a
+   * thickening mist, kept for the lands to come. Drawn only: no tiles, plots or ids exist there.
+   */
+  private drawFrontier(g: CanvasRenderingContext2D) {
+    const n = this.world.size;
+    const M = FRONTIER_MARGIN;
+    const night = this.isNight;
+    g.save();
+    // draw in tile units of the view: the ring is the same for every turn of the map
+    g.transform(TW / 2, TH / 2, -TW / 2, TH / 2, 0, 0);
+    // [inner edge x0,y0 -> x1,y1, outward direction]
+    const sides: [number, number, number, number, number, number][] = [
+      [0, 0, n, 0, 0, -1], [n, 0, n, n, 1, 0], [n, n, 0, n, 0, 1], [0, n, 0, 0, -1, 0],
+    ];
+    for (const [x0, y0, x1, y1, dx, dy] of sides) {
+      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+      const gr = g.createLinearGradient(mx, my, mx + dx * M, my + dy * M);
+      gr.addColorStop(0, night ? "rgb(18,36,74)" : "rgb(30,66,128)");
+      gr.addColorStop(0.35, night ? "rgb(60,74,104)" : "rgb(120,150,190)");
+      gr.addColorStop(1, night ? "rgb(120,128,146)" : "rgb(228,233,242)");
+      g.fillStyle = gr;
+      // a trapezoid: the inner edge and the outer edge, joined along the corner diagonals
+      const ox = (x: number) => (x === 0 ? -M : n + M);
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.lineTo(dx ? x1 + dx * M : ox(x1), dy ? y1 + dy * M : ox(y1));
+      g.lineTo(dx ? x0 + dx * M : ox(x0), dy ? y0 + dy * M : ox(y0));
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
   }
 
   /** Is a circle in world pixels at least partly on the canvas? */
