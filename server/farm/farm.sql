@@ -271,6 +271,8 @@ BEGIN
   IF act IN ('works', 'setup', 'produce', 'dismantle', 'ship') THEN RETURN aquaterra_industry(req); END IF;
   -- City orders and workforce: server/city/city.sql, same webhook.
   IF act IN ('city', 'deliver') THEN RETURN aquaterra_city(req); END IF;
+  -- City projects, district levels and the morning briefing: server/projects/projects.sql, same webhook.
+  IF act IN ('projects', 'give', 'briefing') THEN RETURN aquaterra_projects(req); END IF;
   IF act NOT IN ('market', 'book', 'fields') AND me IS NULL THEN
     RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401);
   END IF;

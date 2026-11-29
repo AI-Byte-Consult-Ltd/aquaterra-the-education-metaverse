@@ -1,4 +1,5 @@
 import type { Biome, Plot, World } from "@/game/world/generator";
+import { isFogPlot } from "@/game/world/fog";
 
 /**
  * Land prices in Tide (TIDE). The same formula fills the server's land
@@ -28,5 +29,5 @@ export function plotPrice(world: World, plot: Plot): number {
 export type RegistryRow = [number, string, string, number, number];
 
 export function landRegistry(world: World): RegistryRow[] {
-  return world.plots.map((p) => [p.id, p.address, (p.district >= 0 && world.districts[p.district]?.name) || "Open water", p.tiles.length, plotPrice(world, p)]);
+  return world.plots.filter((p) => !isFogPlot(world, p)).map((p) => [p.id, p.address, (p.district >= 0 && world.districts[p.district]?.name) || "Open water", p.tiles.length, plotPrice(world, p)]);
 }

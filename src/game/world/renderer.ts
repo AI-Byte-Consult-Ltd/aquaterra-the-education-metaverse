@@ -12,6 +12,7 @@ import { drawFieldTile, fieldStage, fieldTint, type FieldStage, type MapField } 
 import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/avatars";
 import { walkerAt, type Walker } from "../orders/workers";
 import { drawCaravan } from "../caravan/draw";
+import { fogLand, isFogTile } from "./fog";
 
 export const TW = 32;
 export const TH = 16;
@@ -106,6 +107,11 @@ export class WorldRenderer {
   ports: Point[] = [];
   /** The Star Caravan while the merchant is in town (server/caravan): where it camps, world tiles. */
   caravan: { x: number; y: number; label: string } | null = null;
+  /** Terra Incognita: drifting mist over the uncharted land (puffs in world tiles), and its label. */
+  private fog = { puffs: [] as { x: number; y: number; r: number; ph: number }[], label: null as { x: number; y: number } | null };
+  private fogTile: Uint8Array;
+  /** The bridge being built across the strait (City Projects): progress 0..1, from the server. */
+  bridge: { from: Point; to: Point; pct: number; label: string } | null = null;
   /** Draw a preview house on every plot. */
   private showBuildings = true;
   private buildings: (Building | null)[];
@@ -160,6 +166,20 @@ export class WorldRenderer {
     this.towerAt = new Int32Array(n).fill(-1);
     this.towerFloors = new Int16Array(n);
     for (const p of world.plots) this.place(p.id);
+    this.fogTile = new Uint8Array(n);
+    for (let i = 0; i < n; i++) if (isFogTile(world, i)) this.fogTile[i] = 1;
+    const land = fogLand(world);
+    if (land) {
+      this.fog.label = { x: land.cx, y: land.cy };
+      // a puff of mist every few tiles of the land and its shore
+      const r = rngOf(7);
+      for (let y = land.y0; y <= land.y1; y += 5)
+        for (let x = land.x0; x <= land.x1; x += 5) {
+          const jx = Math.min(world.size - 1, Math.max(0, x + Math.floor(r() * 5)));
+          const jy = Math.min(world.size - 1, Math.max(0, y + Math.floor(r() * 5)));
+          if (this.fogTile[jy * world.size + jx]) this.fog.puffs.push({ x: jx, y: jy, r: 3.2 + r() * 2.6, ph: r() * Math.PI * 2 });
+        }
+    }
     this.refreshDaylight();
   }
 
@@ -211,10 +231,12 @@ export class WorldRenderer {
       const tint = d >= 0 && !WATER.includes(k) ? 0.92 + ((d * 37) % 13) / 100 : 1;
       let c = lagoon.has(w.zone[i]) && (k === "shallow" || k === "ocean") ? (k === "shallow" ? LAGOON : ([40, 150, 190] as RGB)) : baseColor(k, biome);
       if (k === "land" && biome === "palms") c = fieldColor(i, w.size, w.height[i]) ?? c;
+      // Terra Incognita: the land shows through a pale mist
+      if (this.fogTile?.[i]) c = mist(c, k === "shallow" ? 0.45 : 0.62);
       this.top[i] = shade(c, this.day, tint);
       this.left[i] = shade(c, this.day, tint * 0.74);
       this.right[i] = shade(c, this.day, tint * 0.6);
-      if (k === "forest") this.tree[i] = shade(treeColor(biome), this.day);
+      if (k === "forest") this.tree[i] = shade(this.fogTile?.[i] ? mist(treeColor(biome), 0.62) : treeColor(biome), this.day);
     }
     const night = this.day < 0.5;
     this.houseColors = this.buildings.map((b) => {
@@ -510,7 +532,8 @@ export class WorldRenderer {
         const x = i % n;
         const y = (i - x) / n;
         const plot = w.plotOf[i];
-        if (plot >= 0) return { kind: "plot", plotId: plot };
+        // uncharted land: no plot cards under the mist
+        if (plot >= 0 && !this.fogTile[i]) return { kind: "plot", plotId: plot };
         const kind = this.kinds[i];
         if (kind === "tower" || (kind === "plaza" && Math.hypot(x - c, y - c) < 7)) return { kind: "tower" };
         return { kind: "tile", tile: kind, x, y, district: w.district[i] };
@@ -552,6 +575,8 @@ export class WorldRenderer {
     if (this.liftSelected && this.selectedPlot !== null && s > 0.3) this.drawLifted(time);
     else this.highlight(this.selectedPlot, "rgba(120,240,255,0.5)", "rgba(160,250,255,0.95)");
     this.drawTower(time);
+    this.drawFog(time);
+    this.drawBridge(time);
     this.drawLabels();
     this.drawTraveller(time);
     this.drawAttractions(time);
@@ -1903,6 +1928,80 @@ export class WorldRenderer {
     }
   }
 
+  /** Drifting mist over Terra Incognita: soft puffs that breathe and slide slowly. */
+  private drawFog(time: number) {
+    if (!this.fog.puffs.length) return;
+    const { ctx } = this;
+    const t = time / 1000;
+    ctx.save();
+    for (const p of this.fog.puffs) {
+      const dx = Math.sin(t * 0.05 + p.ph) * 1.6;
+      const dy = Math.cos(t * 0.04 + p.ph * 1.3) * 1.1;
+      const { px, py } = this.atPoint(p.x + dx, p.y + dy);
+      const rr = p.r * TW * (0.9 + 0.12 * Math.sin(t * 0.3 + p.ph));
+      const g = ctx.createRadialGradient(px, py - 18, 0, px, py - 18, rr);
+      const a = this.isNight ? 0.34 : 0.46;
+      g.addColorStop(0, `rgba(236,240,248,${a})`);
+      g.addColorStop(0.55, `rgba(222,228,240,${a * 0.55})`);
+      g.addColorStop(1, "rgba(220,226,238,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(px, py - 18, rr, rr * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /** The bridge across the strait: the finished span solid, the rest dashed, a sign with the progress. */
+  private drawBridge(time: number) {
+    const b = this.bridge;
+    if (!b) return;
+    const { ctx } = this;
+    const k = 1 / this.camera.scale;
+    const a = this.atPoint(b.from.x, b.from.y);
+    const z = this.atPoint(b.to.x, b.to.y);
+    const lift = 10;
+    const mx = a.px + (z.px - a.px) * b.pct;
+    const my = a.py + (z.py - a.py) * b.pct;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(6, 3 * k);
+    ctx.strokeStyle = "rgba(255,214,120,0.55)";
+    ctx.setLineDash([Math.max(10, 6 * k), Math.max(8, 5 * k)]);
+    ctx.lineDashOffset = -time / 60;
+    ctx.beginPath();
+    ctx.moveTo(mx, my - lift);
+    ctx.lineTo(z.px, z.py - lift);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (b.pct > 0) {
+      ctx.strokeStyle = "rgba(255,196,60,0.95)";
+      ctx.lineWidth = Math.max(8, 4 * k);
+      ctx.beginPath();
+      ctx.moveTo(a.px, a.py - lift);
+      ctx.lineTo(mx, my - lift);
+      ctx.stroke();
+    }
+    // the crane at the working end
+    ctx.fillStyle = "rgba(255,196,60,0.95)";
+    ctx.beginPath();
+    ctx.arc(mx, my - lift, Math.max(5, 3 * k), 0, Math.PI * 2);
+    ctx.fill();
+    const text = `🌉 ${b.label} · ${Math.floor(b.pct * 100)}%`;
+    ctx.font = `700 ${12 * k}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const tw = ctx.measureText(text).width + 14 * k;
+    const cx = (a.px + z.px) / 2;
+    const cy = (a.py + z.py) / 2 - lift - 26 * k;
+    ctx.fillStyle = "rgba(40,28,6,0.82)";
+    roundRect(ctx, cx - tw / 2, cy - 11 * k, tw, 22 * k, 11 * k);
+    ctx.fill();
+    ctx.fillStyle = "#ffe7a8";
+    ctx.fillText(text, cx, cy + 0.5 * k);
+    ctx.restore();
+  }
+
   private drawLabels() {
     const { ctx } = this;
     const w = this.world;
@@ -1927,12 +2026,18 @@ export class WorldRenderer {
     if (s < 1.2) {
       const taken: { x: number; y: number }[] = [];
       for (const d of w.districts) {
-        if (d.capital) continue;
+        if (d.capital || this.fogTile[d.y * n + d.x]) continue;
         const { px, py } = at(d.x, d.y);
         if (taken.some((q) => Math.abs(q.x - px) * s < 120 && Math.abs(q.y - py) * s < 24)) continue;
         taken.push({ x: px, y: py });
         pill(d.name, px, py - 14 * k, s > 0.3 ? 12 : 11, "#ffffff", "rgba(10,18,40,0.72)");
       }
+    }
+    // Terra Incognita: one name for the whole veiled land
+    if (this.fog.label) {
+      const { px, py } = at(this.fog.label.x, this.fog.label.y);
+      pill("TERRA INCOGNITA", px, py - 30 * k, s > 0.3 ? 15 : 13, "#f4f7ff", "rgba(60,70,100,0.78)");
+      pill("Uncharted · under the mist", px, py - 2 * k, 10, "#dfe6f5", "rgba(60,70,100,0.6)");
     }
     // airports and stations
     if (s > 0.12) {
@@ -2020,4 +2125,21 @@ function fieldColor(i: number, size: number, h: number): RGB | null {
   if (k % 5 >= 3) return null;
   const [a, b] = FIELD_CROPS[(k >>> 3) % FIELD_CROPS.length];
   return ((k >>> 7) & 1 ? x : y) % 2 ? a : b;
+}
+
+/** A colour seen through mist: blended toward a pale blue-grey. */
+function mist(c: RGB, a: number): RGB {
+  return [c[0] + (198 - c[0]) * a, c[1] + (206 - c[1]) * a, c[2] + (222 - c[2]) * a] as RGB;
+}
+
+/** Small seeded random numbers (mulberry32). */
+function rngOf(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }

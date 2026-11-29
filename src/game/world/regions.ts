@@ -58,6 +58,9 @@ export interface RegionSpec {
   capital?: boolean;
   /** Wild land: no starter homes stand on it, residents build everything themselves. */
   wild?: boolean;
+  /** Terra Incognita: uncharted land under a mist. Its plots and districts are not on sale and not on the
+   *  server (scripts skip them) until expeditions chart it; the map draws it veiled and nameless. */
+  fog?: boolean;
 }
 
 const g = (land: RGB, forest: RGB, hill: RGB, mountain: RGB, peak: RGB, beach: RGB, tree: RGB): Ground => ({ land, forest, hill, mountain, peak, beach, tree });
@@ -244,6 +247,19 @@ export const REGIONS = {
     // Halcyon Archipelago (expansions.ts): wild palm islands, mountains, lakes and fields, no towns
     sea: true,
     wild: true,
+  },
+  incognita: {
+    // Terra Incognita (expansions.ts): the uncharted far west beyond the strait, under a mist.
+    // Working names only; the first explorers will name its coasts.
+    names: ["Veiled Reach", "Shrouded Vale", "Misty Highlands", "Far Cape", "Hidden Bay", "Silent Coast"],
+    ground: g([132, 170, 112], [70, 128, 86], [138, 150, 112], [116, 116, 110], [214, 218, 226], [226, 216, 184], [44, 112, 70]),
+    forest: 0.1,
+    lakes: 0,
+    area: 1,
+    houses: ["cottage"],
+    sea: true,
+    wild: true,
+    fog: true,
   },
 } satisfies Record<string, RegionSpec>;
 

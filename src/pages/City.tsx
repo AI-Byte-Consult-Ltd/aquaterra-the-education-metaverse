@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -56,6 +56,10 @@ import { residentsStrings } from "@/game/residents/strings";
 import { useMyAvatar } from "@/game/residents/useMyAvatar";
 import Tour, { tourDone } from "@/game/tour/Tour";
 import { tourStrings } from "@/game/tour/strings";
+import { bridgeSite, isFogDistrict } from "@/game/world/fog";
+import { fetchBriefing, fetchProjects, type Briefing as BriefingData } from "@/game/projects/api";
+import { projectStrings } from "@/game/projects/strings";
+import Briefing, { briefingSeen, markBriefingSeen } from "@/game/projects/Briefing";
 
 const ARCADE_GLYPH: Record<MapAttraction["template"], string> = { quiz: "?", crystals: "◆", maze: "#", range: "◎", race: "≈" };
 
@@ -194,6 +198,26 @@ const City = () => {
   useEffect(() => {
     if (player?.email && !tourDone(player.email)) setTourOpen(true);
   }, [player?.email]);
+  // the Bridge to Terra Incognita (City Projects): drawn across the strait with its progress
+  const tp = projectStrings(language);
+  const [bridgePct, setBridgePct] = useState<number | null>(null);
+  const bridgeRef = useRef<WorldRenderer["bridge"]>(null);
+  // morning briefing of NICS AI: opening the world counts the day streak; the card shows once a day
+  const [briefing, setBriefing] = useState<BriefingData | null>(null);
+  const [briefingOpen, setBriefingOpen] = useState(false);
+  useEffect(() => {
+    if (!session || !player?.email) return;
+    const email = player.email;
+    void fetchBriefing(session).then((r) => {
+      if (!r.ok) return;
+      setBriefing(r.data);
+      if (!briefingSeen(email, r.data.day)) setBriefingOpen(true);
+    });
+  }, [session, player?.email]);
+  const closeBriefing = () => {
+    if (player?.email && briefing) markBriefingSeen(player.email, briefing.day);
+    setBriefingOpen(false);
+  };
   const loadBuilt = useCallback(async () => {
     const [m, mine] = await Promise.all([fetchBuildMap(), session ? fetchMyBuildings(session) : Promise.resolve(null)]);
     if (m.ok) {
@@ -216,6 +240,16 @@ const City = () => {
     if (rendererRef.current) rendererRef.current.owned = ownedRef.current;
   }, [economy.owners]);
   const city = useMemo(() => generateWorld(DEFAULT_WORLD), []);
+  useEffect(() => {
+    void fetchProjects().then((r) => {
+      const b = r.ok ? r.data.projects.find((p) => p.key === "bridge") : undefined;
+      const site = bridgeSite(city);
+      if (!b || !site) return;
+      setBridgePct(b.pct);
+      bridgeRef.current = { ...site, pct: b.pct, label: tp.projects.bridge.label };
+      if (rendererRef.current) rendererRef.current.bridge = bridgeRef.current;
+    });
+  }, [city, tp]);
   // the Star Caravan: the merchant camps on the plaza while he is in town
   const tcar = caravanStrings(language);
   const caravanRef = useRef<{ x: number; y: number; label: string } | null>(null);
@@ -371,7 +405,9 @@ const City = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
-  const landPlots = useMemo(() => city.plots.filter((p) => !p.water).length, [city]);
+  // Terra Incognita (under the mist) is not counted until it is charted
+  const charted = useMemo(() => city.plots.filter((p) => !isFogDistrict(city, p.district)), [city]);
+  const landPlots = useMemo(() => charted.filter((p) => !p.water).length, [charted]);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   // the renderer is made again when the language changes: it takes the drop from these
@@ -404,6 +440,7 @@ const City = () => {
     if (!canvas || !wrap) return;
     const r = new WorldRenderer(canvas, city, { tower: t.tower });
     rendererRef.current = r;
+    r.bridge = bridgeRef.current;
     if (import.meta.env.DEV) (window as unknown as { __world?: WorldRenderer }).__world = r;
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle };
     const size = () => {
@@ -697,7 +734,9 @@ const City = () => {
     if (!plot) {
       // a district name: fly to its town centre
       const q = query.trim().toLowerCase();
-      const d = q.length >= 3 ? city.districts.find((x) => x.name.toLowerCase() === q) ?? city.districts.find((x) => x.name.toLowerCase().includes(q)) : undefined;
+      // districts under the mist of Terra Incognita have no names yet
+      const named = city.districts.filter((x) => !isFogDistrict(city, x.id));
+      const d = q.length >= 3 ? named.find((x) => x.name.toLowerCase() === q) ?? named.find((x) => x.name.toLowerCase().includes(q)) : undefined;
       if (d && rendererRef.current) {
         rendererRef.current.focusPoint(d.x, d.y, 1);
         toast.success(d.name);
@@ -851,6 +890,15 @@ const City = () => {
           <span className="hidden sm:inline">Orders</span>
         </Link>
         <Link
+          to="/projects"
+          title={tp.projects.bridge.name}
+          aria-label={tp.projects.bridge.name}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-300/70 bg-gradient-to-r from-amber-500/25 to-slate-400/20 px-2.5 text-sm font-semibold text-amber-100 hover:border-amber-200"
+        >
+          <Hammer className="h-4 w-4 text-amber-300" />
+          <span>{tp.short}{bridgePct !== null ? ` ${Math.floor(bridgePct * 100)}%` : ""}</span>
+        </Link>
+        <Link
           to="/ideas"
           title="Ideas for NICS"
           aria-label="Ideas for NICS"
@@ -909,7 +957,7 @@ const City = () => {
         <canvas ref={canvasRef} className="absolute inset-0 cursor-grab" />
 
         <div className="pointer-events-none absolute left-3 right-14 top-3 rounded-md md:right-auto bg-background/75 px-2.5 py-1.5 text-xs text-muted-foreground backdrop-blur">
-          <div className="font-medium text-foreground">{t.stats(landPlots, city.plots.length - landPlots, city.districts.length, city.airports.length, city.stations.length)}</div>
+          <div className="font-medium text-foreground">{t.stats(landPlots, charted.length - landPlots, city.districts.filter((d) => !isFogDistrict(city, d.id)).length, city.airports.length, city.stations.length)}</div>
           <div className="hidden md:block">{t.hint}</div>
         </div>
 
@@ -962,6 +1010,8 @@ const City = () => {
             </button>
           ))}
         </div>
+
+        {briefingOpen && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} onClose={closeBriefing} />}
 
         {tourOpen && player && !selection && !plotOpen && (
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />
@@ -1059,6 +1109,15 @@ const City = () => {
               })()
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
+            ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (
+              <div className="space-y-2 pr-6">
+                <h2 className="font-display text-lg font-bold">Terra Incognita</h2>
+                <p className="text-sm text-muted-foreground">{t.fog}</p>
+                <Link to="/projects" className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-amber-400 text-sm font-semibold text-black hover:bg-amber-300">
+                  <Hammer className="h-4 w-4" />
+                  {tp.projects.bridge.name}{bridgePct !== null ? ` · ${Math.floor(bridgePct * 100)}%` : ""}
+                </Link>
+              </div>
             ) : selection.kind === "tile" ? (
               <div className="space-y-2 pr-6">
                 <h2 className="font-display text-lg font-bold">{t.tiles[selection.tile]}</h2>

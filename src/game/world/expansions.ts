@@ -19,9 +19,11 @@ export interface Expansion {
    * no towns or streets (a land from LATE_FROM on);
    * "airport": an island airport on land reclaimed from the sea (Hong Kong style), a flat platform with
    * two parallel runways and a terminal, its town by the terminal and a few small hilly islands; reached
-   * by air and by sea, no bridge (a land from LATE_FROM on, one district).
+   * by air and by sea, no bridge (a land from LATE_FROM on, one district);
+   * "frontier": one long wild land of big overlapping masses along a tall area, harbour bays and mountains,
+   * no towns (a land from LATE_FROM on). Terra Incognita, under its mist, is one.
    */
-  shape: "island" | "archipelago" | "harbours" | "airport";
+  shape: "island" | "archipelago" | "harbours" | "airport" | "frontier";
   /** Rectangle of open sea it may rise in, in tiles: [x0, y0, x1, y1]. */
   area: [number, number, number, number];
   /** One district per entry, in order. Names continue each region's name list. */
@@ -77,5 +79,14 @@ export const EXPANSIONS: Expansion[] = [
     districts: ["airport"],
     seed: 1004,
     openSea: true,
+  },
+  {
+    // the uncharted far west, beyond the strait off the continent's west coast, along the edge of the
+    // map; under a mist (region incognita) until residents bridge the strait and chart it
+    name: "Terra Incognita",
+    shape: "frontier",
+    area: [9, 2, 60, 216],
+    districts: ["incognita", "incognita", "incognita", "incognita", "incognita", "incognita"],
+    seed: 1005,
   },
 ];
