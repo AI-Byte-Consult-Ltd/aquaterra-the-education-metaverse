@@ -180,6 +180,20 @@ export class WorldRenderer {
           if (this.fogTile[jy * world.size + jx]) this.fog.puffs.push({ x: jx, y: jy, r: 3.2 + r() * 2.6, ph: r() * Math.PI * 2 });
         }
     }
+    // the edge of the known world: a wall of mist where the sea ends on all four sides,
+    // so nobody can see where the world grows next
+    const re = rngOf(11);
+    const S = world.size;
+    for (let k = -8; k <= S + 8; k += 6)
+      for (const off of [-5, 1, 6]) {
+        const big = off < 0 ? 1.5 : off > 4 ? 0.8 : 1.15;
+        const j = () => Math.floor(re() * 5) - 2;
+        const rr = () => (5 + re() * 4) * big;
+        this.fog.puffs.push({ x: k + j(), y: off + j(), r: rr(), ph: re() * Math.PI * 2 });
+        this.fog.puffs.push({ x: k + j(), y: S - 1 - off + j(), r: rr(), ph: re() * Math.PI * 2 });
+        this.fog.puffs.push({ x: off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
+        this.fog.puffs.push({ x: S - 1 - off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
+      }
     this.refreshDaylight();
   }
 
@@ -2044,6 +2058,7 @@ export class WorldRenderer {
       const dy = Math.cos(t * 0.04 + p.ph * 1.3) * 1.1;
       const { px, py } = this.atPoint(p.x + dx, p.y + dy);
       const rr = p.r * TW * (0.9 + 0.12 * Math.sin(t * 0.3 + p.ph));
+      if (!this.onScreen(px, py, rr)) continue;
       const g = ctx.createRadialGradient(px, py - 18, 0, px, py - 18, rr);
       const a = this.isNight ? 0.34 : 0.46;
       g.addColorStop(0, `rgba(236,240,248,${a})`);
@@ -2055,6 +2070,15 @@ export class WorldRenderer {
       ctx.fill();
     }
     ctx.restore();
+  }
+
+  /** Is a circle in world pixels at least partly on the canvas? */
+  private onScreen(px: number, py: number, r: number): boolean {
+    const m = this.ctx.getTransform();
+    const sx = m.a * px + m.c * py + m.e, sy = m.b * px + m.d * py + m.f;
+    const sr = r * Math.hypot(m.a, m.b);
+    const { width, height } = this.ctx.canvas;
+    return sx + sr > 0 && sy + sr > 0 && sx - sr < width && sy - sr < height;
   }
 
   /** The bridge across the strait: the finished span solid, the rest dashed, a sign with the progress. */
