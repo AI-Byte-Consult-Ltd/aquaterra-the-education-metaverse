@@ -85,7 +85,7 @@ export const EXPANSIONS: Expansion[] = [
     // map; under a mist (region incognita) until residents bridge the strait and chart it
     name: "Terra Incognita",
     shape: "frontier",
-    area: [2, 2, 60, 216],
+    area: [9, 2, 60, 216],
     districts: ["incognita", "incognita", "incognita", "incognita", "incognita", "incognita"],
     seed: 1005,
   },
