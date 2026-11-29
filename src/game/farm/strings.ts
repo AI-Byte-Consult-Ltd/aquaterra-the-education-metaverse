@@ -120,7 +120,10 @@ const en = {
     ship: (c: string, u: number) => `Shipped ${n(u)} ${c} down from Orbit`,
     build: (c: string, u: number, t: number) => `Built with own materials, saved ${tide(t)}`,
     salvage: (c: string, u: number) => `Got ${n(u)} units of materials back from a demolished building`,
-  },
+    city: (c: string, u: number, t: number) => `Delivered ${n(u)} ${c} to a city order, got ${tide(t)}`,
+    project: (c: string, u: number) => `Gave ${n(u)} ${c} to a city project`,
+  } as Record<string, (c: string, u: number, t: number) => string>,
+  logOther: (c: string, u: number) => `${c} ${n(u)}`.trim(),
   close: "Close",
   errors: {
     session: "Please sign in again.",
