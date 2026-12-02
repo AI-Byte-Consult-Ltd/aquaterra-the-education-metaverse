@@ -14,7 +14,8 @@
 --  * Progress = the mean of the parts (every material and the Tide count the same).
 --  * When every part is complete the project is done. The first project is the Bridge to Terra Incognita,
 --    across the strait to the uncharted land in the far west of the map (src/game/world/expansions.ts).
---    What opens when it is done (expeditions into the mist) comes with the next stage.
+--    When it is done the land is charted by itself: the site lifts the mist, and the hourly syncs ([65] land
+--    registry, [63] districts, [66] travel) take the plots, districts and transport marked with veil bridge.
 --  * Builders: every resident who gave, with the value of the gift (units times the Reserve price, Tide 1:1).
 --    The rank Builder needs at least project_builder_min TIDE of gifts.
 --

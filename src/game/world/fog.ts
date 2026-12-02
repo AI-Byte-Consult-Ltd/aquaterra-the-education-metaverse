@@ -1,19 +1,59 @@
 /**
- * Terra Incognita: land under a mist (regions with `fog`, see expansions.ts). It is drawn on the map,
- * but its plots and districts are not sold, not travelled to and not sent to the server (the build
- * scripts skip them) until residents chart it.
+ * Terra Incognita: land under a mist (regions with `fog`, see expansions.ts). It is drawn veiled on the
+ * map and its plots and districts are not sold or travelled to until the city project that reaches it
+ * (its region's `unveil`, the Bridge) is done. Then the mist lifts by itself: the site learns the
+ * finished projects from the server (setProjectsDone), and the server syncs take the land's plots,
+ * districts and transport, which the build scripts export marked with that project (veilOf), only
+ * once that project is done.
  */
 import type { Plot, World } from "./generator";
 import { region } from "./regions";
 
-export const isFogDistrict = (w: World, d: number): boolean => d >= 0 && d < w.districts.length && !!region(w.districts[d].biome).fog;
+/** City projects that are done (keys), as the server last told us. */
+const done = new Set<string>();
+const STORE = "aquaterra.projectsDone";
+try {
+  const saved = typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem(STORE) ?? "[]") : [];
+  if (Array.isArray(saved)) for (const k of saved) if (typeof k === "string") done.add(k);
+} catch { /* no storage: start veiled until the server answers */ }
+
+/** Tell the map which city projects are done; true if that lifted or brought back a mist. */
+export function setProjectsDone(keys: Iterable<string>): boolean {
+  const next = new Set(keys);
+  const changed = next.size !== done.size || [...next].some((k) => !done.has(k));
+  if (!changed) return false;
+  done.clear();
+  for (const k of next) done.add(k);
+  try { localStorage.setItem(STORE, JSON.stringify([...done])); } catch { /* private mode */ }
+  return true;
+}
+
+/** The city project that charts this district's land, if it is a veiled land at all (done or not). */
+export const veilOf = (w: World, d: number): string | null => {
+  if (d < 0 || d >= w.districts.length) return null;
+  const r = region(w.districts[d].biome);
+  return r.fog ? r.unveil ?? "bridge" : null;
+};
+/** Is this district still under the mist (a veiled land whose project is not done yet)? */
+export const isFogDistrict = (w: World, d: number): boolean => {
+  const k = veilOf(w, d);
+  return k !== null && !done.has(k);
+};
 export const isFogPlot = (w: World, p: Plot): boolean => isFogDistrict(w, p.district);
 /** Is this tile under the mist (land of a fogged district, or its shore)? */
 export const isFogTile = (w: World, i: number): boolean => isFogDistrict(w, w.district[i]);
+const isFogTileNow = isFogTile;
 
-/** The veiled land as a box of tiles, and the middle of its land, or null if the world has none. */
-export function fogLand(w: World): { x0: number; y0: number; x1: number; y1: number; cx: number; cy: number } | null {
+/** Is this tile part of a veiled land (charted since or not)? */
+const isVeilTile = (w: World, i: number): boolean => veilOf(w, w.district[i]) !== null;
+
+/**
+ * The land still under the mist as a box of tiles, and the middle of its land, or null if there is none.
+ * all: every veiled land, charted since or not (where the bridge to it stands).
+ */
+export function fogLand(w: World, all = false): { x0: number; y0: number; x1: number; y1: number; cx: number; cy: number } | null {
   const n = w.size;
+  const isFogTile = all ? isVeilTile : isFogTileNow;
   let x0 = n, y0 = n, x1 = -1, y1 = -1, sx = 0, sy = 0, c = 0;
   for (let i = 0; i < n * n; i++) {
     if (!isFogTile(w, i)) continue;
@@ -39,7 +79,8 @@ export function fogLand(w: World): { x0: number; y0: number; x1: number; y1: num
  * from a continent shore tile to a shore tile of the veiled land (middle rows preferred on a tie).
  */
 export function bridgeSite(w: World): { from: { x: number; y: number }; to: { x: number; y: number } } | null {
-  const land = fogLand(w);
+  const land = fogLand(w, true);
+  const isFogTile = isVeilTile;
   if (!land) return null;
   const n = w.size;
   const solid = (i: number) => w.height[i] >= 0 && w.district[i] >= 0;

@@ -169,6 +169,16 @@ export class WorldRenderer {
     this.towerFloors = new Int16Array(n);
     for (const p of world.plots) this.place(p.id);
     this.fogTile = new Uint8Array(n);
+    this.buildFog();
+    this.refreshDaylight();
+  }
+
+  /** Mist over the lands still veiled (fog.ts) and the wall of mist at the edge of the known world. */
+  private buildFog() {
+    const world = this.world;
+    const n = world.size * world.size;
+    this.fogTile.fill(0);
+    this.fog = { puffs: [], label: null };
     for (let i = 0; i < n; i++) if (isFogTile(world, i)) this.fogTile[i] = 1;
     const land = fogLand(world);
     if (land) {
@@ -202,6 +212,14 @@ export class WorldRenderer {
         this.fog.puffs.push({ x: off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
         this.fog.puffs.push({ x: S - 1 - off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
       }
+  }
+
+  /**
+   * Re-read which lands are veiled (after setProjectsDone): a land whose city project is done loses its
+   * mist and is drawn charted, in its own colours, with its district names; it can be picked.
+   */
+  refreshFog() {
+    this.buildFog();
     this.refreshDaylight();
   }
 
@@ -265,7 +283,8 @@ export class WorldRenderer {
       // every district has its own slight tint so neighbours of one climate stay distinct
       const tint = d >= 0 && !WATER.includes(k) ? 0.92 + ((d * 37) % 13) / 100 : 1;
       let c = lagoon.has(w.zone[i]) && (k === "shallow" || k === "ocean") ? (k === "shallow" ? LAGOON : ([40, 150, 190] as RGB)) : baseColor(k, biome);
-      if (k === "land" && biome === "palms") c = fieldColor(i, w.size, w.height[i]) ?? c;
+      // wild lands: open lowland in patches of fields and meadows
+      if (k === "land" && (biome === "palms" || biome === "incognita")) c = fieldColor(i, w.size, w.height[i]) ?? c;
       // Terra Incognita: the land shows through a pale mist
       if (this.fogTile?.[i]) c = mist(c, k === "shallow" ? 0.45 : 0.62);
       this.top[i] = shade(c, this.day, tint);
@@ -2147,33 +2166,47 @@ export class WorldRenderer {
     const a = this.atPoint(b.from.x, b.from.y);
     const z = this.atPoint(b.to.x, b.to.y);
     const lift = 10;
-    const mx = a.px + (z.px - a.px) * b.pct;
-    const my = a.py + (z.py - a.py) * b.pct;
+    const built = b.pct >= 1;
+    const mx = a.px + (z.px - a.px) * Math.min(1, b.pct);
+    const my = a.py + (z.py - a.py) * Math.min(1, b.pct);
     ctx.save();
     ctx.lineCap = "round";
-    ctx.lineWidth = Math.max(6, 3 * k);
-    ctx.strokeStyle = "rgba(255,214,120,0.55)";
-    ctx.setLineDash([Math.max(10, 6 * k), Math.max(8, 5 * k)]);
-    ctx.lineDashOffset = -time / 60;
-    ctx.beginPath();
-    ctx.moveTo(mx, my - lift);
-    ctx.lineTo(z.px, z.py - lift);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if (b.pct > 0) {
-      ctx.strokeStyle = "rgba(255,196,60,0.95)";
-      ctx.lineWidth = Math.max(8, 4 * k);
+    if (built) {
+      // the finished bridge: a deck with its rails, open to the charted land
+      ctx.strokeStyle = "rgba(70,52,30,0.9)";
+      ctx.lineWidth = Math.max(11, 5.5 * k);
       ctx.beginPath();
       ctx.moveTo(a.px, a.py - lift);
-      ctx.lineTo(mx, my - lift);
+      ctx.lineTo(z.px, z.py - lift);
       ctx.stroke();
+      ctx.strokeStyle = "rgba(236,214,160,1)";
+      ctx.lineWidth = Math.max(7, 3.5 * k);
+      ctx.stroke();
+    } else {
+      ctx.lineWidth = Math.max(6, 3 * k);
+      ctx.strokeStyle = "rgba(255,214,120,0.55)";
+      ctx.setLineDash([Math.max(10, 6 * k), Math.max(8, 5 * k)]);
+      ctx.lineDashOffset = -time / 60;
+      ctx.beginPath();
+      ctx.moveTo(mx, my - lift);
+      ctx.lineTo(z.px, z.py - lift);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (b.pct > 0) {
+        ctx.strokeStyle = "rgba(255,196,60,0.95)";
+        ctx.lineWidth = Math.max(8, 4 * k);
+        ctx.beginPath();
+        ctx.moveTo(a.px, a.py - lift);
+        ctx.lineTo(mx, my - lift);
+        ctx.stroke();
+      }
+      // the crane at the working end
+      ctx.fillStyle = "rgba(255,196,60,0.95)";
+      ctx.beginPath();
+      ctx.arc(mx, my - lift, Math.max(5, 3 * k), 0, Math.PI * 2);
+      ctx.fill();
     }
-    // the crane at the working end
-    ctx.fillStyle = "rgba(255,196,60,0.95)";
-    ctx.beginPath();
-    ctx.arc(mx, my - lift, Math.max(5, 3 * k), 0, Math.PI * 2);
-    ctx.fill();
-    const text = `🌉 ${b.label} · ${Math.floor(b.pct * 100)}%`;
+    const text = built ? `🌉 ${b.label}` : `🌉 ${b.label} · ${Math.floor(b.pct * 100)}%`;
     ctx.font = `700 ${12 * k}px Inter, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";

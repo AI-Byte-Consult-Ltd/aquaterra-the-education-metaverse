@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_WORLD, generateWorld } from "./generator";
-import { bridgeSite, fogLand, isFogDistrict, isFogPlot } from "./fog";
+import { bridgeSite, fogLand, isFogDistrict, isFogPlot, setProjectsDone, veilOf } from "./fog";
 import { landRegistry } from "../economy/pricing";
 import { listDistricts } from "./districts";
 
@@ -13,10 +13,23 @@ describe("Terra Incognita", () => {
     expect(land.x1).toBeLessThan(64);
     expect(w.plots.filter((p) => isFogPlot(w, p)).length).toBeGreaterThan(100);
   });
-  it("keeps its plots off the land registry (not on sale) and off the server", () => {
-    const ids = new Set(landRegistry(w).map((r) => r[0]));
-    for (const p of w.plots) expect(ids.has(p.id)).toBe(!isFogPlot(w, p));
-    expect(listDistricts(w).filter((d) => d.biome === "incognita").length).toBe(6); // the export script drops them
+  it("marks its plots in the land registry with the Bridge, so the sync sells them only once it is done", () => {
+    const rows = landRegistry(w);
+    expect(rows.length).toBe(w.plots.length);
+    for (const r of rows) expect(r[5] ?? null).toBe(veilOf(w, w.plots[r[0]].district));
+    expect(rows.filter((r) => r[5] === "bridge").length).toBe(w.plots.filter((p) => isFogPlot(w, p)).length);
+    expect(listDistricts(w).filter((d) => d.biome === "incognita").length).toBe(6);
+  });
+  it("opens by itself when the Bridge is done: no mist, plots charted, the bridge still stands", () => {
+    const veiled = w.plots.filter((p) => isFogPlot(w, p)).length;
+    const site = bridgeSite(w);
+    expect(setProjectsDone(["bridge"])).toBe(true);
+    expect(w.plots.filter((p) => isFogPlot(w, p)).length).toBe(0);
+    expect(fogLand(w)).toBeNull();
+    expect(bridgeSite(w)).toEqual(site);
+    expect(veilOf(w, w.plots.find((p) => w.districts[p.district]?.biome === "incognita")!.district)).toBe("bridge");
+    expect(setProjectsDone([])).toBe(true);
+    expect(w.plots.filter((p) => isFogPlot(w, p)).length).toBe(veiled);
   });
   it("has a bridge site across the strait from the continent", () => {
     const b = bridgeSite(w)!;
