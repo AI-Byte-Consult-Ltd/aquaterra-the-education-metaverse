@@ -8,7 +8,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DEFAULT_WORLD, generateWorld } from "../src/game/world/generator";
-import { isFogPlot } from "../src/game/world/fog";
 import { buildingsFor, hasHouse, isCentre, starterKind, towerSite } from "../src/game/world/buildings";
 import { isCoastal, pierWaters } from "../src/game/build/piers";
 
@@ -16,8 +15,9 @@ const world = generateWorld(DEFAULT_WORLD);
 const start = buildingsFor(world);
 const out = resolve(process.argv[2] ?? "public", "world");
 mkdirSync(out, { recursive: true });
-// Terra Incognita (fog) plots are not on the server until they are charted
-const sites = world.plots.filter((p) => !isFogPlot(world, p)).map((p) => {
+// every plot, Terra Incognita too: a plot there can only be built on once it is sold, and it goes on
+// sale (land-registry.json) only when the land is charted
+const sites = world.plots.map((p) => {
   const coastal = isCoastal(world, p);
   const row: unknown[] = [p.id, (hasHouse(p) ? 1 : 0) | (towerSite(p) ? 2 : 0) | (isCentre(world, p) ? 4 : 0) | (coastal ? 8 : 0), starterKind(start[p.id])];
   if (coastal) row.push(pierWaters(world, p));

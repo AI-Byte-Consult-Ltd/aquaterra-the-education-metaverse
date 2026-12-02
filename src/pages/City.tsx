@@ -56,7 +56,7 @@ import { residentsStrings } from "@/game/residents/strings";
 import { useMyAvatar } from "@/game/residents/useMyAvatar";
 import Tour, { tourDone } from "@/game/tour/Tour";
 import { tourStrings } from "@/game/tour/strings";
-import { bridgeSite, isFogDistrict } from "@/game/world/fog";
+import { bridgeSite, isFogDistrict, setProjectsDone } from "@/game/world/fog";
 import { fetchBriefing, fetchProjects, type Briefing as BriefingData } from "@/game/projects/api";
 import { projectStrings } from "@/game/projects/strings";
 import Briefing, { briefingSeen, markBriefingSeen } from "@/game/projects/Briefing";
@@ -240,9 +240,17 @@ const City = () => {
     if (rendererRef.current) rendererRef.current.owned = ownedRef.current;
   }, [economy.owners]);
   const city = useMemo(() => generateWorld(DEFAULT_WORLD), []);
+  // a veiled land opens by itself once its city project is done (the Bridge charts Terra Incognita):
+  // the mist lifts, its districts are named on the map and its plots can be picked and bought
+  const [veilGen, setVeilGen] = useState(0);
   useEffect(() => {
     void fetchProjects().then((r) => {
+      if (r.ok && setProjectsDone(r.data.projects.filter((p) => p.status === "done").map((p) => p.key))) {
+        rendererRef.current?.refreshFog();
+        setVeilGen((g) => g + 1);
+      }
       const b = r.ok ? r.data.projects.find((p) => p.key === "bridge") : undefined;
+      // the bridge is drawn where it crosses to the veiled land, measured on the world as generated
       const site = bridgeSite(city);
       if (!b || !site) return;
       setBridgePct(b.pct);
@@ -406,7 +414,8 @@ const City = () => {
   }, [session]);
 
   // Terra Incognita (under the mist) is not counted until it is charted
-  const charted = useMemo(() => city.plots.filter((p) => !isFogDistrict(city, p.district)), [city]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- veilGen: the mist lifted
+  const charted = useMemo(() => city.plots.filter((p) => !isFogDistrict(city, p.district)), [city, veilGen]);
   const landPlots = useMemo(() => charted.filter((p) => !p.water).length, [charted]);
 
   const wrapRef = useRef<HTMLDivElement>(null);

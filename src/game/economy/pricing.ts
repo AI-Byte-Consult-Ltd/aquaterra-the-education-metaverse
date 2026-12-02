@@ -1,5 +1,5 @@
 import type { Biome, Plot, World } from "@/game/world/generator";
-import { isFogPlot } from "@/game/world/fog";
+import { veilOf } from "@/game/world/fog";
 
 /**
  * Land prices in Tide (TIDE). The same formula fills the server's land
@@ -25,9 +25,17 @@ export function plotPrice(world: World, plot: Plot): number {
   return Math.max(MIN_PRICE, Math.round(p / 10) * 10);
 }
 
-/** One row per plot: [id, address, district name, tiles, price]. */
-export type RegistryRow = [number, string, string, number, number];
+/**
+ * One row per plot: [id, address, district name, tiles, price], and for a plot of a veiled land
+ * (Terra Incognita) a sixth item: the city project that charts it. The hourly sync puts such a plot
+ * on sale only once that project is done.
+ */
+export type RegistryRow = [number, string, string, number, number] | [number, string, string, number, number, string];
 
 export function landRegistry(world: World): RegistryRow[] {
-  return world.plots.filter((p) => !isFogPlot(world, p)).map((p) => [p.id, p.address, (p.district >= 0 && world.districts[p.district]?.name) || "Open water", p.tiles.length, plotPrice(world, p)]);
+  return world.plots.map((p): RegistryRow => {
+    const row: [number, string, string, number, number] = [p.id, p.address, (p.district >= 0 && world.districts[p.district]?.name) || "Open water", p.tiles.length, plotPrice(world, p)];
+    const veil = veilOf(world, p.district);
+    return veil ? [...row, veil] : row;
+  });
 }

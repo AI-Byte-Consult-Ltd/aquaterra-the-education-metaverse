@@ -61,6 +61,8 @@ export interface RegionSpec {
   /** Terra Incognita: uncharted land under a mist. Its plots and districts are not on sale and not on the
    *  server (scripts skip them) until expeditions chart it; the map draws it veiled and nameless. */
   fog?: boolean;
+  /** The city project (key) whose completion charts a fog land: the mist lifts and its plots go on sale. */
+  unveil?: string;
 }
 
 const g = (land: RGB, forest: RGB, hill: RGB, mountain: RGB, peak: RGB, beach: RGB, tree: RGB): Ground => ({ land, forest, hill, mountain, peak, beach, tree });
@@ -260,6 +262,9 @@ export const REGIONS = {
     sea: true,
     wild: true,
     fog: true,
+    // the Bridge to Terra Incognita (City Projects): when it is done the mist lifts and the land is
+    // charted, wild and green: meadows, fields, forests and mountains, no houses
+    unveil: "bridge",
   },
 } satisfies Record<string, RegionSpec>;
 
