@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
+import WorldMenu from "@/game/world/WorldMenu";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { DEFAULT_WORLD, findPlotByAddress, generateWorld, type Kind, type Plot, type World } from "@/game/world/generator";
@@ -770,213 +771,140 @@ const City = () => {
 
   return (
     <div className="p-safe fixed inset-0 flex flex-col bg-background text-foreground">
-      {/* top bar */}
-      <header className="z-20 flex flex-wrap items-center gap-2 border-b border-border/60 bg-background/85 px-3 py-2 backdrop-blur md:gap-3 md:px-4">
-        <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      {/* top bar: one compact row; every place in the city lives in the menu */}
+      <header className="z-20 flex items-center gap-2 border-b border-border/60 bg-background/85 px-3 py-2 backdrop-blur md:gap-3 md:px-4">
+        <Link to="/" className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground" aria-label={t.back}>
           <ArrowLeft className="h-4 w-4" />
-          <span className="sr-only sm:not-sr-only">{t.back}</span>
+          <span className="hidden lg:inline">{t.back}</span>
         </Link>
-        <div className="flex min-w-0 items-center gap-2">
-          <h1 className="sr-only font-display text-base font-bold sm:not-sr-only md:text-lg">{t.title}</h1>
-          <span className="hidden rounded-full border border-primary/40 px-2 py-0.5 text-[11px] font-medium text-primary sm:inline">{t.badge}</span>
+        <div className="hidden min-w-0 items-center gap-2 lg:flex">
+          <h1 className="font-display text-lg font-bold">{t.title}</h1>
+          <span className="hidden rounded-full border border-primary/40 px-2 py-0.5 text-[11px] font-medium text-primary xl:inline">{t.badge}</span>
         </div>
-        <form onSubmit={onSearch} className="order-last flex w-full items-center gap-2 md:order-none md:ml-auto md:w-auto">
-          <div className="relative flex-1 md:w-64">
+        <form onSubmit={onSearch} className="flex min-w-0 flex-1 items-center gap-1.5 md:ml-auto md:max-w-xs">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
               aria-label={t.searchPlaceholder}
-              className="h-9 w-full rounded-md border border-input bg-background/60 pl-8 pr-2 text-sm outline-none focus:border-primary"
+              className="h-9 w-full rounded-full border border-input bg-background/60 pl-8 pr-2 text-sm outline-none focus:border-primary"
             />
           </div>
-          <button type="submit" className="h-9 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+          <button type="submit" className="h-9 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
             {t.searchGo}
           </button>
         </form>
+        {/* the few that need an eye on them stay in the bar on wider screens */}
         <Link
           to="/state"
           title={ts.commonwealth}
           aria-label={ts.commonwealth}
-          className="relative ml-auto flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 text-sm font-semibold text-amber-200 hover:border-amber-300 md:ml-0"
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold relative hidden border-amber-400/50 bg-amber-400/10 text-amber-200 hover:border-amber-300 md:flex"
         >
           <Landmark className="h-4 w-4 text-amber-300" />
-          <span className="hidden sm:inline">{ts.commonwealthShort}</span>
+          <span className="hidden xl:inline">{ts.commonwealthShort}</span>
           {toVote > 0 && <span className="rounded-full bg-emerald-400 px-1.5 text-[11px] font-bold text-black">{toVote}</span>}
-        </Link>
-        <Link
-          to="/roads"
-          title="Roads"
-          aria-label="Roads"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-400/10 px-2.5 text-sm font-semibold text-emerald-200 hover:border-emerald-300"
-        >
-          <RoadIcon className="h-4 w-4 text-emerald-300" />
-          <span className="hidden sm:inline">{tr.title}</span>
-        </Link>
-        <Link
-          to="/rich"
-          title="Richest residents"
-          aria-label="Richest residents"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 text-sm font-semibold text-amber-200 hover:border-amber-300"
-        >
-          <Trophy className="h-4 w-4 text-amber-300" />
-        </Link>
-        <Link
-          to="/quests"
-          title={tq.title}
-          aria-label={tq.title}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-sky-400/50 bg-sky-400/10 px-2.5 text-sm font-semibold text-sky-200 hover:border-sky-300"
-        >
-          <Sparkles className="h-4 w-4 text-sky-300" />
-          <span className="hidden sm:inline">{tq.short}</span>
-        </Link>
-        <Link
-          to="/rainbowland"
-          title="Rainbowland"
-          aria-label="Rainbowland"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-pink-400/50 bg-gradient-to-r from-rose-500/15 via-amber-400/15 to-violet-500/15 px-2.5 text-sm font-semibold text-pink-100 hover:border-pink-300"
-        >
-          <Rainbow className="h-4 w-4 text-pink-300" />
-          <span className="hidden sm:inline">Rainbowland</span>
-        </Link>
-        <Link
-          to="/orbit"
-          title={to.title}
-          aria-label={to.title}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-indigo-400/50 bg-indigo-400/10 px-2.5 text-sm font-semibold text-indigo-200 hover:border-indigo-300"
-        >
-          <OrbitIcon className="h-4 w-4 text-indigo-300" />
-          <span className="hidden sm:inline">{to.short}</span>
-        </Link>
-        {player && (
-          <Link
-            to="/plots"
-            title="My plots"
-            aria-label="My plots"
-            className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 text-sm font-semibold text-amber-200 hover:border-amber-300"
-          >
-            <MapPin className="h-4 w-4 text-amber-300" />
-            <span className="hidden sm:inline">My plots</span>
-          </Link>
-        )}
-        <Link
-          to="/caravan"
-          title={tcar.title}
-          aria-label={tcar.title}
-          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold ${caravan?.here ? "animate-pulse border-amber-300 bg-gradient-to-r from-violet-600/40 to-amber-500/30 text-amber-100" : "border-violet-400/50 bg-violet-400/10 text-violet-200 hover:border-violet-300"}`}
-        >
-          <Tent className="h-4 w-4 text-amber-300" />
-          <span className="hidden sm:inline">
-            {caravan?.here ? `${tcar.short} · ${tcar.span(caravan.until - nowTick / 1000)}` : tcar.short}
-          </span>
-        </Link>
-        <Link
-          to="/farm"
-          title={tfarm.title}
-          aria-label={tfarm.title}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-400/10 px-2.5 text-sm font-semibold text-emerald-200 hover:border-emerald-300"
-        >
-          <Sprout className="h-4 w-4 text-emerald-300" />
-          <span className="hidden sm:inline">{tfarm.short}</span>
-        </Link>
-        <Link
-          to="/industry"
-          title="Industry"
-          aria-label="Industry"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-orange-400/50 bg-orange-400/10 px-2.5 text-sm font-semibold text-orange-200 hover:border-orange-300"
-        >
-          <Factory className="h-4 w-4 text-orange-300" />
-          <span className="hidden sm:inline">Industry</span>
-        </Link>
-        <Link
-          to="/workshop"
-          title="Workshop"
-          aria-label="Workshop"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 text-sm font-semibold text-amber-200 hover:border-amber-300"
-        >
-          <Cog className="h-4 w-4 text-amber-300" />
-          <span className="hidden sm:inline">Workshop</span>
-        </Link>
-        <Link
-          to="/tech"
-          title="City Technology"
-          aria-label="City Technology"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-cyan-400/50 bg-cyan-400/10 px-2.5 text-sm font-semibold text-cyan-200 hover:border-cyan-300"
-        >
-          <FlaskConical className="h-4 w-4 text-cyan-300" />
-          <span className="hidden sm:inline">Technology</span>
-        </Link>
-        <Link
-          to="/orders"
-          title="City Orders"
-          aria-label="City Orders"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-sky-400/50 bg-sky-400/10 px-2.5 text-sm font-semibold text-sky-200 hover:border-sky-300"
-        >
-          <ClipboardList className="h-4 w-4 text-sky-300" />
-          <span className="hidden sm:inline">Orders</span>
         </Link>
         <Link
           to="/projects"
           title={tp.projects.bridge.name}
           aria-label={tp.projects.bridge.name}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-300/70 bg-gradient-to-r from-amber-500/25 to-slate-400/20 px-2.5 text-sm font-semibold text-amber-100 hover:border-amber-200"
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold hidden border-amber-300/70 bg-gradient-to-r from-amber-500/25 to-slate-400/20 text-amber-100 hover:border-amber-200 lg:flex"
         >
           <Hammer className="h-4 w-4 text-amber-300" />
           <span>{tp.short}{bridgePct !== null ? ` ${Math.floor(bridgePct * 100)}%` : ""}</span>
         </Link>
-        <Link
-          to="/ideas"
-          title="Ideas for NICS"
-          aria-label="Ideas for NICS"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-cyan-400/50 bg-cyan-400/10 px-2.5 text-sm font-semibold text-cyan-200 hover:border-cyan-300"
-        >
-          <Lightbulb className="h-4 w-4 text-cyan-300" />
-          <span className="hidden sm:inline">Ideas</span>
-        </Link>
-        <Link
-          to="/agency"
-          title={tagency.title}
-          aria-label={tagency.title}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-400/10 px-2.5 text-sm font-semibold text-amber-200 hover:border-amber-300"
-        >
-          <Building2 className="h-4 w-4 text-amber-300" />
-          <span className="hidden sm:inline">{tagency.short}</span>
-        </Link>
-        <Link
-          to="/arcade"
-          title={tg.arcade}
-          aria-label={tg.arcade}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-fuchsia-400/50 bg-fuchsia-400/10 px-2.5 text-sm font-semibold text-fuchsia-200 hover:border-fuchsia-300"
-        >
-          <Gamepad2 className="h-4 w-4 text-fuchsia-300" />
-          <span className="hidden sm:inline">{tg.arcade}</span>
-        </Link>
-        <Link
-          to="/mind"
-          title="City Mind"
-          aria-label="City Mind"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-cyan-300/50 bg-cyan-400/10 px-2.5 text-sm font-semibold text-cyan-200 hover:border-cyan-200"
-        >
-          <Brain className="h-4 w-4 text-cyan-300" />
-        </Link>
-        <NicsChatButton className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-cyan-300/50 bg-cyan-400/10 px-2.5 text-sm font-semibold text-cyan-200 hover:border-cyan-200">
+        {caravan?.here && (
+          <Link
+            to="/caravan"
+            title={tcar.title}
+            aria-label={tcar.title}
+            className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold hidden animate-pulse border-amber-300 bg-gradient-to-r from-violet-600/40 to-amber-500/30 text-amber-100 md:flex"
+          >
+            <Tent className="h-4 w-4 text-amber-300" />
+            <span className="hidden lg:inline">{`${tcar.short} · ${tcar.span(caravan.until - nowTick / 1000)}`}</span>
+          </Link>
+        )}
+        <NicsChatButton className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold border-cyan-300/50 bg-cyan-400/10 text-cyan-200 hover:border-cyan-200">
           <Cpu className="h-4 w-4 text-cyan-300" />
-          <span className="hidden sm:inline">NICS AI</span>
+          <span className="hidden xl:inline">NICS AI</span>
         </NicsChatButton>
-        {player && <TideChip />}
+        {player && <TideChip className="hidden md:flex" />}
         {player && (
           <Link
             to="/profile"
             title={player.council ? `${ta.councilName} · ${player.council.title}` : ta.profile}
             aria-label={ta.profile}
-            className={`flex h-9 max-w-[45%] items-center gap-1.5 rounded-full border bg-background/60 px-2.5 text-sm md:ml-0 ${player.council ? "border-amber-400/70 text-amber-200 hover:border-amber-300" : "border-border hover:border-primary"}`}
+            className={`hidden h-9 max-w-[12rem] shrink-0 items-center gap-1.5 rounded-full border bg-background/60 px-2.5 text-sm md:flex ${player.council ? "border-amber-400/70 text-amber-200 hover:border-amber-300" : "border-border hover:border-primary"}`}
           >
             {player.council ? <Crown className="h-4 w-4 shrink-0 text-amber-300" /> : <UserRound className="h-4 w-4 shrink-0 text-primary" />}
-            <span className="hidden truncate sm:inline">{player.displayName || ta.noName}</span>
-            {player.council && <span className="hidden text-[11px] font-semibold text-amber-300 lg:inline">· {player.council.title}</span>}
+            <span className="hidden truncate lg:inline">{player.displayName || ta.noName}</span>
           </Link>
         )}
+        <WorldMenu
+          label={t.menu}
+          title={t.title}
+          subtitle={t.menuSubtitle}
+          alert={toVote > 0 || !!caravan?.here}
+          top={
+            player ? (
+              <>
+                <Link
+                  to="/profile"
+                  className={`flex h-9 min-w-0 max-w-[60%] items-center gap-1.5 rounded-full border bg-background/60 px-2.5 text-sm ${player.council ? "border-amber-400/70 text-amber-200" : "border-border"}`}
+                >
+                  {player.council ? <Crown className="h-4 w-4 shrink-0 text-amber-300" /> : <UserRound className="h-4 w-4 shrink-0 text-primary" />}
+                  <span className="truncate">{player.displayName || ta.noName}</span>
+                </Link>
+                <TideChip />
+              </>
+            ) : undefined
+          }
+          sections={[
+            {
+              title: t.menuCity,
+              items: [
+                { to: "/state", label: ts.commonwealthShort, icon: Landmark, tone: "amber", count: toVote },
+                { to: "/projects", label: tp.short, icon: Hammer, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
+                { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
+                { to: "/orders", label: t.menuOrders, icon: ClipboardList, tone: "sky" },
+                { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan" },
+                { to: "/mind", label: t.menuMind, icon: Brain, tone: "cyan" },
+              ],
+            },
+            {
+              title: t.menuEconomy,
+              items: [
+                ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
+                { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" },
+                { to: "/industry", label: t.menuIndustry, icon: Factory, tone: "orange" },
+                { to: "/workshop", label: t.menuWorkshop, icon: Cog, tone: "amber" },
+                { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },
+                { to: "/rich", label: t.menuRich, icon: Trophy, tone: "amber" },
+              ],
+            },
+            {
+              title: t.menuExplore,
+              items: [
+                {
+                  to: "/caravan",
+                  label: tcar.short,
+                  icon: Tent,
+                  tone: "violet",
+                  live: !!caravan?.here,
+                  note: caravan?.here ? `${t.menuHere} · ${tcar.span(caravan.until - nowTick / 1000)}` : undefined,
+                },
+                { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
+                { to: "/roads", label: tr.title, icon: RoadIcon, tone: "emerald" },
+                { to: "/rainbowland", label: "Rainbowland", icon: Rainbow, tone: "pink" },
+                { to: "/orbit", label: to.short, icon: OrbitIcon, tone: "indigo" },
+                { to: "/arcade", label: tg.arcade, icon: Gamepad2, tone: "fuchsia" },
+              ],
+            },
+          ]}
+        />
       </header>
 
       {/* canvas */}

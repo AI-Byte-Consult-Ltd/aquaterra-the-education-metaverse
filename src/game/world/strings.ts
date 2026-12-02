@@ -154,6 +154,20 @@ const en = {
   km: "km",
   cardBack: "Back",
   cardTravel: "Travel",
+  menu: "Menu",
+  menuSubtitle: "Every place in the city, one tap away",
+  menuCity: "City & State",
+  menuEconomy: "Economy",
+  menuExplore: "Explore",
+  menuRich: "Richest",
+  menuMind: "City Mind",
+  menuPlots: "My plots",
+  menuIndustry: "Industry",
+  menuWorkshop: "Workshop",
+  menuTech: "Technology",
+  menuOrders: "Orders",
+  menuIdeas: "Ideas",
+  menuHere: "here now",
 };
 
 export type WorldStrings = typeof en;
