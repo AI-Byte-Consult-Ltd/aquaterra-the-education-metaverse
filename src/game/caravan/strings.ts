@@ -53,6 +53,7 @@ const en = {
   buy: "Buy",
   all: "All",
   purse: (got: number, cap: number) => `He can still pay you ${tide(Math.max(0, cap - got))} this visit (of ${tide(cap)}).`,
+  purseCap: (u: number) => `With what is left of his purse this visit he takes at most ${n(u)}.`,
   taxNote: (pct: number) => `${pct}% of every sale to him and ${pct}% import duty on every purchase go to the State Treasury.`,
   free: (v: number) => `Free Tide: ${tide(v)}`,
   signIn: "Sign in to trade with the merchant.",
