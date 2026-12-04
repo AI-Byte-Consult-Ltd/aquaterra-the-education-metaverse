@@ -215,7 +215,7 @@ export default function CaravanPage() {
         <>
           {session ? (
             <p className="mb-3 text-sm text-muted-foreground">
-              {t.purse(d.gotThisVisit ?? 0, d.laws.purse)} {t.free(d.free ?? 0)} · {t.taxNote(d.laws.taxPct)}
+              {d.laws.purse > 0 ? `${t.purse(d.gotThisVisit ?? 0, d.laws.purse)} ` : ""}{t.free(d.free ?? 0)} · {t.taxNote(d.laws.taxPct)}
               {d.traders ? ` · ${t.traders(d.traders)}` : ""}
             </p>
           ) : (
@@ -227,7 +227,7 @@ export default function CaravanPage() {
               {session && !Object.keys(store).length && <p className="mb-2 text-sm text-muted-foreground">{t.emptyStore}</p>}
               <ul className="space-y-2">
                 {sellList.map((g) => (
-                  <GoodRow key={g.key} g={g} mode="sell" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("sell", k, q)} purseLeft={Math.max(0, (d?.laws.purse ?? 0) - (d?.gotThisVisit ?? 0))} free={d?.free ?? 0} taxPct={d?.laws.taxPct ?? 0} signedIn={!!session} />
+                  <GoodRow key={g.key} g={g} mode="sell" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("sell", k, q)} purseLeft={(d?.laws.purse ?? 0) > 0 ? Math.max(0, (d?.laws.purse ?? 0) - (d?.gotThisVisit ?? 0)) : Infinity} free={d?.free ?? 0} taxPct={d?.laws.taxPct ?? 0} signedIn={!!session} />
                 ))}
               </ul>
             </Panel>
@@ -235,7 +235,7 @@ export default function CaravanPage() {
               <p className="mb-2 text-xs text-muted-foreground">{t.sellsHint}</p>
               <ul className="space-y-2">
                 {buyList.map((g) => (
-                  <GoodRow key={g.key} g={g} mode="buy" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("buy", k, q)} purseLeft={Math.max(0, (d?.laws.purse ?? 0) - (d?.gotThisVisit ?? 0))} free={d?.free ?? 0} taxPct={d?.laws.taxPct ?? 0} signedIn={!!session} />
+                  <GoodRow key={g.key} g={g} mode="buy" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("buy", k, q)} purseLeft={(d?.laws.purse ?? 0) > 0 ? Math.max(0, (d?.laws.purse ?? 0) - (d?.gotThisVisit ?? 0)) : Infinity} free={d?.free ?? 0} taxPct={d?.laws.taxPct ?? 0} signedIn={!!session} />
                 ))}
               </ul>
             </Panel>

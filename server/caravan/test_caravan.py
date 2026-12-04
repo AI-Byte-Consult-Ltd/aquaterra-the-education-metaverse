@@ -131,7 +131,9 @@ check(bal("ann@x") - a0 == r["tide"] and bal("state:treasury") - tr0 == r["tax"]
 check(total() == t0, "Tide only moves")
 check(store("ann", "coffee") == 0, "coffee left the storehouse")
 
-# purse: at most caravan_purse a visit
+# purse: at most caravan_purse a visit, when the law sets one (default 0 = no limit)
+check(int(psql("SELECT value FROM aquaterra_gov_params WHERE key = 'caravan_purse'")) == 0, "no purse limit by default")
+psql("UPDATE aquaterra_gov_params SET value = 300 WHERE key = 'caravan_purse'")
 r = car("ann", action="sell", good="wheat", qty=20000)
 check(r["ok"] and r["sold"] < 20000 and store("ann", "wheat") == 20000 - r["sold"], f"purse caps the units {r}")
 me = car("ann", action="status")
@@ -147,6 +149,13 @@ check(store("cat", cheap["key"]) == 821, "nothing left the storehouse")
 psql("DELETE FROM aquaterra_caravan_deals WHERE email = 'cat@x'")
 r = car("cat", action="sell", good=cheap["key"], qty=821)
 check(r["ok"] and 0 < r["sold"] <= 821 and r["tide"] + r["tax"] <= 300, f"fresh purse sells {r}")
+# no limit per resident: purse 0, he takes all his demand allows
+psql("UPDATE aquaterra_gov_params SET value = 0 WHERE key = 'caravan_purse'")
+psql(f"UPDATE aquaterra_farm_barn SET units = 100000 WHERE email = 'cat@x' AND crop = {lit(cheap['key'])}")
+dl = next(g for g in car(action="status")["goods"] if g["key"] == cheap["key"])["demandLeft"]
+r = car("cat", action="sell", good=cheap["key"], qty=100000)
+check(r["ok"] and r["sold"] == dl and r["tide"] + r["tax"] > 300, f"no purse: sells all he still wants {r}")
+check(car("cat", action="sell", good=cheap["key"], qty=1)["error"] == "demand", "then his demand is full")
 
 # buying from his holds
 o = offers[0]

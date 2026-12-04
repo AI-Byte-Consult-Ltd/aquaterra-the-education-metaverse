@@ -12,7 +12,7 @@ webhook → Code node `validate.js` → Postgres `SELECT aquaterra_caravan($1::j
   and last `caravan_visit_minutes` (120). No scheduler: the visit comes from the clock.
 - He buys every good of the storehouse (`aquaterra_farm_barn`); `caravan_wanted` goods a visit at 1.4–1.8× the
   Reserve price, the rest at 0.8–1.15×. Paid from the Reserve; `caravan_tax_pct` (10) to `state:treasury`.
-  Per visit: `caravan_purse` Tide per resident, demand per good worth `caravan_demand_tide`.
+  Per visit: demand per good worth `caravan_demand_tide`, shared by all residents. `caravan_purse` Tide per resident, 0 = no limit (the default since 2026-12-04).
 - He sells `caravan_offers` goods a visit, always dearer than he buys them, stock worth `caravan_stock_tide`;
   the buyer pays the Reserve plus `caravan_tax_pct` import duty to `state:treasury`. Free Tide only.
 - Prices come from md5 of the visit id: the same for everybody during a visit.

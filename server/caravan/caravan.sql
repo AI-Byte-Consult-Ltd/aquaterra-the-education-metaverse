@@ -12,8 +12,9 @@
 --    He pays from the AquaTerra Reserve; the seller pays caravan_tax_pct of it to the State Treasury.
 --  * He sells a handful of goods from his holds, always dearer than he buys the same good in that visit,
 --    with a limited stock. The buyer pays free Tide to the Reserve and caravan_tax_pct on top as import duty.
---  * Limits so Tide is not printed without end: caravan_purse Tide a resident may get per visit, and the
---    demand of each good per visit (worth about caravan_demand_tide). The State storehouse is not touched.
+--  * Limits so Tide is not printed without end: the demand of each good per visit (worth about
+--    caravan_demand_tide), shared by all residents. caravan_purse can cap the Tide one resident gets per
+--    visit; 0 = no limit per resident (since 2026-12-04). The State storehouse is not touched.
 --  * Prices and goods of a visit come from a hash of the visit id, so everybody sees the same and they never shift.
 
 CREATE TABLE IF NOT EXISTS aquaterra_caravan_slots (
@@ -41,7 +42,7 @@ CREATE INDEX IF NOT EXISTS aquaterra_caravan_deals_email ON aquaterra_caravan_de
 INSERT INTO aquaterra_gov_params (key, value, min_value, max_value, label) VALUES
   ('caravan_visit_minutes', 120, 15, 360, 'Star Caravan: minutes the merchant stays each visit'),
   ('caravan_tax_pct', 10, 0, 50, 'Star Caravan: tax on sales to the merchant and import duty on purchases, to the State Treasury'),
-  ('caravan_purse', 300, 0, 100000, 'Star Caravan: most Tide a resident may get from the merchant per visit'),
+  ('caravan_purse', 0, 0, 100000, 'Star Caravan: most Tide a resident may get from the merchant per visit, 0 = no limit'),
   ('caravan_demand_tide', 1500, 0, 1000000, 'Star Caravan: Tide worth of each good the merchant buys per visit'),
   ('caravan_stock_tide', 800, 0, 1000000, 'Star Caravan: Tide worth of each good the merchant brings per visit'),
   ('caravan_wanted', 4, 0, 20, 'Star Caravan: goods the merchant wants most each visit'),
@@ -130,8 +131,10 @@ BEGIN
       v_got := COALESCE((SELECT sum(tide) FROM aquaterra_caravan_deals WHERE visit = vis.visit AND email = me AND side = 'sell'), 0);
       -- what is left in his purse for this resident must buy at least one unit worth a whole TIDE,
       -- otherwise the purse is spent (299 of 300 paid and a unit at 0.9 is a spent purse, not too little)
-      v_cap := floor(greatest(0, aquaterra_farm_law('caravan_purse') - v_got) / g.buy)::bigint;
-      IF floor(v_cap * g.buy) < 1 THEN RAISE EXCEPTION 'purse'; END IF;
+      -- caravan_purse 0 means no limit per resident (decision of Alexander 2026-12-04), least() skips the null
+      v_cap := CASE WHEN aquaterra_farm_law('caravan_purse') > 0
+        THEN floor(greatest(0, aquaterra_farm_law('caravan_purse') - v_got) / g.buy)::bigint END;
+      IF v_cap IS NOT NULL AND floor(v_cap * g.buy) < 1 THEN RAISE EXCEPTION 'purse'; END IF;
       -- he takes what his demand and the purse of this resident allow, the rest stays in the storehouse
       v_qty := least(v_qty, v_left, v_cap);
       IF v_qty < 1 THEN RAISE EXCEPTION 'purse'; END IF;
