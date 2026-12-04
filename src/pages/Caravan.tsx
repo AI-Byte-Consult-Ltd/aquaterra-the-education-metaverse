@@ -63,15 +63,40 @@ function Portrait({ here }: { here: boolean }) {
   );
 }
 
-function GoodRow({ g, mode, have, t, name, busy, onDeal }: {
+/** The most units he takes for what is left of his purse for this resident (same rule as the server). */
+function purseUnits(purseLeft: number, unit: number): number {
+  if (unit <= 0) return 0;
+  const u = Math.floor(Math.max(0, purseLeft) / unit + 1e-9);
+  return Math.floor(u * unit + 1e-9) >= 1 ? u : 0;
+}
+
+/** The most units a resident can pay for with free Tide, import duty included. */
+function affordUnits(free: number, unit: number, taxPct: number, stock: number): number {
+  if (unit <= 0) return 0;
+  const cost = (q: number) => {
+    const gross = Math.ceil(q * unit - 1e-9);
+    return gross + Math.round((gross * taxPct) / 100);
+  };
+  let q = Math.min(stock, Math.floor(free / (unit * (1 + taxPct / 100))) + 1);
+  while (q > 0 && cost(q) > free) q--;
+  return Math.max(0, q);
+}
+
+function GoodRow({ g, mode, have, t, name, busy, onDeal, purseLeft, free, taxPct, signedIn }: {
   g: CaravanGood; mode: "sell" | "buy"; have: number; t: CaravanStrings; name: string; busy: string | null; onDeal: (key: string, qty: number) => void;
+  purseLeft: number; free: number; taxPct: number; signedIn: boolean;
 }) {
-  const max = mode === "sell" ? Math.min(have, g.demandLeft) : g.stockLeft;
-  const [qty, setQty] = useState(String(Math.max(1, Math.min(max, mode === "sell" ? max : 10))));
   const unit = mode === "sell" ? g.buy : g.sell ?? 0;
+  // what he will really take or what the resident can really pay for: the server applies the same limits
+  const byPurse = mode === "sell" ? purseUnits(purseLeft, unit) : 0;
+  const byFree = mode === "buy" ? affordUnits(free, unit, taxPct, g.stockLeft) : 0;
+  const max = mode === "sell" ? Math.min(have, g.demandLeft, byPurse) : signedIn ? byFree : g.stockLeft;
+  const [qty, setQty] = useState(String(Math.max(1, Math.min(max, mode === "sell" ? max : 10))));
   const pct = Math.round((unit / g.base - 1) * 100);
-  const q = Math.max(0, Math.floor(Number(qty) || 0));
+  const q = Math.min(Math.max(0, Math.floor(Number(qty) || 0)), Math.max(0, max));
   const total = mode === "sell" ? Math.floor(q * unit) : Math.ceil(q * unit);
+  const purseSpent = mode === "sell" && signedIn && have > 0 && g.demandLeft > 0 && byPurse < 1;
+  const tooFew = mode === "sell" && q >= 1 && total < 1;
   const k = `${mode}:${g.key}`;
   return (
     <li className={`space-y-2 rounded-xl border p-3 ${g.wanted && mode === "sell" ? "border-amber-300/70 bg-gradient-to-r from-amber-400/15 to-violet-500/10" : "border-border bg-background/40"}`}>
@@ -87,11 +112,15 @@ function GoodRow({ g, mode, have, t, name, busy, onDeal }: {
       <div className="flex items-center gap-1.5">
         <input aria-label={name} inputMode="numeric" className={`${inputBase} w-24`} value={qty} onChange={(e) => setQty(e.target.value.replace(/[^0-9]/g, "").slice(0, 9))} />
         {mode === "sell" && <button type="button" className={btnSoft} disabled={max < 1} onClick={() => setQty(String(max))}>{t.all}</button>}
-        <button type="button" className={`${btnMain} ml-auto`} disabled={busy !== null || q < 1 || max < 1} onClick={() => onDeal(g.key, q)}>
+        <button type="button" className={`${btnMain} ml-auto`} disabled={busy !== null || q < 1 || max < 1 || tooFew} onClick={() => onDeal(g.key, q)}>
           {busy === k ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "sell" ? <ArrowUpFromLine className="h-4 w-4" /> : <ArrowDownToLine className="h-4 w-4" />}
           {mode === "sell" ? t.sell : t.buy} · {t.tide(total)}
         </button>
       </div>
+      {purseSpent && <p className="text-xs text-amber-200">{t.errors.purse}</p>}
+      {!purseSpent && mode === "sell" && max >= 1 && max < Math.min(have, g.demandLeft) && <p className="text-xs text-muted-foreground">{t.purseCap(max)}</p>}
+      {!purseSpent && tooFew && <p className="text-xs text-muted-foreground">{t.errors.too_little}</p>}
+      {mode === "buy" && signedIn && g.stockLeft > 0 && max < 1 && <p className="text-xs text-amber-200">{t.errors.insufficient}</p>}
     </li>
   );
 }
@@ -198,7 +227,7 @@ export default function CaravanPage() {
               {session && !Object.keys(store).length && <p className="mb-2 text-sm text-muted-foreground">{t.emptyStore}</p>}
               <ul className="space-y-2">
                 {sellList.map((g) => (
-                  <GoodRow key={g.key} g={g} mode="sell" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("sell", k, q)} />
+                  <GoodRow key={g.key} g={g} mode="sell" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("sell", k, q)} purseLeft={Math.max(0, (d?.laws.purse ?? 0) - (d?.gotThisVisit ?? 0))} free={d?.free ?? 0} taxPct={d?.laws.taxPct ?? 0} signedIn={!!session} />
                 ))}
               </ul>
             </Panel>
@@ -206,7 +235,7 @@ export default function CaravanPage() {
               <p className="mb-2 text-xs text-muted-foreground">{t.sellsHint}</p>
               <ul className="space-y-2">
                 {buyList.map((g) => (
-                  <GoodRow key={g.key} g={g} mode="buy" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("buy", k, q)} />
+                  <GoodRow key={g.key} g={g} mode="buy" have={store[g.key] ?? 0} t={t} name={goodName(tf, g.key)} busy={session ? busy : "x"} onDeal={(k, q) => void deal("buy", k, q)} purseLeft={Math.max(0, (d?.laws.purse ?? 0) - (d?.gotThisVisit ?? 0))} free={d?.free ?? 0} taxPct={d?.laws.taxPct ?? 0} signedIn={!!session} />
                 ))}
               </ul>
             </Panel>

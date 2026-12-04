@@ -100,7 +100,7 @@ DECLARE
   act text := coalesce(req->>'action', '');
   me text; res jsonb := '{}'::jsonb; vis record; g record;
   v_good text := left(coalesce(req->>'good', ''), 30);
-  v_qty bigint; v_have bigint; v_left bigint; v_gross bigint; v_tax bigint; v_pct numeric; v_got bigint;
+  v_qty bigint; v_have bigint; v_left bigint; v_gross bigint; v_tax bigint; v_pct numeric; v_got bigint; v_cap bigint;
 BEGIN
   IF coalesce(req->>'session', '') <> '' THEN
     SELECT s.email INTO me FROM aquaterra_sessions s
@@ -128,8 +128,12 @@ BEGIN
       v_left := g.demand - COALESCE((SELECT sum(qty) FROM aquaterra_caravan_deals WHERE visit = vis.visit AND good = v_good AND side = 'sell'), 0);
       IF v_left < 1 THEN RAISE EXCEPTION 'demand'; END IF;
       v_got := COALESCE((SELECT sum(tide) FROM aquaterra_caravan_deals WHERE visit = vis.visit AND email = me AND side = 'sell'), 0);
+      -- what is left in his purse for this resident must buy at least one unit worth a whole TIDE,
+      -- otherwise the purse is spent (299 of 300 paid and a unit at 0.9 is a spent purse, not too little)
+      v_cap := floor(greatest(0, aquaterra_farm_law('caravan_purse') - v_got) / g.buy)::bigint;
+      IF floor(v_cap * g.buy) < 1 THEN RAISE EXCEPTION 'purse'; END IF;
       -- he takes what his demand and the purse of this resident allow, the rest stays in the storehouse
-      v_qty := least(v_qty, v_left, floor(greatest(0, aquaterra_farm_law('caravan_purse') - v_got) / g.buy)::bigint);
+      v_qty := least(v_qty, v_left, v_cap);
       IF v_qty < 1 THEN RAISE EXCEPTION 'purse'; END IF;
       v_gross := floor(v_qty * g.buy)::bigint;
       IF v_gross < 1 THEN RAISE EXCEPTION 'too_little'; END IF;

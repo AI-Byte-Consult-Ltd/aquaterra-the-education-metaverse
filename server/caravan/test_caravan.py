@@ -104,7 +104,7 @@ check(int(psql("SELECT count(*) FROM aquaterra_caravan_slots")) == 3, "three vis
 psql(f"DELETE FROM aquaterra_caravan_slots; INSERT INTO aquaterra_caravan_slots VALUES ({(hour + 3) % 24})")
 st = car(action="status")
 check(st["ok"] and not st["here"] and "goods" not in st and st["next"] > st["now"], f"away {st}")
-psql("INSERT INTO aquaterra_farm_barn (email, crop, units) VALUES ('ann@x', 'wheat', 5000), ('ann@x', 'coffee', 10), ('ann@x', 'steel', 50)")
+psql("INSERT INTO aquaterra_farm_barn (email, crop, units) VALUES ('ann@x', 'wheat', 20000), ('ann@x', 'coffee', 10), ('ann@x', 'steel', 50)")
 check(car("ann", action="sell", good="wheat", qty=10)["error"] == "away", "no trade while away")
 
 # here: the visit started this hour
@@ -132,11 +132,21 @@ check(total() == t0, "Tide only moves")
 check(store("ann", "coffee") == 0, "coffee left the storehouse")
 
 # purse: at most caravan_purse a visit
-r = car("ann", action="sell", good="wheat", qty=5000)
-check(r["ok"] and r["sold"] < 5000 and store("ann", "wheat") == 5000 - r["sold"], f"purse caps the units {r}")
+r = car("ann", action="sell", good="wheat", qty=20000)
+check(r["ok"] and r["sold"] < 20000 and store("ann", "wheat") == 20000 - r["sold"], f"purse caps the units {r}")
 me = car("ann", action="status")
 check(me["gotThisVisit"] <= 300 and me["gotThisVisit"] > 250, f"purse {me['gotThisVisit']}")
-check(car("ann", action="sell", good="steel", qty=50)["error"] in ("purse", "too_little"), "purse spent")
+check(car("ann", action="sell", good="steel", qty=50)["error"] == "purse", "purse spent")
+# one TIDE left in the purse and a unit below one TIDE: a spent purse, not too little (bug of 2026-12-04)
+cheap = next(g for g in goods.values() if 0.5 <= g["buy"] < 1 and g["demandLeft"] > 10)
+player("cat@x", "Cat")
+psql(f"INSERT INTO aquaterra_farm_barn (email, crop, units) VALUES ('cat@x', {lit(cheap['key'])}, 821)")
+psql(f"INSERT INTO aquaterra_caravan_deals (visit, email, side, good, qty, price, tide, tax) VALUES ({lit(st['visit'])}, 'cat@x', 'sell', 'wheat', 1, 1, 299, 0)")
+check(car("cat", action="sell", good=cheap["key"], qty=821)["error"] == "purse", "299 of 300 paid: purse, not too_little")
+check(store("cat", cheap["key"]) == 821, "nothing left the storehouse")
+psql("DELETE FROM aquaterra_caravan_deals WHERE email = 'cat@x'")
+r = car("cat", action="sell", good=cheap["key"], qty=821)
+check(r["ok"] and 0 < r["sold"] <= 821 and r["tide"] + r["tax"] <= 300, f"fresh purse sells {r}")
 
 # buying from his holds
 o = offers[0]
