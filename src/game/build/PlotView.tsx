@@ -120,6 +120,17 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
     const id = window.setInterval(() => setNow(Date.now()), 30000);
     return () => window.clearInterval(id);
   }, []);
+  // fresh data from the office (built, finished now): judge it by the clock of now, not of the last tick,
+  // else a house finished a second ago still shows "under construction" for up to half a minute
+  useEffect(() => setNow(Date.now()), [built]);
+  // Esc closes the window
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onClose]);
 
   const b = built.get(plot.id) ?? null;
   const start = buildingFor(world, plot);
@@ -622,7 +633,8 @@ function SideView({ world, plot, built, preview, piers, pierPreview }: { world: 
   return (
     <div ref={wrapRef} className="absolute inset-0">
       <canvas ref={canvasRef} className="h-full w-full cursor-grab touch-none" />
-      <div className="absolute right-3 top-3 flex gap-1">
+      {/* on phones the window's close button sits in this corner: keep the turn buttons clear of it */}
+      <div className="absolute right-14 top-3 flex gap-1 md:right-3">
         {([-1, 1] as const).map((d) => (
           <button
             key={d}
