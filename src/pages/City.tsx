@@ -196,8 +196,12 @@ const City = () => {
   // first-visit tour, once per resident on this device; the Tour button replays it
   const tTour = tourStrings(language);
   const [tourOpen, setTourOpen] = useState(false);
+  // the first-visit tour and the morning briefing pop up by themselves only until the resident starts
+  // doing something: once they pick a place or open a plot, those cards stay away for this visit
+  // instead of coming back one after another every time a window is closed
+  const quietRef = useRef(false);
   useEffect(() => {
-    if (player?.email && !tourDone(player.email)) setTourOpen(true);
+    if (player?.email && !tourDone(player.email) && !quietRef.current) setTourOpen(true);
   }, [player?.email]);
   // the Bridge to Terra Incognita (City Projects): drawn across the strait with its progress
   const tp = projectStrings(language);
@@ -212,7 +216,7 @@ const City = () => {
     void fetchBriefing(session).then((r) => {
       if (!r.ok) return;
       setBriefing(r.data);
-      if (!briefingSeen(email, r.data.day)) setBriefingOpen(true);
+      if (!briefingSeen(email, r.data.day) && !quietRef.current) setBriefingOpen(true);
     });
   }, [session, player?.email]);
   const closeBriefing = () => {
@@ -434,6 +438,14 @@ const City = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<WorldRenderer | null>(null);
   const [selection, setSelection] = useState<Selection>(null);
+  useEffect(() => {
+    if (!selection && !plotOpen) return;
+    quietRef.current = true;
+    // the daily briefing waits for the next visit (it is not marked as read)
+    setBriefingOpen(false);
+    // the tour stays while the resident looks around the map, but not behind an open plot
+    if (plotOpen) setTourOpen(false);
+  }, [selection, plotOpen]);
   // the map may be (re)made after a plot was picked (deep links): keep it showing that one plot
   const selectedPlotRef = useRef<number | null>(null);
   useEffect(() => {
@@ -973,7 +985,7 @@ const City = () => {
         )}
 
         {/* selection card: bottom sheet on phones, side card on desktop */}
-        {selection && (
+        {selection && !plotOpen && (
           <aside className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 max-h-[50dvh] overflow-auto rounded-xl border border-border bg-background/95 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4 md:inset-x-auto md:bottom-auto md:right-16 md:top-3 md:max-h-[calc(100%-1.5rem)] md:w-80 md:p-4 md:slide-in-from-right-4 md:slide-in-from-bottom-0">
             <button onClick={() => select(null)} aria-label={t.close} className="absolute right-4 top-4 z-10 rounded-md bg-background/80 p-0.5 text-muted-foreground hover:text-foreground md:right-5 md:top-5">
               <X className="h-4 w-4" />
@@ -1114,6 +1126,7 @@ const City = () => {
       </div>
       {plotOpen && (
         <PlotView
+          key={plotOpen.id}
           world={city}
           plot={plotOpen}
           built={built}
@@ -1128,7 +1141,11 @@ const City = () => {
           onChanged={async () => {
             await Promise.all([loadBuilt(), loadPiers(), economy.refresh()]);
           }}
-          onClose={() => setPlotOpen(null)}
+          onClose={() => {
+            // one close: back to the map, not to the small card that was under the window
+            setPlotOpen(null);
+            select(null);
+          }}
         />
       )}
     </div>
