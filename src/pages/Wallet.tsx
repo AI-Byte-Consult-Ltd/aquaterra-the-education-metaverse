@@ -82,7 +82,7 @@ const Wallet = () => {
           {ta.profile}
         </Link>
       </header>
-      <main className="mx-auto grid max-w-4xl gap-4 px-4 pb-16 md:grid-cols-2">
+      <main className="mx-auto grid max-w-4xl grid-cols-1 gap-4 px-4 pb-16 md:grid-cols-2">
         {/* balance */}
         <section className="rounded-2xl border border-cyan-400/30 bg-gradient-to-br from-cyan-500/15 via-card/80 to-card/80 p-5 md:col-span-2">
           <div className="flex items-center gap-2 text-sm text-cyan-200">
