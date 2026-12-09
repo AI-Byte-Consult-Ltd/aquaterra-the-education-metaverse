@@ -147,7 +147,7 @@ const Industry = () => {
                     {store.map(([k, u]) => <li key={k}><span className="font-semibold">{good(k)}</span> {t.n(u)}</li>)}
                   </ul>
                 )}
-                <Link to="/farm?goods=industry#market" className={`${btnSoft} inline-flex`}><Store className="h-4 w-4" />{t.trade}</Link>
+                <Link to="/market?goods=industry" className={`${btnSoft} inline-flex`}><Store className="h-4 w-4" />{t.trade}</Link>
               </Panel>
 
               {data.orbit.length > 0 && (

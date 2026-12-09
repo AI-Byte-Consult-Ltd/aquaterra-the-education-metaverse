@@ -205,7 +205,7 @@ export default function CaravanPage() {
             )}
             <div className="flex flex-wrap justify-center gap-2 pt-1 sm:justify-start">
               {d?.here && <Link to="/world?caravan=1" className={btnSoft}><MapIcon className="h-4 w-4" />{t.showOnMap}</Link>}
-              <Link to="/farm#market" className={btnSoft}><Store className="h-4 w-4" />{t.farm}</Link>
+              <Link to="/market" className={btnSoft}><Store className="h-4 w-4" />{t.farm}</Link>
             </div>
           </div>
         </div>

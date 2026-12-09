@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import { toast } from "sonner";
@@ -819,15 +819,6 @@ const City = () => {
           <span className="hidden xl:inline">{ts.commonwealthShort}</span>
           {toVote > 0 && <span className="rounded-full bg-emerald-400 px-1.5 text-[11px] font-bold text-black">{toVote}</span>}
         </Link>
-        <Link
-          to="/projects"
-          title={tp.projects.bridge.name}
-          aria-label={tp.projects.bridge.name}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold hidden border-amber-300/70 bg-gradient-to-r from-amber-500/25 to-slate-400/20 text-amber-100 hover:border-amber-200 lg:flex"
-        >
-          <Hammer className="h-4 w-4 text-amber-300" />
-          <span>{tp.short}{bridgePct !== null ? ` ${Math.floor(bridgePct * 100)}%` : ""}</span>
-        </Link>
         {caravan?.here && (
           <Link
             to="/caravan"
@@ -876,30 +867,22 @@ const City = () => {
           }
           sections={[
             {
-              title: t.menuCity,
-              items: [
-                { to: "/state", label: ts.commonwealthShort, icon: Landmark, tone: "amber", count: toVote },
-                { to: "/projects", label: tp.short, icon: Hammer, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
-                { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
-                { to: "/orders", label: t.menuOrders, icon: ClipboardList, tone: "sky" },
-                { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan" },
-                { to: "/mind", label: t.menuMind, icon: Brain, tone: "cyan" },
-              ],
-            },
-            {
               title: t.menuEconomy,
               items: [
-                ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
+                { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" },
                 { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" },
                 { to: "/industry", label: t.menuIndustry, icon: Factory, tone: "orange" },
                 { to: "/workshop", label: t.menuWorkshop, icon: Cog, tone: "amber" },
                 { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },
-                { to: "/rich", label: t.menuRich, icon: Trophy, tone: "amber" },
+                ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
               ],
             },
             {
-              title: t.menuExplore,
+              title: t.menuCity,
               items: [
+                { to: "/state", label: ts.commonwealthShort, icon: Landmark, tone: "amber", count: toVote },
+                { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
+                { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
                 {
                   to: "/caravan",
                   label: tcar.short,
@@ -908,11 +891,27 @@ const City = () => {
                   live: !!caravan?.here,
                   note: caravan?.here ? `${t.menuHere} · ${tcar.span(caravan.until - nowTick / 1000)}` : undefined,
                 },
-                { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
-                { to: "/roads", label: tr.title, icon: RoadIcon, tone: "emerald" },
+                { to: "/arcade", label: tg.arcade, icon: Gamepad2, tone: "fuchsia" },
+                { to: "/mind", label: t.menuMind, icon: Brain, tone: "cyan" },
+              ],
+            },
+            {
+              title: t.menuHeritageGroup,
+              items: [
+                { to: "/heritage", label: t.menuHeritage, icon: Anchor, tone: "cyan" },
                 { to: "/rainbowland", label: "Rainbowland", icon: Rainbow, tone: "pink" },
                 { to: "/orbit", label: to.short, icon: OrbitIcon, tone: "indigo" },
-                { to: "/arcade", label: tg.arcade, icon: Gamepad2, tone: "fuchsia" },
+              ],
+            },
+            {
+              title: t.menuMore,
+              compact: true,
+              items: [
+                { to: "/projects", label: tp.short, icon: Hammer, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
+                { to: "/roads", label: tr.title, icon: RoadIcon, tone: "emerald" },
+                { to: "/orders", label: t.menuOrders, icon: ClipboardList, tone: "sky" },
+                { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan" },
+                { to: "/rich", label: t.menuRich, icon: Trophy, tone: "amber" },
               ],
             },
           ]}
