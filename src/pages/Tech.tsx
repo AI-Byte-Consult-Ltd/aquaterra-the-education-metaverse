@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Cpu, FlaskConical, Gift, Loader2, Lock } from "lucide-react";
+import { Check, Coins, Cpu, FlaskConical, Gift, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { btnMain, btnSoft, inputBase } from "@/game/bank/ui";
+
+/** Inputs and soft buttons on the coloured era cards: light text on a dark glass, never black on black. */
+const cardInput = `${inputBase} border-white/30 bg-black/45 text-white placeholder:text-white/45 focus:border-white/70`;
+const cardSoft = `${btnSoft} border-white/35 bg-white/10 text-white hover:bg-white/20 disabled:opacity-60`;
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { eraProgress, fetchTech, giveGood, giveTide, type EraState, type TechError, type TechTree } from "@/game/tech/api";
 import { techStrings, type TechStrings } from "@/game/tech/strings";
@@ -17,6 +21,19 @@ function Bar({ p, glow }: { p: number; glow?: boolean }) {
       <div className={`h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-300 ${glow ? "animate-pulse" : ""}`} style={{ width: `${Math.max(2, p * 100)}%` }} />
     </div>
   );
+}
+
+/** A good's icon on a light badge so dark emoji (iron, coal...) stay visible on the dark era cards. */
+function GoodLabel({ text }: { text: string }) {
+  const s = text.trim();
+  const sp = s.indexOf(" ");
+  const icon = sp > 0 && /\p{Extended_Pictographic}/u.test(s.slice(0, sp)) ? s.slice(0, sp) : null;
+  return icon ? (
+    <>
+      <span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/85 align-middle text-[12px] leading-none">{icon}</span>
+      {s.slice(sp + 1)}
+    </>
+  ) : <>{s}</>;
 }
 
 function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
@@ -46,8 +63,8 @@ function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
         </span>
       </div>
 
-      <div className="mt-3 flex items-end justify-between gap-2">
-        <EraHomes era={e.era} night={e.era >= 4} seed={e.era * 5} />
+      <div className="mt-3 flex items-end justify-between gap-2 rounded-xl bg-[radial-gradient(ellipse_at_30%_70%,rgba(255,255,255,0.22),rgba(255,255,255,0.04)_70%)] px-2 pt-1 ring-1 ring-white/15">
+        <EraHomes era={e.era} night={e.pos >= 6} seed={e.era * 5} />
         {e.towers && <div className="hidden shrink-0 sm:block"><EraTowers era={e.era} seed={e.era * 5} /></div>}
       </div>
       <p className="mt-2 text-sm text-white/85">{s.unlocks}</p>
@@ -61,17 +78,17 @@ function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
 
       {!e.done && !researching && (
         <div className="mt-3 space-y-2 rounded-xl bg-black/30 p-3">
-          <div className="flex items-baseline justify-between text-xs text-white/80">
+          <div className="flex items-baseline justify-between gap-2 text-xs text-white/80">
             <span className="font-semibold">{t.goal}</span>
             <span>{t.progress(p)} · {t.research(e.hours)}</span>
           </div>
           <Bar p={p} />
           <ul className="space-y-2 text-sm">
             <li className="flex flex-wrap items-center gap-2">
-              <span className="min-w-[8rem] flex-1">TIDE · {t.n(e.tideIn)} / {t.n(e.tideGoal)}</span>
+              <span className="flex min-w-[8rem] flex-1 items-center gap-1.5"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-300 text-black shadow-[0_0_8px_rgba(252,211,77,0.7)]"><Coins className="h-3.5 w-3.5" /></span>TIDE · {t.n(e.tideIn)} / {t.n(e.tideGoal)}</span>
               {current && session && e.tideIn < e.tideGoal && (
                 <span className="flex gap-1.5">
-                  <input aria-label={t.giveTide} inputMode="numeric" className={`${inputBase} w-24 text-black dark:text-white`} value={tide} placeholder="100" onChange={(x) => setTide(x.target.value.replace(/\D/g, ""))} />
+                  <input aria-label={t.giveTide} inputMode="numeric" className={`${cardInput} w-24`} value={tide} placeholder="100" onChange={(x) => setTide(x.target.value.replace(/\D/g, ""))} />
                   <button type="button" className={btnMain} disabled={busy !== null || !Number(tide)} onClick={() => onTide(e.era, Number(tide))}>
                     {busy === "tide" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}{t.give}
                   </button>
@@ -82,11 +99,11 @@ function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
               const have = tree.store?.[k] ?? 0;
               return (
                 <li key={k} className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-[8rem] flex-1">{good(k)} · {t.n(g.in)} / {t.n(g.goal)}{session && current ? <span className="text-white/60"> · {t.have(have)}</span> : null}</span>
+                  <span className="min-w-[8rem] flex-1"><GoodLabel text={good(k)} /> · {t.n(g.in)} / {t.n(g.goal)}{session && current ? <span className="text-white/60"> · {t.have(have)}</span> : null}</span>
                   {current && session && g.in < g.goal && (
                     <span className="flex gap-1.5">
-                      <input aria-label={good(k)} inputMode="numeric" className={`${inputBase} w-20 text-black dark:text-white`} value={qty[k] ?? ""} placeholder={String(Math.min(have, g.goal - g.in))} onChange={(x) => setQty({ ...qty, [k]: x.target.value.replace(/\D/g, "") })} />
-                      <button type="button" className={btnSoft} disabled={busy !== null || have < 1} onClick={() => onGood(e.era, k, Number(qty[k] || Math.min(have, g.goal - g.in)))}>
+                      <input aria-label={good(k)} inputMode="numeric" className={`${cardInput} w-20`} value={qty[k] ?? ""} placeholder={String(Math.min(have, g.goal - g.in))} onChange={(x) => setQty({ ...qty, [k]: x.target.value.replace(/\D/g, "") })} />
+                      <button type="button" className={cardSoft} disabled={busy !== null || have < 1} onClick={() => onGood(e.era, k, Number(qty[k] || Math.min(have, g.goal - g.in)))}>
                         {busy === "good:" + k ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}{t.give}
                       </button>
                     </span>

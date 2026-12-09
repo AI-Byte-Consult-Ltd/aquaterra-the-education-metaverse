@@ -28,7 +28,7 @@ const en = {
   short: "Farms",
   backToWorld: "Back to the world",
   intro:
-    "Turn your land into a field, or your water plot into a sea farm for mussels, shrimp and fish. A crop covers the whole plot: buy the seeds, wait while it grows, harvest it into your barn. Sell the harvest to other residents on the Harvest Market, or to the AquaTerra Reserve at its base price.",
+    "Turn your land into a field, or your water plot into a sea farm for mussels, shrimp and fish. A crop covers the whole plot: buy the seeds, wait while it grows, harvest it into your barn. Sell the harvest to other residents on the City Market, or to the AquaTerra Reserve at its base price.",
   stats: (fields: number, farmers: number) => `${n(fields)} ${fields === 1 ? "field" : "fields"} growing · ${n(farmers)} ${farmers === 1 ? "farmer" : "farmers"}`,
   signIn: "Sign in to farm your land.",
   crops: {
@@ -80,7 +80,9 @@ const en = {
   worth: (v: number) => `Reserve pays ${cents(v)} TIDE`,
   /** Cents of a TIDE earned from small sales, paid once they make a whole TIDE. */
   credit: (c: number) => `Reserve credit: ${cents(c)} TIDE. Small sales add up here and are paid as soon as they make a whole TIDE.`,
-  market: "Harvest Market",
+  market: "Sell on the market",
+  marketMoved: "City Market",
+  marketMovedNote: "Harvest, resources and crafted goods: every order book now lives on its own page.",
   marketNote: (tax: number) => `Residents trade with each other at their own prices. Orders meet at the price of the order that was there first. The seller pays ${tax}% tax to the State Treasury.`,
   crop: "Crop",
   reservePrice: "Reserve",
@@ -138,7 +140,7 @@ const en = {
     nothing: "Not enough in the barn.",
     units: "Check the number of units.",
     too_little: "Too little to be worth a whole TIDE.",
-    cap: "The Reserve has bought its daily limit from you. Try the Harvest Market or come back tomorrow.",
+    cap: "The Reserve has bought its daily limit from you. Try the City Market or come back tomorrow.",
     side: "Choose buy or sell.",
     price: "Check the price (at least 0.01 TIDE).",
     too_many: "Too many open orders. Cancel one first.",

@@ -19,7 +19,8 @@ export type MenuItem = {
   live?: boolean;
 };
 
-export type MenuSection = { title: string; items: MenuItem[] };
+/** compact: a short list of small links instead of big tiles (quieter places). */
+export type MenuSection = { title: string; items: MenuItem[]; compact?: boolean };
 
 const TONE: Record<MenuTone, { tile: string; icon: string }> = {
   amber: { tile: "border-amber-400/40 from-amber-400/20 hover:border-amber-300", icon: "bg-amber-400/20 text-amber-200" },
@@ -85,6 +86,25 @@ const WorldMenu = ({
             {sections.map((s) => (
               <section key={s.title}>
                 <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{s.title}</h3>
+                {s.compact ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {s.items.map((it) => {
+                      const Icon = it.icon;
+                      return (
+                        <Link
+                          key={it.to}
+                          to={it.to}
+                          onClick={() => setOpen(false)}
+                          className="flex h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 text-xs font-medium text-foreground/90 hover:border-primary/60"
+                        >
+                          <Icon className={`h-3.5 w-3.5 ${TONE[it.tone].icon.split(" ").pop()}`} />
+                          {it.label}
+                          {it.note && <span className="text-muted-foreground">{it.note}</span>}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {s.items.map((it) => {
                     const tone = TONE[it.tone];
@@ -108,6 +128,7 @@ const WorldMenu = ({
                     );
                   })}
                 </div>
+                )}
               </section>
             ))}
           </nav>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Coins, History, Loader2, Shovel, Sprout, Store, Tractor, Warehouse, X } from "lucide-react";
+import { Coins, History, Loader2, Shovel, Sprout, Store, Tractor, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -8,11 +8,10 @@ import { useEconomy } from "@/game/economy/EconomyContext";
 import { Shell } from "@/game/state/ui";
 import { Panel, btnMain, btnSoft, inputBase } from "@/game/bank/ui";
 import {
-  cancelOrder, clearField, cropYield, fetchBook, fetchMarket, fetchMyFarm, harvest, placeOrder, plant, seedCost, sellToReserve,
-  type Book, type Crop, type FarmError, type FarmPlot, type Market, type MyFarm, type Result,
+  clearField, cropYield, fetchMarket, fetchMyFarm, harvest, plant, seedCost, sellToReserve,
+  type Crop, type FarmError, type FarmPlot, type Market, type MyFarm, type Result,
 } from "@/game/farm/api";
 import { farmStrings, goodName, type FarmStrings } from "@/game/farm/strings";
-import Barter from "@/game/agency/Barter";
 
 const fmt = (v: number | null) => (v === null || v === undefined ? "–" : v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
 
@@ -80,7 +79,7 @@ function FieldCard({ p, crops, t, busy, highlight, onPlant, onHarvest, onClear }
   );
 }
 
-/** /farm: fields on my land, the barn, and the Harvest Market. */
+/** /farm: fields on my land, the barn, and the City Market. */
 const Farm = () => {
   const { language } = useLanguage();
   const t = farmStrings(language);
@@ -92,16 +91,10 @@ const Farm = () => {
   const [me, setMe] = useState<MyFarm | null>(null);
   const [error, setError] = useState<FarmError | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [sel, setSel] = useState("wheat");
-  const [book, setBook] = useState<Book | null>(null);
-  const [side, setSide] = useState<"buy" | "sell">("buy");
-  const [qty, setQty] = useState("10");
-  const [price, setPrice] = useState("");
 
   const view: Market | null = me ?? market;
   const crops = view?.crops ?? [];
   const name = useCallback((k: string) => goodName(t, k), [t]);
-  const [section, setSection] = useState(params.get("goods") === "industry" ? "industry" : "farm");
   const fail = useCallback((e: FarmError) => (e === "session" ? signOut() : toast.error(t.errors[e])), [signOut, t]);
 
   useEffect(() => {
@@ -112,10 +105,6 @@ const Farm = () => {
     void fetchMyFarm(session).then((r) => (r.ok ? setMe(r.data) : r.error === "session" ? signOut() : setError(r.error)));
   }, [session, signOut]);
   useEffect(() => {
-    setBook(null);
-    void fetchBook(sel).then((r) => r.ok && setBook(r.data.book));
-  }, [sel]);
-  useEffect(() => {
     if (me && Number.isFinite(focus)) document.getElementById(`plot-${focus}`)?.scrollIntoView({ block: "center" });
   }, [me, focus]);
 
@@ -125,15 +114,12 @@ const Farm = () => {
     setBusy(null);
     if (!r.ok) return fail(r.error);
     setMe(r.data);
-    if (r.data.book) setBook(r.data.book);
     toast.success(done(r.data));
     void refresh();
   };
 
   const plots = useMemo(() => me?.plots ?? [], [me]);
   const anyRipe = plots.some((p) => p.field && new Date(p.field.readyAt).getTime() <= Date.now());
-  const selCrop = crops.find((c) => c.key === sel);
-  const total = Math.max(0, Math.ceil((Number(qty) || 0) * (Number(price) || 0) - 1e-9));
   const harvestMsg = (d: MyFarm) => [d.harvested ? t.harvested(d.harvested, d.units ?? 0) : "", d.destroyed ? t.destroyed(d.destroyed) : ""].filter(Boolean).join(" ");
 
   return (
@@ -187,9 +173,9 @@ const Farm = () => {
                           onClick={() => void act("reserve:" + b.crop, () => sellToReserve(session, b.crop), (d) => t.sold(d.sold ?? 0, name(b.crop), d.tide ?? 0, Number(d.carry ?? 0)))}>
                           {busy === "reserve:" + b.crop ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coins className="h-4 w-4" />}{t.reserve}
                         </button>
-                        <button type="button" className={btnSoft} onClick={() => { setSel(b.crop); setSection(crops.find((c) => c.key === b.crop)?.source ?? "farm"); setSide("sell"); setQty(String(b.units)); document.getElementById("market")?.scrollIntoView({ behavior: "smooth" }); }}>
+                        <Link to={`/market?good=${b.crop}&side=sell&qty=${b.units}&goods=${crops.find((c) => c.key === b.crop)?.source ?? "farm"}`} className={btnSoft}>
                           <Store className="h-4 w-4" />{t.market}
-                        </button>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -198,108 +184,14 @@ const Farm = () => {
             </>
           )}
 
-          <div id="market">
-            <Panel title={t.market} icon={Store}>
-              <p className="text-xs text-muted-foreground">{t.marketNote(view.laws.marketTaxPct)}</p>
-              <div className="flex flex-wrap gap-2">
-                {Object.entries(t.sections).filter(([k]) => crops.some((c) => (c.source ?? "farm") === k)).map(([k, label]) => (
-                  <button key={k} type="button" onClick={() => setSection(k)}
-                    className={`${btnSoft} ${section === k ? "border-emerald-300 text-emerald-200" : ""}`}>{label}</button>
-                ))}
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-sm">
-                  <thead className="text-left text-xs text-muted-foreground">
-                    <tr><th className="py-1">{t.crop}</th><th>{t.reservePrice}</th><th>{t.bid}</th><th>{t.ask}</th><th>{t.last}</th><th>{t.volume}</th></tr>
-                  </thead>
-                  <tbody>
-                    {crops.filter((c) => (c.source ?? "farm") === section).map((c) => (
-                      <tr key={c.key} onClick={() => setSel(c.key)} className={`cursor-pointer border-t border-border ${sel === c.key ? "bg-emerald-400/10" : "hover:bg-muted/40"}`}>
-                        <td className="py-1.5 font-semibold">{name(c.key)}</td>
-                        <td>{fmt(c.price)}</td><td className="text-emerald-300">{fmt(c.bid)}</td><td className="text-rose-300">{fmt(c.ask)}</td>
-                        <td>{fmt(c.last)}</td><td>{t.n(c.volume)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {selCrop && (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <p className="font-semibold">{name(selCrop.key)}</p>
-                    {!book ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : (
-                      <div className="grid grid-cols-2 gap-3 text-xs">
-                        <div>
-                          <p className="mb-1 text-muted-foreground">{t.asks}</p>
-                          {book.asks.length === 0 ? <p className="text-muted-foreground">{t.noOrders}</p> : book.asks.map(([p, q]) => (
-                            <button type="button" key={p} onClick={() => { setSide("buy"); setPrice(String(p)); }} className="flex w-full justify-between text-rose-300 hover:underline"><span>{fmt(p)}</span><span>{t.n(q)}</span></button>
-                          ))}
-                        </div>
-                        <div>
-                          <p className="mb-1 text-muted-foreground">{t.bids}</p>
-                          {book.bids.length === 0 ? <p className="text-muted-foreground">{t.noOrders}</p> : book.bids.map(([p, q]) => (
-                            <button type="button" key={p} onClick={() => { setSide("sell"); setPrice(String(p)); }} className="flex w-full justify-between text-emerald-300 hover:underline"><span>{fmt(p)}</span><span>{t.n(q)}</span></button>
-                          ))}
-                        </div>
-                        {book.trades.length > 0 && (
-                          <div className="col-span-2">
-                            <p className="mb-1 text-muted-foreground">{t.trades}</p>
-                            {book.trades.slice(0, 8).map(([p, q, at], i) => (
-                              <p key={i} className="flex justify-between"><span>{fmt(p)} × {t.n(q)}</span><span className="text-muted-foreground">{new Date(at).toLocaleString("en")}</span></p>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  {session && me && (
-                    <form className="space-y-2" onSubmit={(e) => {
-                      e.preventDefault();
-                      void act("order", () => placeOrder(session, side, sel, price, Math.trunc(Number(qty))), (d) => t.filled(d.fills ?? 0));
-                    }}>
-                      <div className="flex gap-2">
-                        {(["buy", "sell"] as const).map((s) => (
-                          <button key={s} type="button" onClick={() => setSide(s)}
-                            className={`${btnSoft} flex-1 ${side === s ? (s === "buy" ? "border-emerald-300 text-emerald-200" : "border-rose-300 text-rose-200") : ""}`}>
-                            {s === "buy" ? t.buy : t.sell}
-                          </button>
-                        ))}
-                      </div>
-                      <label className="block text-xs text-muted-foreground">{t.qty}
-                        <input className={`${inputBase} mt-1 w-full`} inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/[^0-9]/g, ""))} />
-                      </label>
-                      <label className="block text-xs text-muted-foreground">{t.priceEach}
-                        <input className={`${inputBase} mt-1 w-full`} inputMode="decimal" placeholder={fmt(selCrop.price)} value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} />
-                      </label>
-                      <p className="text-xs text-muted-foreground">{t.total(total)} · {t.free(me.free)}</p>
-                      <button type="submit" className={`${btnMain} w-full`} disabled={busy !== null || !price || !qty}>
-                        {busy === "order" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Store className="h-4 w-4" />}{t.place(side)}
-                      </button>
-                    </form>
-                  )}
-                </div>
-              )}
-
-              {me && me.orders.length > 0 && (
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold">{t.myOrders}</p>
-                  {me.orders.map((o) => (
-                    <p key={o.id} className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className={o.side === "buy" ? "text-emerald-300" : "text-rose-300"}>{t.orderLine(o.side, o.left, o.qty, name(o.crop), o.price)}</span>
-                      <button type="button" className={btnSoft} disabled={busy !== null} onClick={() => void act("cancel:" + o.id, () => cancelOrder(session!, o.id), () => t.cancelled)}>
-                        <X className="h-4 w-4" />{t.cancel}
-                      </button>
-                    </p>
-                  ))}
-                </div>
-              )}
-            </Panel>
-          </div>
-
-          <Barter session={session} crops={view.crops} names={Object.fromEntries(view.crops.map((c) => [c.key, name(c.key)]))}
-            barn={me?.barn ?? []} onSession={signOut}
-            onChange={() => session && void fetchMyFarm(session).then((r) => r.ok && setMe(r.data))} />
+          <Link id="market" to="/market" className="flex items-center gap-3 rounded-xl border border-emerald-300/40 bg-emerald-400/10 p-4 hover:border-emerald-300">
+            <Store className="h-6 w-6 shrink-0 text-emerald-300" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t.marketMoved}</span>
+              <span className="block text-xs text-muted-foreground">{t.marketMovedNote}</span>
+            </span>
+            <span className="text-sm text-emerald-200">→</span>
+          </Link>
 
           {me && me.log.length > 0 && (
             <Panel title={t.history} icon={History}>

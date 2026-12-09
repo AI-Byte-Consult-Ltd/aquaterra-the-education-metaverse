@@ -23,7 +23,7 @@ const en = {
   merchant: "Zahir al-Najm",
   epithet: "merchant of the Amber Stars",
   intro:
-    "From a world beyond the stars, the merchant Zahir al-Najm brings his caravan through the Star Gate a few times a day. He buys harvest, sea farm catch, resources, materials and Orbit goods, and pays well for what his world needs. From his holds he sells rare lots you may not find on the Harvest Market. He stays only a short while.",
+    "From a world beyond the stars, the merchant Zahir al-Najm brings his caravan through the Star Gate a few times a day. He buys harvest, sea farm catch, resources, materials and Orbit goods, and pays well for what his world needs. From his holds he sells rare lots you may not find on the City Market. He stays only a short while.",
   here: (leaves: number) => `Zahir is in First Light City · leaves in ${span(leaves)}`,
   away: (next: number, at: number) => `The caravan is beyond the stars · next arrival in ${span(next)} (${clock(at)})`,
   banner: (leaves: number) => `The Star Caravan is in town · ${span(leaves)} left`,
