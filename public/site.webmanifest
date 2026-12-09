@@ -1,11 +1,31 @@
 {
+  "id": "/",
   "name": "AquaTerra World",
   "short_name": "AquaTerra",
-  "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ],
+  "description": "A living simulation world on oceans and islands: buy plots, build, farm, trade and govern a growing city together with NICS AI.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/world?src=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
   "theme_color": "#070b16",
   "background_color": "#070b16",
-  "display": "standalone"
+  "categories": ["games", "education", "simulation"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "World map", "url": "/world", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My plots", "url": "/plots", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Quests", "url": "/quests", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Market", "url": "/market", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false
 }

@@ -12,6 +12,8 @@ import {
   sellOnMarket, withdrawToken, type ExchangeError, type ExchangeInfo, type Result, type MarketTrade, type Pack, type TideOrder,
 } from "./api";
 import { exchangeStrings } from "./strings";
+import { isStoreBuild } from "@/lib/storeBuild";
+import StoreTide from "./StoreTide";
 
 const eur = (cents: number) => `€${(cents / 100).toFixed(2)}`;
 const usdt = (m: number) => (m / 1e6).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -42,7 +44,7 @@ const CopyLine = ({ label, value }: { label: string; value: string }) => {
 };
 
 /** "Get Tide" on the wallet page: card, crypto, the resident market and (later) the Cronos token. */
-const BuyTide = () => {
+const BuyTidePanel = () => {
   const { language } = useLanguage();
   const t = exchangeStrings(language);
   const { session, signOut } = useAccount();
@@ -376,5 +378,8 @@ const BuyTide = () => {
     </section>
   );
 };
+
+/** In the Microsoft Store app Tide is bought through Microsoft (see lib/storeBuild). */
+const BuyTide = () => (isStoreBuild ? <StoreTide /> : <BuyTidePanel />);
 
 export default BuyTide;

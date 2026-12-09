@@ -44,6 +44,7 @@ import Mind from "./pages/Mind";
 import Rich from "./pages/Rich";
 import Bank from "./pages/Bank";
 import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import VisitTracker from "@/game/visits/VisitTracker";
 
@@ -69,6 +70,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/world" element={<RequireAccount><City /></RequireAccount>} />
             <Route path="/profile" element={<RequireAccount><Profile /></RequireAccount>} />
             <Route path="/wallet" element={<RequireAccount><Wallet /></RequireAccount>} />

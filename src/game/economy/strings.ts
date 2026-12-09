@@ -7,6 +7,7 @@ const en = {
   tide: (n: number) => `${n.toLocaleString("en")} TIDE`,
   walletTitle: "Tide wallet",
   walletIntro: "Tide is the coin of AquaTerra. Buy it by card, with crypto or from other residents; it is spent inside the world.",
+  walletIntroApp: "Tide is the coin of AquaTerra: earn it from your land, work, farms and trade, and spend it inside the world.",
   balance: "Balance",
   locked: (n: number) => `${n.toLocaleString("en")} TIDE are welcome coins: spend them on land, they cannot be sent to others.`,
   welcome: (n: number) => `Welcome to AquaTerra! The Reserve has sent you ${n.toLocaleString("en")} TIDE to buy your first plot.`,

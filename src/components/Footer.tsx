@@ -35,10 +35,10 @@ const Footer = () => {
     legal: {
       title: t("ft_legal"),
       links: [
-        { name: t("ft_legal_1"), href: "#" },
-        { name: t("ft_legal_2"), href: "#" },
+        { name: t("ft_legal_1"), href: "/privacy" },
+        { name: t("ft_legal_2"), href: "/terms" },
         { name: t("ft_legal_3"), href: "#" },
-        { name: t("ft_legal_4"), href: "#" },
+        { name: t("ft_legal_4"), href: "/privacy#rights" },
       ],
     },
   };

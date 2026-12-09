@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { isStoreBuild } from "@/lib/storeBuild";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anchor, Building2, Coins, Loader2, Search, Sprout, Store, Tent, TrendingDown, TrendingUp, X } from "lucide-react";
 import { toast } from "sonner";
@@ -107,7 +108,7 @@ const Market = () => {
   };
 
   const others: { to: string; label: string; note: string; icon: ComponentType<{ className?: string }>; tone: string }[] = [
-    { to: "/wallet", label: t.tide, note: t.tideNote, icon: Coins, tone: "text-amber-200 border-amber-300/40" },
+    ...(isStoreBuild ? [] : [{ to: "/wallet", label: t.tide, note: t.tideNote, icon: Coins, tone: "text-amber-200 border-amber-300/40" }]),
     { to: "/agency", label: t.realty, note: t.realtyNote, icon: Building2, tone: "text-amber-200 border-amber-300/40" },
     { to: "/caravan", label: t.caravan, note: t.caravanNote, icon: Tent, tone: "text-violet-200 border-violet-300/40" },
     { to: "/farm", label: t.farm, note: t.farmNote, icon: Sprout, tone: "text-emerald-200 border-emerald-300/40" },

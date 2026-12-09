@@ -1,0 +1,81 @@
+import { Link } from "react-router-dom";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+
+/** Privacy policy of AquaTerra World (website and the Microsoft Store app). English only. */
+const SECTIONS: { id: string; title: string; body: string[] }[] = [
+  {
+    id: "who",
+    title: "Who we are",
+    body: [
+      "AquaTerra World is run by AI Byte Consult Ltd., a company registered in Bulgaria. Contact: info@aibyteconsult.com.",
+      "This policy covers the website aquaterra.aibyteconsult.com and the AquaTerra World app from Microsoft Store, which shows the same website.",
+    ],
+  },
+  {
+    id: "collect",
+    title: "What we collect",
+    body: [
+      "Account: your email address, used only to send you a one-time sign-in code and to keep your account. Other residents never see it; they see your citizen name and @handle, which you choose.",
+      "Game data: what you do in the world (plots, buildings, Tide balance and transfers, votes, quests, farms, orders, travel). This is needed for the world to work and is visible to others where the game shows it, for example the owner of a plot.",
+      "Payments: when you buy Tide, we keep the pack, amount, time and payment reference. Card payments are processed by Revolut, purchases in the app by Microsoft; we never see or store your card details. Crypto payments are public on the blockchain.",
+      "Wallets: if you link a crypto wallet address (for example to swap old NFTs), we store the public address. We never ask for private keys or recovery phrases.",
+      "NICS AI conversations: only if you agree, stored under an anonymous resident number, with emails, links and phone numbers removed. You can say no and still play.",
+      "Visits: our own counter without cookies. A visitor is counted once a day; IP addresses are not stored.",
+    ],
+  },
+  {
+    id: "use",
+    title: "How we use it",
+    body: [
+      "To run the game and your account, to process purchases, to keep the world fair (limits, fraud checks), and to improve AquaTerra and NICS AI. We do not sell personal data and we do not show third-party advertising.",
+    ],
+  },
+  {
+    id: "share",
+    title: "Who we share it with",
+    body: [
+      "Only the services that make AquaTerra work: our own servers, the email service that sends sign-in codes, Revolut and Microsoft for payments, and public blockchains for crypto transactions you make yourself.",
+    ],
+  },
+  {
+    id: "keep",
+    title: "How long we keep it",
+    body: [
+      "As long as your account exists. Payment records are kept as long as accounting law requires. Anonymous NICS AI conversations may be kept for training.",
+    ],
+  },
+  {
+    id: "rights",
+    title: "Your rights",
+    body: [
+      "Under the GDPR you can ask to see, correct, export or delete your data, and you can withdraw consent at any time. Write to info@aibyteconsult.com from the email of your account. You can also complain to the Bulgarian Commission for Personal Data Protection.",
+      "AquaTerra is not meant for children under 13.",
+    ],
+  },
+];
+
+const Privacy = () => (
+  <div className="min-h-screen bg-background text-foreground">
+    <div className="mx-auto max-w-2xl px-4 py-6">
+      <Link to="/" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" />
+        AquaTerra World
+      </Link>
+      <h1 className="mb-1 flex items-center gap-2 font-display text-2xl font-bold">
+        <ShieldCheck className="h-6 w-6 text-primary" />
+        Privacy Policy
+      </h1>
+      <p className="mb-6 text-xs text-muted-foreground">Updated 9 December 2026</p>
+      {SECTIONS.map((s) => (
+        <section key={s.id} id={s.id} className="mb-6 scroll-mt-4">
+          <h2 className="mb-2 font-display text-lg font-bold">{s.title}</h2>
+          {s.body.map((p) => (
+            <p key={p} className="mb-2 text-sm text-muted-foreground">{p}</p>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+);
+
+export default Privacy;

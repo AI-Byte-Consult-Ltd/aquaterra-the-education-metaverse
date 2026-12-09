@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { isStoreBuild } from "@/lib/storeBuild";
 import { Link } from "react-router-dom";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Coins, Globe2, Loader2, MapPin, Send, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -100,7 +101,7 @@ const Wallet = () => {
             </p>
           )}
           {!!wallet?.locked && <p className="mt-2 text-xs text-muted-foreground">{t.locked(wallet.locked)}</p>}
-          <p className="mt-2 text-xs text-muted-foreground">{t.walletIntro}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{isStoreBuild ? t.walletIntroApp : t.walletIntro}</p>
         </section>
 
         <BuyTide />
