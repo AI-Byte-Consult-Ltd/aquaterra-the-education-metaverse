@@ -5,6 +5,8 @@ export interface LanguageInfo {
   name: string;
   flag: string;
   dir: "ltr" | "rtl";
+  /** Hidden languages keep their translations but are not offered or used. */
+  hidden?: boolean;
 }
 
 export const languages: LanguageInfo[] = [
@@ -15,8 +17,15 @@ export const languages: LanguageInfo[] = [
   { code: "id", name: "Bahasa Indonesia", flag: "🇮🇩", dir: "ltr" },
   { code: "ar", name: "العربية", flag: "🇸🇦", dir: "rtl" },
   { code: "bg", name: "Български", flag: "🇧🇬", dir: "ltr" },
-  { code: "ru", name: "Русский", flag: "🇷🇺", dir: "ltr" },
+  { code: "ru", name: "Русский", flag: "🇷🇺", dir: "ltr", hidden: true },
 ];
+
+/** Languages offered to visitors and players. Remove `hidden` above to bring one back. */
+export const visibleLanguages = languages.filter((l) => !l.hidden);
+
+/** A hidden or unknown language falls back to English. */
+export const visibleLanguage = (lang: string | null | undefined): Language =>
+  visibleLanguages.some((l) => l.code === lang) ? (lang as Language) : "en";
 
 type TranslationKeys = typeof en;
 
