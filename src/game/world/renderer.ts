@@ -73,6 +73,8 @@ export class WorldRenderer {
   private width = 0;
   private height = 0;
   camera: Camera = { cx: 0, cy: 0, scale: 0.2 };
+  /** District and street names over the map (off on the start screen). */
+  showLabels = true;
   selectedPlot: number | null = null;
   /** The selected plot rises out of the map like a tile (off in close-up views such as the plot window). */
   liftSelected = true;
@@ -633,7 +635,7 @@ export class WorldRenderer {
     this.drawTower(time);
     this.drawFog(time);
     this.drawBridge(time);
-    this.drawLabels();
+    if (this.showLabels) this.drawLabels();
     this.drawTraveller(time);
     this.drawAttractions(time);
     if (this.turning) this.drawTurn(time);
