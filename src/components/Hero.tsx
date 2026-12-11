@@ -2,6 +2,9 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/hero-bg.jpg";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { isStoreBuild } from "@/lib/storeBuild";
+
+export const MS_STORE_URL = "https://apps.microsoft.com/detail/9P7SN42L2RXL";
 
 const Hero = () => {
   const { t } = useLanguage();
@@ -32,10 +35,30 @@ const Hero = () => {
             {t("hero_sub2")}
           </p>
 
-          <div className="flex justify-center animate-fade-up" style={{ animationDelay: "0.4s" }}>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up" style={{ animationDelay: "0.4s" }}>
             <Button variant="glow" size="xl" asChild>
               <Link to="/world">{t("hero_cta1")}</Link>
             </Button>
+            {!isStoreBuild && (
+              <a
+                href={MS_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Microsoft Store"
+                className="inline-flex items-center gap-3 rounded-xl border border-white/25 bg-black px-5 py-2.5 text-left text-white transition hover:border-white/60"
+              >
+                <svg width="26" height="26" viewBox="0 0 23 23" aria-hidden="true">
+                  <rect x="0" y="0" width="11" height="11" fill="#F25022" />
+                  <rect x="12" y="0" width="11" height="11" fill="#7FBA00" />
+                  <rect x="0" y="12" width="11" height="11" fill="#00A4EF" />
+                  <rect x="12" y="12" width="11" height="11" fill="#FFB900" />
+                </svg>
+                <span className="leading-tight">
+                  <span className="block text-xs text-white/75">{t("hero_store_pre")}</span>
+                  <span className="block text-lg font-semibold">Microsoft Store</span>
+                </span>
+              </a>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-8 max-w-xl mx-auto mt-16 animate-fade-up" style={{ animationDelay: "0.6s" }}>
