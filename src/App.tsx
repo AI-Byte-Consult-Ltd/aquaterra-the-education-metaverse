@@ -47,6 +47,8 @@ import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import NotFound from "./pages/NotFound";
 import VisitTracker from "@/game/visits/VisitTracker";
+import Start from "./pages/Start";
+import { LaunchGate } from "@/game/start/launch";
 
 /** Old /city links (plot and address search params) open the world. */
 const CityRedirect = () => {
@@ -66,8 +68,10 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <VisitTracker />
+          <LaunchGate />
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/start" element={<Start />} />
             <Route path="/login" element={<Login />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />

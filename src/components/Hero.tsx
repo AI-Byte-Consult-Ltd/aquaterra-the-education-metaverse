@@ -37,7 +37,7 @@ const Hero = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up" style={{ animationDelay: "0.4s" }}>
             <Button variant="glow" size="xl" asChild>
-              <Link to="/world">{t("hero_cta1")}</Link>
+              <Link to="/start">{t("hero_cta1")}</Link>
             </Button>
             {!isStoreBuild && (
               <a

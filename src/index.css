@@ -274,3 +274,29 @@
     font-size: 16px;
   }
 }
+
+/* start screen (/start) */
+@keyframes start-rise { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes start-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes start-pulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(45, 226, 230, 0.14), 0 0 40px rgba(45, 226, 230, 0.5); } 50% { box-shadow: 0 0 0 10px rgba(45, 226, 230, 0.08), 0 0 70px rgba(45, 226, 230, 0.75); } }
+@keyframes start-clouds { from { background-position: 0 0, 0 0; } to { background-position: 1600px 0, -1200px 0; } }
+.start-rise { opacity: 0; animation: start-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.start-fade { animation: start-fade 0.8s ease both; }
+.start-glow { animation: start-pulse 2.8s ease-in-out infinite; }
+.start-clouds {
+  background-image:
+    radial-gradient(ellipse 22% 7% at 20% 18%, rgba(255, 214, 190, 0.22), transparent 70%),
+    radial-gradient(ellipse 30% 8% at 70% 30%, rgba(255, 190, 170, 0.16), transparent 70%);
+  background-repeat: repeat-x;
+  background-size: 1600px 100%, 1200px 100%;
+  animation: start-clouds 120s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .start-rise, .start-fade, .start-glow, .start-clouds { animation: none; opacity: 1; } }
+/* the start screen ground: the flat map tilted into a horizon, its far edge fading into the dusk haze */
+.start-ground {
+  transform-origin: 50% 100%;
+  transform: perspective(700px) rotateX(38deg) scale(1.9);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+}
+@media (orientation: portrait) { .start-ground { transform: perspective(600px) rotateX(34deg) scale(2.3); } }
