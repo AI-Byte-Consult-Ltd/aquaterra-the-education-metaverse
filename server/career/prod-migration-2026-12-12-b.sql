@@ -1,4 +1,4 @@
--- Production migration of 2026-12-12 #2 (careers from zero, 25 ranks, Inventions): career.sql plus aquaterra_farm.
+-- Production migration of 2026-12-12 #2 (careers from zero, 25 ranks, Inventions, rank regalia on avatars): career.sql plus aquaterra_farm.
 
 -- AquaTerra careers (2026-12-12). One-off migration, safe to run again.
 -- Run after economy, governance, travel, treasury, build, piers, farm, industry, city, quests, projects, tech and craft.
@@ -427,6 +427,26 @@ BEGIN
   END;
 END $fn$;
 
+-- Rank shown on the map: the best rank a resident has reached (1 before they open Career).
+CREATE OR REPLACE FUNCTION aquaterra_rank_of(who text) RETURNS integer LANGUAGE sql STABLE AS
+$fn$ SELECT COALESCE((SELECT b.rank FROM aquaterra_career_best b WHERE b.email = who), 1) $fn$;
+
+-- Residents on the map carry their rank, so avatars wear their regalia (patched in place, rerun-safe).
+DO $do$
+DECLARE src text;
+BEGIN
+  IF to_regprocedure('aquaterra_residents(jsonb)') IS NOT NULL THEN
+    src := pg_get_functiondef('aquaterra_residents(jsonb)'::regprocedure);
+    IF position('aquaterra_rank_of(r.email)' IN src) = 0 THEN
+      IF position('''companion'', aquaterra_companion_of(r.email))' IN src) > 0 AND position('''companion'', aquaterra_companion_of(me))' IN src) > 0 THEN
+      src := replace(src, '''companion'', aquaterra_companion_of(r.email))', '''companion'', aquaterra_companion_of(r.email), ''rank'', aquaterra_rank_of(r.email))');
+      src := replace(src, '''companion'', aquaterra_companion_of(me))', '''companion'', aquaterra_companion_of(me), ''rank'', aquaterra_rank_of(me))');
+      EXECUTE src;
+      END IF;
+    END IF;
+  END IF;
+END $do$;
+
 
 CREATE OR REPLACE FUNCTION aquaterra_farm(req jsonb) RETURNS jsonb LANGUAGE plpgsql AS $fn$
 DECLARE
@@ -636,4 +656,4 @@ BEGIN
   END;
 END $fn$;
 
-SELECT jsonb_array_length(aquaterra_farm('{"action":"career"}'::jsonb)->'ranks') AS ranks, jsonb_array_length(aquaterra_farm('{"action":"career"}'::jsonb)->'cards') AS cards, (SELECT count(*) FROM aquaterra_career_best) AS best_rows;
+SELECT jsonb_array_length(aquaterra_farm('{"action":"career"}'::jsonb)->'ranks') AS ranks, jsonb_array_length(aquaterra_farm('{"action":"career"}'::jsonb)->'cards') AS cards, (SELECT count(*) FROM aquaterra_career_best) AS best_rows, position('aquaterra_rank_of(r.email)' IN pg_get_functiondef('aquaterra_residents(jsonb)'::regprocedure)) > 0 AS residents_rank;

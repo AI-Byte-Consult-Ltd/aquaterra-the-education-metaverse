@@ -34,6 +34,8 @@ export interface Resident {
   council: boolean;
   /** Name of their AI companion (a NICS AI Agent), if any. */
   companion?: string | null;
+  /** Career rank 1..25 (best reached), for the regalia on the avatar. */
+  rank?: number | null;
 }
 
 export interface ResidentsMap {
@@ -43,6 +45,8 @@ export interface ResidentsMap {
   avatar: MyAvatar;
   /** My AI companion, if any. */
   companion?: string | null;
+  /** My career rank, for my regalia. */
+  rank?: number | null;
 }
 
 const call = async <T>(body: Record<string, unknown>): Promise<Result<T>> => {

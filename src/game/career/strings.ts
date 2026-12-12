@@ -44,6 +44,12 @@ const en = {
   top: "The highest rank. Thank you for keeping the light.",
   perk: (venture: number, lines: number, cards: string[]) =>
     [`Ventures up to level ${venture}`, lines > 0 ? `+${lines} automatic ${lines === 1 ? "line" : "lines"}` : "", cards.length ? `opens ${cards.join(", ")}` : ""].filter(Boolean).join(" · "),
+  lookTitle: "Your look",
+  lookIntro: "Your avatar wears what you have earned. Everyone sees it on the map.",
+  lookChange: "Change avatar",
+  lookNext: (what: string, rank: string) => `Next: ${what} at ${rank}`,
+  lookAll: "You wear everything: the lighthouse beam is yours.",
+  regalia: { badge: "star badge", epaulettes: "shoulder marks", cape: "cape", aura: "aura of light", halo: "halo", crown: "crown of light", beam: "lighthouse beam" } as Record<string, string>,
   perHourShort: (v: number) => `+${n(v)} Renown/h`,
   bankedNow: (v: number) => `+${n(v)} Renown from your inventions while you were away`,
   inventions: "Inventions",

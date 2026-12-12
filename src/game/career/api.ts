@@ -85,3 +85,21 @@ export function rankProgress(ranks: Rank[], renown: number, rank: number) {
   if (!next) return { cur, next, share: 1 };
   return { cur, next, share: Math.max(0, Math.min(1, (renown - cur.renown) / (next.renown - cur.renown))) };
 }
+
+/** The last career rank seen in this browser, so the map can dress the avatar at once. */
+const RANK_KEY = "aquaterra-career-rank";
+export function readCachedRank(): number {
+  try {
+    const v = Number(localStorage.getItem(RANK_KEY));
+    return Number.isFinite(v) && v > 0 && v <= 25 ? Math.floor(v) : 0;
+  } catch {
+    return 0;
+  }
+}
+export function writeCachedRank(rank: number) {
+  try {
+    localStorage.setItem(RANK_KEY, String(rank));
+  } catch {
+    /* private mode */
+  }
+}

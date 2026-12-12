@@ -51,6 +51,7 @@ import { agencyStrings } from "@/game/agency/strings";
 import { RoadsHere } from "@/game/roads/RoadsHere";
 import { useBankT } from "@/game/bank/ui";
 import { avatarOf, fetchResidents, type ResidentsMap } from "@/game/residents/api";
+import { readCachedRank, writeCachedRank } from "@/game/career/api";
 import { spread } from "@/game/residents/avatars";
 import AvatarPreview from "@/game/residents/AvatarPreview";
 import { residentsStrings } from "@/game/residents/strings";
@@ -375,7 +376,12 @@ const City = () => {
       setCrowd(r.data);
       crowdRef.current = spread(r.data.residents.map((x) => ({ ...x, hue: x.hue ?? dropHue(x.key) })));
       companionRef.current = r.data.companion ?? null;
+      if (typeof r.data.rank === "number") {
+        rankRef.current = r.data.rank;
+        writeCachedRank(r.data.rank);
+      }
       if (rendererRef.current) {
+        rendererRef.current.myRank = rankRef.current;
         rendererRef.current.residents = crowdRef.current;
         rendererRef.current.myCompanion = companionRef.current;
       }
@@ -428,6 +434,7 @@ const City = () => {
   const netRef = useRef(net);
   const meRef = useRef(me);
   const hueRef = useRef(hue);
+  const rankRef = useRef(readCachedRank());
   const styleRef = useRef(avatar.style);
   styleRef.current = avatar.style;
   const labelRef = useRef(tt.you);
@@ -480,6 +487,7 @@ const City = () => {
     r.workers = workersRef.current;
     r.caravan = caravanRef.current;
     r.myCompanion = companionRef.current;
+    r.myRank = rankRef.current;
     r.fit();
     centred.current = false;
     if (netRef.current) r.ports = netRef.current.hubs.filter((h) => h.kind === "port").map((h) => ({ x: h.x, y: h.y }));
@@ -934,7 +942,7 @@ const City = () => {
             title={tt.findMe}
             className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-full border border-cyan-300/50 bg-background/85 px-3 py-1.5 text-sm backdrop-blur hover:border-cyan-200"
           >
-            <AvatarPreview avatar={avatar} size={22} className="-my-1 shrink-0" />
+            <AvatarPreview avatar={avatar} size={22} className="-my-1 shrink-0" rank={rankRef.current} />
             <span className="truncate">{travelling ? tt.going : tt.youAreIn(me.district ?? city.districts[me.districtId]?.name ?? "")}</span>
           </button>
         )}

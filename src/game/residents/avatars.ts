@@ -31,6 +31,126 @@ export interface AvatarDrawOptions {
   size?: number;
   /** Phase of the idle animation, so a crowd does not move in step. */
   phase?: number;
+  /** Career rank 1..25: the avatar earns regalia as the resident rises (badge, cape, aura, halo, crown, beam). */
+  rank?: number;
+}
+
+/** Each career rank has its own colour, from sand to lighthouse gold. */
+export const RANK_TONE = ["#c8b28a", "#7fc8a9", "#4fb3d9", "#46e0ff", "#6aa8ff", "#8f8bff", "#b98bff", "#ff8fc8", "#ffb36b", "#ffd84a"];
+export const rankTone = (r: number) => RANK_TONE[Math.max(0, Math.min(RANK_TONE.length - 1, Math.floor(((r - 1) * RANK_TONE.length) / 25)))];
+
+/** What a rank adds to the look, for the career page: ranks where something new appears. */
+export const REGALIA_STEPS = [
+  { rank: 2, key: "badge" },
+  { rank: 5, key: "epaulettes" },
+  { rank: 9, key: "cape" },
+  { rank: 13, key: "aura" },
+  { rank: 17, key: "halo" },
+  { rank: 21, key: "crown" },
+  { rank: 25, key: "beam" },
+] as const;
+
+const star = (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr2 = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2);
+  }
+  ctx.closePath();
+};
+
+/** Aura on the ground and the lighthouse beam: drawn under the figure. */
+function regaliaGround(ctx: CanvasRenderingContext2D, x: number, y: number, u: number, k: number, rk: number, t: number) {
+  if (rk < 13) return;
+  const tone = rankTone(rk);
+  if (rk >= 25) {
+    // two slow beams of light sweeping round, as from a lighthouse
+    const a = t / 1600;
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    for (const off of [0, Math.PI]) {
+      const g = ctx.createRadialGradient(x, y - 14 * u, 0, x, y - 14 * u, 40 * u);
+      g.addColorStop(0, "rgba(255,240,170,0.9)");
+      g.addColorStop(1, "rgba(255,240,170,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 14 * u);
+      ctx.arc(x, y - 14 * u, 40 * u, a + off - 0.22, a + off + 0.22);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.strokeStyle = tone;
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 1.3 * k;
+  ctx.setLineDash([3 * u, 2 * u]);
+  ctx.lineDashOffset = -t / 80;
+  ctx.beginPath();
+  ctx.ellipse(x, y, 10 * u, 3.8 * u, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Halo, crown and sparks above the head (top = the top of the head). */
+function regaliaTop(ctx: CanvasRenderingContext2D, x: number, top: number, u: number, k: number, rk: number, t: number) {
+  if (rk < 17) return;
+  const tone = rankTone(rk);
+  ctx.save();
+  if (rk >= 21) {
+    // a crown of light: five points
+    ctx.fillStyle = tone;
+    ctx.shadowColor = tone;
+    ctx.shadowBlur = 8 * k;
+    const cy = top - 1.5 * u;
+    ctx.beginPath();
+    ctx.moveTo(x - 5 * u, cy);
+    for (let i = 0; i <= 4; i++) {
+      const px = x - 5 * u + i * 2.5 * u;
+      ctx.lineTo(px, cy - (i % 2 ? 2.4 : 4.6) * u);
+      if (i < 4) ctx.lineTo(px + 1.25 * u, cy - 1.4 * u);
+    }
+    ctx.lineTo(x + 5 * u, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.beginPath();
+    ctx.arc(x, cy - 1.6 * u, 0.7 * u, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = tone;
+    ctx.lineWidth = 1.2 * u;
+    ctx.shadowColor = tone;
+    ctx.shadowBlur = 8 * k;
+    ctx.beginPath();
+    ctx.ellipse(x, top - 2.5 * u + Math.sin(t / 600) * 0.6 * u, 5 * u, 1.6 * u, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (rk >= 25) {
+    ctx.fillStyle = "#fff6c8";
+    for (let i = 0; i < 3; i++) {
+      const a = t / 700 + (i * Math.PI * 2) / 3;
+      star(ctx, x + Math.cos(a) * 9 * u, top + 2 * u + Math.sin(a) * 3 * u, 1.3 * u);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/** A floating star beside spirits that have no chest for a badge. */
+function regaliaFloatBadge(ctx: CanvasRenderingContext2D, x: number, y: number, u: number, k: number, rk: number, t: number) {
+  if (rk < 2) return;
+  ctx.save();
+  ctx.fillStyle = rankTone(rk);
+  ctx.strokeStyle = "rgba(10,18,36,0.8)";
+  ctx.lineWidth = 0.5 * k;
+  star(ctx, x + 9 * u, y + Math.sin(t / 500) * 1.2 * u, (rk >= 9 ? 2.6 : 2) * u);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 const rr = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
@@ -46,9 +166,16 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
   const lift = o.lift ?? 0;
   const k = 1 / scale;
   const sizeK = o.size ?? 1;
+  const rk = Math.max(0, Math.min(25, Math.floor(o.rank ?? 0)));
   if (av.style === "drop" || !isStyle(av.style)) {
     if (o.dim) ctx.globalAlpha = 0.6;
-    drawDropSized(ctx, px, py, scale, av.hue, time + (o.phase ?? 0) * 1000, lift, o.label, sizeK);
+    const t0 = time + (o.phase ?? 0) * 1000;
+    const u0 = (Math.max(14, Math.min(26, 12 + 7 * scale)) * k * sizeK) / 15;
+    regaliaGround(ctx, px, py, u0, k, rk, t0);
+    drawDropSized(ctx, px, py, scale, av.hue, t0, lift, o.label, sizeK);
+    const top = py - lift * 70 * k - 34 * sizeK * k;
+    regaliaFloatBadge(ctx, px, top + 14 * sizeK * k, u0, k, rk, t0);
+    regaliaTop(ctx, px, top, u0, k, rk, t0);
     ctx.globalAlpha = 1;
     return;
   }
@@ -73,6 +200,7 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
     ctx.ellipse(px, py, (6 + ripple * 12) * u, (2.4 + ripple * 5) * u, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
+  regaliaGround(ctx, px, py, u, k, rk, t);
   const base = py - float;
   const x = px;
   const glow = ctx.createRadialGradient(x, base - 14 * u, 0, x, base - 14 * u, 22 * u);
@@ -118,7 +246,9 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
     ctx.arc(x - 2.4 * u, fy - 9 * u, 1.1 * u, 0, Math.PI * 2);
     ctx.arc(x + 2.4 * u, fy - 9 * u, 1.1 * u, 0, Math.PI * 2);
     ctx.fill();
-    label(ctx, x, fy - 30 * u, k, hue, o.label);
+    regaliaFloatBadge(ctx, x, fy - 12 * u, u, k, rk, t);
+    regaliaTop(ctx, x, fy - 26 * u, u, k, rk, t);
+    label(ctx, x, fy - (rk >= 17 ? 36 : 30) * u, k, hue, o.label);
     ctx.restore();
     return;
   }
@@ -132,6 +262,21 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
   } else if (av.style === "diver" || av.style === "astronaut") {
     ctx.fillStyle = av.style === "diver" ? "#e7b416" : "#c9d2de";
     rr(ctx, x - 6 * u, by - 18 * u, 12 * u, 11 * u, 3 * u);
+    ctx.fill();
+  }
+  if (rk >= 9) {
+    // a cape in the rank colour, swaying a little
+    const sway = Math.sin(t / 420) * 1.2 * u;
+    const g = ctx.createLinearGradient(x, by - 17 * u, x, base);
+    g.addColorStop(0, rankTone(rk));
+    g.addColorStop(1, "rgba(10,18,36,0.6)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - 5.5 * u, by - 16 * u);
+    ctx.lineTo(x + 5.5 * u, by - 16 * u);
+    ctx.lineTo(x + 8 * u + sway, base - 1 * u);
+    ctx.quadraticCurveTo(x, base + 1 * u, x - 8 * u + sway, base - 1 * u);
+    ctx.closePath();
     ctx.fill();
   }
   // legs: a little step in place
@@ -169,6 +314,21 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
   } else if (av.style === "astronaut") {
     ctx.fillStyle = `hsl(${hue},85%,55%)`;
     ctx.fillRect(x - 3 * u, by - 12 * u, 6 * u, 1.6 * u);
+  }
+  if (rk >= 5) {
+    ctx.fillStyle = rankTone(rk);
+    rr(ctx, x - 6.6 * u, by - 16.4 * u, 3.6 * u, 1.8 * u, 0.9 * u);
+    ctx.fill();
+    rr(ctx, x + 3 * u, by - 16.4 * u, 3.6 * u, 1.8 * u, 0.9 * u);
+    ctx.fill();
+  }
+  if (rk >= 2) {
+    ctx.fillStyle = rankTone(rk);
+    ctx.strokeStyle = "rgba(10,18,36,0.85)";
+    ctx.lineWidth = 0.35 * u;
+    star(ctx, x + 2.4 * u, by - 12.8 * u, (rk >= 9 ? 2 : 1.6) * u);
+    ctx.fill();
+    ctx.stroke();
   }
   // head
   const hy = by - 21 * u;
@@ -307,7 +467,8 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
       ctx.stroke();
     }
   }
-  label(ctx, x, hy - 11 * u, k, hue, o.label);
+  regaliaTop(ctx, x, hy - (av.style === "astronaut" || av.style === "diver" ? 7.2 : av.style === "robot" ? 10.5 : 7.5) * u, u, k, rk, t);
+  label(ctx, x, hy - (rk >= 17 ? 16 : 11) * u, k, hue, o.label);
   ctx.restore();
 }
 

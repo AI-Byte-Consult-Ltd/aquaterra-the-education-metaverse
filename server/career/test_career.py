@@ -57,6 +57,7 @@ load(R("orbit", "orbit.sql"))
 load(R("industry", "industry.sql"))
 load(R("city", "city.sql"))
 load(R("quests", "quests.sql"))
+load(R("residents", "residents.sql"))
 load(R("handles", "handles.sql"))
 load(R("projects", "projects.sql"))
 load(R("tech", "tech.sql"))
@@ -246,5 +247,15 @@ check(career("bob", action="career")["me"]["bankedNow"] == 0, "nothing more righ
 check(career("bob", action="invent", card="nope")["error"] == "not_found", "unknown card")
 psql("UPDATE aquaterra_wallets SET balance = 0 WHERE account = 'bob@x'")
 check(career("bob", action="invent", card="mudbrick")["error"] == "insufficient", "needs free TIDE")
+
+# avatars on the map wear the rank: residents carry their best rank
+psql("INSERT INTO aquaterra_districts (id, name, biome, land) VALUES (1, 'Greenhaven', 'meadow', 'Continent') ON CONFLICT DO NOTHING")
+psql("INSERT INTO aquaterra_locations (email, x, y, district_id) SELECT e, 10, 10, 1 FROM unnest(ARRAY['ann@x','bob@x']) e ON CONFLICT DO NOTHING")
+psql("UPDATE aquaterra_players SET on_map = true, last_login_at = now()")
+m = J(f"SELECT aquaterra_residents({lit(json.dumps({'action': 'map', 'session': S['bob']}))}::jsonb)")
+ann_rank = int(psql("SELECT rank FROM aquaterra_career_best WHERE email = 'ann@x'"))
+check(m["rank"] == int(psql("SELECT aquaterra_rank_of('bob@x')")), "my rank comes with the map")
+check(any(r["name"] == "Ann" and r["rank"] == ann_rank for r in m["residents"]), "other residents carry their best rank")
+check(int(psql("SELECT aquaterra_rank_of('nobody@x')")) == 1, "rank 1 before Career is opened")
 
 print(f"OK {passed} checks")

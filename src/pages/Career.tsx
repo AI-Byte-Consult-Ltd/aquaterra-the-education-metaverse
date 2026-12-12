@@ -7,12 +7,14 @@ import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { industryStrings } from "@/game/industry/strings";
-import { fetchCareer, guessCipher, invent, rankProgress, upgradeVenture, type Career as C, type CareerError, type CareerResult, type Venture } from "@/game/career/api";
+import { fetchCareer, guessCipher, invent, rankProgress, upgradeVenture, writeCachedRank, type Career as C, type CareerError, type CareerResult, type Venture } from "@/game/career/api";
 import { careerStrings, riddles } from "@/game/career/strings";
 
-/** Each rank has its own colour on the ladder, from sand to lighthouse gold. */
-const RANK_TONE = ["#c8b28a", "#7fc8a9", "#4fb3d9", "#46e0ff", "#6aa8ff", "#8f8bff", "#b98bff", "#ff8fc8", "#ffb36b", "#ffd84a"];
-const tone = (r: number) => RANK_TONE[Math.min(RANK_TONE.length - 1, Math.floor(((r - 1) * RANK_TONE.length) / 25))];
+import { RANK_TONE, REGALIA_STEPS, rankTone as tone } from "@/game/residents/avatars";
+import AvatarPreview from "@/game/residents/AvatarPreview";
+import { avatarOf } from "@/game/residents/api";
+import { useMyAvatar } from "@/game/residents/useMyAvatar";
+import { dropHue } from "@/game/travel/drop";
 const BRANCH_ICON: Record<string, string> = { building: "🏛️", landsea: "🌾", industry: "⚙️", trade: "⚖️", travel: "🧭", lab: "🧠" };
 const CARD_ICON: Record<string, string> = {
   mudbrick: "🧱", timberframe: "🪵", stonearch: "🌉", steelbeam: "🏗️", glassfacade: "🏙️", skylift: "🛗",
@@ -69,7 +71,9 @@ export default function Career() {
   const fs = farmStrings(language);
   const works = industryStrings(language).works;
   const good = useCallback((k: string) => goodName(fs, k), [fs]);
-  const { session, signOut } = useAccount();
+  const { session, player, signOut } = useAccount();
+  const [myAvatar] = useMyAvatar(session, player?.email);
+  const avatar = useMemo(() => avatarOf(myAvatar, dropHue(player?.email ?? "guest")), [myAvatar, player?.email]);
   const [data, setData] = useState<C | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [picks, setPicks] = useState<string[]>([]);
@@ -80,6 +84,7 @@ export default function Career() {
       return e === "session" ? signOut() : toast.error(s.errors[e]);
     }
     setData(r.data);
+    if (r.data.me) writeCachedRank(r.data.me.rank);
     if (r.data.upgraded) toast.success(s.upgraded(r.data.upgraded.level), { icon: "⬆️" });
     if (r.data.guessed) toast.success(s.hits(r.data.guessed.hits), { icon: "🔐" });
     if (r.data.invented) toast.success(s.invented(s.cardName(r.data.invented.card), r.data.invented.level), { icon: "💡" });
@@ -122,7 +127,10 @@ export default function Career() {
               {me && prog ? (
                 <div className="flex flex-col gap-4 md:flex-row md:items-center">
                   <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${myTone} ${prog.share * 360}deg, rgba(255,255,255,.12) 0)` }}>
-                    <div className="grid h-20 w-20 place-items-center rounded-full bg-slate-950/80 text-3xl font-black" style={{ color: myTone }}>{me.rank}</div>
+                    <div className="relative grid h-20 w-20 place-items-center rounded-full bg-slate-950/80">
+                      <AvatarPreview avatar={avatar} size={76} rank={me.rank} />
+                      <span className="absolute -bottom-1 -right-1 grid h-7 min-w-7 place-items-center rounded-full px-1 text-sm font-black text-slate-900" style={{ background: myTone }}>{me.rank}</span>
+                    </div>
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-2xl font-bold md:text-3xl" style={{ color: myTone }}>{rankName(me.rank)}</p>
@@ -154,6 +162,33 @@ export default function Career() {
                 <p className="text-sm"><Link to="/login" className="text-cyan-300 underline">{s.signIn}</Link></p>
               )}
             </section>
+
+            {/* Your look: regalia earned by rank */}
+            {me && (
+              <section className="rounded-3xl border border-white/10 bg-slate-900/50 p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold">{s.lookTitle}</h2>
+                  <Link to="/profile" className="text-xs text-cyan-300 hover:underline">{s.lookChange}</Link>
+                </div>
+                <p className="mt-1 text-xs text-white/60">{s.lookIntro}</p>
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {REGALIA_STEPS.map((st) => {
+                    const got = me.rank >= st.rank;
+                    return (
+                      <div key={st.key} className={`flex w-20 shrink-0 flex-col items-center rounded-2xl p-1.5 text-center ${got ? "bg-cyan-300/10 ring-1 ring-cyan-300/40" : "bg-white/5 opacity-60"}`}>
+                        <AvatarPreview avatar={avatar} size={64} rank={st.rank} />
+                        <p className="mt-1 text-[11px] font-semibold leading-tight" style={got ? { color: tone(st.rank) } : undefined}>{s.regalia[st.key]}</p>
+                        <p className="text-[10px] text-white/50">{got ? "✓" : <><Lock className="mr-0.5 inline h-3 w-3" />{st.rank}</>}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                {(() => {
+                  const next = REGALIA_STEPS.find((st) => st.rank > me.rank);
+                  return <p className="mt-2 text-xs text-white/70">{next ? s.lookNext(s.regalia[next.key], rankName(next.rank)) : s.lookAll}</p>;
+                })()}
+              </section>
+            )}
 
             {/* Inventions */}
             <section className="rounded-3xl border border-violet-300/25 bg-gradient-to-br from-violet-900/30 to-slate-900/60 p-4">
