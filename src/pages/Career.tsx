@@ -1,17 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpCircle, Award, Flame, KeyRound, Loader2, Lock, Sparkles, Trophy } from "lucide-react";
+import { ArrowUpCircle, Award, Flame, FlaskConical, KeyRound, Loader2, Lock, Sparkles, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { industryStrings } from "@/game/industry/strings";
-import { fetchCareer, guessCipher, rankProgress, upgradeVenture, type Career as C, type CareerError, type CareerResult, type Venture } from "@/game/career/api";
+import { fetchCareer, guessCipher, invent, rankProgress, upgradeVenture, writeCachedRank, type Career as C, type CareerError, type CareerResult, type Venture } from "@/game/career/api";
 import { careerStrings, riddles } from "@/game/career/strings";
 
-/** Each rank has its own colour on the ladder, from sand to lighthouse gold. */
-const RANK_TONE = ["#c8b28a", "#7fc8a9", "#4fb3d9", "#46e0ff", "#6aa8ff", "#8f8bff", "#b98bff", "#ff8fc8", "#ffb36b", "#ffd84a"];
+import { RANK_TONE, REGALIA_STEPS, rankTone as tone } from "@/game/residents/avatars";
+import AvatarPreview from "@/game/residents/AvatarPreview";
+import { avatarOf } from "@/game/residents/api";
+import { useMyAvatar } from "@/game/residents/useMyAvatar";
+import { dropHue } from "@/game/travel/drop";
+const BRANCH_ICON: Record<string, string> = { building: "🏛️", landsea: "🌾", industry: "⚙️", trade: "⚖️", travel: "🧭", lab: "🧠" };
+const CARD_ICON: Record<string, string> = {
+  mudbrick: "🧱", timberframe: "🪵", stonearch: "🌉", steelbeam: "🏗️", glassfacade: "🏙️", skylift: "🛗",
+  irrigation: "💧", croprotation: "🔄", greenhouse: "🌱", fishfarm: "🐟", kelpforest: "🌿", desalination: "🌊",
+  waterwheel: "🛞", steamengine: "🚂", assemblyline: "🏭", arcfurnace: "⚡", robotics: "🤖", fusioncell: "☀️",
+  barterledger: "📒", coinage: "🪙", customshouse: "⚓", tradefair: "🎪", banknotes: "💵", starroutes: "✨",
+  pavedroads: "🛣️", sailrigging: "⛵", railgauge: "🛤️", maglevcoils: "🚄", seaplanes: "🛩️", orbitalshuttle: "🚀",
+  abacus: "🧮", printingpress: "📰", telegraph: "📡", microchip: "💾", neuralnet: "🕸️", nicscore: "💠",
+};
 const KIND_ICON: Record<string, string> = {
   timber: "🌲", claypit: "🧱", quarry: "⛰️", sandpit: "🏖️", ironmine: "⛏️", coppermine: "🔌", goldmine: "🪙", oilwell: "🛢️", oilrig: "🌊",
   brickworks: "🏭", steelmill: "🔥", glassworks: "🪟", cementworks: "🌉", buildersyard: "🏗️",
@@ -59,7 +71,9 @@ export default function Career() {
   const fs = farmStrings(language);
   const works = industryStrings(language).works;
   const good = useCallback((k: string) => goodName(fs, k), [fs]);
-  const { session, signOut } = useAccount();
+  const { session, player, signOut } = useAccount();
+  const [myAvatar] = useMyAvatar(session, player?.email);
+  const avatar = useMemo(() => avatarOf(myAvatar, dropHue(player?.email ?? "guest")), [myAvatar, player?.email]);
   const [data, setData] = useState<C | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [picks, setPicks] = useState<string[]>([]);
@@ -70,8 +84,11 @@ export default function Career() {
       return e === "session" ? signOut() : toast.error(s.errors[e]);
     }
     setData(r.data);
+    if (r.data.me) writeCachedRank(r.data.me.rank);
     if (r.data.upgraded) toast.success(s.upgraded(r.data.upgraded.level), { icon: "⬆️" });
     if (r.data.guessed) toast.success(s.hits(r.data.guessed.hits), { icon: "🔐" });
+    if (r.data.invented) toast.success(s.invented(s.cardName(r.data.invented.card), r.data.invented.level), { icon: "💡" });
+    if (r.data.me && r.data.me.bankedNow > 0) toast.success(s.bankedNow(r.data.me.bankedNow), { icon: "🌙" });
   }, [signOut, s]);
 
   useEffect(() => { void fetchCareer(session).then(show); }, [session, show]);
@@ -86,7 +103,15 @@ export default function Career() {
   const rankName = useCallback((r: number) => s.rankName(data?.ranks.find((x) => x.rank === r)?.key ?? ""), [data, s]);
   const me = data?.me ?? null;
   const prog = useMemo(() => (data && me ? rankProgress(data.ranks, me.renown, me.rank) : null), [data, me]);
-  const tone = me ? RANK_TONE[(me.rank - 1) % RANK_TONE.length] : RANK_TONE[0];
+  const myTone = me ? tone(me.rank) : RANK_TONE[0];
+  const [branch, setBranch] = useState("building");
+  const perkOf = useCallback((rk: number) => {
+    const r = data?.ranks.find((x) => x.rank === rk);
+    if (!r || !data) return "";
+    const prev = data.ranks.find((x) => x.rank === rk - 1);
+    return s.perk(r.ventureMax, r.lines - (prev?.lines ?? 0), data.cards.filter((c) => c.needRank === rk && rk > 1).map((c) => s.cardName(c.key)));
+  }, [data, s]);
+  const ladder = data && me ? data.ranks.filter((r) => r.rank >= me.rank - 2 && r.rank <= me.rank + 4) : [];
   const cipher = data?.today?.cipher;
 
   return (
@@ -101,35 +126,110 @@ export default function Career() {
             <section className="relative overflow-hidden rounded-3xl border border-cyan-300/30 bg-gradient-to-br from-sky-700/40 via-slate-900/60 to-violet-800/30 p-4 md:p-5">
               {me && prog ? (
                 <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                  <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${tone} ${prog.share * 360}deg, rgba(255,255,255,.12) 0)` }}>
-                    <div className="grid h-20 w-20 place-items-center rounded-full bg-slate-950/80 text-3xl font-black" style={{ color: tone }}>{me.rank}</div>
+                  <div className="grid h-24 w-24 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${myTone} ${prog.share * 360}deg, rgba(255,255,255,.12) 0)` }}>
+                    <div className="relative grid h-20 w-20 place-items-center rounded-full bg-slate-950/80">
+                      <AvatarPreview avatar={avatar} size={76} rank={me.rank} />
+                      <span className="absolute -bottom-1 -right-1 grid h-7 min-w-7 place-items-center rounded-full px-1 text-sm font-black text-slate-900" style={{ background: myTone }}>{me.rank}</span>
+                    </div>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-2xl font-bold md:text-3xl" style={{ color: tone }}>{rankName(me.rank)}</p>
+                    <p className="font-display text-2xl font-bold md:text-3xl" style={{ color: myTone }}>{rankName(me.rank)}</p>
                     <p className="text-sm text-white/70">{me.name} · {s.rankOf(me.rank, data.ranks.length)}</p>
-                    <div className="mt-3 flex flex-wrap gap-1">
-                      {data.ranks.map((r) => (
-                        <span key={r.rank} title={s.ranks[r.key]?.perk}
+                    <div className="mt-3 flex flex-wrap items-center gap-1">
+                      {ladder[0]?.rank > 1 && <span className="text-[11px] text-white/40">…</span>}
+                      {ladder.map((r) => (
+                        <span key={r.rank} title={perkOf(r.rank)}
                           className={`rounded-full px-2 py-0.5 text-[11px] ${r.rank < me.rank ? "bg-cyan-300/25 text-cyan-100" : r.rank === me.rank ? "font-bold text-slate-900" : "bg-white/5 text-white/40"}`}
-                          style={r.rank === me.rank ? { background: tone } : undefined}>{s.rankName(r.key)}</span>
+                          style={r.rank === me.rank ? { background: myTone } : undefined}>{r.rank}. {s.rankName(r.key)}</span>
                       ))}
+                      {(ladder[ladder.length - 1]?.rank ?? 25) < 25 && <span className="text-[11px] text-white/40">… 25. {s.rankName("lightkeeper")}</span>}
                     </div>
                     <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
                       <div className="h-full rounded-full bg-gradient-to-r from-cyan-300 to-violet-400 transition-all" style={{ width: `${prog.share * 100}%` }} />
                     </div>
                     <p className="mt-1.5 text-xs text-white/75">
-                      {prog.next ? <>{s.toNext(me.renown, prog.next.renown, s.rankName(prog.next.key))} · <b>{s.unlocks}:</b> {s.ranks[prog.next.key]?.perk}</> : s.top}
+                      {prog.next ? <>{s.toNext(me.renown, prog.next.renown, s.rankName(prog.next.key))} · <b>{s.unlocks}:</b> {perkOf(prog.next.rank)}</> : s.top}
                     </p>
                   </div>
                   <div className="shrink-0 md:text-right">
                     <p className="text-xs text-white/60">{s.worth}</p>
                     <p className="text-3xl font-black text-emerald-300">{s.perDay(data.worthPerHour ?? 0)}</p>
                     <p className="text-[11px] text-white/50">{s.worthNote}</p>
+                    <p className="mt-2 inline-block rounded-full bg-violet-400/20 px-3 py-1 text-sm font-bold text-violet-100">{s.perHourShort(me.perHour)}</p>
                   </div>
                 </div>
               ) : (
                 <p className="text-sm"><Link to="/login" className="text-cyan-300 underline">{s.signIn}</Link></p>
               )}
+            </section>
+
+            {/* Your look: regalia earned by rank */}
+            {me && (
+              <section className="rounded-3xl border border-white/10 bg-slate-900/50 p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold">{s.lookTitle}</h2>
+                  <Link to="/profile" className="text-xs text-cyan-300 hover:underline">{s.lookChange}</Link>
+                </div>
+                <p className="mt-1 text-xs text-white/60">{s.lookIntro}</p>
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {REGALIA_STEPS.map((st) => {
+                    const got = me.rank >= st.rank;
+                    return (
+                      <div key={st.key} className={`flex w-20 shrink-0 flex-col items-center rounded-2xl p-1.5 text-center ${got ? "bg-cyan-300/10 ring-1 ring-cyan-300/40" : "bg-white/5 opacity-60"}`}>
+                        <AvatarPreview avatar={avatar} size={64} rank={st.rank} />
+                        <p className="mt-1 text-[11px] font-semibold leading-tight" style={got ? { color: tone(st.rank) } : undefined}>{s.regalia[st.key]}</p>
+                        <p className="text-[10px] text-white/50">{got ? "✓" : <><Lock className="mr-0.5 inline h-3 w-3" />{st.rank}</>}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+                {(() => {
+                  const next = REGALIA_STEPS.find((st) => st.rank > me.rank);
+                  return <p className="mt-2 text-xs text-white/70">{next ? s.lookNext(s.regalia[next.key], rankName(next.rank)) : s.lookAll}</p>;
+                })()}
+              </section>
+            )}
+
+            {/* Inventions */}
+            <section className="rounded-3xl border border-violet-300/25 bg-gradient-to-br from-violet-900/30 to-slate-900/60 p-4">
+              <h2 className="flex items-center gap-2 font-semibold"><FlaskConical className="h-4 w-4 text-violet-300" />{s.inventions}</h2>
+              <p className="mt-1 text-xs text-muted-foreground">{s.inventionsIntro(data.capHours, data.prevLevel ?? 5)}</p>
+              <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+                {Object.keys(s.branches).map((b) => {
+                  const lv = data.cards.filter((c) => c.branch === b).reduce((t, c) => t + c.level, 0);
+                  return (
+                    <button key={b} type="button" onClick={() => setBranch(b)}
+                      className={`shrink-0 rounded-full border px-3 py-1 text-xs ${branch === b ? "border-violet-300 bg-violet-400/30 font-bold" : "border-white/10 bg-white/5 text-white/70"}`}>
+                      {BRANCH_ICON[b]} {s.branches[b]} <span className="text-white/50">{lv}/120</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                {data.cards.filter((c) => c.branch === branch).map((c) => {
+                  const lockRank = me ? c.needRank > me.rank : c.needRank > 1;
+                  const lock = lockRank ? s.invNeedRank(rankName(c.needRank)) : c.needCard ? s.invNeedCard(s.cardName(c.needCard), data.prevLevel ?? 5) : null;
+                  return (
+                    <li key={c.key} className={`flex flex-col rounded-2xl border p-2.5 ${lock ? "border-white/10 bg-white/[0.03] opacity-60" : "border-violet-300/30 bg-white/[0.06]"}`}>
+                      <div className="flex items-center justify-between"><span className="text-2xl">{CARD_ICON[c.key] ?? "💡"}</span><span className="text-[10px] text-white/50">{s.invLevel(c.level, c.max)}</span></div>
+                      <p className="mt-1 text-sm font-semibold leading-tight">{s.cardName(c.key)}</p>
+                      <p className="mt-0.5 flex-1 text-[11px] leading-snug text-white/60">{s.cards[c.key]?.[1]}</p>
+                      <div className="mt-1.5 flex gap-px">{Array.from({ length: c.max }, (_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i < c.level ? "bg-violet-300" : "bg-white/10"}`} />)}</div>
+                      <p className="mt-1 text-[11px] text-emerald-300">{s.invRate(c.rate, c.level)}</p>
+                      {c.cost === null ? (
+                        <p className="mt-1.5 rounded-lg bg-amber-300/15 py-1 text-center text-[11px] font-bold text-amber-200">{s.invMaxed}</p>
+                      ) : lock ? (
+                        <p className="mt-1.5 flex items-center justify-center gap-1 rounded-lg bg-white/10 px-1 py-1 text-center text-[10px] text-white/70"><Lock className="h-3 w-3 shrink-0" />{lock}</p>
+                      ) : (
+                        <button type="button" disabled={!session || busy !== null} onClick={() => void act("i" + c.key, () => invent(session!, c.key))}
+                          className="mt-1.5 flex items-center justify-center gap-1 rounded-lg bg-violet-300 py-1 text-[11px] font-bold text-violet-950 hover:bg-violet-200 disabled:opacity-50">
+                          {busy === "i" + c.key ? <Loader2 className="h-3 w-3 animate-spin" /> : null}{s.invent(c.level)} · {n(c.cost)} TIDE
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
 
             <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
@@ -249,7 +349,7 @@ export default function Career() {
                     {data.leaders.map((l, i) => (
                       <li key={i} className="flex items-center justify-between gap-2">
                         <span className="truncate"><span className="mr-2 text-white/50">{i + 1}.</span>{l.name}</span>
-                        <span className="shrink-0 text-xs"><b style={{ color: RANK_TONE[(l.rank - 1) % 10] }}>{rankName(l.rank)}</b> · {n(l.renown)}</span>
+                        <span className="shrink-0 text-xs"><b style={{ color: tone(l.rank) }}>{rankName(l.rank)}</b> · {n(l.renown)}</span>
                       </li>
                     ))}
                   </ol>

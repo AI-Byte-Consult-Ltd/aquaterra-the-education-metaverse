@@ -95,7 +95,9 @@ export class WorldRenderer {
   /** The signed-in resident's drop: where it stands (world tiles), its colour and label. */
   player: { x: number; y: number; hue: number; label: string; style?: AvatarStyle } | null = null;
   /** Other residents (real ones, from the server), already spread around shared spots: world tiles, fractional. */
-  residents: { key: string; fx: number; fy: number; style: AvatarStyle; hue: number; name: string; handle?: string | null; online: boolean; companion?: string | null }[] = [];
+  residents: { key: string; fx: number; fy: number; style: AvatarStyle; hue: number; name: string; handle?: string | null; online: boolean; companion?: string | null; rank?: number | null }[] = [];
+  /** My career rank: my avatar wears its regalia. */
+  myRank = 0;
   /** My AI companion (NICS AI Agent), floating beside me. */
   myCompanion: string | null = null;
   showResidents = true;
@@ -789,14 +791,14 @@ export class WorldRenderer {
       const pitch = Math.max(-0.25, Math.min(0.25, (lift - this.lastLift) * 40));
       this.lastLift = lift;
       drawVehicle(ctx, mode, px, py, s, time, { facing: this.facing, lift, pitch, hue: me.hue, label: me.label }, (x, y, size) =>
-        drawAvatar(ctx, x, y, s, av, time, { size }),
+        drawAvatar(ctx, x, y, s, av, time, { size, rank: this.myRank }),
       );
       const air = mode === "plane" ? lift * flightHeight(s) : 0;
       if (this.myCompanion) drawCompanion(ctx, px - this.facing * 30 * k, py - air - 18 * k, s, this.myCompanion, time, { label: false });
       return;
     }
     this.lastLift = 0;
-    drawAvatar(ctx, px, py, s, av, time, { lift, label: me.label, online: true });
+    drawAvatar(ctx, px, py, s, av, time, { lift, label: me.label, online: true, rank: this.myRank });
     if (this.myCompanion) drawCompanion(ctx, px, py - lift * 70 / s, s, this.myCompanion, time, { label: s >= 0.9 });
   }
 
@@ -862,6 +864,7 @@ export class WorldRenderer {
     for (const { r, p } of list) {
       drawAvatar(ctx, p.px, p.py, s, { style: r.style, hue: r.hue }, time, {
         size: 0.82,
+        rank: r.rank ?? 0,
         online: r.online,
         dim: !r.online,
         phase: seed(r.key) * 7,
