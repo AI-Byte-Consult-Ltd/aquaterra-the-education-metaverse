@@ -130,7 +130,8 @@ plot(2, "ann@x", district="Greenhaven")
 plot(3, "bob@x", district="Greenhaven")
 
 v = career(action="career")
-check(v["ok"] and v["me"] is None and len(v["ranks"]) == 10, "public view: ten ranks, no me")
+check(v["ok"] and v["me"] is None and len(v["ranks"]) == 25, "public view: 25 ranks, no me")
+check(len(v["cards"]) == 36 and v["cards"][0]["level"] == 0, "36 inventions in the public view")
 check([r["key"] for r in v["ranks"]][0] == "settler" and v["ranks"][-1]["key"] == "lightkeeper", "Settler to Lightkeeper")
 check(len(v["kinds"]) == 14, "fourteen kinds of company")
 check(career(action="venture", plotId=1)["error"] == "session", "venture needs a session")
@@ -163,26 +164,32 @@ check(int(psql("SELECT aquaterra_ind_pending(w) FROM aquaterra_works w WHERE plo
 check(abs(r["ventures"][0]["perDay"] - per0 * 1.15) < 0.02, "company now makes 15% more")
 check(r["me"]["parts"]["ventures"] == 100, "venture TIDE gives Renown (500 / 5)")
 
+check(r["me"]["rank"] == 3, "260 Renown: Apprentice")
 r = career("ann", action="venture", plotId=1)
-check(not r["ok"] and r["error"] == "rank", "Settler can only reach level 1")
+check(r["ok"] and r["upgraded"]["level"] == 2 and r["upgraded"]["tide"] == 1000, "Apprentice reaches level 2")
+r = career("ann", action="venture", plotId=1)
+check(not r["ok"] and r["error"] == "rank", "level 3 needs a higher rank")
 check(career("bob", action="venture", plotId=1)["error"] == "not_found", "only the owner upgrades")
 check(career("ann", action="venture", plotId=2)["error"] == "not_found", "no company on the plot")
 
+# careers start from zero: deeds before the start do not count
+psql("INSERT INTO aquaterra_build_log (at, plot_id, actor, action, kind, level, cost) VALUES (now() - interval '1 day', 2, 'ann@x', 'build', 'cottage', 1, 100)")
+psql("INSERT INTO aquaterra_quest_claims (player, day, quest, reward, at) VALUES ('ann@x', current_date - 1, 'old', 10, now() - interval '1 day')")
+check(career("ann", action="career")["me"]["parts"]["build"] == 0, "a home built before careers opened does not count")
 # Renown from deeds: build log, quests, trips
 psql("INSERT INTO aquaterra_build_log (plot_id, actor, action, kind, level, cost) VALUES (2, 'ann@x', 'build', 'cottage', 1, 100), (2, 'ann@x', 'upgrade', 'cottage', 2, 100), (2, 'ann@x', 'collect', 'cottage', 2, 5)")
 psql("INSERT INTO aquaterra_quest_claims (player, day, quest, reward) VALUES ('ann@x', current_date, 'q1', 10)")
 v = career("ann", action="career")
 check(v["me"]["parts"]["build"] == 250 and v["me"]["parts"]["quests"] == 40, "build 100 + upgrade 150, quest 40")
-check(v["me"]["rank"] == 2 and v["me"]["renown"] == 550, "Apprentice at 550")
+check(v["me"]["rank"] == 4 and v["me"]["renown"] == 750, "Laborer at 750")
 check(v["today"]["quests"] == 1, "quests done today")
 
-r = career("ann", action="venture", plotId=1)
-check(r["ok"] and r["upgraded"]["level"] == 2 and r["upgraded"]["tide"] == 1000, "Apprentice reaches level 2")
+check(career("ann", action="venture", plotId=1)["error"] == "rank", "Laborer still at level 2")
 
 # rank never falls
 psql("DELETE FROM aquaterra_plot_owners WHERE plot_id = 2")
 v = career("ann", action="career")
-check(v["me"]["renown"] >= 550 + 200 and v["me"]["rank"] == 2, "best Renown kept after selling a plot")
+check(v["me"]["renown"] >= 750 and v["me"]["rank"] == 4, "best Renown kept after selling a plot")
 
 # welcome TIDE is not spendable
 psql("INSERT INTO aquaterra_works (plot_id, owner, kind, factor) VALUES (3, 'bob@x', 'timber', 1)")
@@ -212,10 +219,32 @@ check(not career("bob", action="career")["today"]["cipher"].get("answer") is Non
 check(career("ann", action="nope")["error"] == "action", "unknown action refused by the farm webhook")
 
 # lines bonus at Engineer
-psql("UPDATE aquaterra_career_best SET renown = 4000, rank = 5 WHERE email = 'ann@x'")
-check(career("ann", action="career")["me"]["linesMax"] == 6, "Engineer: one more automatic line")
+psql("UPDATE aquaterra_career_best SET renown = 5200, rank = 9 WHERE email = 'ann@x'")
+check(career("ann", action="career")["me"]["linesMax"] == 6, "Engineer (rank 9): one more automatic line")
 
 lead = career(action="career")["leaders"]
 check(lead[0]["renown"] >= 4000 and len(lead) == 2, "leaders board")
+
+# Inventions
+v = career("bob", action="career")
+c0 = next(c for c in v["cards"] if c["key"] == "mudbrick")
+c1 = next(c for c in v["cards"] if c["key"] == "timberframe")
+check(c0["cost"] == 50 and c0["level"] == 0 and c1["needCard"] == "mudbrick", "first card 50 TIDE, the second needs it")
+check(career("bob", action="invent", card="timberframe")["error"] in ("rank", "locked"), "second card locked")
+check(career("bob", action="invent", card="nicscore")["error"] == "rank", "top card needs a high rank")
+fr = bal("bob@x")
+r = career("bob", action="invent", card="mudbrick")
+check(r["ok"] and r["invented"]["level"] == 1 and r["me"]["perHour"] == 1, "level 1: +1 Renown an hour")
+check(next(c for c in r["cards"] if c["key"] == "mudbrick")["cost"] == 61, "next level costs 22% more")
+for _ in range(4):
+    r = career("bob", action="invent", card="mudbrick")
+check(r["me"]["perHour"] == 5, "five levels: 5 an hour")
+psql("UPDATE aquaterra_career_passive SET last_at = now() - interval '10 hours' WHERE email = 'bob@x'")
+r = career("bob", action="career")
+check(r["me"]["bankedNow"] == 30 and r["me"]["parts"]["inventions"] == 30, "away 10 h, capped at 6 h: 30 Renown banked")
+check(career("bob", action="career")["me"]["bankedNow"] == 0, "nothing more right away")
+check(career("bob", action="invent", card="nope")["error"] == "not_found", "unknown card")
+psql("UPDATE aquaterra_wallets SET balance = 0 WHERE account = 'bob@x'")
+check(career("bob", action="invent", card="mudbrick")["error"] == "insufficient", "needs free TIDE")
 
 print(f"OK {passed} checks")

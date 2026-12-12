@@ -4,7 +4,7 @@
  */
 import { FARM_ENDPOINT } from "@/game/farm/api";
 
-export const CAREER_ERRORS = ["session", "not_found", "max", "rank", "insufficient", "goods", "picks", "done", "action"] as const;
+export const CAREER_ERRORS = ["session", "not_found", "max", "rank", "locked", "insufficient", "goods", "picks", "done", "action"] as const;
 export type CareerError = (typeof CAREER_ERRORS)[number] | "network";
 const KNOWN = new Set<string>(CAREER_ERRORS);
 export type CareerResult = { ok: true; data: Career; error?: undefined } | { ok: false; data?: undefined; error: CareerError };
@@ -23,13 +23,29 @@ export interface Venture {
   cost: { tide: number; goods: Record<string, number> } | null;
   needRank: number | null;
 }
+export interface Card {
+  key: string;
+  branch: string;
+  tier: number;
+  rate: number;
+  needRank: number;
+  max: number;
+  level: number;
+  cost: number | null;
+  /** The card before it in its branch, while it is below prevLevel. */
+  needCard?: string | null;
+}
 export interface Career {
   ranks: Rank[];
   rules: { boostPct: number; cipherHit: number; cipherAll: number; linesBase: number };
   kinds: { key: string; product: string }[];
   leaders: { name: string; renown: number; rank: number }[];
   cipherDay: string;
-  me: null | { name: string; renown: number; rank: number; parts: Record<string, number>; lines: number; linesMax: number };
+  since: string;
+  capHours: number;
+  cards: Card[];
+  prevLevel?: number;
+  me: null | { name: string; renown: number; rank: number; parts: Record<string, number>; lines: number; linesMax: number; perHour: number; bankedNow: number };
   ventures?: Venture[];
   worthPerHour?: number;
   today?: {
@@ -42,6 +58,7 @@ export interface Career {
   free?: number;
   upgraded?: { plotId: number; level: number; tide: number };
   guessed?: { hits: number };
+  invented?: { card: string; level: number; tide: number };
 }
 
 async function call(body: Record<string, unknown>): Promise<CareerResult> {
@@ -58,6 +75,7 @@ async function call(body: Record<string, unknown>): Promise<CareerResult> {
 
 export const fetchCareer = (session?: string | null) => call({ action: "career", ...(session ? { session } : {}) });
 export const upgradeVenture = (session: string, plotId: number) => call({ action: "venture", session, plotId });
+export const invent = (session: string, card: string) => call({ action: "invent", session, card });
 export const guessCipher = (session: string, picks: string[]) => call({ action: "cipher", session, picks: picks.join(",") });
 
 /** Where a resident stands between two ranks: 0..1, and the next rank (null at the top). */
