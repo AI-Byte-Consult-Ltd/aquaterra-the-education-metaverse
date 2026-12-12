@@ -70,6 +70,13 @@ CREATE TABLE IF NOT EXISTS aquaterra_craft_log (
 CREATE OR REPLACE FUNCTION aquaterra_craft_param(k text) RETURNS numeric LANGUAGE sql STABLE AS
 $fn$ SELECT value FROM aquaterra_craft_params WHERE key = k $fn$;
 
+-- Automatic lines a resident may run: the law plus the bonus of a career rank (server/career/career.sql).
+CREATE OR REPLACE FUNCTION aquaterra_craft_line_max(who text) RETURNS numeric LANGUAGE plpgsql STABLE AS $fn$
+BEGIN
+  IF to_regprocedure('aquaterra_career_lines_bonus(text)') IS NULL THEN RETURN aquaterra_craft_param('craft_line_max'); END IF;
+  RETURN aquaterra_craft_param('craft_line_max') + aquaterra_career_lines_bonus(who);
+END $fn$;
+
 CREATE OR REPLACE FUNCTION aquaterra_craft_era_ok(e int) RETURNS boolean LANGUAGE plpgsql STABLE AS $fn$
 BEGIN
   -- crafting is not tied to a plot: a recipe works once its era is open in any realm
@@ -153,7 +160,7 @@ CREATE OR REPLACE FUNCTION aquaterra_craft_view(who text) RETURNS jsonb LANGUAGE
     'store', CASE WHEN who IS NULL THEN NULL ELSE COALESCE((SELECT jsonb_object_agg(b.crop, b.units) FROM aquaterra_farm_barn b
       WHERE b.email = who AND b.units > 0), '{}'::jsonb) END,
     'rules', jsonb_build_object('rate', aquaterra_craft_param('craft_line_rate'), 'capHours', aquaterra_craft_param('craft_line_cap_hours'),
-      'fee', aquaterra_craft_param('craft_line_fee'), 'max', aquaterra_craft_param('craft_line_max')))
+      'fee', aquaterra_craft_param('craft_line_fee'), 'max', CASE WHEN who IS NULL THEN aquaterra_craft_param('craft_line_max') ELSE aquaterra_craft_line_max(who) END))
 $fn$;
 
 -- req: {action: crafts | craft | autoline, session, crop (recipe), qty, plotId}
@@ -196,7 +203,7 @@ BEGIN
           -- switching the recipe of a line costs nothing
           UPDATE aquaterra_craft_lines SET recipe = r.key, since = now() WHERE plot_id = pid;
         ELSE
-          IF (SELECT count(*) FROM aquaterra_craft_lines WHERE email = me) >= aquaterra_craft_param('craft_line_max') THEN RAISE EXCEPTION 'too_many'; END IF;
+          IF (SELECT count(*) FROM aquaterra_craft_lines WHERE email = me) >= aquaterra_craft_line_max(me) THEN RAISE EXCEPTION 'too_many'; END IF;
           v_fee := aquaterra_craft_param('craft_line_fee')::bigint;
           v_free := greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me));
           IF v_free < v_fee THEN RAISE EXCEPTION 'insufficient'; END IF;
