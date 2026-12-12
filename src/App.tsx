@@ -50,6 +50,8 @@ import NotFound from "./pages/NotFound";
 import VisitTracker from "@/game/visits/VisitTracker";
 import Start from "./pages/Start";
 import { LaunchGate } from "@/game/start/launch";
+import { SoundScene } from "@/game/sound/hooks";
+import { FloatingSoundButton } from "@/game/sound/SoundButton";
 
 /** Old /city links (plot and address search params) open the world. */
 const CityRedirect = () => {
@@ -70,6 +72,8 @@ const App = () => (
         <BrowserRouter>
           <VisitTracker />
           <LaunchGate />
+          <SoundScene />
+          <FloatingSoundButton />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/start" element={<Start />} />

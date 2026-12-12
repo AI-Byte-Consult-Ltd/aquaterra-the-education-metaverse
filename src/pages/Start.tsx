@@ -8,6 +8,7 @@ import { WorldRenderer } from "@/game/world/renderer";
 import { fetchBuildMap, toBuilt } from "@/game/build/api";
 import { startStrings } from "@/game/start/strings";
 import { markStartSeen } from "@/game/start/launch";
+import SoundButton from "@/game/sound/SoundButton";
 
 /** Dusk: the sky still glows and the first windows light up. */
 const DUSK = new Date(2026, 0, 1, 19, 40);
@@ -116,6 +117,8 @@ const Start = () => {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_40%,rgba(7,11,22,0.5)_78%,rgba(7,11,22,0.9)_100%)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[35%] bg-gradient-to-t from-[#070b16] to-transparent" />
       <div ref={veilRef} className="pointer-events-none absolute inset-0 bg-[#070b16]" />
+
+      <SoundButton dark className="absolute right-4 top-4 z-20" />
 
       {/* wordmark */}
       <section className="absolute inset-x-0 top-[9vh] flex flex-col items-center px-6 text-center">
