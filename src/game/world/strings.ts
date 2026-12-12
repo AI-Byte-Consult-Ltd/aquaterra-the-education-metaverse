@@ -168,6 +168,7 @@ const en = {
   menuIndustry: "Industry",
   menuWorkshop: "Workshop",
   menuTech: "Technology",
+  menuCareer: "Career",
   menuOrders: "Orders",
   menuIdeas: "Ideas",
   menuHere: "here now",

@@ -178,8 +178,16 @@ END $fn$;
 
 -- Units a day a company makes. Workers (server/city/city.sql): with too few people in the homes of the owner
 -- every company of the owner works slower (aquaterra_farm_staff is 1 while the city is not installed).
+-- Career ventures (server/career/career.sql): an upgraded company makes more. 1 while careers are not installed.
+CREATE OR REPLACE FUNCTION aquaterra_ind_boost(pid int, who text) RETURNS numeric LANGUAGE plpgsql STABLE AS $fn$
+BEGIN
+  IF to_regprocedure('aquaterra_career_boost(integer,text)') IS NULL THEN RETURN 1; END IF;
+  RETURN aquaterra_career_boost(pid, who);
+END $fn$;
+
 CREATE OR REPLACE FUNCTION aquaterra_ind_per_day(w aquaterra_works) RETURNS numeric LANGUAGE sql STABLE AS
 $fn$ SELECT t.rate * p.tiles * w.factor * aquaterra_ind_law('industry_rate_pct') / 100.0 * aquaterra_farm_staff(w.owner)
+  * aquaterra_ind_boost(w.plot_id, w.owner)
   FROM aquaterra_works_types t, aquaterra_plots p WHERE t.key = w.kind AND p.id = w.plot_id $fn$;
 
 -- Units waiting (before inputs are checked).
