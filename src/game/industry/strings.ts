@@ -28,6 +28,7 @@ const en = {
   dismantleConfirm: "No refund. Tap again",
   perDay: (v: number, good: string) => `${n(v)} ${good} a day`,
   waiting: (v: number, good: string) => `${n(v)} ${good} ready`,
+  starved: (good: string, have: number) => `Waiting for ${good}: ${n(have)} in your storehouse. Set up a company that mines it, or buy it on the market.`,
   needs: (q: number, good: string) => `takes ${q} ${good} each`,
   rich: (f: number) => (f >= 1.3 ? "rich deposit" : f >= 1 ? "good deposit" : f >= 0.7 ? "fair deposit" : "poor deposit"),
   capNote: (h: number) => `A company keeps up to ${h} hours of output, then waits for you to collect.`,
