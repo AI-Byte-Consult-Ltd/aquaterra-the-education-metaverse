@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite-node scripts/land-registry.ts && vite-node scripts/export-districts.ts && vite-node scripts/export-travel.ts && vite-node scripts/export-build-sites.ts && vite build",
-    "postbuild": "node -e \"const fs=require('fs');fs.copyFileSync('dist/index.html','dist/404.html');for(const r of ['privacy','delete-account']){fs.mkdirSync('dist/'+r,{recursive:true});fs.copyFileSync('dist/index.html','dist/'+r+'/index.html')}\"",
+    "postbuild": "node scripts/seo-pages.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
