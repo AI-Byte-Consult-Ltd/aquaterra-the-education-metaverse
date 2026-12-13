@@ -5,10 +5,6 @@ name: Android bundle (Google Play)
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "android/**"
-      - ".github/workflows/android-aab.yml"
 
 permissions:
   contents: read
