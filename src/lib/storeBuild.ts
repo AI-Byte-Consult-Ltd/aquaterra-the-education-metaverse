@@ -1,38 +1,59 @@
 /**
- * Microsoft Store build detection.
+ * App-store build detection (Microsoft Store and Google Play).
  *
- * The Store app opens the site with `?src=msstore` (start URL of the Store
- * package); Edge also sets `document.referrer` to
+ * Microsoft Store: the Store app opens the site with `?src=msstore` (start URL of
+ * the Store package); Edge also sets `document.referrer` to
  * `app-info://platform/microsoft-store` on the first launch of a Store PWA.
- * Store policy 10.8.1 says games may sell digital goods only through Microsoft
- * in-app purchases and must not point users to another way to pay, and 10.8.2
- * says in-game currency must not be exchangeable for real money. So in the
- * Store app we hide buying Tide (card, crypto, resident market) and withdrawing
- * it as a token. The website keeps everything; Tide bought there works in the app.
+ * Google Play: the Android app (Trusted Web Activity) opens `?src=play`, and
+ * Chrome sets `document.referrer` to `android-app://<package>` on launch.
  *
- * The flag lives in sessionStorage (one app window) and, for installed PWAs,
+ * Both stores say games sell digital goods only through the store's own billing
+ * and must not point users to another way to pay (Microsoft 10.8.1/10.8.2,
+ * Google Play Payments policy). So in a store app we hide buying Tide by card,
+ * crypto or the resident market, and withdrawing it as a token. In the Google Play
+ * app we also hide crypto wallets and the NFT swap (Heritage Port), as Alexander
+ * decided on 2026-12-13, to keep the app out of Google's blockchain-content rules.
+ * The website keeps everything; Tide bought there works in the apps.
+ *
+ * The flag lives in sessionStorage (one app window) and, for installed apps,
  * in localStorage read only in standalone display mode, so the same browser
  * profile visiting the website in a normal tab is not affected.
  */
-const KEY = "aq_msstore";
+export type StoreKind = "msstore" | "play";
 
-const detect = (): boolean => {
-  if (typeof window === "undefined") return false;
+const KEY = "aq_msstore";
+const KEY_PLAY = "aq_play";
+
+const detect = (): StoreKind | null => {
+  if (typeof window === "undefined") return null;
   try {
     const params = new URLSearchParams(window.location.search);
-    const fromStore =
-      params.get("src") === "msstore" || document.referrer.startsWith("app-info://platform/microsoft-store");
-    if (fromStore) {
+    const src = params.get("src");
+    const ref = document.referrer;
+    const standalone = !!window.matchMedia?.("(display-mode: standalone)").matches;
+    if (src === "play" || ref.startsWith("android-app://")) {
+      sessionStorage.setItem(KEY_PLAY, "1");
+      localStorage.setItem(KEY_PLAY, "1");
+      return "play";
+    }
+    if (src === "msstore" || ref.startsWith("app-info://platform/microsoft-store")) {
       sessionStorage.setItem(KEY, "1");
       localStorage.setItem(KEY, "1");
-      return true;
+      return "msstore";
     }
-    if (sessionStorage.getItem(KEY) === "1") return true;
-    const standalone = window.matchMedia?.("(display-mode: standalone)").matches;
-    return !!standalone && localStorage.getItem(KEY) === "1";
+    if (sessionStorage.getItem(KEY_PLAY) === "1") return "play";
+    if (sessionStorage.getItem(KEY) === "1") return "msstore";
+    if (standalone && localStorage.getItem(KEY_PLAY) === "1") return "play";
+    if (standalone && localStorage.getItem(KEY) === "1") return "msstore";
+    return null;
   } catch {
-    return false;
+    return null;
   }
 };
 
-export const isStoreBuild: boolean = detect();
+export const storeKind: StoreKind | null = detect();
+export const isStoreBuild: boolean = storeKind !== null;
+/** Google Play app: no crypto wallets, no NFT swap, no token. */
+export const isPlayBuild: boolean = storeKind === "play";
+/** Name of the store that takes the payment, for texts. */
+export const storeName: string = storeKind === "play" ? "Google Play" : "Microsoft Store";

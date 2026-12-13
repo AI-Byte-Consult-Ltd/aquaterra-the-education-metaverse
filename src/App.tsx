@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import Index from "./pages/Index";
 import City from "./pages/City";
 import LandMap from "./pages/LandMap";
 import Login from "./pages/Login";
+import DeleteAccount from "./pages/DeleteAccount";
 import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import Wallet from "./pages/Wallet";
@@ -80,6 +82,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/delete-account" element={<DeleteAccount />} />
             <Route path="/world" element={<RequireAccount><City /></RequireAccount>} />
             <Route path="/profile" element={<RequireAccount><Profile /></RequireAccount>} />
             <Route path="/wallet" element={<RequireAccount><Wallet /></RequireAccount>} />
@@ -91,7 +94,7 @@ const App = () => (
             <Route path="/state/charter" element={<CharterPage />} />
             <Route path="/bank" element={<Bank />} />
             <Route path="/roads" element={<Roads />} />
-            <Route path="/heritage" element={<RequireAccount><Heritage /></RequireAccount>} />
+            <Route path="/heritage" element={isPlayBuild ? <Navigate to="/world" replace /> : <RequireAccount><Heritage /></RequireAccount>} />
             <Route path="/rainbowland" element={<Rainbowland />} />
             <Route path="/prism-hills" element={<PrismHills />} />
             <Route path="/quests" element={<Quests />} />

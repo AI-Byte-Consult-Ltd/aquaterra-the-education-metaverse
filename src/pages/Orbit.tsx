@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Link } from "react-router-dom";
 import { Coins, History, Loader2, Orbit as OrbitIcon, Package, Pickaxe, Rocket, X } from "lucide-react";
 import { toast } from "sonner";
@@ -334,7 +335,7 @@ const Orbit = () => {
           <Panel title={t.bring} icon={Rocket}>
             <p className="text-sm text-muted-foreground">{t.bringNote}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <Link to="/heritage" className={btnMain}>Heritage Port</Link>
+              {!isPlayBuild && <Link to="/heritage" className={btnMain}>Heritage Port</Link>}
               <span className="text-xs text-muted-foreground">{t.soon}</span>
             </div>
           </Panel>

@@ -8,8 +8,14 @@
  * (Microsoft Store policy 10.8.1 / 10.8.2).
  */
 import { EXCHANGE_ENDPOINT } from "./api";
+import { storeKind } from "@/lib/storeBuild";
 
-export const STORE_BILLING = "https://store.microsoft.com/billing";
+/*
+ * Google Play (Android app, Trusted Web Activity) uses the same two APIs with its own
+ * provider, https://developer.chrome.com/docs/android/trusted-web-activity/receive-payments-play-billing.
+ * The server checks each Play purchase with the Google Play Developer API before it credits Tide.
+ */
+export const STORE_BILLING = storeKind === "play" ? "https://play.google.com/billing" : "https://store.microsoft.com/billing";
 
 interface ItemDetails { itemId: string; title: string; description?: string; price: { currency: string; value: string } }
 interface PurchaseDetails { itemId: string; purchaseToken: string }
@@ -23,7 +29,7 @@ declare global {
 }
 
 export interface StorePack { sku: string; tide: number; label: string; price: string | null }
-export type StoreError = "unavailable" | "store_off" | "cancelled" | "daily_limit" | "session" | "network" | "token" | "pack";
+export type StoreError = "unavailable" | "store_off" | "cancelled" | "daily_limit" | "session" | "network" | "token" | "pack" | "pending";
 
 let service: Promise<DigitalGoodsService | null> | null = null;
 export const storeService = () => {
@@ -54,7 +60,7 @@ const call = async (body: Record<string, unknown>) => {
 };
 
 export const loadStorePacks = async (session: string): Promise<{ enabled: boolean; packs: StorePack[]; locked: number | null } | StoreError> => {
-  const [svc, r] = await Promise.all([storeService(), call({ action: "store_packs", session })]);
+  const [svc, r] = await Promise.all([storeService(), call({ action: "store_packs", session, store: storeKind ?? "msstore" })]);
   if (!r || !r.ok) return "network";
   const packs = (r.packs as { sku: string; tide: number; label: string }[]) ?? [];
   let prices = new Map<string, string>();
@@ -75,11 +81,12 @@ export const loadStorePacks = async (session: string): Promise<{ enabled: boolea
 };
 
 const claim = async (session: string, sku: string, token: string): Promise<{ tide?: number; already?: boolean } | StoreError> => {
-  const r = await call({ action: "store_claim", session, sku, token });
+  const r = await call({ action: "store_claim", session, sku, token, store: storeKind ?? "msstore" });
   if (!r) return "network";
   if (r.ok) return { tide: r.tide as number | undefined, already: !!r.already };
   const e = String(r.error);
-  return (["store_off", "daily_limit", "session", "token", "pack"].includes(e) ? e : "network") as StoreError;
+  // pending (Google: payment not finished) and verify_unavailable keep the purchase unconsumed, so it is credited later.
+  return (["store_off", "daily_limit", "session", "token", "pack", "pending"].includes(e) ? e : "network") as StoreError;
 };
 
 /** Pay with Microsoft, credit on our server, then consume. */

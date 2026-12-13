@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anchor, Gem, Layers, Loader2, Minus, Plus, Mountain, Maximize2, Search, Ship, Car, Rainbow } from "lucide-react";
 import { toast } from "sonner";
@@ -338,10 +339,10 @@ const PrismHills = () => {
                     <>
                       <p className="text-muted-foreground">{t.mist}</p>
                       <p className="text-xs text-muted-foreground">{t.swapNote(map?.swapFee ?? null)}</p>
-                      <Link to={`/heritage?token=${selected}&land=prism`} className={`${btnMain} w-full`}>
+                      {!isPlayBuild && <Link to={`/heritage?token=${selected}&land=prism`} className={`${btnMain} w-full`}>
                         <Anchor className="h-4 w-4" />
                         {t.swap}
-                      </Link>
+                      </Link>}
                     </>
                   )}
                 </>

@@ -58,11 +58,13 @@ export type AccountError =
   | "session"
   | "name"
   | "forbidden"
+  | "founder"
+  | "confirm"
   | "network";
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: AccountError };
 
-const KNOWN: AccountError[] = ["email", "code", "wrong_code", "too_many", "mail_unavailable", "session", "name", "forbidden"];
+const KNOWN: AccountError[] = ["email", "code", "wrong_code", "too_many", "mail_unavailable", "session", "name", "forbidden", "founder", "confirm"];
 
 const call = async <T>(body: Record<string, string>): Promise<Result<T>> => {
   try {
@@ -107,6 +109,10 @@ export const fetchPlayers = (session: string) =>
   call<{ total: number; newToday: number; players: PlayerRow[] }>({ action: "players", session });
 
 export const endSession = (session: string) => call<{ ok: true }>({ action: "logout", session });
+
+/** Deletes the signed-in account for good (server/account/delete_account.sql). confirm must be "DELETE". */
+export const deleteAccount = (session: string, confirm: string, via: "app" | "web") =>
+  call<{ deleted: true }>({ action: "delete_account", session, confirm, via });
 
 export const readStored = (): StoredAccount | null => {
   try {

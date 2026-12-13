@@ -1,0 +1,54 @@
+{
+  "packageId": "com.aibyteconsult.aquaterra",
+  "host": "aquaterra.aibyteconsult.com",
+  "name": "AquaTerra World",
+  "launcherName": "AquaTerra",
+  "display": "standalone",
+  "themeColor": "#070B16",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#070B16",
+  "enableNotifications": false,
+  "startUrl": "/world?src=play",
+  "iconUrl": "https://aquaterra.aibyteconsult.com/icon-512.png",
+  "maskableIconUrl": "https://aquaterra.aibyteconsult.com/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./aquaterra-upload.jks",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://aquaterra.aibyteconsult.com/site.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://aquaterra.aibyteconsult.com/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "appVersion": "1.0.0"
+}
