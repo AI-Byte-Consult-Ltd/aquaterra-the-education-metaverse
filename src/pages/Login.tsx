@@ -94,7 +94,7 @@ const Login = () => {
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-sm rounded-2xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur">
           <div className="mb-5 flex items-center gap-2">
-            <img src="/favicon.svg" alt="" className="h-9 w-9" />
+            <img src="/logo-256.png" alt="" className="h-9 w-9" />
             <span className="font-display text-lg font-bold">{t.brand}</span>
           </div>
 

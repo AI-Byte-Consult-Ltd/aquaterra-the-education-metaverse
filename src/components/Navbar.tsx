@@ -36,7 +36,7 @@ const Navbar = () => {
     >
       <div className="container flex items-center justify-between">
         <a href="#" className="flex items-center gap-2">
-          <img src="/favicon.svg" alt="AquaTerra" className="w-10 h-10" />
+          <img src="/logo-256.png" alt="AquaTerra" className="w-10 h-10" />
           <span className="font-display font-bold text-xl text-foreground">Aquaterra</span>
         </a>
 
