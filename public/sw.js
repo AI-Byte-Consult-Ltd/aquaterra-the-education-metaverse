@@ -3,7 +3,7 @@
  * page only when there is no connection. Hashed build files (/assets/*) are
  * immutable, so they are cached on first use. Game data and APIs are never
  * cached: the world must show real, current state. */
-const VERSION = "aq-sw-1";
+const VERSION = "aq-sw-2";
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {

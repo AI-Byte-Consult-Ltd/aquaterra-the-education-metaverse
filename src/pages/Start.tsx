@@ -122,7 +122,7 @@ const Start = () => {
 
       {/* wordmark */}
       <section className="absolute inset-x-0 top-[9vh] flex flex-col items-center px-6 text-center">
-        <img src="/icon-192.png" alt="" className="start-rise h-16 w-16 rounded-2xl shadow-[0_0_50px_rgba(45,226,230,0.55)] md:h-24 md:w-24 md:rounded-3xl" />
+        <img src="/logo-256.png" alt="AquaTerra World" className="start-rise h-20 w-20 rounded-full shadow-[0_0_50px_rgba(45,226,230,0.55)] md:h-28 md:w-28" />
         <h1
           className="start-rise mt-5 bg-gradient-to-b from-white via-[#c9fbff] to-[#2de2e6] bg-clip-text font-display text-[13vw] font-extrabold leading-none tracking-[0.06em] text-transparent drop-shadow-[0_0_30px_rgba(45,226,230,0.35)] md:text-[7.2vw]"
           style={{ animationDelay: "0.25s" }}
