@@ -1,0 +1,10 @@
+# Android build output and signing keys never go to git.
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+*.aab
+*.apk
+*.idsig

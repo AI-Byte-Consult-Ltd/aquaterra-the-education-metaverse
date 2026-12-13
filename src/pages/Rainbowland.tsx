@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anchor, Gem, Layers, Loader2, Minus, Plus, Rainbow, Maximize2, Search, Ship, Car, Mountain } from "lucide-react";
 import { toast } from "sonner";
@@ -387,10 +388,10 @@ const Rainbowland = () => {
                     <>
                       <p className="text-muted-foreground">{t.mist}</p>
                       <p className="text-xs text-muted-foreground">{t.swapNote(map?.swapFee ?? null)}</p>
-                      <Link to={`/heritage?token=${selected}`} className={`${btnMain} w-full`}>
+                      {!isPlayBuild && <Link to={`/heritage?token=${selected}`} className={`${btnMain} w-full`}>
                         <Anchor className="h-4 w-4" />
                         {t.swap}
-                      </Link>
+                      </Link>}
                     </>
                   )}
                 </>

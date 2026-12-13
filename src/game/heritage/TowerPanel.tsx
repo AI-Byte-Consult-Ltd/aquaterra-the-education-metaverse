@@ -3,6 +3,7 @@
  * (one NFT, one apartment), who already lives where, and the way to swap an NFT in.
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Link } from "react-router-dom";
 import { Anchor, Building2, Coins, Link2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -128,10 +129,10 @@ export default function TowerPanel({ tower, session, language, children }: { tow
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-muted-foreground">Blue: in the game. Amber: still in your wallet, <Link to="/heritage" className="underline">swap it</Link>.</p>
+          <p className="text-[11px] text-muted-foreground">Blue: in the game. Amber: still in your wallet{isPlayBuild ? "." : <>, <Link to="/heritage" className="underline">swap it</Link>.</>}</p>
         </div>
       )}
-      {session && myRows.length === 0 && (
+      {session && myRows.length === 0 && !isPlayBuild && (
         <p className="text-xs text-muted-foreground"><Link to="/heritage" className="underline">Find my apartment NFTs</Link> to see them in the tower.</p>
       )}
       {floors.length > 0 && (
@@ -182,7 +183,7 @@ export default function TowerPanel({ tower, session, language, children }: { tow
                 </p>
               )}
               {picked != null && <ApartmentPreview folder={TOWER_META_BY_ID[tower]} tokenId={String(picked)} />}
-              {pickedRow && !pickedRow[7] && <Link to="/heritage" className="text-sm text-cyan-300 underline">Swap your NFT for this apartment</Link>}
+              {pickedRow && !pickedRow[7] && !isPlayBuild && <Link to="/heritage" className="text-sm text-cyan-300 underline">Swap your NFT for this apartment</Link>}
             </DialogContent>
           </Dialog>
           {picked == null && <p className="text-xs text-muted-foreground">Tap an apartment to see its plan.</p>}
@@ -198,10 +199,10 @@ export default function TowerPanel({ tower, session, language, children }: { tow
           {t.collect}
         </button>
       )}
-      <Link to="/heritage" className="flex items-center gap-1.5 text-sm text-cyan-300 hover:underline">
+      {!isPlayBuild && <Link to="/heritage" className="flex items-center gap-1.5 text-sm text-cyan-300 hover:underline">
         <Anchor className="h-4 w-4" />
         {t.swap}
-      </Link>
+      </Link>}
       {view?.tower.contract && (
         <a
           href={`https://explorer.cronos.org/token/${view.tower.contract}`}

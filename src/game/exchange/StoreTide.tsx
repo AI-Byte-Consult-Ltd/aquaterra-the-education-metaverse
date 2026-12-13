@@ -3,6 +3,7 @@ import { Coins, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
+import { storeName } from "@/lib/storeBuild";
 import { buyStorePack, loadStorePacks, settleStorePurchases, type StoreError, type StorePack } from "./storeBilling";
 
 const ERR: Record<StoreError, string> = {
@@ -14,9 +15,10 @@ const ERR: Record<StoreError, string> = {
   network: "Connection problem. If you were charged, your Tide arrives the next time you open the wallet.",
   token: "This purchase could not be confirmed. Please contact support.",
   pack: "This pack is not available.",
+  pending: "Your payment is still being processed. Your Tide arrives as soon as it is confirmed.",
 };
 
-/** Tide packs paid through Microsoft Store. Shown only in the Store app. */
+/** Tide packs paid through the app store (Microsoft Store or Google Play). Shown only in store apps. */
 const StoreTide = () => {
   const { session } = useAccount();
   const { refresh } = useEconomy();
@@ -71,7 +73,7 @@ const StoreTide = () => {
         <h2 className="font-display text-lg font-bold">Get Tide</h2>
       </div>
       <p className="text-sm text-muted-foreground">
-        Tide packs are paid securely through Microsoft Store. Tide from packs is spent inside the world on land, building, travel and more; it cannot be
+        Tide packs are paid securely through {storeName}. Tide from packs is spent inside the world on land, building, travel and more; it cannot be
         sent to other residents or sold.
       </p>
       {packs === null && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}

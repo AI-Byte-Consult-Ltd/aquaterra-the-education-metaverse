@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail, Wallet } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -126,7 +127,7 @@ const Login = () => {
                 {busy ? t.sending : t.sendCode}
               </button>
               <p className="text-xs text-muted-foreground">{t.newHere}</p>
-              {hasWalletApp() && (
+              {hasWalletApp() && !isPlayBuild && (
                 <div className="space-y-1 border-t border-border pt-4">
                   <button type="button" onClick={withWallet} disabled={busy}
                     className="flex h-11 w-full items-center justify-center gap-2 rounded-md border border-cyan-400/50 text-sm font-semibold text-cyan-200 hover:bg-cyan-400/10 disabled:opacity-60">

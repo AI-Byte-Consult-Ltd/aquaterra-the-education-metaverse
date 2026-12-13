@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Anchor, ArrowLeft, Check, Coins, Crown, Globe2, Loader2, MapPin, LogOut, UserRound, Users, Landmark } from "lucide-react";
+import { Anchor, ArrowLeft, Check, Coins, Crown, Globe2, Loader2, MapPin, LogOut, UserRound, Users, Landmark, Trash2 } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { isStaff, safeNext, saveDisplayName, validDisplayName, type AccountError } from "@/game/account/api";
@@ -178,13 +179,13 @@ const Profile = () => {
             <span className="text-xs text-muted-foreground">{wallet?.plots.length ?? 0} →</span>
           </Link>
 
-          <Link
+          {!isPlayBuild && <Link
             to="/heritage"
             className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-sm hover:border-cyan-300"
           >
             <span className="flex items-center gap-2"><Anchor className="h-4 w-4 text-cyan-300" />{heritageStrings(language).title}</span>
             <span className="text-xs text-muted-foreground">{heritageStrings(language).profileLink} →</span>
-          </Link>
+          </Link>}
 
           <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-2 text-sm">
             <dt className="text-muted-foreground">{t.email}</dt>
@@ -236,6 +237,11 @@ const Profile = () => {
               {t.signOut}
             </button>
           </div>
+
+          <Link to="/delete-account" className="inline-flex items-center gap-1.5 self-start text-xs text-muted-foreground hover:text-rose-300">
+            <Trash2 className="h-3.5 w-3.5" />
+            {t.deleteAccount}
+          </Link>
         </div>
       </main>
     </div>

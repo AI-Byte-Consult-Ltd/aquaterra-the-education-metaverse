@@ -31,6 +31,7 @@ const en = {
   memberSince: "Citizen since",
   openWorld: "Open the world map",
   signOut: "Sign out",
+  deleteAccount: "Delete account",
   profile: "Profile",
   noName: "Citizen",
   chooseName: "Choose your citizen name",
@@ -73,6 +74,8 @@ const en = {
     session: "Your session has ended. Please sign in again.",
     name: "Use 3–24 characters: letters, digits, space, dot, dash or underscore.",
     forbidden: "This page is only for the founder and admins.",
+    founder: "The Founder account cannot be deleted here.",
+    confirm: "Type DELETE to confirm.",
     network: "Connection problem. Check your internet and try again.",
   } satisfies Record<AccountError, string>,
 };

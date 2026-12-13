@@ -32,7 +32,7 @@ export const LaunchGate = () => {
     if (seen()) return;
     const src = new URLSearchParams(search).get("src");
     const standalone = typeof window !== "undefined" && window.matchMedia?.("(display-mode: standalone)").matches;
-    const asApp = src === "msstore" || src === "pwa" || standalone;
+    const asApp = src === "msstore" || src === "play" || src === "pwa" || standalone;
     if (asApp && (pathname === "/" || pathname === "/world")) navigate(`/start${src ? `?src=${src}` : ""}`, { replace: true });
     // only on the first route of the window
     // eslint-disable-next-line react-hooks/exhaustive-deps

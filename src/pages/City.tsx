@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
@@ -909,7 +910,7 @@ const City = () => {
             {
               title: t.menuHeritageGroup,
               items: [
-                { to: "/heritage", label: t.menuHeritage, icon: Anchor, tone: "cyan" },
+                ...(isPlayBuild ? [] : [{ to: "/heritage", label: t.menuHeritage, icon: Anchor, tone: "cyan" as const }]),
                 { to: "/rainbowland", label: "Rainbowland", icon: Rainbow, tone: "pink" },
                 { to: "/orbit", label: to.short, icon: OrbitIcon, tone: "indigo" },
               ],

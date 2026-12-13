@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
-/** Privacy policy of AquaTerra World (website and the Microsoft Store app). English only. */
+/** Privacy policy of AquaTerra World (website, Microsoft Store and Google Play apps). English only. */
 const SECTIONS: { id: string; title: string; body: string[] }[] = [
   {
     id: "who",
     title: "Who we are",
     body: [
       "AquaTerra World is run by AI Byte Consult Ltd., a company registered in Bulgaria. Contact: info@aibyteconsult.com.",
-      "This policy covers the website aquaterra.aibyteconsult.com and the AquaTerra World app from Microsoft Store, which shows the same website.",
+      "This policy covers the website aquaterra.aibyteconsult.com and the AquaTerra World apps from Microsoft Store and Google Play, which show the same website.",
     ],
   },
   {
@@ -17,7 +17,7 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     body: [
       "Account: your email address, used only to send you a one-time sign-in code and to keep your account. Other residents never see it; they see your citizen name and @handle, which you choose.",
       "Game data: what you do in the world (plots, buildings, Tide balance and transfers, votes, quests, farms, orders, travel). This is needed for the world to work and is visible to others where the game shows it, for example the owner of a plot.",
-      "Payments: when you buy Tide, we keep the pack, amount, time and payment reference. Card payments are processed by Revolut, purchases in the app by Microsoft; we never see or store your card details. Crypto payments are public on the blockchain.",
+      "Payments: when you buy Tide, we keep the pack, amount, time and payment reference. Card payments are processed by Revolut, purchases in the apps by Microsoft or Google Play; we never see or store your card details. Crypto payments are public on the blockchain.",
       "Wallets: if you link a crypto wallet address (for example to swap old NFTs), we store the public address. We never ask for private keys or recovery phrases.",
       "NICS AI conversations: only if you agree, stored under an anonymous resident number, with emails, links and phone numbers removed. You can say no and still play.",
       "Visits: our own counter without cookies. A visitor is counted once a day; IP addresses are not stored.",
@@ -34,14 +34,24 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     id: "share",
     title: "Who we share it with",
     body: [
-      "Only the services that make AquaTerra work: our own servers, the email service that sends sign-in codes, Revolut and Microsoft for payments, and public blockchains for crypto transactions you make yourself.",
+      "Only the services that make AquaTerra work: our own servers, the email service that sends sign-in codes, Revolut, Microsoft and Google for payments, and public blockchains for crypto transactions you make yourself.",
     ],
   },
   {
     id: "keep",
     title: "How long we keep it",
     body: [
-      "As long as your account exists. Payment records are kept as long as accounting law requires. Anonymous NICS AI conversations may be kept for training.",
+      "As long as your account exists. Payment records are kept as long as accounting law requires. NICS AI conversations you agreed to share may be kept for training under an anonymous resident number.",
+    ],
+  },
+  {
+    id: "delete",
+    title: "Deleting your account",
+    body: [
+      "You can delete your AquaTerra World account yourself at any time: in the app under Profile → Delete account, or in any browser at aquaterra.aibyteconsult.com/delete-account. You sign in with a one-time code to confirm, and deletion happens at once.",
+      "Deleted at once: your email, sign-in codes and sessions, citizen name, @handle, avatar, linked wallet addresses, NICS AI conversations and consent, ideas, notices and position on the map.",
+      "What stays: land, buildings and other things you built stay in the world under an anonymous record with no link to you. Payment and Tide ledger records are kept without your email, as accounting law requires and to prevent fraud. Revolut, Microsoft and Google keep their own payment records.",
+      "No access to your email any more? Write to info@aibyteconsult.com.",
     ],
   },
   {
@@ -65,7 +75,7 @@ const Privacy = () => (
         <ShieldCheck className="h-6 w-6 text-primary" />
         Privacy Policy
       </h1>
-      <p className="mb-6 text-xs text-muted-foreground">Updated 9 December 2026</p>
+      <p className="mb-6 text-xs text-muted-foreground">Updated 13 December 2026</p>
       {SECTIONS.map((s) => (
         <section key={s.id} id={s.id} className="mb-6 scroll-mt-4">
           <h2 className="mb-2 font-display text-lg font-bold">{s.title}</h2>
