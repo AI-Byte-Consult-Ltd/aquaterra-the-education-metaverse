@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.aibyteconsult.aquaterra",
       "sha256_cert_fingerprints": [
+        "1F:79:25:E3:DD:D9:8E:8D:DC:84:92:71:17:86:E1:A1:00:64:C9:D0:D7:F9:3A:26:CA:F7:3D:28:40:9B:81:75",
         "97:3C:D9:2C:30:29:C9:14:91:F1:D9:45:E8:DE:DD:25:BA:23:53:A3:78:5B:AF:3B:02:66:4F:6E:7C:14:0C:D2"
       ]
     }
