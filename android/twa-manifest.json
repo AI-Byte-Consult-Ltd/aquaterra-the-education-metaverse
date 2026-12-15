@@ -11,7 +11,7 @@
   "navigationDividerColor": "#000000",
   "navigationDividerColorDark": "#000000",
   "backgroundColor": "#070B16",
-  "enableNotifications": false,
+  "enableNotifications": true,
   "startUrl": "/world?src=play",
   "iconUrl": "https://aquaterra.aibyteconsult.com/icon-512.png",
   "maskableIconUrl": "https://aquaterra.aibyteconsult.com/icon-maskable-512.png",
@@ -20,8 +20,8 @@
     "path": "./aquaterra-upload.jks",
     "alias": "upload"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "unknown",
   "webManifestUrl": "https://aquaterra.aibyteconsult.com/site.webmanifest",
@@ -50,5 +50,5 @@
     "window-controls-overlay",
     "standalone"
   ],
-  "appVersion": "1.0.0"
+  "appVersion": "1.0.1"
 }
