@@ -54,6 +54,9 @@ const loadSettings = (): SoundSettings => {
   return { ...DEFAULTS };
 };
 
+/** Phones and tablets (touch-first screens). */
+const MOBILE = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches;
+
 const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 
 /** Chords as MIDI notes. Day: warm major colours; night: minor, lower. */
@@ -125,7 +128,8 @@ class SoundEngine {
     if (!AC) return;
     if (!this.ctx) {
       try {
-        this.ctx = new AC();
+        // Phones: a bigger audio buffer, so the synth never runs dry (heard as clicks).
+        this.ctx = new AC(MOBILE ? { latencyHint: "playback" } : undefined);
       } catch {
         return;
       }
@@ -163,7 +167,8 @@ class SoundEngine {
     this.master.connect(comp);
 
     // a soft hall made from decaying noise
-    const len = Math.floor(ctx.sampleRate * 3.2);
+    // a long stereo convolution is heavy for phone CPUs, so phones get a shorter hall
+    const len = Math.floor(ctx.sampleRate * (MOBILE ? 1.6 : 3.2));
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch);
