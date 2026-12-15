@@ -59,17 +59,26 @@ const call = async (body: Record<string, unknown>) => {
   }
 };
 
-export const loadStorePacks = async (session: string): Promise<{ enabled: boolean; packs: StorePack[]; locked: number | null } | StoreError> => {
+export const loadStorePacks = async (session: string): Promise<{ enabled: boolean; packs: StorePack[]; locked: number | null; note: string | null } | StoreError> => {
   const [svc, r] = await Promise.all([storeService(), call({ action: "store_packs", session, store: storeKind ?? "msstore" })]);
   if (!r || !r.ok) return "network";
   const packs = (r.packs as { sku: string; tide: number; label: string }[]) ?? [];
   let prices = new Map<string, string>();
+  // Shown under the packs when the store gives no prices, so a tester can tell us why.
+  let note: string | null = null;
   if (svc) {
     try {
       const details = await svc.getDetails(packs.map((p) => p.sku));
-      prices = new Map(details.map((d) => [d.itemId, new Intl.NumberFormat(undefined, { style: "currency", currency: d.price.currency }).format(Number(d.price.value))]));
-    } catch {
-      /* prices stay unknown */
+      for (const d of details) {
+        try {
+          prices.set(d.itemId, new Intl.NumberFormat(undefined, { style: "currency", currency: d.price.currency }).format(Number(d.price.value)));
+        } catch {
+          prices.set(d.itemId, `${d.price.value} ${d.price.currency}`);
+        }
+      }
+      if (packs.length && !details.length) note = "store returned no products";
+    } catch (e) {
+      note = `store: ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`.slice(0, 200);
     }
   }
   return {
@@ -77,6 +86,7 @@ export const loadStorePacks = async (session: string): Promise<{ enabled: boolea
     // Only packs Microsoft knows (has a price for) can be bought.
     packs: packs.map((p) => ({ ...p, price: prices.get(p.sku) ?? null })),
     locked: typeof r.locked === "number" ? r.locked : null,
+    note,
   };
 };
 
