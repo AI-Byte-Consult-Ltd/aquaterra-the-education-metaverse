@@ -25,6 +25,7 @@ const StoreTide = () => {
   const [packs, setPacks] = useState<StorePack[] | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [locked, setLocked] = useState<number | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -37,6 +38,7 @@ const StoreTide = () => {
     setPacks(r.packs);
     setEnabled(r.enabled);
     setLocked(r.locked);
+    setNote(r.note);
   }, [session]);
 
   useEffect(() => {
@@ -95,6 +97,7 @@ const StoreTide = () => {
           ))}
         </div>
       )}
+      {packs && enabled && note && <p className="text-xs text-muted-foreground">Prices are not available yet ({note}).</p>}
       {!!locked && <p className="text-xs text-muted-foreground">{locked.toLocaleString("en")} TIDE from packs are still to be spent in the world.</p>}
     </section>
   );
