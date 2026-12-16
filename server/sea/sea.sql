@@ -385,7 +385,7 @@ BEGIN
 
     ELSIF act = 'findsell' THEN
       v_find := left(COALESCE(req->>'find', ''), 20);
-      IF COALESCE(req->>'qty', '1') !~ '^[0-9]{1,4}$' THEN RAISE EXCEPTION 'qty'; END IF;
+      IF COALESCE(req->>'qty', '1') ~ '[^0-9]' OR length(COALESCE(req->>'qty', '1')) NOT BETWEEN 1 AND 4 THEN RAISE EXCEPTION 'qty'; END IF;
       v_qty := COALESCE(req->>'qty', '1')::int;
       IF v_qty < 1 THEN RAISE EXCEPTION 'qty'; END IF;
       SELECT qty INTO v_have FROM aquaterra_sea_items WHERE email = me AND find = v_find FOR UPDATE;
