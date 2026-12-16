@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3 } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2 } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -51,6 +51,7 @@ import { orbitStrings } from "@/game/orbit/strings";
 import { huntStrings } from "@/game/hunt/strings";
 import { seasonStrings } from "@/game/season/strings";
 import { censusStrings } from "@/game/census/strings";
+import { decorStrings } from "@/game/decor/strings";
 import { seaStrings } from "@/game/sea/strings";
 import { farmStrings } from "@/game/farm/strings";
 import { agencyStrings } from "@/game/agency/strings";
@@ -120,6 +121,7 @@ const City = () => {
   const thunt = huntStrings(language);
   const tseason = seasonStrings(language);
   const tcensus = censusStrings(language);
+  const tdecor = decorStrings(language);
   const tagency = agencyStrings(language);
   const tt = travelStrings(language);
   // open votes, for the lights on the plaza buildings and their cards
@@ -893,6 +895,7 @@ const City = () => {
                 { to: "/industry", label: t.menuIndustry, icon: Factory, tone: "orange" },
                 { to: "/workshop", label: t.menuWorkshop, icon: Cog, tone: "amber" },
                 { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },
+                { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" },
                 ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
               ],
             },
