@@ -801,7 +801,6 @@ const City = () => {
         </Link>
         <div className="hidden min-w-0 items-center gap-2 lg:flex">
           <h1 className="font-display text-lg font-bold">{t.title}</h1>
-          <span className="hidden rounded-full border border-primary/40 px-2 py-0.5 text-[11px] font-medium text-primary xl:inline">{t.badge}</span>
         </div>
         <form onSubmit={onSearch} className="flex min-w-0 flex-1 items-center gap-1.5 md:ml-auto md:max-w-xs">
           <div className="relative min-w-0 flex-1">
