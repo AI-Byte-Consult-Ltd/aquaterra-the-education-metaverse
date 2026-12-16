@@ -98,7 +98,7 @@ BEGIN
     END IF;
 
     -- exchange
-    pid := CASE WHEN coalesce(req->>'plotId', '') ~ '^[0-9]{1,9}$' THEN (req->>'plotId')::int END;
+    pid := CASE WHEN coalesce(req->>'plotId', '') <> '' AND length(req->>'plotId') <= 9 AND req->>'plotId' !~ '[^0-9]' THEN (req->>'plotId')::int END;
     IF pid IS NULL THEN RAISE EXCEPTION 'plot'; END IF;
     PERFORM 1 FROM aquaterra_plots WHERE id = pid FOR UPDATE;
     IF NOT aquaterra_rainbow_pickable(pid, centre) THEN RAISE EXCEPTION 'taken'; END IF;
