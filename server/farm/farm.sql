@@ -276,6 +276,8 @@ BEGIN
   -- City technology tree and crafting: server/tech/tech.sql, same webhook.
   IF act IN ('tech', 'techgive') THEN RETURN aquaterra_tech(req); END IF;
   IF act IN ('crafts', 'craft', 'autoline') THEN RETURN aquaterra_craft(req); END IF;
+  -- Offices and district bonds: server/bonds/bonds.sql, same webhook.
+  IF act IN ('bonds', 'bondbuy', 'bondredeem', 'officeopen', 'officecollect') THEN RETURN aquaterra_bonds(req); END IF;
   -- Storm Watch, the city co-op event: server/storm/storm.sql, same webhook.
   IF act IN ('storm', 'stormshift', 'stormgive', 'stormfund') THEN RETURN aquaterra_storm(req); END IF;
   -- Garage, trade routes and races: server/garage/garage.sql, same webhook.
