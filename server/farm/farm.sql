@@ -276,6 +276,8 @@ BEGIN
   -- City technology tree and crafting: server/tech/tech.sql, same webhook.
   IF act IN ('tech', 'techgive') THEN RETURN aquaterra_tech(req); END IF;
   IF act IN ('crafts', 'craft', 'autoline') THEN RETURN aquaterra_craft(req); END IF;
+  -- NICS Treasure Hunt: server/hunt/hunt.sql, same webhook.
+  IF act IN ('hunt', 'huntticket', 'dig') THEN RETURN aquaterra_hunt(req); END IF;
   -- Sea & Finds: server/sea/sea.sql, same webhook.
   IF act IN ('sea', 'boatbuy', 'fish', 'haul', 'comb', 'bankset', 'findsell', 'collect') THEN RETURN aquaterra_sea(req); END IF;
   -- Careers and ventures: server/career/career.sql, same webhook.
