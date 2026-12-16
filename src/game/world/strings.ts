@@ -6,7 +6,6 @@ import type { Biome, Kind, Plot } from "./generator";
 const en = {
   back: "AquaTerra",
   title: "AquaTerra World",
-  badge: "Prototype",
   searchPlaceholder: "12 Coral Street",
   searchGo: "Go",
   notFound: "No such address",
