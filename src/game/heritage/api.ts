@@ -19,7 +19,7 @@ export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; 
 export type ChainId = "cronos" | "polygon" | "ethereum" | "bitcoin";
 export interface Chain { id: ChainId; name: string; family: "evm" | "btc"; chainId: number | null; explorer: string; enabled: boolean }
 export type Kind = "land" | "house" | "car" | "asset" | "tower" | "planet";
-export interface Collection { id: number; chain: ChainId; contract: string; name: string; kind: Kind; swapTide: number; allowPlot: boolean; note: string | null; enabled?: boolean; swapped?: number;
+export interface Collection { id: number; chain: ChainId; contract: string; name: string; kind: Kind; swapTide: number; /** Tide for selling one NFT of it to the state instead. */ sellTide?: number; allowPlot: boolean; note: string | null; enabled?: boolean; swapped?: number;
   /** Listed collections: only these tokens swap, each to its own item. */
   listed?: boolean; items?: ListedItem[] | null }
 /** One listed token and what it becomes: an island of its own, an island with a villa, or Tide. */

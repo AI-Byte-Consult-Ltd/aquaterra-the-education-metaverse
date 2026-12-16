@@ -66,7 +66,8 @@ INSERT INTO aquaterra_heritage_settings (key, value) VALUES
   ('rainbow_district', 'Rainbowland')
 ON CONFLICT (key) DO NOTHING;
 
--- The LAND collection: its swap is the Rainbowland plot. No Tide instead (swap_tide 0).
+-- The LAND collection: its swap is the Rainbowland plot. Sold for Tide instead, the price is
+-- the Heritage law nft_sell_tide (swap_tide stays 0).
 UPDATE aquaterra_nft_collections SET name = 'Rainbowland LAND', kind = 'land', swap_tide = 0, allow_plot = true, enabled = true,
   note = 'The old LAND grid. Each LAND comes home as a plot at the same coordinates in Rainbowland.'
 WHERE chain = 'cronos' AND contract = '0x3ff260ce7a8dfcadaf5e880137ee1750ceae9889'
@@ -148,13 +149,16 @@ END $fn$;
 
 -- When the Heritage Port completes a swap of a LAND token, the result is the Rainbowland plot.
 -- A trigger, so it holds whatever the swap code does: a Heritage Reserve plot it picked goes
--- back to the reserve, and Tide is never paid (the collection has swap_tide 0).
+-- back to the reserve, and no Tide is paid with the plot.
 CREATE OR REPLACE FUNCTION aquaterra_rainbow_on_swap() RETURNS trigger LANGUAGE plpgsql AS $fn$
 DECLARE col aquaterra_nft_collections; t int;
 BEGIN
   IF NOT (OLD.status = 'open' AND NEW.status = 'done') THEN RETURN NEW; END IF;
   SELECT * INTO col FROM aquaterra_nft_collections WHERE id = NEW.collection_id;
   IF col.chain <> 'cronos' OR col.contract <> aquaterra_hs('rainbow_contract') THEN RETURN NEW; END IF;
+  -- Sold for Tide by choice: the swap code pays it, no plot. (A plot swap that found the Heritage
+  -- Reserve empty also reaches here as tide, but its OLD.choice is still plot: it gets the plot.)
+  IF OLD.choice = 'tide' THEN RETURN NEW; END IF;
   IF NEW.token_id = '' OR length(NEW.token_id) > 6 OR NEW.token_id ~ '[^0-9]' THEN RAISE EXCEPTION 'token'; END IF;
   t := NEW.token_id::int;
   IF t >= 55524 THEN RAISE EXCEPTION 'token'; END IF;
