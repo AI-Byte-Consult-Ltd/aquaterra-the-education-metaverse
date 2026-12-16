@@ -276,6 +276,8 @@ BEGIN
   -- City technology tree and crafting: server/tech/tech.sql, same webhook.
   IF act IN ('tech', 'techgive') THEN RETURN aquaterra_tech(req); END IF;
   IF act IN ('crafts', 'craft', 'autoline') THEN RETURN aquaterra_craft(req); END IF;
+  -- Decor, Atelier and bundles: server/decor/decor.sql, same webhook.
+  IF act IN ('decor', 'decorbuy', 'decorplace', 'decorremove', 'decorcollect', 'designadd', 'designbuy', 'designretire', 'bundleadd', 'bundlecancel', 'bundlebuy') THEN RETURN aquaterra_decor(req); END IF;
   -- Census and district rating: server/census/census.sql, same webhook.
   IF act = 'census' THEN RETURN aquaterra_census(req); END IF;
   -- Seasons and the Season Pass: server/season/season.sql, same webhook.
