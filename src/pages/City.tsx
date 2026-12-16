@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -48,6 +48,7 @@ import { bankStrings } from "@/game/bank/strings";
 import { roadsStrings } from "@/game/roads/strings";
 import { questsStrings } from "@/game/quests/strings";
 import { orbitStrings } from "@/game/orbit/strings";
+import { seaStrings } from "@/game/sea/strings";
 import { farmStrings } from "@/game/farm/strings";
 import { agencyStrings } from "@/game/agency/strings";
 import { RoadsHere } from "@/game/roads/RoadsHere";
@@ -112,6 +113,7 @@ const City = () => {
   const tq = questsStrings(language);
   const to = orbitStrings(language);
   const tfarm = farmStrings(language);
+  const tsea = seaStrings(language);
   const tagency = agencyStrings(language);
   const tt = travelStrings(language);
   // open votes, for the lights on the plaza buildings and their cards
@@ -882,6 +884,7 @@ const City = () => {
               items: [
                 { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" },
                 { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" },
+                { to: "/sea", label: tsea.short, icon: Fish, tone: "sky" },
                 { to: "/industry", label: t.menuIndustry, icon: Factory, tone: "orange" },
                 { to: "/workshop", label: t.menuWorkshop, icon: Cog, tone: "amber" },
                 { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },

@@ -3,12 +3,13 @@
 let b = $input.first().json.body || {};
 if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
 if (!b || typeof b !== 'object' || Array.isArray(b)) b = {};
-const actions = ['market', 'book', 'me', 'plant', 'harvest', 'clear', 'reserve', 'order', 'cancel', 'works', 'setup', 'produce', 'dismantle', 'ship', 'city', 'deliver', 'fields', 'projects', 'give', 'briefing', 'tech', 'techgive', 'crafts', 'craft', 'autoline', 'career', 'venture', 'invent', 'cipher'];
+const actions = ['market', 'book', 'me', 'plant', 'harvest', 'clear', 'reserve', 'order', 'cancel', 'works', 'setup', 'produce', 'dismantle', 'ship', 'city', 'deliver', 'fields', 'projects', 'give', 'briefing', 'tech', 'techgive', 'crafts', 'craft', 'autoline', 'career', 'venture', 'invent', 'cipher', 'sea', 'boatbuy', 'fish', 'haul', 'comb', 'bankset', 'findsell', 'collect'];
 const req = { action: actions.includes(b.action) ? b.action : 'invalid' };
 const s = String(b.session || '').replace(/[^a-f0-9]/g, '').slice(0, 64);
 if (s) req.session = s;
 if (typeof b.crop === 'string') req.crop = b.crop.replace(/[^a-z]/g, '').slice(0, 20);
 if (typeof b.realm === 'string') req.realm = b.realm.replace(/[^a-z0-9]/g, '').slice(0, 20);
+for (const k of ['boat', 'ground', 'set', 'find']) if (typeof b[k] === 'string') req[k] = b[k].replace(/[^a-z]/g, '').slice(0, 20);
 if (typeof b.card === 'string') req.card = b.card.replace(/[^a-z]/g, '').slice(0, 20);
 if (typeof b.picks === 'string') req.picks = b.picks.replace(/[^a-z,]/g, '').slice(0, 80);
 if (typeof b.project === 'string') req.project = b.project.replace(/[^a-z]/g, '').slice(0, 20);
