@@ -74,7 +74,8 @@ INSERT INTO aquaterra_heritage_settings (key, value) VALUES ('heritage_district'
 
 INSERT INTO aquaterra_gov_params (key, value, min_value, max_value, label) VALUES
   ('nft_swap_fee', 600, 0, 1000000, 'Heritage Port: fee to swap one old NFT, TIDE (to the State Treasury)'),
-  ('nft_swap_enabled', 1, 0, 1, 'Heritage Port: swaps open (1) or closed (0)')
+  ('nft_swap_enabled', 1, 0, 1, 'Heritage Port: swaps open (1) or closed (0)'),
+  ('nft_sell_tide', 1000, 0, 1000000, 'Heritage Port: Tide for one old NFT sold to the state instead of swapped')
 ON CONFLICT (key) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS aquaterra_wallet_links (
@@ -226,6 +227,16 @@ CREATE OR REPLACE FUNCTION aquaterra_hs(k text) RETURNS text LANGUAGE sql STABLE
 $fn$ SELECT value FROM aquaterra_heritage_settings WHERE key = k $fn$;
 CREATE OR REPLACE FUNCTION aquaterra_hlaw(k text) RETURNS bigint LANGUAGE sql STABLE AS
 $fn$ SELECT COALESCE((SELECT value FROM aquaterra_gov_params WHERE key = k), 0)::bigint $fn$;
+
+-- Any old NFT can be sold to the state for Tide instead of what it becomes (founder, 2026-12-16).
+-- The price: a listed token's own Tide, else the collection's swap_tide, else the law nft_sell_tide.
+CREATE OR REPLACE FUNCTION aquaterra_h_sell_tide(c_id int, tok text) RETURNS bigint LANGUAGE plpgsql STABLE AS $fn$
+BEGIN
+  RETURN COALESCE(
+    (SELECT nullif(i.tide, 0) FROM aquaterra_heritage_items i WHERE i.collection_id = c_id AND i.token_id = tok),
+    (SELECT nullif(c.swap_tide, 0) FROM aquaterra_nft_collections c WHERE c.id = c_id),
+    aquaterra_hlaw('nft_sell_tide'));
+END $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_h_swap_json(s aquaterra_nft_swaps) RETURNS jsonb LANGUAGE sql STABLE AS $fn$
   SELECT jsonb_build_object('id', s.id, 'collectionId', s.collection_id, 'collection', c.name, 'chain', c.chain,
@@ -583,7 +594,8 @@ BEGIN
         'chains', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', id, 'name', name, 'family', family, 'chainId', chain_id,
             'explorer', explorer, 'enabled', enabled) ORDER BY sort) FROM aquaterra_nft_chains), '[]'::jsonb),
         'collections', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', id, 'chain', chain, 'contract', contract, 'name', name,
-            'kind', kind, 'swapTide', swap_tide, 'allowPlot', allow_plot, 'note', note, 'listed', listed,
+            'kind', kind, 'swapTide', swap_tide, 'sellTide', COALESCE(nullif(swap_tide, 0), aquaterra_hlaw('nft_sell_tide')),
+            'allowPlot', allow_plot, 'note', note, 'listed', listed,
             'items', CASE WHEN listed THEN aquaterra_h_items_json(id) END) ORDER BY chain, id)
           FROM aquaterra_nft_collections WHERE enabled), '[]'::jsonb));
       IF act = 'me' THEN
@@ -649,7 +661,7 @@ BEGIN
       IF v_tok !~ '^[0-9]{1,78}' OR length(v_tok) > 78 OR v_tok ~ '[^0-9]' THEN RAISE EXCEPTION 'token'; END IF;
       v_tok := ltrim(v_tok, '0'); IF v_tok = '' THEN v_tok := '0'; END IF;
       v_choice := CASE WHEN col.listed THEN 'item' WHEN col.kind = 'tower' THEN 'apartment' WHEN col.kind = 'planet' THEN 'planet' WHEN req->>'choice' = 'plot' AND col.allow_plot THEN 'plot' ELSE 'tide' END;
-      IF v_choice = 'tide' AND col.swap_tide <= 0 THEN RAISE EXCEPTION 'choice'; END IF;
+      -- The token must be one this collection swaps (and not taken yet) whatever the resident picks.
       IF v_choice = 'apartment' THEN
         IF length(v_tok) > 9 THEN RAISE EXCEPTION 'token'; END IF;
         SELECT a.* INTO ap FROM aquaterra_apartments a JOIN aquaterra_towers t2 ON t2.id = a.tower
@@ -667,6 +679,10 @@ BEGIN
         IF length(v_tok) > 6 OR NOT EXISTS (SELECT 1 FROM aquaterra_planets WHERE token_id = v_tok::int) THEN RAISE EXCEPTION 'token'; END IF;
         IF EXISTS (SELECT 1 FROM aquaterra_planets WHERE token_id = v_tok::int AND owner IS NOT NULL) THEN RAISE EXCEPTION 'swapped'; END IF;
       END IF;
+      -- Sold to the state for Tide instead: any collection (aquaterra_h_sell_tide). Its own word,
+      -- 'sell': older pages send 'tide' for towers and planets and still mean the apartment or claim.
+      IF req->>'choice' = 'sell' THEN v_choice := 'tide'; END IF;
+      IF v_choice = 'tide' AND aquaterra_h_sell_tide(col.id, v_tok) <= 0 THEN RAISE EXCEPTION 'choice'; END IF;
       IF NOT EXISTS (SELECT 1 FROM aquaterra_wallet_links WHERE email = me AND chain_family = 'evm') THEN RAISE EXCEPTION 'no_wallet'; END IF;
       IF EXISTS (SELECT 1 FROM aquaterra_nft_swaps WHERE collection_id = col.id AND token_id = v_tok AND status = 'done') THEN RAISE EXCEPTION 'swapped'; END IF;
       IF EXISTS (SELECT 1 FROM aquaterra_nft_swaps WHERE collection_id = col.id AND token_id = v_tok AND status = 'open' AND email = me) THEN RAISE EXCEPTION 'swap_open'; END IF;
@@ -860,10 +876,14 @@ BEGIN
         UPDATE aquaterra_nft_swaps SET status = 'done', plot_id = v_plot, done_at = now() WHERE id = s.id;
       ELSE
         -- Plot chosen but the reserve ran out: Tide instead.
-        UPDATE aquaterra_nft_swaps SET status = 'done', choice = 'tide', tide = col.swap_tide, done_at = now(),
-          reason = CASE WHEN s.choice = 'plot' THEN 'the Heritage Reserve had no plot left' END WHERE id = s.id;
-        IF col.swap_tide > 0 THEN
-          PERFORM aquaterra_move('treasury', s.email, col.swap_tide, 'nft_swap_tide', NULL, 'Heritage Port: ' || col.name || ' #' || s.token_id, NULL);
+        -- Sold for Tide (or a plot chosen but the reserve ran out). A trigger (Rainbowland, Prism
+        -- Hills) may still turn a plot swap into its own plot: then no Tide is paid.
+        v_price := aquaterra_h_sell_tide(col.id, s.token_id);
+        UPDATE aquaterra_nft_swaps SET status = 'done', choice = 'tide', tide = v_price, done_at = now(),
+          reason = CASE WHEN s.choice = 'plot' THEN 'the Heritage Reserve had no plot left' ELSE 'sold to the state' END WHERE id = s.id;
+        SELECT * INTO s FROM aquaterra_nft_swaps WHERE id = s.id;
+        IF s.choice = 'tide' AND s.tide > 0 THEN
+          PERFORM aquaterra_move('treasury', s.email, s.tide, 'nft_swap_tide', NULL, 'Heritage Port: ' || col.name || ' #' || s.token_id, NULL);
         END IF;
       END IF;
     END IF;

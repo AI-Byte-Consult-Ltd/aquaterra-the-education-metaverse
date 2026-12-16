@@ -19,7 +19,7 @@ export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; 
 export type ChainId = "cronos" | "polygon" | "ethereum" | "bitcoin";
 export interface Chain { id: ChainId; name: string; family: "evm" | "btc"; chainId: number | null; explorer: string; enabled: boolean }
 export type Kind = "land" | "house" | "car" | "asset" | "tower" | "planet";
-export interface Collection { id: number; chain: ChainId; contract: string; name: string; kind: Kind; swapTide: number; allowPlot: boolean; note: string | null; enabled?: boolean; swapped?: number;
+export interface Collection { id: number; chain: ChainId; contract: string; name: string; kind: Kind; swapTide: number; /** Tide for selling one NFT of it to the state instead. */ sellTide?: number; allowPlot: boolean; note: string | null; enabled?: boolean; swapped?: number;
   /** Listed collections: only these tokens swap, each to its own item. */
   listed?: boolean; items?: ListedItem[] | null }
 /** One listed token and what it becomes: an island of its own, an island with a villa, or Tide. */
@@ -98,7 +98,8 @@ export const linkWallet = (session: string, message: string, signature: string) 
 export const unlinkWallet = (session: string, address: string) => call<{ address: string }>({ action: "unlink", session, address });
 export const loginChallenge = (address: string) => call<{ message: string }>({ action: "login_challenge", address });
 export const walletLogin = (message: string, signature: string) => call<{ session: string }>({ action: "wallet_login", message, signature });
-export const startSwap = (session: string, collectionId: number, tokenId: string, choice: "plot" | "tide") =>
+/** choice: "plot" (or what the token becomes), "tide" (older meaning: Tide where a collection pays it), "sell" (sold to the state for Tide, any collection). */
+export const startSwap = (session: string, collectionId: number, tokenId: string, choice: "plot" | "tide" | "sell") =>
   call<{ swap: Swap }>({ action: "swap", session, collectionId, tokenId, choice });
 export const confirmSwap = (session: string, swapId: number) => call<{ swap: Swap }>({ action: "confirm", session, swapId });
 export const cancelSwap = (session: string, swapId: number) => call<{ swap: Swap }>({ action: "cancel", session, swapId });

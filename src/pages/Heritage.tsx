@@ -4,7 +4,7 @@ import MyCollections from "@/game/heritage/MyCollections";
 import type { Holdings } from "@/game/heritage/holdings";
 import { sendNftToVault } from "@/game/heritage/wallet";
 import ApartmentPreview, { towerMetaFolder } from "@/game/heritage/ApartmentPreview";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anchor, Building2, Check, Copy, Loader2, Repeat, Sparkles, Wallet as WalletIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -28,6 +28,25 @@ const statusColour: Record<Swap["status"], string> = {
   open: "text-amber-300", done: "text-emerald-300", rejected: "text-red-300", cancelled: "text-muted-foreground",
 };
 
+// Swaps whose NFT this browser sent to the vault: they finish by themselves while the page is open.
+const SENT_KEY = "aquaterra-heritage-sent";
+const sentIds = (): number[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(SENT_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "number") : [];
+  } catch {
+    return [];
+  }
+};
+const markSent = (id: number) => {
+  try {
+    localStorage.setItem(SENT_KEY, JSON.stringify([...new Set([...sentIds(), id])].slice(-50)));
+  } catch {
+    /* private mode: the page still waits while it is open */
+  }
+};
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 /** /heritage: link wallets, swap old AquaTerra NFTs for a Heritage plot or Tide. */
 const Heritage = () => {
   const { language } = useLanguage();
@@ -44,6 +63,8 @@ const Heritage = () => {
   const [token, setToken] = useState(() => (search.get("token") ?? "").replace(/\D/g, "").slice(0, 78));
   const [choice, setChoice] = useState<"plot" | "tide">("plot");
   const [copied, setCopied] = useState(false);
+  const [waiting, setWaiting] = useState<number[]>([]);
+  const waitingRef = useRef<Set<number>>(new Set());
 
   const load = useCallback(async () => {
     if (!session) return;
@@ -93,6 +114,84 @@ const Heritage = () => {
     void refresh();
   };
 
+  /** One silent check of a swap: done, keep waiting, or stop (cancelled, rejected, another error). */
+  const checkOnce = useCallback(async (id: number): Promise<"done" | "wait" | "stop"> => {
+    if (!session) return "stop";
+    const r = await confirmSwap(session, id);
+    if (r.ok) return r.data.swap.status === "done" ? "done" : r.data.swap.status === "open" ? "wait" : "stop";
+    return r.error === "not_received" || r.error === "chain" || r.error === "network" ? "wait" : "stop";
+  }, [session]);
+
+  /** After the wallet sent the NFT: ask the chain every few seconds until the vault holds it. */
+  const waitForVault = useCallback(async (id: number) => {
+    if (waitingRef.current.has(id)) return;
+    waitingRef.current.add(id);
+    setWaiting([...waitingRef.current]);
+    try {
+      for (let i = 0; i < 36; i++) {
+        await sleep(i === 0 ? 4000 : 5000);
+        const r = await checkOnce(id);
+        if (r === "done") {
+          toast.success(t.received);
+          await load();
+          void refresh();
+          return;
+        }
+        if (r === "stop") {
+          await load();
+          return;
+        }
+      }
+      toast(t.stillWaiting);
+    } finally {
+      waitingRef.current.delete(id);
+      setWaiting([...waitingRef.current]);
+    }
+  }, [checkOnce, load, refresh, t]);
+
+  /** The wallet sends the NFT to the vault, then the swap finishes by itself. */
+  const sendAndFinish = async (s: Swap, vault: string) => {
+    setBusy(`w${s.id}`);
+    toast(t.approveInWallet);
+    const r = await sendNftToVault(s.owner, s.contract, vault, s.tokenId);
+    setBusy(null);
+    if (!r.ok) {
+      if (r.error === "wrong_account") toast.error(`Switch your wallet to ${shortAddr(s.owner ?? "")}`);
+      else toast.error(t.sendRejected);
+      return;
+    }
+    markSent(s.id);
+    toast.success(t.waiting);
+    await waitForVault(s.id);
+  };
+
+  // Open swaps this browser already sent (page reloaded, or the chain was slow): keep checking quietly.
+  useEffect(() => {
+    if (!me || !session) return;
+    const sent = new Set(sentIds());
+    const pending = me.swaps.filter((s) => s.status === "open" && sent.has(s.id) && !waitingRef.current.has(s.id)).slice(0, 5);
+    if (pending.length === 0) return;
+    let stop = false;
+    const tick = async () => {
+      let got = 0;
+      for (const s of pending) {
+        if (stop || waitingRef.current.has(s.id)) continue;
+        if ((await checkOnce(s.id)) === "done") got++;
+      }
+      if (got > 0 && !stop) {
+        toast.success(t.received);
+        await load();
+        void refresh();
+      }
+    };
+    void tick();
+    const timer = setInterval(() => void tick(), 30000);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+    };
+  }, [me, session, checkOnce, load, refresh, t]);
+
   const cols = me?.collections ?? [];
   const rainbowCol = cols.find((c) => c.contract === RAINBOW_CONTRACT);
   const prismCol = cols.find((c) => c.contract === PRISM_CONTRACT);
@@ -107,7 +206,9 @@ const Heritage = () => {
   const listed = col?.listed ? col.items ?? [] : null;
   const item = listed?.find((i) => i.tokenId === token.replace(/^0+(?=\d)/, "")) ?? null;
   const plotOk = !listed && !isTower && !isPlanet && !!col?.allowPlot && (me?.reserve ?? 0) > 0;
-  const pick = plotOk ? choice : "tide";
+  const special = !!listed || isTower || isPlanet;
+  const sellTide = (item?.tide || 0) > 0 ? item!.tide : col?.sellTide ?? col?.swapTide ?? 0;
+  const pick = special || plotOk ? choice : "tide";
   const evmChains = new Set((me?.chains ?? []).filter((c) => c.family === "evm" && c.enabled).map((c) => c.id));
   const chainName = (id: string) => me?.chains.find((c) => c.id === id)?.name ?? id;
 
@@ -175,9 +276,11 @@ const Heritage = () => {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!col) return;
-                  void run("swap", () => startSwap(session!, col.id, token.trim(), pick), (s) => {
+                  void run("swap", () => startSwap(session!, col.id, token.trim(), pick === "tide" ? "sell" : "plot"), (s) => {
                     toast.success(s.status === "open" ? t.opened : t.status[s.status]);
                     setToken("");
+                    // One button: the wallet sends the NFT right away and the swap finishes by itself.
+                    if (s.status === "open" && s.chain === "cronos" && hasWalletApp() && me.vault) void sendAndFinish(s, me.vault);
                   });
                 }}
               >
@@ -222,15 +325,29 @@ const Heritage = () => {
                     <p className="rounded-lg border border-cyan-300 bg-cyan-400/10 px-2 py-2 text-sm">{t.getApartment(col!.name)}</p>
                     {token !== "" && towerMetaFolder(col!.contract) && <ApartmentPreview folder={towerMetaFolder(col!.contract)!} tokenId={String(Number(token))} />}
                   </div>
+                ) : null}
+                {special ? (
+                  sellTide > 0 && (
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      <button type="button" onClick={() => setChoice("plot")}
+                        className={`rounded-lg border px-2 py-2 text-left ${pick === "plot" ? "border-cyan-300 bg-cyan-400/10" : "border-border"}`}>
+                        {isTower ? t.keepApartment : isPlanet ? t.keepPlanet : t.keepItem}
+                      </button>
+                      <button type="button" onClick={() => setChoice("tide")}
+                        className={`rounded-lg border px-2 py-2 text-left ${pick === "tide" ? "border-cyan-300 bg-cyan-400/10" : "border-border"}`}>
+                        {t.getTide(sellTide)}
+                      </button>
+                    </div>
+                  )
                 ) : (
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <button type="button" disabled={!plotOk} onClick={() => setChoice("plot")}
                     className={`rounded-lg border px-2 py-2 text-left disabled:opacity-40 ${pick === "plot" ? "border-cyan-300 bg-cyan-400/10" : "border-border"}`}>
                     {rainbow ? (rainbowToken != null ? t.getRainbow(landName(rainbowToken)) : t.getRainbow("LAND (x, y)")) : prism ? t.getPrism(prismToken != null ? parcelName(prismToken) : "Parcel (x, y)") : t.getPlot(me.district)}
                   </button>
-                  <button type="button" disabled={!col || col.swapTide <= 0} onClick={() => setChoice("tide")}
+                  <button type="button" disabled={!col || sellTide <= 0} onClick={() => setChoice("tide")}
                     className={`rounded-lg border px-2 py-2 text-left disabled:opacity-40 ${pick === "tide" ? "border-cyan-300 bg-cyan-400/10" : "border-border"}`}>
-                    {t.getTide(col?.swapTide ?? 0)}
+                    {t.getTide(sellTide)}
                   </button>
                 </div>
                 )}
@@ -304,16 +421,14 @@ const Heritage = () => {
                             {copied ? t.copied : t.copy}
                           </button>
                         </div>
-                        <p className="text-xs text-muted-foreground">{t.sendHelp(chainName(s.chain))}</p>
+                        {waiting.includes(s.id) ? (
+                          <p className="flex items-center gap-2 text-xs text-amber-200"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.waiting}</p>
+                        ) : (
+                          <p className="text-xs text-muted-foreground">{t.sendHelp(chainName(s.chain))}</p>
+                        )}
                         <div className="flex flex-wrap gap-2">
                           {hasWalletApp() && s.chain === "cronos" && (
-                            <button className={btnSoft} disabled={!!busy} onClick={async () => {
-                              setBusy(`w${s.id}`);
-                              const r = await sendNftToVault(s.owner, s.contract, me.vault!, s.tokenId);
-                              setBusy(null);
-                              if (r.ok) toast.success("Sent. Press Check transfer in a few seconds.");
-                              else if (r.error === "wrong_account") toast.error(`Switch your wallet to ${shortAddr(s.owner ?? "")}`);
-                            }}>
+                            <button className={btnSoft} disabled={!!busy || waiting.includes(s.id)} onClick={() => void sendAndFinish(s, me.vault!)}>
                               {busy === `w${s.id}` && <Loader2 className="h-4 w-4 animate-spin" />}Send from my wallet
                             </button>
                           )}

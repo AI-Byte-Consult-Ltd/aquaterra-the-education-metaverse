@@ -81,21 +81,26 @@ p = psql("SELECT address || '|' || district || '|' || tiles || '|' || price FROM
 check(p == "LAND (-121, -128), Rainbowland|Rainbowland|6|2500", "plot at the same coordinates, cyber size and price")
 check(psql("SELECT owner || '|' || price_paid FROM aquaterra_plot_owners WHERE plot_id = 1000007") == "a@x.io|2500", "owned, earns on 2500")
 
-# A Tide choice on the LAND collection also ends as the plot.
-psql("INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('a@x.io', 1, '12', 'tide', 'open')")
-psql("UPDATE aquaterra_nft_swaps SET status = 'done', choice = 'tide', tide = 0 WHERE id = 2")
-check(psql("SELECT plot_id || '|' || choice FROM aquaterra_nft_swaps WHERE id = 2") == "1000012|plot", "tide choice also gives the plot")
+# A plot swap that found the Heritage Reserve empty (the swap code turns it into tide) still ends as the plot.
+psql("INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('a@x.io', 1, '12', 'plot', 'open')")
+psql("UPDATE aquaterra_nft_swaps SET status = 'done', choice = 'tide', tide = 1000 WHERE id = 2")
+check(psql("SELECT plot_id || '|' || choice || '|' || tide FROM aquaterra_nft_swaps WHERE id = 2") == "1000012|plot|0", "empty reserve: plot swap still gives the plot")
+# A LAND sold to the state for Tide: no plot, the Tide stays as the swap code set it.
+psql("INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('a@x.io', 1, '14', 'tide', 'open')")
+psql("UPDATE aquaterra_nft_swaps SET status = 'done', choice = 'tide', tide = 1000 WHERE token_id = '14'")
+check(psql("SELECT coalesce(plot_id::text, '-') || '|' || choice || '|' || tide FROM aquaterra_nft_swaps WHERE token_id = '14'") == "-|tide|1000", "LAND sold for Tide gets no plot")
+check(psql("SELECT count(*) FROM aquaterra_rainbow_cells WHERE token_id = 14") == "0", "sold LAND claims no cell")
 
 # Other collections are untouched.
 psql("INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('a@x.io', 2, '3', 'tide', 'open')")
-psql("UPDATE aquaterra_nft_swaps SET status = 'done', tide = 500 WHERE id = 3")
-check(psql("SELECT coalesce(plot_id::text, '-') || '|' || tide FROM aquaterra_nft_swaps WHERE id = 3") == "-|500", "other collections unchanged")
+psql("UPDATE aquaterra_nft_swaps SET status = 'done', tide = 500 WHERE collection_id = 2 AND token_id = '3'")
+check(psql("SELECT coalesce(plot_id::text, '-') || '|' || tide FROM aquaterra_nft_swaps WHERE collection_id = 2 AND token_id = '3'") == "-|500", "other collections unchanged")
 
 # A token comes home once.
 psql("INSERT INTO aquaterra_players VALUES ('b@x.io', 'Bravo'); INSERT INTO aquaterra_wallets (account) VALUES ('b@x.io')")
 psql("INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('b@x.io', 1, '7', 'plot', 'open')")
 try:
-    psql("UPDATE aquaterra_nft_swaps SET status = 'done' WHERE id = 4"); raise SystemExit("second claim allowed")
+    psql("UPDATE aquaterra_nft_swaps SET status = 'done' WHERE email = 'b@x.io' AND token_id = '7'"); raise SystemExit("second claim allowed")
 except RuntimeError as e:
     check("cell_taken" in str(e), "a cell cannot be claimed twice")
 
@@ -116,7 +121,7 @@ sizes = psql("SELECT string_agg(aquaterra_prism_size(t)::text, '' ORDER BY t) FR
 check(sizes == "21211211213212112112", "plot sizes 1..3 by token")
 check(psql("SELECT aquaterra_prism_x(1) || ',' || aquaterra_prism_y(1) || ' ' || aquaterra_prism_x(90000) || ',' || aquaterra_prism_y(90000)") == "0,0 299,299", "grid corners")
 pc = psql("SELECT id FROM aquaterra_nft_collections WHERE chain = 'polygon'")
-psql(f"INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('a@x.io', {pc}, '302', 'tide', 'open')")
+psql(f"INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('a@x.io', {pc}, '302', 'plot', 'open')")
 psql("UPDATE aquaterra_plot_owners SET owner = 'a@x.io', price_paid = 900 WHERE plot_id = 5")
 psql("UPDATE aquaterra_nft_swaps SET status = 'done', plot_id = 5, tide = 0 WHERE token_id = '302'")
 check(psql("SELECT plot_id || '|' || choice FROM aquaterra_nft_swaps WHERE token_id = '302'") == "3000302|plot", "Polygon swap gives the Prism Hills plot")
@@ -124,6 +129,9 @@ check(psql("SELECT owner FROM aquaterra_plot_owners WHERE plot_id = 5") == "heri
 k = int(psql("SELECT aquaterra_prism_size(302)"))
 check(psql("SELECT address || '|' || tiles || '|' || price FROM aquaterra_plots WHERE id = 3000302") == f"Parcel (1, 1), Prism Hills|{k}|{k*200}", "parcel address, size and price")
 check(not psql("SELECT 1 FROM aquaterra_rainbow_cells WHERE token_id = 302"), "Rainbowland untouched by a Polygon swap")
+psql(f"INSERT INTO aquaterra_nft_swaps (email, collection_id, token_id, choice, status) VALUES ('a@x.io', {pc}, '303', 'tide', 'open')")
+psql("UPDATE aquaterra_nft_swaps SET status = 'done', tide = 1000 WHERE token_id = '303'")
+check(psql("SELECT coalesce(plot_id::text, '-') || '|' || choice || '|' || tide FROM aquaterra_nft_swaps WHERE token_id = '303'") == "-|tide|1000", "Polygon LAND sold for Tide gets no parcel")
 pm = json.loads(psql("SELECT aquaterra_prism('{\"action\":\"map\"}'::jsonb)"))
 check(pm["claimed"] == [[302, "Alpha", False]] and pm["total"] == 90000, "prism map")
 pcell = json.loads(psql("SELECT aquaterra_prism('{\"action\":\"cell\",\"token\":\"90001\"}'::jsonb)"))

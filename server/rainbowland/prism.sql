@@ -74,6 +74,8 @@ BEGIN
   IF NOT (OLD.status = 'open' AND NEW.status = 'done') THEN RETURN NEW; END IF;
   SELECT * INTO col FROM aquaterra_nft_collections WHERE id = NEW.collection_id;
   IF col.chain <> 'polygon' OR col.contract <> aquaterra_hs('prism_contract') THEN RETURN NEW; END IF;
+  -- Sold to the state for Tide by choice: the swap code pays it, no plot.
+  IF OLD.choice = 'tide' THEN RETURN NEW; END IF;
   IF NEW.token_id = '' OR length(NEW.token_id) > 6 OR NEW.token_id ~ '[^0-9]' THEN RAISE EXCEPTION 'token'; END IF;
   t := NEW.token_id::int;
   IF t < 1 OR t > 90000 THEN RAISE EXCEPTION 'token'; END IF;
