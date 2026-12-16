@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -55,6 +55,7 @@ import { decorStrings } from "@/game/decor/strings";
 import { garageStrings } from "@/game/garage/strings";
 import { stormStrings } from "@/game/storm/strings";
 import { bondStrings } from "@/game/bonds/strings";
+import { socialStrings } from "@/game/social/strings";
 import { seaStrings } from "@/game/sea/strings";
 import { farmStrings } from "@/game/farm/strings";
 import { agencyStrings } from "@/game/agency/strings";
@@ -128,6 +129,7 @@ const City = () => {
   const tbonds = bondStrings(language);
   const tgarage = garageStrings(language);
   const tstorm = stormStrings(language);
+  const tsocial = socialStrings(language);
   const tagency = agencyStrings(language);
   const tt = travelStrings(language);
   // open votes, for the lights on the plaza buildings and their cards
@@ -918,6 +920,7 @@ const City = () => {
                 { to: "/census", label: tcensus.short, icon: BarChart3, tone: "emerald" },
                 { to: "/garage", label: tgarage.short, icon: Car, tone: "orange" },
                 { to: "/storm", label: tstorm.short, icon: CloudLightning, tone: "sky" },
+                { to: "/square", label: tsocial.short, icon: MessagesSquare, tone: "emerald" },
                 {
                   to: "/caravan",
                   label: tcar.short,

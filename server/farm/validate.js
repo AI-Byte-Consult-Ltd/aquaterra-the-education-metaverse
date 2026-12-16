@@ -3,7 +3,7 @@
 let b = $input.first().json.body || {};
 if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
 if (!b || typeof b !== 'object' || Array.isArray(b)) b = {};
-const actions = ['market', 'book', 'me', 'plant', 'harvest', 'clear', 'reserve', 'order', 'cancel', 'works', 'setup', 'produce', 'dismantle', 'ship', 'city', 'deliver', 'fields', 'projects', 'give', 'briefing', 'tech', 'techgive', 'crafts', 'craft', 'autoline', 'career', 'venture', 'invent', 'cipher', 'sea', 'boatbuy', 'fish', 'haul', 'comb', 'bankset', 'findsell', 'collect', 'hunt', 'huntticket', 'dig', 'season', 'checkin', 'seasonclaim', 'seasonpass', 'census', 'decor', 'decorbuy', 'decorplace', 'decorremove', 'decorcollect', 'designadd', 'designbuy', 'designretire', 'bundleadd', 'bundlecancel', 'bundlebuy', 'garage', 'vehiclebuy', 'routego', 'routedone', 'raceenter', 'storm', 'stormshift', 'stormgive', 'stormfund', 'bonds', 'bondbuy', 'bondredeem', 'officeopen', 'officecollect'];
+const actions = ['market', 'book', 'me', 'plant', 'harvest', 'clear', 'reserve', 'order', 'cancel', 'works', 'setup', 'produce', 'dismantle', 'ship', 'city', 'deliver', 'fields', 'projects', 'give', 'briefing', 'tech', 'techgive', 'crafts', 'craft', 'autoline', 'career', 'venture', 'invent', 'cipher', 'sea', 'boatbuy', 'fish', 'haul', 'comb', 'bankset', 'findsell', 'collect', 'hunt', 'huntticket', 'dig', 'season', 'checkin', 'seasonclaim', 'seasonpass', 'census', 'decor', 'decorbuy', 'decorplace', 'decorremove', 'decorcollect', 'designadd', 'designbuy', 'designretire', 'bundleadd', 'bundlecancel', 'bundlebuy', 'garage', 'vehiclebuy', 'routego', 'routedone', 'raceenter', 'storm', 'stormshift', 'stormgive', 'stormfund', 'bonds', 'bondbuy', 'bondredeem', 'officeopen', 'officecollect', 'social', 'sign', 'like', 'chat', 'chatreport', 'chatdelete'];
 const req = { action: actions.includes(b.action) ? b.action : 'invalid' };
 const s = String(b.session || '').replace(/[^a-f0-9]/g, '').slice(0, 64);
 if (s) req.session = s;
@@ -14,6 +14,7 @@ if (typeof b.item === 'string') req.item = b.item.replace(/[^a-z]/g, '').slice(0
 if (typeof b.color === 'string') req.color = b.color.replace(/[^a-z]/g, '').slice(0, 12);
 if (typeof b.name === 'string') req.name = b.name.replace(/[^A-Za-z0-9 '-]/g, '').slice(0, 28);
 if (typeof b.plots === 'string') req.plots = b.plots.replace(/[^0-9,]/g, '').slice(0, 120);
+if (typeof b.text === 'string') req.text = b.text.replace(/[\u0000-\u001f\u007f<>]/g, ' ').slice(0, 300);
 if (typeof b.card === 'string') req.card = b.card.replace(/[^a-z]/g, '').slice(0, 20);
 if (typeof b.picks === 'string') req.picks = b.picks.replace(/[^a-z,]/g, '').slice(0, 80);
 if (typeof b.project === 'string') req.project = b.project.replace(/[^a-z]/g, '').slice(0, 20);
