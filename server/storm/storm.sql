@@ -202,7 +202,7 @@ BEGIN
       UPDATE aquaterra_farm_barn SET units = units - v_units WHERE email = me AND crop = v_txt AND units >= v_units;
       IF NOT FOUND THEN RAISE EXCEPTION 'nothing'; END IF;
       IF to_regprocedure('aquaterra_state_stock_put(text,bigint,text,text,text)') IS NOT NULL THEN
-        EXECUTE 'SELECT aquaterra_state_stock_put($1, $2, $3, $4, $5)' USING v_txt, v_units, 'storm', me, 'storm:' || s.id;
+        EXECUTE format('SELECT aquaterra_state_stock_put(%L, %s, %L, %L, %L)', v_txt, v_units, 'storm', me, 'storm:' || s.id);
       END IF;
       INSERT INTO aquaterra_storm_gifts (storm_id, email, kind, good, units, points) VALUES (s.id, me, 'goods', v_txt, v_units, v_pts);
       res := jsonb_build_object('added', v_pts);
