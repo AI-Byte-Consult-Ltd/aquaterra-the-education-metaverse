@@ -44,6 +44,7 @@ import Season from "./pages/Season";
 import Census from "./pages/Census";
 import Decor from "./pages/Decor";
 import Garage from "./pages/Garage";
+import Storm from "./pages/Storm";
 import Orders from "./pages/Orders";
 import Projects from "./pages/Projects";
 import Caravan from "./pages/Caravan";
@@ -117,6 +118,7 @@ const App = () => (
             <Route path="/census" element={<Census />} />
             <Route path="/decor" element={<Decor />} />
             <Route path="/garage" element={<Garage />} />
+            <Route path="/storm" element={<Storm />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/caravan" element={<Caravan />} />
