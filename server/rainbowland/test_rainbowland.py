@@ -22,7 +22,7 @@ CREATE TABLE aquaterra_wallets (account text PRIMARY KEY, balance bigint DEFAULT
 CREATE TABLE aquaterra_plots (id int PRIMARY KEY, address text NOT NULL, district text NOT NULL, tiles int NOT NULL, price bigint NOT NULL CHECK (price > 0), synced_at timestamptz DEFAULT now());
 CREATE TABLE aquaterra_plot_owners (plot_id int PRIMARY KEY REFERENCES aquaterra_plots(id), owner text NOT NULL REFERENCES aquaterra_wallets(account), price_paid bigint NOT NULL, bought_at timestamptz DEFAULT now(), income_from timestamptz DEFAULT now());
 CREATE TABLE aquaterra_districts (id int PRIMARY KEY, name text, biome text, land text, capital boolean DEFAULT false);
-CREATE TABLE aquaterra_gov_params (key text PRIMARY KEY, value bigint);
+CREATE TABLE aquaterra_gov_params (key text PRIMARY KEY, value bigint, min_value bigint, max_value bigint, label text);
 INSERT INTO aquaterra_gov_params VALUES ('nft_swap_fee', 600);
 CREATE TABLE aquaterra_heritage_settings (key text PRIMARY KEY, value text NOT NULL, updated_at timestamptz DEFAULT now());
 CREATE TABLE aquaterra_nft_collections (id serial PRIMARY KEY, chain text, contract text, name text, kind text, standard text DEFAULT 'erc721', swap_tide bigint DEFAULT 0, allow_plot boolean DEFAULT true, enabled boolean DEFAULT false, note text, UNIQUE (chain, contract));
@@ -136,4 +136,54 @@ pm = json.loads(psql("SELECT aquaterra_prism('{\"action\":\"map\"}'::jsonb)"))
 check(pm["claimed"] == [[302, "Alpha", False]] and pm["total"] == 90000, "prism map")
 pcell = json.loads(psql("SELECT aquaterra_prism('{\"action\":\"cell\",\"token\":\"90001\"}'::jsonb)"))
 check(pcell["error"] == "token", "prism token out of range refused")
+# Trade: sell a Rainbowland plot to the State Treasury, or exchange it for a random continent plot.
+psql("""
+CREATE FUNCTION aquaterra_hlaw(k text) RETURNS bigint LANGUAGE sql STABLE AS 'SELECT COALESCE((SELECT value FROM aquaterra_gov_params WHERE key = k), 0)::bigint';
+INSERT INTO aquaterra_gov_params (key, value) VALUES ('nft_sell_tide', 1000) ON CONFLICT DO NOTHING;
+CREATE TABLE aquaterra_buildings (plot_id int PRIMARY KEY, kind text NOT NULL);
+CREATE TABLE aquaterra_ledger (id serial, src text, dst text, amt bigint, k text, plot int, note text);
+CREATE FUNCTION aquaterra_balance(a text) RETURNS bigint LANGUAGE sql STABLE AS 'SELECT COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = a), 0)';
+CREATE FUNCTION aquaterra_move(src text, dst text, amt bigint, k text, plot int, note text, who text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO aquaterra_wallets (account) VALUES (src), (dst) ON CONFLICT DO NOTHING;
+  UPDATE aquaterra_wallets SET balance = balance - amt WHERE account = src;
+  UPDATE aquaterra_wallets SET balance = balance + amt WHERE account = dst;
+  INSERT INTO aquaterra_ledger (src, dst, amt, k, plot, note) VALUES (src, dst, amt, k, plot, note);
+END $$;
+CREATE FUNCTION aquaterra_fisc(k text) RETURNS numeric LANGUAGE sql STABLE AS 'SELECT 2::numeric';
+CREATE FUNCTION aquaterra_agency_plot_block(pid int) RETURNS text LANGUAGE sql STABLE AS 'SELECT NULL::text';
+CREATE FUNCTION aquaterra_agency_settle_plot(pid int, who text) RETURNS void LANGUAGE sql AS 'SELECT';
+INSERT INTO aquaterra_wallets (account) VALUES ('treasury'), ('state:treasury') ON CONFLICT DO NOTHING;
+INSERT INTO aquaterra_districts VALUES (0, 'First Light City', 'city', 'Continent', true), (3, 'Amber Fields', 'plains', 'Continent', false), (7, 'Coral Isles', 'sea', 'Oceania', false)
+ON CONFLICT DO NOTHING;
+INSERT INTO aquaterra_plots VALUES (100, '1 Tower Road', 'First Light City', 6, 4000), (101, 'Lot 1-1', 'Amber Fields', 2, 900),
+  (102, 'Water Plot 2-2', 'Amber Fields', 2, 200), (103, 'Lot 9-9', 'Coral Isles', 2, 300);
+""")
+trade = open(os.path.join(HERE, "trade.sql")).read()
+for _ in range(2): psql(trade)
+def tr(**r): return json.loads(psql("SELECT aquaterra_rainbow('%s'::jsonb)" % json.dumps({"session": tok, **r}).replace("'", "''")))
+q = tr(action="trade", token="7")
+check(q["ok"] and q["sellTide"] == 1000 and q["fee"] == 500 and q["offer"]["plotId"] == 101 and q["offer"]["extra"] == 500 and q["offer"]["duty"] == 10 and q["offer"]["total"] == 510, f"trade quote: only the free continent land plot outside the capital {q}")
+check(tr(action="trade", token="7", centre=True)["offer"]["plotId"] in (100, 101), "centre: the capital may be picked")
+check(tr(action="trade", token="0")["error"] == "not_owner", "only my own cell")
+check(tr(action="exchange", token="7", plotId=102)["error"] == "taken", "water plot cannot be picked")
+check(tr(action="exchange", token="7", plotId=101)["error"] == "insufficient", "the extra must be paid")
+psql("UPDATE aquaterra_wallets SET balance = 505 WHERE account = 'a@x.io'")
+check(tr(action="exchange", token="7", plotId=101)["error"] == "insufficient", "the duty must fit too")
+psql("UPDATE aquaterra_wallets SET balance = 800 WHERE account = 'a@x.io'")
+e = tr(action="exchange", token="7", plotId=101)
+check(e["ok"] and e["exchanged"]["address"] == "Lot 1-1" and e["balance"] == 300, f"exchanged, extra 500 paid (duty is the ledger trigger's in prod) {e}")
+check(psql("SELECT owner || '|' || price_paid FROM aquaterra_plot_owners WHERE plot_id = 101") == "a@x.io|900", "new plot is mine at its price")
+check(psql("SELECT owner FROM aquaterra_plot_owners WHERE plot_id = 1000007") == "state:treasury", "old Rainbowland plot to the Treasury")
+c = api({"action": "cell", "token": "7"})["cell"]
+check(c["claimed"] and c["owner"] == "State Treasury" and not c["mine"], "cell shown held by the State Treasury")
+check(tr(action="sell", token="7")["error"] == "not_owner", "cannot sell it twice")
+psql("INSERT INTO aquaterra_buildings VALUES (1000012, 'cottage')")
+check(tr(action="sell", token="12")["error"] == "built", "a built plot is not sold here")
+psql("DELETE FROM aquaterra_buildings")
+s2 = tr(action="sell", token="12")
+check(s2["ok"] and s2["sold"]["tide"] == 1000 and s2["balance"] == 1300, f"sold for 1000 TIDE {s2}")
+check(psql("SELECT k FROM aquaterra_ledger ORDER BY id DESC LIMIT 1") == "nft_swap_tide", "sale Tide is swap Tide")
+check(len(api({"action": "me", "session": tok})["cells"]) == 0, "no cells left")
+check(json.loads(psql("SELECT aquaterra_rainbow('{\"action\":\"sell\",\"token\":\"7\"}'::jsonb)"))["error"] == "session", "trade needs a session")
 print("all rainbowland tests passed")

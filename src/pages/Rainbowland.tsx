@@ -13,6 +13,7 @@ import { COLS, RAINBOW_DISTRICT, TIERS, TIER_COLOR, landName, parseCell } from "
 import { loadTerrain, zoneAtCell, type Terrain } from "@/game/rainbowland/terrain";
 import { IMG_H, IMG_W, PAD, drawBase, drawScene, toImage, tokenAtImage, cellAtImage, type View } from "@/game/rainbowland/render";
 import { rainbowStrings } from "@/game/rainbowland/strings";
+import TradePanel from "@/game/rainbowland/TradePanel";
 import { fetchNetwork, toRoutes, travel, type Location, type NetworkInfo } from "@/game/travel/api";
 import { DEFAULT_FARES, planTrips, type Plan } from "@/game/travel/network";
 
@@ -49,6 +50,7 @@ const Rainbowland = () => {
   const claimed = useMemo(() => new Set((map?.claimed ?? []).map((c) => c[0])), [map]);
   const mine = useMemo(() => new Set((map?.claimed ?? []).filter((c) => c[2]).map((c) => c[0])), [map]);
 
+  const [mapRev, setMapRev] = useState(0);
   useEffect(() => {
     let live = true;
     fetchRainbowMap(session).then((r) => {
@@ -59,7 +61,7 @@ const Rainbowland = () => {
     return () => {
       live = false;
     };
-  }, [session]);
+  }, [session, mapRev]);
 
   const loadNet = useCallback(() => {
     fetchNetwork(session).then((r) => {
@@ -383,7 +385,16 @@ const Rainbowland = () => {
                   <p>{t.plotSize(cell.tiles)} · {t.plotValue(cell.price)}</p>
                   <p className="text-muted-foreground">{t.subsoil(cell.subsoilPct)}</p>
                   {cell.claimed ? (
-                    <p className="font-medium text-emerald-300">{cell.mine ? t.mine : t.owned(cell.owner ?? "")}</p>
+                    <>
+                      <p className="font-medium text-emerald-300">{cell.mine ? t.mine : t.owned(cell.owner ?? "")}</p>
+                      {cell.mine && session && selected != null && (
+                        <TradePanel key={selected} token={selected} session={session} t={t} onDone={() => {
+                          setMapRev((v) => v + 1);
+                          select(selected);
+                          void economy.refresh();
+                        }} />
+                      )}
+                    </>
                   ) : (
                     <>
                       <p className="text-muted-foreground">{t.mist}</p>

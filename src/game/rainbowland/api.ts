@@ -7,7 +7,8 @@ import type { Tier } from "./grid";
 
 export const RAINBOW_ENDPOINT = (import.meta.env.VITE_RAINBOW_ENDPOINT as string | undefined) || "https://n8n.aibyteconsult.com/webhook/aquaterra-rainbowland";
 
-export type RainbowError = "session" | "token" | "action" | "network";
+export type RainbowError = "session" | "token" | "action" | "network" | "not_owner" | "built" | "taken" | "insufficient" | "plot" | "pledged" | "auction" | "field";
+const KNOWN_ERRORS = new Set(["session", "token", "action", "not_owner", "built", "taken", "insufficient", "plot", "pledged", "auction", "field"]);
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: RainbowError };
 
 export interface TierRule { tier: Tier; label: string; code: string; tiles: number; price: number; subsoilPct: number }
@@ -40,7 +41,7 @@ async function call<T>(body: Record<string, unknown>): Promise<Result<T>> {
     if (!data || typeof data !== "object") return { ok: false, error: "network" };
     if (data.ok) return { ok: true, data: data as unknown as T };
     const e = String(data.error);
-    return { ok: false, error: e === "session" || e === "token" || e === "action" ? e : "network" };
+    return { ok: false, error: KNOWN_ERRORS.has(e) ? (e as RainbowError) : "network" };
   } catch {
     return { ok: false, error: "network" };
   }
@@ -54,3 +55,13 @@ export interface PrismMap { cols: number; rows: number; total: number; pricePerC
 export interface PrismCell { token: number; x: number; y: number; tiles: number; price: number; claimed: boolean; owner: string | null; mine: boolean; plotId: number | null; since: string | null }
 export const fetchPrismMap = (session: string | null) => call<PrismMap>({ land: "prism", action: "map", session: session ?? "" });
 export const fetchPrismCell = (token: number, session: string | null) => call<{ cell: PrismCell }>({ land: "prism", action: "cell", token: String(token), session: session ?? "" });
+
+/** A free plot of the main continent offered for my Rainbowland plot; extra = Tide to pay. */
+export interface TradeOffer { plotId: number; address: string; district: string; tiles: number; price: number; capital: boolean; extra: number; duty: number; total: number }
+export interface TradeQuote { block: string | null; sellTide: number; fee: number; value: number; balance: number; offer: TradeOffer | null }
+export const fetchTrade = (session: string, token: number, centre: boolean) =>
+  call<TradeQuote>({ action: "trade", session, token: String(token), centre });
+export const sellToTreasury = (session: string, token: number) =>
+  call<{ sold: { address: string; tide: number }; balance: number }>({ action: "sell", session, token: String(token) });
+export const exchangePlot = (session: string, token: number, plotId: number, centre: boolean) =>
+  call<{ exchanged: TradeOffer; balance: number }>({ action: "exchange", session, token: String(token), plotId: String(plotId), centre });
