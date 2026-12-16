@@ -206,7 +206,12 @@ BEGIN
 END $fn$;
 DELETE FROM aquaterra_rainbow_cache WHERE key = 'tiles';
 
--- The public API. req: {action, session?, token?}.
+-- Who holds a cell, as the map shows it: a sold or exchanged plot is held by the State Treasury.
+CREATE OR REPLACE FUNCTION aquaterra_rainbow_holder(acct text) RETURNS text LANGUAGE sql STABLE AS $fn$
+  SELECT CASE WHEN acct LIKE 'state:%' THEN 'State Treasury' ELSE aquaterra_name(acct) END
+$fn$;
+
+-- The public API. req: {action, session?, token?}. trade | sell | exchange: server/rainbowland/trade.sql.
 CREATE OR REPLACE FUNCTION aquaterra_rainbow(req jsonb) RETURNS jsonb LANGUAGE plpgsql AS $fn$
 DECLARE
   act text := req->>'action';
@@ -223,7 +228,7 @@ BEGIN
       'tiles', aquaterra_rainbow_tiles_cached(),
       'tiers', (SELECT jsonb_agg(jsonb_build_object('tier', tier, 'label', label, 'code', code, 'tiles', tiles,
                   'price', price, 'subsoilPct', subsoil_pct) ORDER BY sort) FROM aquaterra_rainbow_tiers),
-      'claimed', coalesce((SELECT jsonb_agg(jsonb_build_array(c2.token_id, aquaterra_name(c2.email), (c2.email = me)) ORDER BY c2.token_id)
+      'claimed', coalesce((SELECT jsonb_agg(jsonb_build_array(c2.token_id, aquaterra_rainbow_holder(c2.email), (c2.email = me)) ORDER BY c2.token_id)
                   FROM aquaterra_rainbow_cells c2), '[]'::jsonb),
       'swapFee', (SELECT value FROM aquaterra_gov_params WHERE key = 'nft_swap_fee'));
 
@@ -239,8 +244,12 @@ BEGIN
     RETURN jsonb_build_object('ok', true, 'status', 200, 'cell', jsonb_build_object(
       'token', t, 'x', aquaterra_rainbow_x(t), 'y', aquaterra_rainbow_y(t),
       'rarity', m.rarity, 'oldDistrict', m.district, 'tier', tr.tier, 'tiles', tr.tiles, 'price', tr.price, 'subsoilPct', tr.subsoil_pct,
-      'claimed', c.token_id IS NOT NULL, 'owner', CASE WHEN c.token_id IS NOT NULL THEN aquaterra_name(c.email) END,
+      'claimed', c.token_id IS NOT NULL, 'owner', CASE WHEN c.token_id IS NOT NULL THEN aquaterra_rainbow_holder(c.email) END,
       'mine', c.token_id IS NOT NULL AND c.email = me, 'plotId', c.plot_id, 'since', c.claimed_at));
+
+  ELSIF act IN ('trade', 'sell', 'exchange') THEN
+    -- server/rainbowland/trade.sql
+    RETURN aquaterra_rainbow_trade(me, req);
 
   ELSIF act = 'me' THEN
     IF me IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401); END IF;
