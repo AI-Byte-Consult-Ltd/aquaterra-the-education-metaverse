@@ -98,7 +98,8 @@ export const linkWallet = (session: string, message: string, signature: string) 
 export const unlinkWallet = (session: string, address: string) => call<{ address: string }>({ action: "unlink", session, address });
 export const loginChallenge = (address: string) => call<{ message: string }>({ action: "login_challenge", address });
 export const walletLogin = (message: string, signature: string) => call<{ session: string }>({ action: "wallet_login", message, signature });
-export const startSwap = (session: string, collectionId: number, tokenId: string, choice: "plot" | "tide") =>
+/** choice: "plot" (or what the token becomes), "tide" (older meaning: Tide where a collection pays it), "sell" (sold to the state for Tide, any collection). */
+export const startSwap = (session: string, collectionId: number, tokenId: string, choice: "plot" | "tide" | "sell") =>
   call<{ swap: Swap }>({ action: "swap", session, collectionId, tokenId, choice });
 export const confirmSwap = (session: string, swapId: number) => call<{ swap: Swap }>({ action: "confirm", session, swapId });
 export const cancelSwap = (session: string, swapId: number) => call<{ swap: Swap }>({ action: "cancel", session, swapId });

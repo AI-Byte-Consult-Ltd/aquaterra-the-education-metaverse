@@ -14,7 +14,7 @@ if (typeof b.address === 'string' && /^0x[0-9a-fA-F]{40}$/.test(b.address)) req.
 else if (b.address !== undefined) req.address = 'bad';
 for (const k of ['collectionId', 'swapId']) { const n = Math.trunc(Number(b[k])); if (Number.isFinite(n) && n > 0 && n < 1e12) req[k] = n; }
 if (typeof b.tokenId === 'string' || typeof b.tokenId === 'number') req.tokenId = String(b.tokenId).slice(0, 80);
-if (b.choice === 'plot' || b.choice === 'tide') req.choice = b.choice;
+if (b.choice === 'plot' || b.choice === 'tide' || b.choice === 'sell') req.choice = b.choice;
 if (b.tower === 'first-light' || b.tower === 'second-light') req.tower = b.tower;
 if (req.action.startsWith('admin_')) {
   for (const k of ['chain', 'contract', 'name', 'kind', 'note', 'key', 'value']) { const v = str(b[k], 200); if (v !== undefined) req[k] = v; }

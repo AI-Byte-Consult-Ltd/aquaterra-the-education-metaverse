@@ -679,8 +679,9 @@ BEGIN
         IF length(v_tok) > 6 OR NOT EXISTS (SELECT 1 FROM aquaterra_planets WHERE token_id = v_tok::int) THEN RAISE EXCEPTION 'token'; END IF;
         IF EXISTS (SELECT 1 FROM aquaterra_planets WHERE token_id = v_tok::int AND owner IS NOT NULL) THEN RAISE EXCEPTION 'swapped'; END IF;
       END IF;
-      -- Sold to the state for Tide instead: any collection (aquaterra_h_sell_tide).
-      IF req->>'choice' = 'tide' THEN v_choice := 'tide'; END IF;
+      -- Sold to the state for Tide instead: any collection (aquaterra_h_sell_tide). Its own word,
+      -- 'sell': older pages send 'tide' for towers and planets and still mean the apartment or claim.
+      IF req->>'choice' = 'sell' THEN v_choice := 'tide'; END IF;
       IF v_choice = 'tide' AND aquaterra_h_sell_tide(col.id, v_tok) <= 0 THEN RAISE EXCEPTION 'choice'; END IF;
       IF NOT EXISTS (SELECT 1 FROM aquaterra_wallet_links WHERE email = me AND chain_family = 'evm') THEN RAISE EXCEPTION 'no_wallet'; END IF;
       IF EXISTS (SELECT 1 FROM aquaterra_nft_swaps WHERE collection_id = col.id AND token_id = v_tok AND status = 'done') THEN RAISE EXCEPTION 'swapped'; END IF;

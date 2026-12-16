@@ -276,7 +276,7 @@ const Heritage = () => {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!col) return;
-                  void run("swap", () => startSwap(session!, col.id, token.trim(), pick), (s) => {
+                  void run("swap", () => startSwap(session!, col.id, token.trim(), pick === "tide" ? "sell" : "plot"), (s) => {
                     toast.success(s.status === "open" ? t.opened : t.status[s.status]);
                     setToken("");
                     // One button: the wallet sends the NFT right away and the swap finishes by itself.
