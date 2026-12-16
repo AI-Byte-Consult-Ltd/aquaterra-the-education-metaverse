@@ -37,11 +37,20 @@ CREATE OR REPLACE FUNCTION aquaterra_rainbow_pickable(pid int, centre boolean) R
       AND NOT EXISTS (SELECT 1 FROM aquaterra_plot_owners o WHERE o.plot_id = p.id))
 $fn$;
 
-CREATE OR REPLACE FUNCTION aquaterra_rainbow_offer(old_price bigint, pid int) RETURNS jsonb LANGUAGE sql STABLE AS $fn$
+-- extra: what the exchange costs; duty: the state's deal duty on it (a land deal, kind plot_purchase,
+-- charged by the ledger trigger aquaterra_fisc_on_deal); total: both, what leaves the balance.
+CREATE OR REPLACE FUNCTION aquaterra_rainbow_offer(old_price bigint, pid int) RETURNS jsonb LANGUAGE plpgsql STABLE AS $fn$
+DECLARE o jsonb; ex bigint; du bigint := 0;
+BEGIN
   SELECT jsonb_build_object('plotId', p.id, 'address', p.address, 'district', p.district, 'tiles', p.tiles, 'price', p.price,
-    'capital', d.capital, 'extra', aquaterra_hlaw('rainbow_exchange_fee') + greatest(0, p.price - old_price))
-  FROM aquaterra_plots p JOIN aquaterra_districts d ON d.name = p.district WHERE p.id = pid
-$fn$;
+    'capital', d.capital), aquaterra_hlaw('rainbow_exchange_fee') + greatest(0, p.price - old_price)
+  INTO o, ex FROM aquaterra_plots p JOIN aquaterra_districts d ON d.name = p.district WHERE p.id = pid;
+  IF o IS NULL THEN RETURN NULL; END IF;
+  IF ex > 0 AND aquaterra_fisc('deal_duty_pct') > 0 THEN
+    du := greatest(1, round(ex * aquaterra_fisc('deal_duty_pct') / 100.0))::bigint;
+  END IF;
+  RETURN o || jsonb_build_object('extra', ex, 'duty', du, 'total', ex + du);
+END $fn$;
 
 -- Why my Rainbowland plot of token t cannot be traded now, or null.
 CREATE OR REPLACE FUNCTION aquaterra_rainbow_trade_block(me text, c aquaterra_rainbow_cells) RETURNS text LANGUAGE plpgsql STABLE AS $fn$
@@ -101,7 +110,7 @@ BEGIN
     IF NOT aquaterra_rainbow_pickable(pid, centre) THEN RAISE EXCEPTION 'taken'; END IF;
     offer := aquaterra_rainbow_offer(old_price, pid);
     v := (offer->>'extra')::bigint;
-    IF aquaterra_balance(me) < v THEN RAISE EXCEPTION 'insufficient'; END IF;
+    IF aquaterra_balance(me) < (offer->>'total')::bigint THEN RAISE EXCEPTION 'insufficient'; END IF;
     SELECT * INTO p FROM aquaterra_plots WHERE id = pid;
     IF v > 0 THEN
       PERFORM aquaterra_move(me, 'treasury', v, 'plot_purchase', pid, 'Rainbowland exchange: ' || addr || ' for ' || p.address, me);

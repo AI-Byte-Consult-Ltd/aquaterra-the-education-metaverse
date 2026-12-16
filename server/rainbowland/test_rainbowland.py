@@ -150,6 +150,7 @@ BEGIN
   UPDATE aquaterra_wallets SET balance = balance + amt WHERE account = dst;
   INSERT INTO aquaterra_ledger (src, dst, amt, k, plot, note) VALUES (src, dst, amt, k, plot, note);
 END $$;
+CREATE FUNCTION aquaterra_fisc(k text) RETURNS numeric LANGUAGE sql STABLE AS 'SELECT 2::numeric';
 CREATE FUNCTION aquaterra_agency_plot_block(pid int) RETURNS text LANGUAGE sql STABLE AS 'SELECT NULL::text';
 CREATE FUNCTION aquaterra_agency_settle_plot(pid int, who text) RETURNS void LANGUAGE sql AS 'SELECT';
 INSERT INTO aquaterra_wallets (account) VALUES ('treasury'), ('state:treasury') ON CONFLICT DO NOTHING;
@@ -162,14 +163,16 @@ trade = open(os.path.join(HERE, "trade.sql")).read()
 for _ in range(2): psql(trade)
 def tr(**r): return json.loads(psql("SELECT aquaterra_rainbow('%s'::jsonb)" % json.dumps({"session": tok, **r}).replace("'", "''")))
 q = tr(action="trade", token="7")
-check(q["ok"] and q["sellTide"] == 1000 and q["fee"] == 500 and q["offer"]["plotId"] == 101 and q["offer"]["extra"] == 500, f"trade quote: only the free continent land plot outside the capital {q}")
+check(q["ok"] and q["sellTide"] == 1000 and q["fee"] == 500 and q["offer"]["plotId"] == 101 and q["offer"]["extra"] == 500 and q["offer"]["duty"] == 10 and q["offer"]["total"] == 510, f"trade quote: only the free continent land plot outside the capital {q}")
 check(tr(action="trade", token="7", centre=True)["offer"]["plotId"] in (100, 101), "centre: the capital may be picked")
 check(tr(action="trade", token="0")["error"] == "not_owner", "only my own cell")
 check(tr(action="exchange", token="7", plotId=102)["error"] == "taken", "water plot cannot be picked")
 check(tr(action="exchange", token="7", plotId=101)["error"] == "insufficient", "the extra must be paid")
+psql("UPDATE aquaterra_wallets SET balance = 505 WHERE account = 'a@x.io'")
+check(tr(action="exchange", token="7", plotId=101)["error"] == "insufficient", "the duty must fit too")
 psql("UPDATE aquaterra_wallets SET balance = 800 WHERE account = 'a@x.io'")
 e = tr(action="exchange", token="7", plotId=101)
-check(e["ok"] and e["exchanged"]["address"] == "Lot 1-1" and e["balance"] == 300, f"exchanged, extra 500 paid {e}")
+check(e["ok"] and e["exchanged"]["address"] == "Lot 1-1" and e["balance"] == 300, f"exchanged, extra 500 paid (duty is the ledger trigger's in prod) {e}")
 check(psql("SELECT owner || '|' || price_paid FROM aquaterra_plot_owners WHERE plot_id = 101") == "a@x.io|900", "new plot is mine at its price")
 check(psql("SELECT owner FROM aquaterra_plot_owners WHERE plot_id = 1000007") == "state:treasury", "old Rainbowland plot to the Treasury")
 c = api({"action": "cell", "token": "7"})["cell"]

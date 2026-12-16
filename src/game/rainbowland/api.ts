@@ -57,7 +57,7 @@ export const fetchPrismMap = (session: string | null) => call<PrismMap>({ land: 
 export const fetchPrismCell = (token: number, session: string | null) => call<{ cell: PrismCell }>({ land: "prism", action: "cell", token: String(token), session: session ?? "" });
 
 /** A free plot of the main continent offered for my Rainbowland plot; extra = Tide to pay. */
-export interface TradeOffer { plotId: number; address: string; district: string; tiles: number; price: number; capital: boolean; extra: number }
+export interface TradeOffer { plotId: number; address: string; district: string; tiles: number; price: number; capital: boolean; extra: number; duty: number; total: number }
 export interface TradeQuote { block: string | null; sellTide: number; fee: number; value: number; balance: number; offer: TradeOffer | null }
 export const fetchTrade = (session: string, token: number, centre: boolean) =>
   call<TradeQuote>({ action: "trade", session, token: String(token), centre });

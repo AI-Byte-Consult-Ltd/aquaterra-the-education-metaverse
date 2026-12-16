@@ -88,24 +88,24 @@ const TradePanel = ({ token, session, t, onDone }: { token: number; session: str
           <div className="rounded-lg bg-muted/40 px-2 py-1.5 text-xs">
             <p className="font-medium">{t.offer(quote.offer.address, quote.offer.district)}</p>
             <p className="text-muted-foreground">{t.offerValue(quote.offer.price, quote.offer.tiles)}</p>
-            <p className="text-amber-200">{t.extra(quote.offer.extra)}</p>
+            <p className="text-amber-200">{t.extra(quote.offer.extra, quote.offer.duty)}</p>
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">{t.noOffer}</p>
         )}
-        {armed === "exchange" && quote.offer && <p className="text-xs text-amber-200">{t.exchangeConfirm(quote.offer.address, quote.offer.extra)}</p>}
+        {armed === "exchange" && quote.offer && <p className="text-xs text-amber-200">{t.exchangeConfirm(quote.offer.address, quote.offer.total)}</p>}
         <div className="grid grid-cols-2 gap-2">
           <button className={btnSoft} disabled={!!busy} onClick={() => void load(centre)}>
             {busy === "quote" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Dices className="h-4 w-4" />}
             {t.reroll}
           </button>
-          <button className={armed === "exchange" ? btnMain : btnSoft} disabled={!!busy || !!blocked || !quote.offer || quote.balance < (quote.offer?.extra ?? 0)}
+          <button className={armed === "exchange" ? btnMain : btnSoft} disabled={!!busy || !!blocked || !quote.offer || quote.balance < (quote.offer?.total ?? 0)}
             onClick={() => void exchange()}>
             {busy === "exchange" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Repeat className="h-4 w-4" />}
-            {t.exchangeButton(quote.offer?.extra ?? 0)}
+            {t.exchangeButton(quote.offer?.total ?? 0)}
           </button>
         </div>
-        {quote.offer && quote.balance < quote.offer.extra && <p className="text-xs text-muted-foreground">{t.errors.insufficient}</p>}
+        {quote.offer && quote.balance < quote.offer.total && <p className="text-xs text-muted-foreground">{t.errors.insufficient}</p>}
       </div>
     </div>
   );

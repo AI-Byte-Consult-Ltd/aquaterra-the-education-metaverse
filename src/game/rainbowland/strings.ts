@@ -87,7 +87,7 @@ const en = {
   centre: "Also pick from First Light City",
   offer: (address: string, district: string) => `${address}, ${district}`,
   offerValue: (price: number, tiles: number) => `${tide(price)} value · ${tiles} ${tiles === 1 ? "cell" : "cells"}`,
-  extra: (v: number) => `Extra to pay: ${tide(v)}`,
+  extra: (v: number, duty: number) => `Extra to pay: ${tide(v)}${duty > 0 ? ` + ${tide(duty)} deal duty` : ""}`,
   reroll: "Another plot",
   exchangeButton: (v: number) => `Exchange (pay ${tide(v)})`,
   exchangeConfirm: (address: string, v: number) => `Exchange this plot for ${address} and pay ${tide(v)}? This cannot be undone.`,
