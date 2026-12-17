@@ -75,6 +75,12 @@ CREATE OR REPLACE FUNCTION aquaterra_build_boost(b aquaterra_buildings) RETURNS 
 $fn$ SELECT (1 + aquaterra_building_level(b) * aquaterra_level_param('level_pct') / 100.0)
   * (1 + aquaterra_district_bonus(aquaterra_plot_district_level(b.plot_id)) / 100.0) $fn$;
 
+-- The same income function as build.sql (which carries it too), so the factor counts without rerunning build.sql.
+CREATE OR REPLACE FUNCTION aquaterra_build_pending(b aquaterra_buildings) RETURNS bigint LANGUAGE sql STABLE AS
+$fn$ SELECT CASE WHEN b.kind = 'empty' OR b.ready_at > now() THEN 0 ELSE
+  floor(aquaterra_build_rate(b.kind, b.level) * aquaterra_build_boost(b) * least(extract(epoch FROM now() - greatest(b.income_from, b.ready_at)) / 86400.0,
+    aquaterra_build_param('income_cap_days')::numeric))::bigint END $fn$;
+
 CREATE OR REPLACE FUNCTION aquaterra_level_materials(b aquaterra_buildings, lvl int) RETURNS bigint LANGUAGE sql STABLE AS
 $fn$ SELECT (aquaterra_level_param('materials_per_level') * lvl * CASE WHEN b.kind = 'tower' THEN greatest(1, b.level) ELSE 1 END)::bigint $fn$;
 
