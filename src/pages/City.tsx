@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -54,6 +54,7 @@ import { censusStrings } from "@/game/census/strings";
 import { decorStrings } from "@/game/decor/strings";
 import { garageStrings } from "@/game/garage/strings";
 import { freightStrings } from "@/game/freight/strings";
+import { newsStrings } from "@/game/events/strings";
 import { stormStrings } from "@/game/storm/strings";
 import { bondStrings } from "@/game/bonds/strings";
 import { socialStrings } from "@/game/social/strings";
@@ -130,6 +131,7 @@ const City = () => {
   const tbonds = bondStrings(language);
   const tgarage = garageStrings(language);
   const tfreight = freightStrings(language);
+  const tnews = newsStrings(language);
   const tstorm = stormStrings(language);
   const tsocial = socialStrings(language);
   const tagency = agencyStrings(language);
@@ -900,6 +902,7 @@ const City = () => {
               title: t.menuEconomy,
               items: [
                 { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" },
+                { to: "/news", label: tnews.short, icon: Newspaper, tone: "sky" },
                 { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" },
                 { to: "/sea", label: tsea.short, icon: Fish, tone: "sky" },
                 { to: "/industry", label: t.menuIndustry, icon: Factory, tone: "orange" },
