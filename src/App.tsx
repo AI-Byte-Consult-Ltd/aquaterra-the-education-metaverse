@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -67,6 +68,8 @@ import Start from "./pages/Start";
 import { LaunchGate } from "@/game/start/launch";
 import { SoundScene } from "@/game/sound/hooks";
 import { FloatingSoundButton } from "@/game/sound/SoundButton";
+// three.js comes only with the museum page
+const Museum = lazy(() => import("./pages/Museum"));
 
 /** Old /city links (plot and address search params) open the world. */
 const CityRedirect = () => {
@@ -131,6 +134,7 @@ const App = () => (
             <Route path="/storm" element={<Storm />} />
             <Route path="/bonds" element={<Bonds />} />
             <Route path="/square" element={<Social />} />
+            <Route path="/museum" element={<RequireAccount><Suspense fallback={<div className="fixed inset-0 bg-[#05060c]" />}><Museum /></Suspense></RequireAccount>} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/caravan" element={<Caravan />} />

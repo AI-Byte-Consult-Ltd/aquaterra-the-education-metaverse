@@ -5,7 +5,7 @@
  */
 import { TH, TW } from "./renderer";
 
-export type CivicId = "assembly" | "council" | "directorate" | "mayors" | "bank";
+export type CivicId = "assembly" | "council" | "directorate" | "mayors" | "bank" | "museum";
 
 export interface CivicBuilding {
   id: CivicId;
@@ -21,6 +21,8 @@ export const CIVIC: CivicBuilding[] = [
   { id: "mayors", dx: 0, dy: -3 },
   // Bank of First Light: next to the Directorate (decision of 2026-11-24)
   { id: "bank", dx: 3, dy: 3 },
+  // Museum of Digital Art: across the plaza from the Bank, in the heart of the city (2026-12-17)
+  { id: "museum", dx: -3, dy: 3 },
 ];
 
 /** Footprint in tiles: wider than one tile, it still stays on the plaza. */
@@ -129,6 +131,31 @@ export function drawCivic(ctx: CanvasRenderingContext2D, id: CivicId, px: number
     ctx.beginPath();
     ctx.arc(px, top - 4, 2.6, 0, Math.PI * 2);
     ctx.fill();
+  } else if (id === "museum") {
+    // Museum of Digital Art: a dark glass cube on a plinth with a band of neon and a lit gallery slit
+    const dark: [string, string, string] = night ? ["#1b1f33", "#12152a", "#2a3050"] : ["#3a4060", "#2b3050", "#59628a"];
+    const top = block(ctx, px, py, a * 0.82, c * 0.82, 18, dark, 3);
+    const neonA = night ? "rgba(61,242,255,0.95)" : "rgba(40,200,230,0.9)";
+    const neonB = night ? "rgba(255,61,240,0.9)" : "rgba(220,60,200,0.85)";
+    ctx.lineWidth = 1.4;
+    for (const [h, col] of [[7, neonA], [14, neonB]] as [number, string][]) {
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(px - a * 0.82, py - 3 - h);
+      ctx.lineTo(px, py - 3 - h + c * 0.82);
+      ctx.lineTo(px + a * 0.82, py - 3 - h);
+      ctx.stroke();
+    }
+    // a frame of light on the roof: the picture this house keeps
+    ctx.strokeStyle = neonA;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(px - a * 0.45, top);
+    ctx.lineTo(px, top + c * 0.45);
+    ctx.lineTo(px + a * 0.45, top);
+    ctx.lineTo(px, top - c * 0.45);
+    ctx.closePath();
+    ctx.stroke();
   } else {
     // the hall of the districts: low with a clock tower
     block(ctx, px, py, a * 0.9, c * 0.6, 10, stone, 3);
