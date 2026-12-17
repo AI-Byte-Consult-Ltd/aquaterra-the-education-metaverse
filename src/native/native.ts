@@ -12,6 +12,7 @@
 import { Capacitor } from "@capacitor/core";
 import { installOffline } from "./offline";
 import { remindersFrom } from "./notify";
+import { initPush } from "./push";
 
 export const isNativeApp = Capacitor.isNativePlatform();
 const SITE = "https://aquaterra.aibyteconsult.com";
@@ -189,6 +190,8 @@ export async function initNative() {
       /* ignore */
     }
   }).catch(() => undefined);
+  void initPush(go).catch(() => undefined);
+
   LocalNotifications.addListener("localNotificationActionPerformed", ({ notification }) => {
     const path = (notification.extra as { path?: string } | undefined)?.path;
     if (path) go(path);
