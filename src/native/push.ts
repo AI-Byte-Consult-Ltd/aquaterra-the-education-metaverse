@@ -1,0 +1,98 @@
+/*
+ * Push notifications from the server (native app, Firebase Cloud Messaging on Android).
+ * After sign-in the device's token goes to n8n [77 PUBLIC] AquaTerra Push (server/push/push.sql);
+ * on sign-out it is removed. The server sends: Tide received, the Star Caravan arrives, a storm starts.
+ * A tap opens the page named in the message's data.path. While the app is open, the same note is
+ * shown as a local notification, since Android does not show pushes for an app in the foreground.
+ */
+import { Capacitor } from "@capacitor/core";
+
+export const PUSH_ENDPOINT = "https://n8n.aibyteconsult.com/webhook/aquaterra-push";
+const ACCOUNT_KEY = "aquaterra-account";
+const TOKEN_KEY = "aq_push_token";
+
+const session = (): string | null => {
+  try {
+    const s = (JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null") as { session?: string } | null)?.session;
+    return s && /^[a-f0-9]{64}$/.test(s) ? s : null;
+  } catch {
+    return null;
+  }
+};
+const lang = () => {
+  try {
+    return localStorage.getItem("aquaterra-lang") || "en";
+  } catch {
+    return "en";
+  }
+};
+const post = (body: Record<string, unknown>) =>
+  fetch(PUSH_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(body) }).catch(() => undefined);
+
+let registeredFor: string | null = null;
+
+const register = async () => {
+  const s = session();
+  if (!s || registeredFor === s) return;
+  const { PushNotifications } = await import("@capacitor/push-notifications");
+  let p = await PushNotifications.checkPermissions();
+  if (p.receive === "prompt" || p.receive === "prompt-with-rationale") p = await PushNotifications.requestPermissions();
+  if (p.receive !== "granted") return;
+  registeredFor = s;
+  await PushNotifications.register();
+};
+
+const unregister = async () => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  registeredFor = null;
+  if (token) {
+    void post({ action: "push_unregister", token });
+    localStorage.removeItem(TOKEN_KEY);
+  }
+};
+
+export async function initPush(go: (path: string) => void) {
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") return; // iOS: APNs key first
+  const [{ PushNotifications }, { LocalNotifications }] = await Promise.all([
+    import("@capacitor/push-notifications"),
+    import("@capacitor/local-notifications"),
+  ]);
+  await PushNotifications.createChannel({
+    id: "world",
+    name: "AquaTerra World",
+    description: "Tide received, the Star Caravan, storms",
+    importance: 4,
+    lightColor: "#22d3ee",
+  }).catch(() => undefined);
+
+  await PushNotifications.addListener("registration", ({ value }) => {
+    const s = session();
+    if (!s) return;
+    localStorage.setItem(TOKEN_KEY, value);
+    void post({ action: "push_register", session: s, token: value, platform: "android", lang: lang() });
+  });
+  await PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
+    const path = (notification.data as { path?: string } | undefined)?.path;
+    if (path) go(path);
+  });
+  await PushNotifications.addListener("pushNotificationReceived", (n) => {
+    void LocalNotifications.schedule({
+      notifications: [{
+        id: Math.floor(Date.now() % 2e9),
+        title: n.title ?? "AquaTerra World",
+        body: n.body ?? "",
+        smallIcon: "ic_stat_aquaterra",
+        iconColor: "#22d3ee",
+        channelId: "world",
+        extra: { path: (n.data as { path?: string } | undefined)?.path },
+      }],
+    }).catch(() => undefined);
+  });
+
+  void register().catch(() => undefined);
+  // sign-in and sign-out happen in the app; the account is kept in localStorage
+  const check = () => (session() ? void register().catch(() => undefined) : void unregister());
+  window.addEventListener("storage", check);
+  window.addEventListener("focus", check);
+  setInterval(check, 15000);
+}

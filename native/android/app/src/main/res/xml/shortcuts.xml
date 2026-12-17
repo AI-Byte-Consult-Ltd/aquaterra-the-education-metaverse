@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press on the app icon: straight to a part of the game (opened via appUrlOpen in src/native/native.ts). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="farm" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_farm" android:shortcutLongLabel="@string/sc_farm">
+        <intent android:action="android.intent.action.VIEW" android:data="https://aquaterra.aibyteconsult.com/farm"
+            android:targetPackage="com.aibyteconsult.aquaterra" android:targetClass="com.aibyteconsult.aquaterra.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="plots" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_plots" android:shortcutLongLabel="@string/sc_plots">
+        <intent android:action="android.intent.action.VIEW" android:data="https://aquaterra.aibyteconsult.com/plots"
+            android:targetPackage="com.aibyteconsult.aquaterra" android:targetClass="com.aibyteconsult.aquaterra.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="quests" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_quests" android:shortcutLongLabel="@string/sc_quests">
+        <intent android:action="android.intent.action.VIEW" android:data="https://aquaterra.aibyteconsult.com/quests"
+            android:targetPackage="com.aibyteconsult.aquaterra" android:targetClass="com.aibyteconsult.aquaterra.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="market" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/sc_market" android:shortcutLongLabel="@string/sc_market">
+        <intent android:action="android.intent.action.VIEW" android:data="https://aquaterra.aibyteconsult.com/market"
+            android:targetPackage="com.aibyteconsult.aquaterra" android:targetClass="com.aibyteconsult.aquaterra.MainActivity" />
+    </shortcut>
+</shortcuts>
