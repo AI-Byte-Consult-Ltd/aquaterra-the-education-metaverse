@@ -214,10 +214,10 @@ function loadPicture(url: string): Promise<THREE.Texture> {
 }
 
 /** What a URL holds: a film or a picture (HEAD is cheap; unknown means try a picture first). */
-async function mediaKind(url: string): Promise<"video" | "image" | "unknown"> {
+async function mediaKind(url: string): Promise<"video" | "image" | "unknown" | "missing"> {
   try {
     const r = await fetch(url, { method: "HEAD" });
-    if (!r.ok) return "unknown";
+    if (!r.ok) return "missing";
     const t = r.headers.get("content-type") ?? "";
     return t.startsWith("video/") ? "video" : t.startsWith("image/") ? "image" : "unknown";
   } catch {
@@ -421,7 +421,7 @@ export class MuseumScene {
     // light: a cool dim fill, warm and violet accents along the hall
     s.add(new THREE.HemisphereLight("#7d8cff", "#1a0f22", 0.5));
     for (let x = -L / 2 + 8; x < L / 2; x += 16) {
-      const p = new THREE.PointLight(x % 32 === 0 ? "#ff3df0" : "#3df2ff", 14, 18, 1.6);
+      const p = new THREE.PointLight(x % 32 === 0 ? "#ff3df0" : "#3df2ff", 9, 18, 1.6);
       p.position.set(x, H - 1.5, 0);
       s.add(p);
     }
@@ -439,7 +439,7 @@ export class MuseumScene {
     }
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(L, W),
-      new THREE.MeshStandardMaterial({ map: fTex, color: "#ffffff", roughness: 0.22, metalness: 0.4, transparent: this.quality === "high", opacity: 0.8 }),
+      new THREE.MeshStandardMaterial({ map: fTex, color: "#ffffff", roughness: 0.5, metalness: 0.2, transparent: this.quality === "high", opacity: 0.8 }),
     );
     floor.rotation.x = -Math.PI / 2;
     s.add(floor);
@@ -610,15 +610,19 @@ export class MuseumScene {
     this.loaded = 0;
     this.opts.onProgress(0, this.hung.length);
 
-    if (!this.started) {
+    // stand at the entrance; again once the works come (the hall grows with them)
+    if (!this.started || (art.length && !this.hasArt)) {
       this.avatar.position.set(-L / 2 + 3, 0, 0);
       this.heading = Math.PI / 2;
       this.yaw = 0;
       this.started = true;
+      this.walkTo = null;
     }
+    if (art.length) this.hasArt = true;
     this.clampAvatar();
   }
   private started = false;
+  private hasArt = false;
   private get signText() {
     return this.opts.sign;
   }
@@ -867,6 +871,8 @@ export class MuseumScene {
     try {
       if (!url) throw new Error("no url");
       const kind = await mediaKind(url);
+      // not on this gateway: try the next one at once
+      if (kind === "missing") throw new Error("missing");
       if (kind === "video") {
         const { tex, video } = await loadFilm(url);
         if (this.disposed) return tex.dispose();
