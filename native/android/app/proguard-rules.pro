@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# AquaTerra (R8 on since 1.1.1). Capacitor ships its own consumer rules; these keep the
+# web bridge and plugin classes whole, so shrinking never changes what the game can call.
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keep class com.getcapacitor.** { *; }
+-keep class com.capacitorjs.plugins.** { *; }
+-keep class ee.forgr.** { *; }
+-keep class com.getcapacitor.community.** { *; }
+-keep class com.android.billingclient.** { *; }
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod, SourceFile, LineNumberTable

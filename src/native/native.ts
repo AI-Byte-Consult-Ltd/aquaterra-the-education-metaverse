@@ -60,6 +60,30 @@ export const nativeShare = async (data: { title?: string; text?: string; url?: s
   }
 };
 
+/*
+ * Google Play's own rating window (In-App Review), once per install, after the resident's
+ * second good moment (a harvest or collected income) and not on the first day.
+ * Google decides whether it really shows; we never ask again ourselves.
+ */
+const REVIEW_MOMENTS = new Set(["harvest", "collect"]);
+const REVIEW_KEY = "aq_review";
+const maybeAskReview = async () => {
+  try {
+    const st = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}") as { first?: number; moments?: number; asked?: boolean };
+    if (st.asked) return;
+    st.first ??= Date.now();
+    st.moments = (st.moments ?? 0) + 1;
+    const ready = st.moments >= 2 && Date.now() - st.first > 864e5;
+    if (ready) st.asked = true;
+    localStorage.setItem(REVIEW_KEY, JSON.stringify(st));
+    if (!ready) return;
+    const { InAppReview } = await import("@capacitor-community/in-app-review");
+    setTimeout(() => void InAppReview.requestReview().catch(() => undefined), 1500);
+  } catch {
+    /* never mind */
+  }
+};
+
 /** First path the app opens. */
 export const nativeStartPath = "/start";
 
@@ -69,8 +93,14 @@ export async function initNative() {
   if (location.pathname === "/" || location.pathname === "/index.html") history.replaceState({}, "", nativeStartPath);
 
   await installOffline();
+  try {
+    const st = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}");
+    if (!st.first) localStorage.setItem(REVIEW_KEY, JSON.stringify({ ...st, first: Date.now() }));
+  } catch {
+    /* private mode */
+  }
 
-  // Reminders from the resident's own farm and buildings.
+  // Reminders from the resident's own farm and buildings; the Play rating window after good moments.
   const before = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const res = await before(input, init);
@@ -80,6 +110,11 @@ export async function initNative() {
         const action = (JSON.parse(init.body) as { action?: string }).action ?? "";
         if (action === "me" && !res.headers.get("X-AQ-Saved-At"))
           res.clone().json().then((d) => remindersFrom(url, action, d)).catch(() => undefined);
+      }
+      if (url.includes("/webhook/aquaterra-") && typeof init?.body === "string") {
+        const action = (JSON.parse(init.body) as { action?: string }).action ?? "";
+        if (REVIEW_MOMENTS.has(action))
+          res.clone().json().then((d: { ok?: boolean }) => d?.ok && void maybeAskReview()).catch(() => undefined);
       }
     } catch {
       /* never break a request */

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_farm">Ферма</string>
+    <string name="sc_plots">Моите парцели</string>
+    <string name="sc_quests">Мисии</string>
+    <string name="sc_market">Пазар</string>
+</resources>

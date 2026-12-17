@@ -3,7 +3,12 @@
 import { cpSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const SKIP = new Set(["play-assets", "press", "sitemap.xml", "robots.txt", "CNAME", "sw.js", "offline.html", ".well-known", "404.html"]);
+const SKIP = new Set([
+  "play-assets", "press", "sitemap.xml", "robots.txt", "CNAME", "sw.js", "offline.html", ".well-known", "404.html",
+  // store and social-media icons: only the website's <head> points at them, the app never shows them
+  "icon-1024.png", "icon-512.png", "icon-192.png", "icon-maskable-192.png", "icon-maskable-512.png",
+  "logo-512.png", "og-image.png", "apple-touch-icon.png", "placeholder.svg", "site.webmanifest",
+]);
 if (!existsSync("dist/index.html")) throw new Error("run npm run build first");
 rmSync("dist-app", { recursive: true, force: true });
 cpSync("dist", "dist-app", {

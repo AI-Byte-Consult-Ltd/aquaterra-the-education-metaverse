@@ -4,4 +4,8 @@
     <string name="title_activity_main">AquaTerra World</string>
     <string name="package_name">com.aibyteconsult.aquaterra</string>
     <string name="custom_url_scheme">com.aibyteconsult.aquaterra</string>
+    <string name="sc_farm">Farm</string>
+    <string name="sc_plots">My plots</string>
+    <string name="sc_quests">Quests</string>
+    <string name="sc_market">Market</string>
 </resources>
