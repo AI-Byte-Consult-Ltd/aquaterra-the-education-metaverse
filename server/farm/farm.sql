@@ -142,8 +142,14 @@ ON CONFLICT (key) DO NOTHING;
 CREATE OR REPLACE FUNCTION aquaterra_farm_law(k text) RETURNS numeric LANGUAGE sql STABLE AS
 $fn$ SELECT COALESCE((SELECT value FROM aquaterra_gov_params WHERE key = k), 0)::numeric $fn$;
 
+-- Market events (server/events/events.sql) move the Reserve price; without them the factor is 1.
+DO $do$ BEGIN
+  IF to_regprocedure('aquaterra_price_event(text)') IS NULL THEN
+    EXECUTE 'CREATE FUNCTION aquaterra_price_event(c text) RETURNS numeric LANGUAGE sql STABLE AS ' || quote_literal('SELECT 1::numeric');
+  END IF;
+END $do$;
 CREATE OR REPLACE FUNCTION aquaterra_farm_price(c text) RETURNS numeric LANGUAGE sql STABLE AS
-$fn$ SELECT round(price * aquaterra_farm_law('farm_price_pct') / 100.0, 3) FROM aquaterra_crops WHERE key = c $fn$;
+$fn$ SELECT round(price * aquaterra_farm_law('farm_price_pct') / 100.0 * aquaterra_price_event(c), 3) FROM aquaterra_crops WHERE key = c $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_farm_seed(c text, tiles int) RETURNS bigint LANGUAGE sql STABLE AS
 $fn$ SELECT greatest(1, ceil(seed_per_tile * tiles * aquaterra_farm_law('farm_seed_pct') / 100.0))::bigint FROM aquaterra_crops WHERE key = c $fn$;
@@ -279,6 +285,9 @@ BEGIN
   -- Storehouse rent and warehouses: server/storage/storage.sql, same webhook.
   IF me IS NOT NULL AND act NOT IN ('storage', 'warehousebuy') AND to_regprocedure('aquaterra_storage_tick(text)') IS NOT NULL THEN PERFORM aquaterra_storage_tick(me); END IF;
   IF act IN ('storage', 'warehousebuy') THEN RETURN aquaterra_storage(req); END IF;
+  -- Market News, events move prices: server/events/events.sql, same webhook.
+  IF act = 'news' THEN RETURN aquaterra_news(req); END IF;
+  IF to_regprocedure('aquaterra_events_post()') IS NOT NULL THEN PERFORM aquaterra_events_post(); END IF;
   -- City Freight: server/freight/freight.sql, same webhook.
   IF act IN ('freight', 'freightsend', 'freightdone') THEN RETURN aquaterra_freight(req); END IF;
   -- Guestbooks, likes and the city chat: server/social/social.sql, same webhook.
