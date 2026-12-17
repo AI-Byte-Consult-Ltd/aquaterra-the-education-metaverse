@@ -5,6 +5,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { isStoreBuild } from "@/lib/storeBuild";
 
 export const MS_STORE_URL = "https://apps.microsoft.com/detail/9P7SN42L2RXL";
+export const PLAY_URL = "https://play.google.com/store/apps/details?id=com.aibyteconsult.aquaterra";
 
 const Hero = () => {
   const { t } = useLanguage();
@@ -56,6 +57,26 @@ const Hero = () => {
                 <span className="leading-tight">
                   <span className="block text-xs text-white/75">{t("hero_store_pre")}</span>
                   <span className="block text-lg font-semibold">Microsoft Store</span>
+                </span>
+              </a>
+            )}
+            {!isStoreBuild && (
+              <a
+                href={PLAY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Google Play"
+                className="inline-flex items-center gap-3 rounded-xl border border-white/25 bg-black px-5 py-2.5 text-left text-white transition hover:border-white/60"
+              >
+                <svg width="26" height="28" viewBox="0 0 26 28" aria-hidden="true">
+                  <path d="M1.2 0.6 14.6 14 1.2 27.4C0.8 27.1 0.5 26.6 0.5 26V2C0.5 1.4 0.8 0.9 1.2 0.6Z" fill="#00D7FE" />
+                  <path d="M19.1 9.5 14.6 14 1.2 0.6C1.6 0.3 2.2 0.3 2.8 0.6L19.1 9.5Z" fill="#00F076" />
+                  <path d="M19.1 18.5 2.8 27.4C2.2 27.7 1.6 27.7 1.2 27.4L14.6 14 19.1 18.5Z" fill="#FF3A44" />
+                  <path d="M24.2 12.3C25.4 13 25.4 15 24.2 15.7L19.1 18.5 14.6 14 19.1 9.5 24.2 12.3Z" fill="#FFD400" />
+                </svg>
+                <span className="leading-tight">
+                  <span className="block text-xs text-white/75">{t("hero_play_pre")}</span>
+                  <span className="block text-lg font-semibold">Google Play</span>
                 </span>
               </a>
             )}
