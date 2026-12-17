@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Loader2, Package, TrainFront } from "lucide-react";
+import { Loader2, Package, TrainFront, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { fetchFreight, freightFee, sendFreight, unloadFreight, type Freight as F, type FreightError, type FreightResult } from "@/game/freight/api";
 import { freightStrings } from "@/game/freight/strings";
+import { buyWarehouse, fetchStorage, type Storage, type StorageResult } from "@/game/storage/api";
+import { storageStrings } from "@/game/storage/strings";
 
-const TABS = ["contracts", "shipments"] as const;
+const TABS = ["contracts", "shipments", "warehouse"] as const;
 type Tab = (typeof TABS)[number];
 
 export default function Freight() {
   const { language } = useLanguage();
   const t = freightStrings(language);
+  const ts = storageStrings(language);
+  const [store, setStore] = useState<Storage | null>(null);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<F | null>(null);
   const [tab, setTab] = useState<Tab>("contracts");
@@ -39,6 +43,13 @@ export default function Freight() {
   }, [signOut, t]);
 
   useEffect(() => { void fetchFreight(session).then(show); }, [session, show]);
+
+  const showStore = useCallback((r: StorageResult) => {
+    if (!r.ok) return r.error === "session" ? signOut() : toast.error(ts.errors[r.error]);
+    setStore(r.data);
+    if (r.data.built) toast.success(ts.built, { icon: "🏗️" });
+  }, [signOut, ts]);
+  useEffect(() => { if (tab === "warehouse") void fetchStorage(session).then(showStore); }, [tab, session, showStore]);
 
   const act = async (run: () => Promise<FreightResult>) => {
     setBusy(true);
@@ -76,13 +87,54 @@ export default function Freight() {
         {TABS.map((k) => (
           <button key={k} type="button" onClick={() => setTab(k)}
             className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-semibold ${tab === k ? "bg-amber-500 text-amber-950" : "text-muted-foreground"}`}>
-            {t.tabs[k]}{k === "shipments" && onRoad > 0 ? ` · ${onRoad}` : ""}
+            {k === "warehouse" ? ts.tab : t.tabs[k]}{k === "shipments" && onRoad > 0 ? ` · ${onRoad}` : ""}
           </button>
         ))}
       </div>
 
       {!data ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /></p>
+      ) : tab === "warehouse" ? (
+        !store ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /></p> : (
+          <>
+            <p className="mb-3 text-sm text-muted-foreground">{ts.intro(store.rules.free, store.rules.feePer1000, store.rules.warehouseUnits)}</p>
+            {!store.me ? <p className="text-sm text-muted-foreground">{ts.signIn}</p> : (
+              <>
+                <div className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-500/5 p-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Warehouse className="h-5 w-5 text-amber-300" />
+                    <span className="font-semibold">{ts.used(store.me.used, store.me.space)}</span>
+                    <span className={`text-sm ${store.me.rent > 0 ? "text-rose-300" : "text-emerald-300"}`}>{ts.rent(store.me.rent)}</span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                    <div className={`h-full ${store.me.used > store.me.space ? "bg-rose-400" : "bg-amber-400"}`} style={{ width: `${Math.min(100, (store.me.used / Math.max(1, store.me.space)) * 100)}%` }} />
+                  </div>
+                  {store.me.used > store.me.space && <p className="mt-1 text-xs text-rose-300">{ts.over(store.me.used - store.me.space)}</p>}
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <span className="text-sm">🏗️ {ts.warehouses(store.me.warehouses, store.rules.warehouseMax)}</span>
+                    {store.me.warehouses < store.rules.warehouseMax && (
+                      <button type="button" disabled={busy} onClick={async () => { setBusy(true); const r = await buyWarehouse(session!); setBusy(false); showStore(r); }}
+                        className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-amber-950 disabled:opacity-40">{ts.build(store.me.nextPrice)}</button>
+                    )}
+                  </div>
+                  <p className="mt-3 text-xs text-muted-foreground">{ts.paid(store.me.paidTide, store.me.paidGoods)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{ts.shortNote}</p>
+                </div>
+                <h3 className="mb-2 font-semibold">{ts.goods}</h3>
+                {store.me.goods.length === 0 ? <p className="text-sm text-muted-foreground">{ts.empty}</p> : (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {store.me.goods.map((g) => (
+                      <div key={g.good} className="rounded-lg border border-border bg-card/60 px-3 py-2 text-sm">
+                        <span className="font-semibold">{g.good}</span>
+                        <span className="float-right text-muted-foreground">{ts.n(g.units)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )
       ) : tab === "contracts" ? (
         <>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">

@@ -276,6 +276,9 @@ BEGIN
   -- City technology tree and crafting: server/tech/tech.sql, same webhook.
   IF act IN ('tech', 'techgive') THEN RETURN aquaterra_tech(req); END IF;
   IF act IN ('crafts', 'craft', 'autoline') THEN RETURN aquaterra_craft(req); END IF;
+  -- Storehouse rent and warehouses: server/storage/storage.sql, same webhook.
+  IF me IS NOT NULL AND act NOT IN ('storage', 'warehousebuy') AND to_regprocedure('aquaterra_storage_tick(text)') IS NOT NULL THEN PERFORM aquaterra_storage_tick(me); END IF;
+  IF act IN ('storage', 'warehousebuy') THEN RETURN aquaterra_storage(req); END IF;
   -- City Freight: server/freight/freight.sql, same webhook.
   IF act IN ('freight', 'freightsend', 'freightdone') THEN RETURN aquaterra_freight(req); END IF;
   -- Guestbooks, likes and the city chat: server/social/social.sql, same webhook.
