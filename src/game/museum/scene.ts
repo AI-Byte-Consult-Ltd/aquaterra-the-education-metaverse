@@ -94,6 +94,8 @@ interface Hung {
   frame: THREE.Mesh;
   state: "idle" | "loading" | "done" | "failed";
   gw: number;
+  /** set when the work is a film (the NICS AI Agents are short mp4 loops) */
+  video?: HTMLVideoElement;
 }
 
 const neonMat = (color: THREE.ColorRepresentation, k = 3) =>
@@ -210,6 +212,53 @@ function loadPicture(url: string): Promise<THREE.Texture> {
     img.src = url;
   });
 }
+
+/** What a URL holds: a film or a picture (HEAD is cheap; unknown means try a picture first). */
+async function mediaKind(url: string): Promise<"video" | "image" | "unknown"> {
+  try {
+    const r = await fetch(url, { method: "HEAD" });
+    if (!r.ok) return "unknown";
+    const t = r.headers.get("content-type") ?? "";
+    return t.startsWith("video/") ? "video" : t.startsWith("image/") ? "image" : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+/** A looping silent film as a texture; resolves once the first frame is there. */
+function loadFilm(url: string): Promise<{ tex: THREE.VideoTexture; video: HTMLVideoElement }> {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement("video");
+    v.crossOrigin = "anonymous";
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.setAttribute("playsinline", "");
+    const fail = () => {
+      v.removeAttribute("src");
+      v.load();
+      reject(new Error("video"));
+    };
+    const timer = window.setTimeout(fail, 30000);
+    v.onloadeddata = () => {
+      window.clearTimeout(timer);
+      const tex = new THREE.VideoTexture(v);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      resolve({ tex, video: v });
+    };
+    v.onerror = () => {
+      window.clearTimeout(timer);
+      fail();
+    };
+    v.src = url;
+  });
+}
+
+/** Films that play at once: the nearest ones only, so phones keep up. */
+const PLAYING = { high: 6, low: 3 };
+const LOAD_RADIUS = 26;
+const UNLOAD_RADIUS = 44;
 
 export class MuseumScene {
   private renderer: THREE.WebGLRenderer;
@@ -333,6 +382,12 @@ export class MuseumScene {
   private faceTo: number | null = null;
 
   private clearHall() {
+    for (const h of this.hung) {
+      if (!h.video) continue;
+      h.video.pause();
+      h.video.removeAttribute("src");
+      h.video.load();
+    }
     const keep = new Set<THREE.Object3D>([this.rig, this.avatar]);
     for (const o of [...this.scene.children]) {
       if (keep.has(o)) continue;
@@ -750,44 +805,96 @@ export class MuseumScene {
 
   // ---------- pictures ----------
   private pump() {
+    const p = this.avatar.position.x;
+    const dist = (h: Hung) => Math.abs(h.slot.pos.x - p);
+    // films far behind give their memory back
+    for (const h of this.hung) {
+      if (h.state === "done" && h.video && dist(h) > UNLOAD_RADIUS && !this.onScreen(h)) this.unload(h);
+    }
+    // only the nearest films play
+    const films = this.hung.filter((h) => h.state === "done" && h.video).sort((x, y) => dist(x) - dist(y));
+    const k = PLAYING[this.quality];
+    films.forEach((h, i) => {
+      const v = h.video!;
+      const play = i < k || this.onScreen(h);
+      if (play && v.paused) void v.play().catch(() => undefined);
+      else if (!play && !v.paused) v.pause();
+    });
     if (this.loadingCount >= 4) return;
-    const p = this.avatar.position;
-    const idle = this.hung.filter((h) => h.state === "idle").sort((a, b) => Math.abs(a.slot.pos.x - p.x) - Math.abs(b.slot.pos.x - p.x));
-    for (const h of idle.slice(0, 4 - this.loadingCount)) this.fetch(h);
+    const idle = this.hung.filter((h) => h.state === "idle" && dist(h) < LOAD_RADIUS).sort((x, y) => dist(x) - dist(y));
+    for (const h of idle.slice(0, 4 - this.loadingCount)) void this.fetch(h);
   }
 
-  private fetch(h: Hung) {
+  private onScreen(h: Hung) {
+    return !!this.screen && (this.screen.material as THREE.MeshBasicMaterial).map === (h.canvas.material as THREE.MeshBasicMaterial).map;
+  }
+
+  private unload(h: Hung) {
+    const m = h.canvas.material as THREE.MeshBasicMaterial;
+    m.map?.dispose();
+    m.map = null;
+    m.color.set("#1d2133");
+    m.needsUpdate = true;
+    if (h.video) {
+      h.video.pause();
+      h.video.removeAttribute("src");
+      h.video.load();
+      h.video = undefined;
+    }
+    h.state = "idle";
+    this.loaded = Math.max(0, this.loaded - 1);
+  }
+
+  private hang(h: Hung, tex: THREE.Texture, w0: number, h0: number) {
+    const a = w0 / h0;
+    const w = a >= 1 ? ART_MAX : ART_MAX * a;
+    const hh = a >= 1 ? ART_MAX / a : ART_MAX;
+    h.canvas.scale.set(w / ART_MAX, hh / ART_MAX, 1);
+    h.frame.scale.set((w + 0.16) / (ART_MAX + 0.16), (hh + 0.16) / (ART_MAX + 0.16), 1);
+    const m = h.canvas.material as THREE.MeshBasicMaterial;
+    m.map = tex;
+    m.color.set("#e8e8e8");
+    m.needsUpdate = true;
+    h.state = "done";
+    this.loaded++;
+    this.opts.onProgress(Math.min(this.loaded, this.hung.length), this.hung.length);
+  }
+
+  private async fetch(h: Hung) {
     h.state = "loading";
     this.loadingCount++;
     const url = ipfsImage(h.art.image, h.gw);
-    if (!url) return;
-    loadPicture(url)
-      .then((tex) => {
-        this.loadingCount--;
+    try {
+      if (!url) throw new Error("no url");
+      const kind = await mediaKind(url);
+      if (kind === "video") {
+        const { tex, video } = await loadFilm(url);
+        if (this.disposed) return tex.dispose();
+        h.video = video;
+        this.hang(h, tex, video.videoWidth || 16, video.videoHeight || 9);
+      } else {
+        let tex: THREE.Texture;
+        try {
+          tex = await loadPicture(url);
+        } catch (e) {
+          if (kind === "image") throw e;
+          // the type was not told: it may be a film after all
+          const f = await loadFilm(url);
+          if (this.disposed) return f.tex.dispose();
+          h.video = f.video;
+          this.hang(h, f.tex, f.video.videoWidth || 16, f.video.videoHeight || 9);
+          return;
+        }
         if (this.disposed) return tex.dispose();
         const img = tex.image as HTMLCanvasElement;
-        const a = img.width / img.height;
-        const w = a >= 1 ? ART_MAX : ART_MAX * a;
-        const hh = a >= 1 ? ART_MAX / a : ART_MAX;
-        h.canvas.scale.set(w / ART_MAX, hh / ART_MAX, 1);
-        h.frame.scale.set((w + 0.16) / (ART_MAX + 0.16), (hh + 0.16) / (ART_MAX + 0.16), 1);
-        const m = h.canvas.material as THREE.MeshBasicMaterial;
-        m.map = tex;
-        m.color.set("#e8e8e8");
-        m.needsUpdate = true;
-        h.state = "done";
-        this.loaded++;
-        this.opts.onProgress(this.loaded, this.hung.length);
-      })
-      .catch(() => {
-        this.loadingCount--;
-        h.gw++;
-        h.state = h.gw < IPFS_GATEWAYS.length ? "idle" : "failed";
-        if (h.state === "failed") {
-          this.loaded++;
-          this.opts.onProgress(this.loaded, this.hung.length);
-        }
-      });
+        this.hang(h, tex, img.width, img.height);
+      }
+    } catch {
+      h.gw++;
+      h.state = h.gw < IPFS_GATEWAYS.length ? "idle" : "failed";
+    } finally {
+      this.loadingCount--;
+    }
   }
 
   // ---------- VR ----------
@@ -869,9 +976,9 @@ export class MuseumScene {
         m.map = (done[this.screenIdx].canvas.material as THREE.MeshBasicMaterial).map;
         m.color.set("#ffffff");
         m.needsUpdate = true;
-        const img = m.map?.image as HTMLCanvasElement | undefined;
+        const img = m.map?.image as (HTMLCanvasElement & HTMLVideoElement) | undefined;
         if (img) {
-          const a = img.width / img.height;
+          const a = (img.videoWidth || img.width) / (img.videoHeight || img.height);
           this.screen.scale.set(Math.min(1, (a * 5.4) / 9), Math.min(1, 9 / a / 5.4), 1);
         }
       }

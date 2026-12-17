@@ -8,7 +8,7 @@ import { ArrowLeft, Glasses, Loader2, Sparkles, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { useMyAvatar } from "@/game/residents/useMyAvatar";
-import { ipfsImage, nextGateway } from "@/game/heritage/api";
+import { ipfsImage } from "@/game/heritage/api";
 import { loadArt, type Artwork } from "@/game/museum/art";
 import { museumStrings } from "@/game/museum/strings";
 import { MuseumScene } from "@/game/museum/scene";
@@ -184,12 +184,7 @@ function ArtCard({ art, t, onClose }: { art: Artwork; t: ReturnType<typeof museu
       <button type="button" aria-label={t.close} onClick={onClose} className="absolute right-2 top-2 rounded-full p-1.5 text-white/70 hover:bg-white/10 hover:text-white">
         <X className="h-4 w-4" />
       </button>
-      <img
-        src={ipfsImage(art.image) ?? undefined}
-        onError={(e) => nextGateway(e.currentTarget, art.image)}
-        alt={art.title}
-        className="mb-3 max-h-[42vh] w-full rounded-lg bg-black/40 object-contain"
-      />
+      <Media key={art.key} cid={art.image} title={art.title} />
       {art.mine && <p className="mb-1 text-xs font-semibold text-amber-300">★ {t.yourPiece}</p>}
       <h2 className="pr-6 font-display text-lg font-bold">{art.title}</h2>
       {art.about && <p className="text-sm text-white/70">{art.about}</p>}
@@ -209,6 +204,14 @@ function ArtCard({ art, t, onClose }: { art: Artwork; t: ReturnType<typeof museu
       </dl>
     </div>
   );
+}
+
+/** The work itself: a picture, or a film when the picture will not open (the NICS AI Agents are films). */
+function Media({ cid, title }: { cid: string; title: string }) {
+  const [film, setFilm] = useState(false);
+  const cls = "mb-3 max-h-[42vh] w-full rounded-lg bg-black/40 object-contain";
+  if (film) return <video src={ipfsImage(cid) ?? undefined} className={cls} autoPlay muted loop playsInline controls />;
+  return <img src={ipfsImage(cid) ?? undefined} alt={title} className={cls} onError={() => setFilm(true)} />;
 }
 
 /** A thumb stick for phones: bottom left, -1..1 on both axes. */
