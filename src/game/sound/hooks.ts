@@ -9,6 +9,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { sound, type Cue, type Scene } from "./engine";
+import { hapticFor } from "@/native/native";
 
 /** action name in the webhook body -> cue. Reads (map, me, list...) stay silent. */
 export const ACTION_CUES: Record<string, Cue> = {
@@ -62,8 +63,13 @@ export function installSound() {
           .json()
           .then((d: { ok?: boolean; error?: string } | null) => {
             if (!d || typeof d !== "object") return;
-            if (d.ok) sound.play(cue);
-            else if (d.error && d.error !== "session") sound.play("error");
+            if (d.ok) {
+              sound.play(cue);
+              hapticFor(cue);
+            } else if (d.error && d.error !== "session") {
+              sound.play("error");
+              hapticFor("error");
+            }
           })
           .catch(() => undefined);
       }

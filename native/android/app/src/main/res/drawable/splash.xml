@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark night sky while the app starts; the full-screen world picture (public/splash-world.jpg)
+     appears from the first frame of the web view, so there is no logo-only screen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/aq_night" />
+</shape>
