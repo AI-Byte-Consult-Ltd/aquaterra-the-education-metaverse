@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { isPlayBuild } from "@/lib/storeBuild";
+import { isPlayBuild, isStoreBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame } from "lucide-react";
@@ -826,10 +826,13 @@ const City = () => {
     <div className="p-safe fixed inset-0 flex flex-col bg-background text-foreground">
       {/* top bar: one compact row; every place in the city lives in the menu */}
       <header className="z-20 flex items-center gap-2 border-b border-border/60 bg-background/85 px-3 py-2 backdrop-blur md:gap-3 md:px-4">
-        <Link to="/" className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground" aria-label={t.back}>
-          <ArrowLeft className="h-4 w-4" />
-          <span className="hidden lg:inline">{t.back}</span>
-        </Link>
+        {/* the app has no website behind it: no way out of the world to the site */}
+        {!isStoreBuild && (
+          <Link to="/" className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground" aria-label={t.back}>
+            <ArrowLeft className="h-4 w-4" />
+            <span className="hidden lg:inline">{t.back}</span>
+          </Link>
+        )}
         <div className="hidden min-w-0 items-center gap-2 lg:flex">
           <h1 className="font-display text-lg font-bold">{t.title}</h1>
         </div>
