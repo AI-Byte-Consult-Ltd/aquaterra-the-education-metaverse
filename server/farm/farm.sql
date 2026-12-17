@@ -288,6 +288,8 @@ BEGIN
   -- Market News, events move prices: server/events/events.sql, same webhook.
   IF act = 'news' THEN RETURN aquaterra_news(req); END IF;
   IF to_regprocedure('aquaterra_events_post()') IS NOT NULL THEN PERFORM aquaterra_events_post(); END IF;
+  -- Guilds, shared treasury and joint factories: server/guilds/guilds.sql, same webhook.
+  IF act IN ('guilds', 'guildcreate', 'guildjoin', 'guildleave', 'guilddeposit', 'guildpay', 'guildbuild', 'guildlevel', 'guildcollect', 'guildsell') THEN RETURN aquaterra_guilds(req); END IF;
   -- City Freight: server/freight/freight.sql, same webhook.
   IF act IN ('freight', 'freightsend', 'freightdone') THEN RETURN aquaterra_freight(req); END IF;
   -- Guestbooks, likes and the city chat: server/social/social.sql, same webhook.
