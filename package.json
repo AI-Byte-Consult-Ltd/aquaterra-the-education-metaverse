@@ -13,9 +13,23 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist --nojekyll --dotfiles",
     "publish-all": "git add . && git commit -m 'update: site changes' && git push origin main && npm run build && npm run deploy",
-    "test": "vitest run"
+    "test": "vitest run",
+    "app:build": "npm run build && node scripts/prepare-app.mjs && cap sync",
+    "app:sync": "node scripts/prepare-app.mjs && cap sync"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/network": "^8.0.1",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
+    "@capgo/native-purchases": "^8.11.2",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
@@ -67,6 +81,8 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
     "@types/node": "^22.16.5",

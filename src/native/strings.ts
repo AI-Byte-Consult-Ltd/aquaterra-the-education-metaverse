@@ -1,0 +1,77 @@
+import type { Language } from "@/i18n/translations";
+
+const en = {
+  offline: "Offline",
+  savedAt: (t: string) => `showing the world as of ${t}`,
+  noSaved: "showing what is on this device",
+  actions: "Actions work again when you are back online.",
+  harvestTitle: "Harvest is ready",
+  harvestBody: (crop: string, where: string) => `${crop} on ${where} can be harvested.`,
+  builtTitle: "Construction finished",
+  builtBody: (where: string) => `Your building on ${where} is ready.`,
+};
+export type NativeStrings = typeof en;
+
+const bg: NativeStrings = {
+  offline: "Без връзка",
+  savedAt: (t) => `светът към ${t}`,
+  noSaved: "показва се записаното на устройството",
+  actions: "Действията отново работят, щом има връзка.",
+  harvestTitle: "Реколтата е готова",
+  harvestBody: (crop, where) => `${crop} на ${where} може да се прибере.`,
+  builtTitle: "Строежът е завършен",
+  builtBody: (where) => `Сградата ви на ${where} е готова.`,
+};
+const de: NativeStrings = {
+  offline: "Offline",
+  savedAt: (t) => `Welt mit Stand ${t}`,
+  noSaved: "zeigt, was auf diesem Gerät gespeichert ist",
+  actions: "Aktionen gehen wieder, sobald du online bist.",
+  harvestTitle: "Ernte ist bereit",
+  harvestBody: (crop, where) => `${crop} auf ${where} kann geerntet werden.`,
+  builtTitle: "Bau abgeschlossen",
+  builtBody: (where) => `Dein Gebäude auf ${where} ist fertig.`,
+};
+const fr: NativeStrings = {
+  offline: "Hors ligne",
+  savedAt: (t) => `le monde tel qu'à ${t}`,
+  noSaved: "affiche ce qui est sur cet appareil",
+  actions: "Les actions reviennent dès que vous êtes en ligne.",
+  harvestTitle: "La récolte est prête",
+  harvestBody: (crop, where) => `${crop} sur ${where} peut être récolté.`,
+  builtTitle: "Construction terminée",
+  builtBody: (where) => `Votre bâtiment sur ${where} est prêt.`,
+};
+const it: NativeStrings = {
+  offline: "Offline",
+  savedAt: (t) => `il mondo alle ${t}`,
+  noSaved: "mostra ciò che è su questo dispositivo",
+  actions: "Le azioni tornano appena sei online.",
+  harvestTitle: "Il raccolto è pronto",
+  harvestBody: (crop, where) => `${crop} su ${where} si può raccogliere.`,
+  builtTitle: "Costruzione finita",
+  builtBody: (where) => `Il tuo edificio su ${where} è pronto.`,
+};
+const id: NativeStrings = {
+  offline: "Offline",
+  savedAt: (t) => `dunia per ${t}`,
+  noSaved: "menampilkan data di perangkat ini",
+  actions: "Aksi kembali berfungsi saat Anda online.",
+  harvestTitle: "Panen siap",
+  harvestBody: (crop, where) => `${crop} di ${where} siap dipanen.`,
+  builtTitle: "Pembangunan selesai",
+  builtBody: (where) => `Bangunan Anda di ${where} sudah siap.`,
+};
+const ar: NativeStrings = {
+  offline: "غير متصل",
+  savedAt: (t) => `العالم كما كان في ${t}`,
+  noSaved: "يعرض ما هو محفوظ على هذا الجهاز",
+  actions: "تعود الإجراءات للعمل عند عودة الاتصال.",
+  harvestTitle: "المحصول جاهز",
+  harvestBody: (crop, where) => `يمكن حصاد ${crop} في ${where}.`,
+  builtTitle: "اكتمل البناء",
+  builtBody: (where) => `مبناك في ${where} جاهز.`,
+};
+
+const registry: Partial<Record<Language, NativeStrings>> = { en, bg, de, fr, it, id, ar };
+export const nativeStrings = (lang: Language | string | null | undefined): NativeStrings => registry[lang as Language] ?? en;

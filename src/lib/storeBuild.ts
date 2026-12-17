@@ -19,13 +19,17 @@
  * in localStorage read only in standalone display mode, so the same browser
  * profile visiting the website in a normal tab is not affected.
  */
-export type StoreKind = "msstore" | "play";
+import { Capacitor } from "@capacitor/core";
+
+export type StoreKind = "msstore" | "play" | "appstore";
 
 const KEY = "aq_msstore";
 const KEY_PLAY = "aq_play";
 
 const detect = (): StoreKind | null => {
   if (typeof window === "undefined") return null;
+  // The native app (Capacitor, native/android and native/ios) is a store build on its own platform.
+  if (Capacitor.isNativePlatform()) return Capacitor.getPlatform() === "ios" ? "appstore" : "play";
   try {
     const params = new URLSearchParams(window.location.search);
     const src = params.get("src");
@@ -53,7 +57,9 @@ const detect = (): StoreKind | null => {
 
 export const storeKind: StoreKind | null = detect();
 export const isStoreBuild: boolean = storeKind !== null;
-/** Google Play app: no crypto wallets, no NFT swap, no token. */
-export const isPlayBuild: boolean = storeKind === "play";
+/** Phone store apps (Google Play, App Store): no crypto wallets, no NFT swap, no token. */
+export const isPlayBuild: boolean = storeKind === "play" || storeKind === "appstore";
+/** The installed native app (Capacitor), not a website or a TWA/PWA. */
+export const isNativeBuild: boolean = Capacitor.isNativePlatform();
 /** Name of the store that takes the payment, for texts. */
-export const storeName: string = storeKind === "play" ? "Google Play" : "Microsoft Store";
+export const storeName: string = storeKind === "play" ? "Google Play" : storeKind === "appstore" ? "App Store" : "Microsoft Store";

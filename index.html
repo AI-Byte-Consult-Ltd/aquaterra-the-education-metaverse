@@ -32,6 +32,20 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Native app only (Capacitor): the world at dusk fills the screen from the first frame,
+         until the live start screen takes over (src/native/native.ts hideSplash). -->
+    <script>
+      (function () {
+        var C = window.Capacitor, wk = window.webkit && window.webkit.messageHandlers;
+        var native = (C && C.isNativePlatform && C.isNativePlatform()) || !!window.androidBridge || !!(wk && wk.bridge);
+        if (!native) return;
+        var d = document.createElement("div");
+        d.id = "aq-splash";
+        d.setAttribute("aria-hidden", "true");
+        d.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#070b16 url(/splash-world.jpg) center top/cover no-repeat;transition:opacity .5s ease;pointer-events:none";
+        document.body.appendChild(d);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

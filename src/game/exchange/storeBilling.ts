@@ -9,6 +9,7 @@
  */
 import { EXCHANGE_ENDPOINT } from "./api";
 import { storeKind } from "@/lib/storeBuild";
+import { nativeBilling, nativeBuy } from "@/native/billing";
 
 /*
  * Google Play (Android app, Trusted Web Activity) uses the same two APIs with its own
@@ -17,13 +18,14 @@ import { storeKind } from "@/lib/storeBuild";
  */
 export const STORE_BILLING = storeKind === "play" ? "https://play.google.com/billing" : "https://store.microsoft.com/billing";
 
-interface ItemDetails { itemId: string; title: string; description?: string; price: { currency: string; value: string } }
+interface ItemDetails { itemId: string; title: string; description?: string; price: { currency: string; value: string }; priceString?: string }
 interface PurchaseDetails { itemId: string; purchaseToken: string }
 interface DigitalGoodsService {
   getDetails(ids: string[]): Promise<ItemDetails[]>;
   listPurchases(): Promise<PurchaseDetails[]>;
   consume(token: string): Promise<void>;
 }
+export type { DigitalGoodsService };
 declare global {
   interface Window { getDigitalGoodsService?: (provider: string) => Promise<DigitalGoodsService> }
 }
@@ -35,6 +37,9 @@ let service: Promise<DigitalGoodsService | null> | null = null;
 export const storeService = () => {
   if (!service) {
     service = (async () => {
+      // Native app (Capacitor): Google Play Billing through the native plugin, same server checks.
+      const native = await nativeBilling();
+      if (native !== undefined) return native;
       if (typeof window === "undefined" || !window.getDigitalGoodsService) return null;
       try {
         return await window.getDigitalGoodsService(STORE_BILLING);
@@ -70,6 +75,10 @@ export const loadStorePacks = async (session: string): Promise<{ enabled: boolea
     try {
       const details = await svc.getDetails(packs.map((p) => p.sku));
       for (const d of details) {
+        if (d.priceString) {
+          prices.set(d.itemId, d.priceString);
+          continue;
+        }
         try {
           prices.set(d.itemId, new Intl.NumberFormat(undefined, { style: "currency", currency: d.price.currency }).format(Number(d.price.value)));
         } catch {
@@ -102,9 +111,14 @@ const claim = async (session: string, sku: string, token: string): Promise<{ tid
 /** Pay with Microsoft, credit on our server, then consume. */
 export const buyStorePack = async (session: string, sku: string): Promise<{ tide?: number } | StoreError> => {
   const svc = await storeService();
-  if (!svc || typeof PaymentRequest === "undefined") return "unavailable";
+  if (!svc) return "unavailable";
   let token = "";
-  try {
+  const native = await nativeBuy(sku);
+  if (native === "cancelled") return "cancelled";
+  if (native === "failed") return "network";
+  if (native) token = native.token;
+  else if (typeof PaymentRequest === "undefined") return "unavailable";
+  else try {
     // As in Microsoft's sample: no details argument, Microsoft shows the price itself.
     const PR = PaymentRequest as unknown as new (m: PaymentMethodData[]) => PaymentRequest;
     const request = new PR([{ supportedMethods: STORE_BILLING, data: { sku } }]);

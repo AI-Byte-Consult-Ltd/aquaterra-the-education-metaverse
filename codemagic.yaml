@@ -1,0 +1,54 @@
+# Codemagic cloud builds of the AquaTerra World native app (Capacitor, native/).
+# Our GitHub Actions are blocked, and iOS needs a Mac: Codemagic gives both.
+# Secrets live in Codemagic (environment groups), never in git:
+#   aquaterra_android: AQ_KEYSTORE_B64 (upload keystore, base64), AQ_STORE_PASSWORD, AQ_KEY_ALIAS, AQ_KEY_PASSWORD
+#   App Store Connect API key: Codemagic "Developer Portal" integration named aquaterra_asc
+workflows:
+  android-release:
+    name: AquaTerra Android (Google Play .aab)
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      groups: [aquaterra_android]
+      node: 22
+      java: 21
+    scripts:
+      - name: Web build for the app
+        script: npm ci && npm run build && node scripts/prepare-app.mjs && npx cap sync android
+      - name: Upload key
+        script: |
+          echo "$AQ_KEYSTORE_B64" | base64 --decode > "$CM_BUILD_DIR/upload.keystore"
+          echo "AQ_STORE_FILE=$CM_BUILD_DIR/upload.keystore" >> "$CM_ENV"
+      - name: Signed app bundle
+        script: cd native/android && ./gradlew bundleRelease
+    artifacts:
+      - native/android/app/build/outputs/bundle/release/*.aab
+
+  ios-release:
+    name: AquaTerra iOS (App Store / TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: aquaterra_asc
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.aibyteconsult.aquaterra
+    scripts:
+      - name: Web build for the app
+        script: npm ci && npm run build && node scripts/prepare-app.mjs && npx cap sync ios
+      - name: Signing
+        script: xcode-project use-profiles
+      - name: Build number
+        script: agvtool new-version -all $(($BUILD_NUMBER + 1))
+        working_directory: native/ios/App
+      - name: Build .ipa
+        script: xcode-project build-ipa --project native/ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

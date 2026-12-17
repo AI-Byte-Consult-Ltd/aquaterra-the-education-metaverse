@@ -9,6 +9,7 @@ import { fetchBuildMap, toBuilt } from "@/game/build/api";
 import { startStrings } from "@/game/start/strings";
 import { markStartSeen } from "@/game/start/launch";
 import SoundButton from "@/game/sound/SoundButton";
+import { hideSplash } from "@/native/native";
 
 /** Dusk: the sky still glows and the first windows light up. */
 const DUSK = new Date(2026, 0, 1, 19, 40);
@@ -86,6 +87,8 @@ const Start = () => {
       const edge = Math.min(k, 1 - k) * FLIGHT_MS;
       if (veilRef.current) veilRef.current.style.opacity = String(edge < 1200 ? 1 - edge / 1200 : 0);
       r.draw(time);
+      // native app: the still world splash gives way once the live flight is on screen
+      if (time - start > 1300) hideSplash();
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);

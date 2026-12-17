@@ -1,5 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { isPlayBuild } from "@/lib/storeBuild";
+import { isNativeApp } from "@/native/native";
+import OfflineBanner from "@/native/OfflineBanner";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -88,6 +90,7 @@ const App = () => (
           <VisitTracker />
           <LaunchGate />
           <SoundScene />
+          {isNativeApp && <OfflineBanner />}
           <FloatingSoundButton />
           <Routes>
             <Route path="/" element={<Index />} />
