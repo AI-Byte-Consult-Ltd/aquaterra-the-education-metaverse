@@ -114,9 +114,15 @@ CREATE OR REPLACE FUNCTION aquaterra_build_tax_pct(kind text, level int) RETURNS
 $fn$ SELECT greatest(0, least(50, aquaterra_build_law('income_tax_pct', 10)
   + CASE WHEN kind = 'tower' AND level > 1 THEN (level - 1) * aquaterra_build_param('tower_tax_step_pct') ELSE 0 END)) $fn$;
 
+-- Building levels and district levels (server/levels/levels.sql) raise the income; without them the factor is 1.
+DO $do$ BEGIN
+  IF to_regprocedure('aquaterra_build_boost(aquaterra_buildings)') IS NULL THEN
+    EXECUTE 'CREATE FUNCTION aquaterra_build_boost(b aquaterra_buildings) RETURNS numeric LANGUAGE sql STABLE AS ' || quote_literal('SELECT 1::numeric');
+  END IF;
+END $do$;
 CREATE OR REPLACE FUNCTION aquaterra_build_pending(b aquaterra_buildings) RETURNS bigint LANGUAGE sql STABLE AS
 $fn$ SELECT CASE WHEN b.kind = 'empty' OR b.ready_at > now() THEN 0 ELSE
-  floor(aquaterra_build_rate(b.kind, b.level) * least(extract(epoch FROM now() - greatest(b.income_from, b.ready_at)) / 86400.0,
+  floor(aquaterra_build_rate(b.kind, b.level) * aquaterra_build_boost(b) * least(extract(epoch FROM now() - greatest(b.income_from, b.ready_at)) / 86400.0,
     aquaterra_build_param('income_cap_days')::numeric))::bigint END $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_build_public(b aquaterra_buildings) RETURNS jsonb LANGUAGE sql STABLE AS
