@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -56,6 +56,7 @@ import { garageStrings } from "@/game/garage/strings";
 import { freightStrings } from "@/game/freight/strings";
 import { newsStrings } from "@/game/events/strings";
 import { guildStrings } from "@/game/guilds/strings";
+import { estateStrings } from "@/game/levels/strings";
 import { stormStrings } from "@/game/storm/strings";
 import { bondStrings } from "@/game/bonds/strings";
 import { socialStrings } from "@/game/social/strings";
@@ -134,6 +135,7 @@ const City = () => {
   const tfreight = freightStrings(language);
   const tnews = newsStrings(language);
   const tguild = guildStrings(language);
+  const testate = estateStrings(language);
   const tstorm = stormStrings(language);
   const tsocial = socialStrings(language);
   const tagency = agencyStrings(language);
@@ -911,6 +913,7 @@ const City = () => {
                 { to: "/workshop", label: t.menuWorkshop, icon: Cog, tone: "amber" },
                 { to: "/freight", label: tfreight.short, icon: TrainFront, tone: "amber" },
                 { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },
+                { to: "/estates", label: testate.short, icon: Castle, tone: "indigo" },
                 { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" },
                 { to: "/bonds", label: tbonds.short, icon: Briefcase, tone: "violet" },
                 ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),

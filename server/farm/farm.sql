@@ -290,6 +290,9 @@ BEGIN
   IF to_regprocedure('aquaterra_events_post()') IS NOT NULL THEN PERFORM aquaterra_events_post(); END IF;
   -- Guilds, shared treasury and joint factories: server/guilds/guilds.sql, same webhook.
   IF act IN ('guilds', 'guildcreate', 'guildjoin', 'guildleave', 'guilddeposit', 'guildpay', 'guildbuild', 'guildlevel', 'guildcollect', 'guildsell') THEN RETURN aquaterra_guilds(req); END IF;
+  -- Building levels and district levels: server/levels/levels.sql, same webhook.
+  IF act IN ('estates', 'estateup') THEN RETURN aquaterra_estates(req); END IF;
+  IF to_regprocedure('aquaterra_levels_refresh(boolean)') IS NOT NULL THEN PERFORM aquaterra_levels_refresh(false); END IF;
   -- City Freight: server/freight/freight.sql, same webhook.
   IF act IN ('freight', 'freightsend', 'freightdone') THEN RETURN aquaterra_freight(req); END IF;
   -- Guestbooks, likes and the city chat: server/social/social.sql, same webhook.
