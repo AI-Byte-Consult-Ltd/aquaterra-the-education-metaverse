@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -59,6 +59,7 @@ import { guildStrings } from "@/game/guilds/strings";
 import { estateStrings } from "@/game/levels/strings";
 import { stormStrings } from "@/game/storm/strings";
 import { bondStrings } from "@/game/bonds/strings";
+import { museumStrings } from "@/game/museum/strings";
 import { socialStrings } from "@/game/social/strings";
 import { seaStrings } from "@/game/sea/strings";
 import { farmStrings } from "@/game/farm/strings";
@@ -131,6 +132,7 @@ const City = () => {
   const tcensus = censusStrings(language);
   const tdecor = decorStrings(language);
   const tbonds = bondStrings(language);
+  const tmuseum = museumStrings(language);
   const tgarage = garageStrings(language);
   const tfreight = freightStrings(language);
   const tnews = newsStrings(language);
@@ -499,7 +501,7 @@ const City = () => {
     rendererRef.current = r;
     r.bridge = bridgeRef.current;
     if (import.meta.env.DEV) (window as unknown as { __world?: WorldRenderer }).__world = r;
-    r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle };
+    r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle, museum: tmuseum.title };
     const size = () => {
       const rect = wrap.getBoundingClientRect();
       r.resize(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, 2));
@@ -933,6 +935,7 @@ const City = () => {
                 { to: "/garage", label: tgarage.short, icon: Car, tone: "orange" },
                 { to: "/storm", label: tstorm.short, icon: CloudLightning, tone: "sky" },
                 { to: "/square", label: tsocial.short, icon: MessagesSquare, tone: "emerald" },
+                { to: "/museum", label: tmuseum.short, icon: Frame, tone: "cyan" },
                 {
                   to: "/caravan",
                   label: tcar.short,
@@ -1201,7 +1204,7 @@ const City = () => {
   );
 };
 
-const CIVIC_CHAMBER: Record<Exclude<CivicId, "bank">, string> = { council: "council", assembly: "assembly", directorate: "directorate", mayors: "mayors" };
+const CIVIC_CHAMBER: Record<Exclude<CivicId, "bank" | "museum">, string> = { council: "council", assembly: "assembly", directorate: "directorate", mayors: "mayors" };
 
 /** Card of the Bank of First Light on the plaza. */
 function BankCard() {
@@ -1224,6 +1227,7 @@ function BankCard() {
 /** Card of a seat of government on the plaza: what it is, what is open, the way in. */
 function CivicCard({ id, open, ts }: { id: CivicId; open: Proposal[]; ts: ReturnType<typeof stateStrings> }) {
   if (id === "bank") return <BankCard />;
+  if (id === "museum") return <MuseumCard />;
   return (
     <div className="space-y-3 pr-6">
       <div className="flex items-center gap-2">
@@ -1246,6 +1250,24 @@ function CivicCard({ id, open, ts }: { id: CivicId; open: Proposal[]; ts: Return
       <Link to={`/state/${CIVIC_CHAMBER[id]}`} className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-amber-400 text-sm font-semibold text-black hover:bg-amber-300">
         <Landmark className="h-4 w-4" />
         {ts.enterChamber}
+      </Link>
+    </div>
+  );
+}
+
+function MuseumCard() {
+  const { language } = useLanguage();
+  const tm = museumStrings(language);
+  return (
+    <div className="space-y-3 pr-6">
+      <div className="flex items-center gap-2">
+        <Frame className="h-5 w-5 text-cyan-300" />
+        <h2 className="font-display text-lg font-bold">{tm.title}</h2>
+      </div>
+      <p className="text-sm text-muted-foreground">{tm.intro}</p>
+      <Link to="/museum" className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-gradient-to-r from-cyan-400 to-fuchsia-400 text-sm font-semibold text-black hover:brightness-110">
+        <Frame className="h-4 w-4" />
+        {tm.enter}
       </Link>
     </div>
   );
