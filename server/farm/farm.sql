@@ -276,6 +276,8 @@ BEGIN
   -- City technology tree and crafting: server/tech/tech.sql, same webhook.
   IF act IN ('tech', 'techgive') THEN RETURN aquaterra_tech(req); END IF;
   IF act IN ('crafts', 'craft', 'autoline') THEN RETURN aquaterra_craft(req); END IF;
+  -- City Freight: server/freight/freight.sql, same webhook.
+  IF act IN ('freight', 'freightsend', 'freightdone') THEN RETURN aquaterra_freight(req); END IF;
   -- Guestbooks, likes and the city chat: server/social/social.sql, same webhook.
   IF act IN ('social', 'sign', 'like', 'chat', 'chatreport', 'chatdelete') THEN RETURN aquaterra_social(req); END IF;
   -- Offices and district bonds: server/bonds/bonds.sql, same webhook.
