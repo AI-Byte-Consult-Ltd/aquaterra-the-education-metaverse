@@ -52,6 +52,7 @@ import { orbitStrings } from "@/game/orbit/strings";
 import { huntStrings } from "@/game/hunt/strings";
 import { seasonStrings } from "@/game/season/strings";
 import { censusStrings } from "@/game/census/strings";
+import { contestStrings } from "@/game/contest/strings";
 import { decorStrings } from "@/game/decor/strings";
 import { garageStrings } from "@/game/garage/strings";
 import { freightStrings } from "@/game/freight/strings";
@@ -131,6 +132,7 @@ const City = () => {
   const thunt = huntStrings(language);
   const tseason = seasonStrings(language);
   const tcensus = censusStrings(language);
+  const tcontest = contestStrings(language);
   const tdecor = decorStrings(language);
   const tbonds = bondStrings(language);
   const tmuseum = museumStrings(language);
@@ -932,6 +934,7 @@ const City = () => {
                 { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
                 { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
                 { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
+                { to: "/contest", label: tcontest.short, icon: Trophy, tone: "amber" },
                 { to: "/season", label: tseason.short, icon: CalendarHeart, tone: "violet" },
                 { to: "/census", label: tcensus.short, icon: BarChart3, tone: "emerald" },
                 { to: "/guilds", label: tguild.short, icon: Shield, tone: "fuchsia" },
