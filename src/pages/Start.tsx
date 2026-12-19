@@ -145,7 +145,7 @@ const Start = () => {
         {status === "guest" ? (
           <>
             <button
-              onClick={() => navigate(`/login?next=${encodeURIComponent(worldUrl)}`)}
+              onClick={() => navigate(worldUrl)}
               className="start-glow group flex w-full max-w-sm items-center justify-between rounded-2xl bg-gradient-to-r from-[#2de2e6] to-[#7cf7c9] px-6 py-4 text-left text-[#04121a]"
             >
               <span>

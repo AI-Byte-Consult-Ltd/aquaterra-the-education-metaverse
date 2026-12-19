@@ -20,7 +20,7 @@ const en = {
   continueHint: "Back to your plots",
   enter: "Enter world",
   start: "Start playing",
-  startHint: "New resident · 1,000 Tide to begin",
+  startHint: "Free, no sign-up · look around first",
   signIn: "I already live here",
   signInHint: "Sign in with your email code",
   switchAccount: "Switch account",

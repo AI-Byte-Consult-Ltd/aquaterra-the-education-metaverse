@@ -107,7 +107,7 @@ const App = () => (
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/delete-account" element={<DeleteAccount />} />
-            <Route path="/world" element={<RequireAccount><City /></RequireAccount>} />
+            <Route path="/world" element={<City />} />
             <Route path="/profile" element={<RequireAccount><Profile /></RequireAccount>} />
             <Route path="/wallet" element={<RequireAccount><Wallet /></RequireAccount>} />
             <Route path="/plots" element={<RequireAccount><MyPlots /></RequireAccount>} />

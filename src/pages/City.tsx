@@ -120,7 +120,9 @@ const City = () => {
   const navigate = useNavigate();
   const t = worldStrings(language);
   const ta = accountStrings(language);
-  const { player, session, signOut } = useAccount();
+  const { player, session, signOut, status } = useAccount();
+  // guests look around freely; land, Tide and saving need an account
+  const settleIn = useCallback(() => navigate(`/login?next=${encodeURIComponent("/world" + window.location.search)}`), [navigate]);
   const te = economyStrings(language);
   const ts = stateStrings(language);
   const tBank = bankStrings(language);
@@ -1038,6 +1040,17 @@ const City = () => {
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />
         )}
 
+        {status === "guest" && !selection && !plotOpen && (
+          <div className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-cyan-400/50 bg-background/90 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4">
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold text-cyan-100">{ta.guestTitle}</div>
+              <div className="text-xs leading-snug text-muted-foreground">{ta.guestText}</div>
+            </div>
+            <button onClick={settleIn} className="h-10 shrink-0 rounded-md bg-cyan-400 px-4 text-sm font-semibold text-black hover:bg-cyan-300">
+              {ta.guestCta}
+            </button>
+          </div>
+        )}
         {/* selection card: bottom sheet on phones, side card on desktop */}
         {selection && !plotOpen && (
           <aside className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 max-h-[50dvh] overflow-auto rounded-xl border border-border bg-background/95 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4 md:inset-x-auto md:bottom-auto md:right-16 md:top-3 md:max-h-[calc(100%-1.5rem)] md:w-80 md:p-4 md:slide-in-from-right-4 md:slide-in-from-bottom-0">
@@ -1064,7 +1077,7 @@ const City = () => {
                 atPlot={me?.plotId === selection.plot.id}
                 myDistrict={me ? me.district ?? city.districts[me.districtId]?.name ?? "" : ""}
                 walkFare={me && net ? boatsFare(tripMoves(city, net, locationPoint(me), [], selection.plot.anchor, me.districtId)) : 0}
-                onWalk={() => void go([], selection.plot)}
+                onWalk={() => (session ? void go([], selection.plot) : settleIn())}
                 busy={travelling}
                 tt={tt}
                 ta={arcadeStrings(language).arcade}
@@ -1084,7 +1097,7 @@ const City = () => {
                   ) : null
                 }
                 onBuy={async (plot) => {
-                  if (!session) return;
+                  if (!session) return settleIn();
                   const r = await buyPlot(session, plot.id);
                   if (!r.ok) {
                     if (r.error === "session") signOut();
@@ -1111,7 +1124,7 @@ const City = () => {
                     busy={travelling}
                     t={tt}
                     onBuy={async (h: HubInfo) => {
-                      if (!session) return;
+                      if (!session) return settleIn();
                       const r = await buyHub(session, h.id);
                       if (!r.ok) {
                         if (r.error === "session") signOut();
