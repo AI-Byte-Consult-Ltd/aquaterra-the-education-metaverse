@@ -41,7 +41,8 @@ export default function Nft() {
   }, [signOut, t]);
 
   useEffect(() => { void fetchNft(session).then((r) => show(r)); }, [session, show]);
-  useEffect(() => { if (data?.me && !data.me.username && !data.me.owned.length && tab === "mine" && !session) setTab("catalog"); }, [data, tab, session]);
+  // a visitor who is not signed in (or has no copies yet) sees the collection first
+  useEffect(() => { if (data && !data.me?.owned.length) setTab("catalog"); }, [data === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = async (key: string, run: () => Promise<NftResult>, ok?: string) => {
     setBusy(key);
