@@ -63,15 +63,13 @@ export default function Naming() {
     const amount = bids[l.id] ?? l.min;
     return (
       <div key={l.id} className={`flex flex-col rounded-2xl border p-4 ${l.mine ? "border-amber-400/70 bg-amber-500/10" : "border-border bg-card/60"}`}>
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t.icons[l.kind]} {t.kinds[l.kind]}{l.district ? ` · ${l.district}` : ""}</p>
-            <p className="truncate font-display text-base font-bold">{l.label}</p>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-[11px] uppercase tracking-wide text-muted-foreground">{t.icons[l.kind]} {t.kinds[l.kind]}{l.district ? ` · ${l.district}` : ""}</p>
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${left < 600 ? "bg-rose-500/20 text-rose-200" : "bg-muted text-muted-foreground"}`}>
             {left > 0 ? t.endsIn(t.span(left)) : t.ending}
           </span>
         </div>
+        <p className="mt-1 break-words font-display text-base font-bold leading-snug">{l.label}</p>
         <p className="mt-2 text-lg font-bold text-amber-200">{l.top ? t.top(l.top, l.leader ?? "") : t.noBids}</p>
         <p className="text-xs text-muted-foreground">{l.top ? t.bids(l.bids) : t.reserve(l.reserve)}{l.mine ? ` · ✓ ${t.youLead}` : ""}</p>
         {me && (
