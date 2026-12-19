@@ -331,3 +331,94 @@ export function builtBuilding(world: World, plot: Plot, b: Built, now = Date.now
 
 /** Water and mountain plots take no building. */
 export const hasHouse = (plot: Plot): boolean => !plot.water && plot.landscape !== "mountain";
+
+/* ------------------------------------------------------------------ NFT buildings (src/game/nft) */
+
+/** An item of the Crypto.com collection standing on a plot, as the server lists it. */
+export interface NftLook {
+  asset: string;
+  name: string;
+  kind: string;
+}
+
+const strHash = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  return hash(h);
+};
+const has = (name: string, words: string) => new RegExp(`\\b(${words})\\b`, "i").test(name);
+const MAT_WALL: Record<string, RGB> = {
+  white: [244, 244, 240], graphite: [72, 76, 84], cedar: [186, 132, 86], charred: [44, 42, 44], concrete: [170, 172, 170],
+  sandstone: [222, 196, 150], brick: [166, 84, 64], sage: [146, 168, 140], terracotta: [208, 128, 92], cream: [238, 226, 200],
+};
+const MAT_WALL2: Record<string, RGB> = {
+  white: [178, 128, 84], graphite: [236, 236, 232], cedar: [66, 70, 78], charred: [196, 146, 96], concrete: [244, 244, 240],
+  sandstone: [250, 248, 240], brick: [60, 64, 72], sage: [246, 244, 236], terracotta: [246, 238, 222], cream: [92, 100, 112],
+};
+
+/**
+ * What an NFT building looks like on the map: read from its name (a glass house is a glass pavilion, a cabin
+ * is timber under a gable roof, a hotel is a tall block, a temple a pagoda...). The same item always looks the
+ * same; its copies on different plots differ a little in colour.
+ */
+export function nftBuilding(world: World, plot: Plot, a: NftLook): Building {
+  const nm = a.name.replace(/^\s*into the metaverse:\s*/i, "");
+  const h = strHash(a.asset);
+  const g = hash(h + plot.id);
+  const pick = <T,>(xs: readonly T[], k = 0) => xs[(h >>> k) % xs.length];
+  const styled = (id: string, floors: number, over?: Partial<BuildingStyle>): Building => {
+    const style = { ...STYLES[id], ...over };
+    return { style, floors, ...looks(style, g, floors) };
+  };
+  if (a.kind === "landmark") {
+    if (has(nm, "temple|torii|pagoda")) return styled("pagoda", 3);
+    if (has(nm, "tower|towers|babel|lighthouse|eye|teleport")) return styled("decotower", 12 + (h % 6));
+    if (has(nm, "church|cathedral|chapel|mosque|palace|town hall")) return styled("mansion", 3, { roof: "dome", roofColor: [214, 176, 90] });
+    return styled("mansion", 3, { wall: [206, 198, 184], roofColor: [70, 76, 96] });
+  }
+  if (a.kind === "business") {
+    if (has(nm, "factory|smithy|silo|barn|farm|windmill")) return styled("factory", 3);
+    if (has(nm, "airport|hangar|station|parking|stadium|track|bootcamp")) return styled("hangar", 2);
+    if (has(nm, "hotel|motel|bank|office|hospital|school|building|block|court|museum|observatory|community")) return styled("loft", 5 + (h % 5));
+    if (has(nm, "store|market|shop|grocery|supermarket")) return styled("warehouse", 2);
+    return styled("resort", 2);
+  }
+  // homes
+  if (has(nm, "japanese|thai|bali|asian|siheyuan|chinese|tradition")) return styled("pagoda", 2);
+  if (has(nm, "snow|ice|igloo")) return styled("snowdome", 1);
+  const modern = has(nm, "glass|shade|contemporary|modern|sci-fi|neo-electric|geometric|post modern|futuristic|minimalistic|chic");
+  const timber = has(nm, "cabin|chalet|mountain|lodge|wooden|barn|ranch|country|farm|fachwerk|half-timber|tiny|frame|craftsman|camping");
+  const grand = has(nm, "mansion|villa|luxury|celebrity|mediterranean|tuscan|spanish|italian|arabic|colonial|georgian|victorian|french|greek|mansard|revival|edwardian|palace");
+  const desert = has(nm, "desert|adobe|oasis");
+  const sea = has(nm, "beach|sea|ocean|coastal|island|pier|tropical|yacht|palm|water|lake|river");
+  const form: Cottage["form"] = modern ? pick(["pavilion", "cantilever", "cube", "split"] as const) : timber ? pick(["barn", "long"] as const)
+    : grand ? pick(["twin", "ell", "long"] as const) : pick(["cube", "long", "ell", "split", "twin"] as const);
+  let roof: Cottage["roof"] = modern || desert ? pick(["flat", "green", "shed"] as const, 3) : timber ? "gable" : grand ? pick(["hip", "gable"] as const, 3) : pick(["gable", "hip", "shed", "flat"] as const, 3);
+  if (form === "barn") roof = "gable";
+  if (form === "pavilion" && (roof === "gable" || roof === "hip")) roof = "flat";
+  const material = modern ? pick(["white", "graphite", "concrete"] as const, 6) : timber ? pick(["cedar", "charred"] as const, 6)
+    : desert ? "sandstone" : grand ? pick(["cream", "sandstone", "terracotta", "white"] as const, 6) : has(nm, "brick") ? "brick" : pick(["white", "cream", "sage", "brick", "terracotta", "concrete"] as const, 6);
+  const floors: 1 | 2 = form === "cantilever" || grand ? 2 : form === "pavilion" || has(nm, "tiny|small|bungalow") ? 1 : (h >>> 9) % 2 ? 2 : 1;
+  const tone = (k: number): RGB => {
+    const c = MAT_WALL[material];
+    return [0, 1, 2].map((i) => Math.max(0, Math.min(255, Math.round(c[i] * (0.95 + ((g >>> (k + i)) % 9) / 100))))) as RGB;
+  };
+  const c: Cottage = {
+    form,
+    roof,
+    floors,
+    material,
+    glazing: modern ? "full" : pick(["band", "panes", "corner", "slits"] as const, 12),
+    flip: ((g >>> 7) & 1) === 1,
+    pool: grand || sea || has(nm, "pool|holiday"),
+    deck: sea || modern,
+    solar: (roof === "flat" || roof === "shed") && has(nm, "solar|neo-electric|sci-fi|futuristic"),
+    chimney: (roof === "gable" || roof === "hip") && (timber || has(nm, "cottage|country|cozy")),
+    shrubs: true,
+    wall: tone(2),
+    wall2: MAT_WALL2[material],
+    roofColor: timber ? [112, 84, 66] : grand ? [58, 64, 80] : desert ? [204, 150, 96] : [62, 66, 74],
+  };
+  const style = STYLES.cottage;
+  return { style, floors, ...looks(style, g, floors), wall: c.wall, roofColor: c.roofColor, cottage: c };
+}

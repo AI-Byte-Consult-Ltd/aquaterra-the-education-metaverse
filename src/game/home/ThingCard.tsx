@@ -56,6 +56,29 @@ export default function ThingCard({
   const btn = "flex h-9 w-full items-center justify-center gap-1.5 rounded-md text-sm font-semibold disabled:opacity-50";
   const spin = (k: string, label: string) => (busy === k ? <Loader2 className="h-4 w-4 animate-spin" /> : label);
 
+  if (thing.nft) {
+    const n = thing.nft;
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center gap-2.5 pr-6">
+          {n.cover ? <img src={n.cover} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" /> : <span className="text-xl">{thingIcon(thing.kind)}</span>}
+          <div className="min-w-0">
+            <div className="truncate font-semibold">{thing.name}</div>
+            <div className="text-xs leading-snug text-muted-foreground">{t.nftCopy(n.index, n.copies)}</div>
+          </div>
+        </div>
+        <div className={`grid gap-1.5 ${onArrange && thing.mine ? "grid-cols-2" : "grid-cols-1"}`}>
+          <Link to="/nft" className={`${btn} bg-amber-400 text-amber-950 hover:bg-amber-300`}>✨ {t.nftOpen}</Link>
+          {onArrange && thing.mine && (
+            <button onClick={onArrange} className={`${btn} border border-border hover:border-primary`}>
+              <Move className="h-4 w-4" />
+              {t.arrange}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
   const sea = home.sea;
   const garage = home.garage;
   const isSeaBoat = thing.group === "boat" && !!sea?.boats.find((b) => b.key === thing.kind);

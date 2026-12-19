@@ -136,6 +136,9 @@ export class WorldRenderer {
   private second: Plot | null = null;
   /** Plots whose building a resident changed (built, raised, cleared). */
   private builtIds = new Set<number>();
+  /** Crypto.com NFT buildings placed on plots (server/nft): shown where no resident building stands. */
+  private nftLooks = new Map<number, Building>();
+  private lastBuilt = new Map<number, Built>();
   /** Farms: what grows on each plot and how far it has grown. */
   private fields = new Map<number, { f: MapField; s: { grow: number; stage: FieldStage } }>();
   private fieldsKey = "";
@@ -364,16 +367,26 @@ export class WorldRenderer {
   /** What residents built, from the server. Plots not listed show their starter building again. */
   setBuilt(built: Map<number, Built>, now = Date.now() / 1000) {
     const start = buildingsFor(this.world);
-    const ids = new Set([...this.builtIds, ...built.keys()]);
+    const ids = new Set([...this.builtIds, ...built.keys(), ...this.nftLooks.keys()]);
     for (const id of ids) {
       const p = this.world.plots[id];
       if (!p) continue;
       const b = built.get(id);
-      this.buildings[id] = this.second?.id === id ? null : b ? builtBuilding(this.world, p, b, now) : start[id];
+      const nft = this.nftLooks.get(id);
+      this.buildings[id] = this.second?.id === id ? null : b && (b.kind !== "empty" || !nft) ? builtBuilding(this.world, p, b, now) : nft ?? (b ? builtBuilding(this.world, p, b, now) : start[id]);
       this.place(id);
     }
-    this.builtIds = new Set(built.keys());
+    this.builtIds = new Set([...built.keys(), ...this.nftLooks.keys()]);
+    this.lastBuilt = built;
     this.refreshDaylight();
+  }
+
+  /** NFT buildings by plot id (see nftBuilding). Plots that lose theirs show what was there before. */
+  setNft(looks: Map<number, Building>) {
+    const gone = [...this.nftLooks.keys()].filter((id) => !looks.has(id));
+    this.nftLooks = looks;
+    for (const id of gone) this.builtIds.add(id);
+    this.setBuilt(this.lastBuilt);
   }
 
   get buildingsVisible() {

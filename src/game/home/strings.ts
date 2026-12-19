@@ -25,6 +25,8 @@ const en = {
   race: "Enter today's race",
   raced: "In today's race",
   arrange: "Arrange",
+  nftCopy: (i: number, n: number) => `Crypto.com NFT · copy #${i} of ${n}`,
+  nftOpen: "My NFTs",
   arrangeDone: "Done",
   arrangeHint: "Tap a thing, then tap a free place on your plot. Spots are kept on this device.",
   arrangeReset: "Back to the usual places",
