@@ -15,7 +15,7 @@
     "publish-all": "git add . && git commit -m 'update: site changes' && git push origin main && npm run build && npm run deploy",
     "test": "vitest run",
     "app:build": "npm run build && node scripts/prepare-app.mjs && cap sync",
-    "app:sync": "node scripts/prepare-app.mjs && cap sync"
+    "app:sync": "npm run app:build"
   },
   "dependencies": {
     "@capacitor-community/in-app-review": "^8.0.0",
