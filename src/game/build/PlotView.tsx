@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Anchor, Box, Building2, Car, Coins, Factory, Hammer, Home, Loader2, RotateCcw, RotateCw, Scale, Sprout, Trash2, Users, X, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -34,6 +34,17 @@ import { fetchTech, openEras, type TechTree } from "@/game/tech/api";
 import { techStrings } from "@/game/tech/strings";
 import { eraTone } from "@/game/tech/EraArt";
 import { isCoastal, pierDraw, type Pier, type PierRules } from "./piers";
+import type { Thing } from "@/game/home/things";
+import { thingIcon } from "@/game/home/names";
+import HomePanel from "@/game/home/HomePanel";
+import type { HomeData } from "@/game/home/useHome";
+
+/** Arrange mode in the plan of the plot: which thing is being moved, and what to do on a tap. */
+export interface Arranging {
+  selected: string | null;
+  onPick: (id: string | null) => void;
+  onPlace: (id: string, x: number, y: number) => void;
+}
 
 const tfarm = farmStrings("en");
 
@@ -64,6 +75,16 @@ interface Props {
   pierRules: PierRules;
   onChanged: () => Promise<void>;
   onClose: () => void;
+  /** What stands on plots (src/game/home), my things and the neighbours' decor. */
+  things?: Thing[];
+  home?: HomeData;
+  /** Open straight in arrange mode (from "Arrange" on a thing). */
+  arrangeStart?: boolean;
+  /** Move a thing of mine to a spot on this plot (null: back to its usual place). */
+  onArrange?: (id: string, spot: { plotId: number; x: number; y: number } | null) => void;
+  onHomeChanged?: () => Promise<void> | void;
+  /** My colour, for my vehicles and hulls. */
+  hue?: number;
 }
 
 type Choice = { kind: "cottage" | "tower"; design: number } | null;
@@ -95,11 +116,14 @@ function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
 }
 
 /** The plot opened on (almost) the whole screen: the main place where residents build. */
-export default function PlotView({ world, plot, built, rules, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose }: Props) {
+export default function PlotView({ world, plot, built, rules, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, things = [], home, arrangeStart, onArrange, onHomeChanged, hue = 200 }: Props) {
   const [pierPreview, setPierPreview] = useState<number | null>(null);
+  const [arranging, setArranging] = useState(!!arrangeStart);
+  const [moving, setMoving] = useState<string | null>(null);
+  const here = useMemo(() => things.filter((x) => x.plotId === plot.id), [things, plot.id]);
   const pier = piers.get(plot.id) ?? null;
   const coastal = isCoastal(world, plot);
-  const [view, setView] = useState<"side" | "top">("side");
+  const [view, setView] = useState<"side" | "top">(arrangeStart ? "top" : "side");
   const [choice, setChoice] = useState<Choice>(null);
   const [busy, setBusy] = useState(false);
   const [arm, setArm] = useState<string | null>(null);
@@ -179,9 +203,20 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
         {/* the plot itself */}
         <div className="relative min-h-[45dvh] flex-1 bg-[#0b1622] md:min-h-0">
           {view === "side" ? (
-            <SideView world={world} plot={plot} built={built} preview={previewBuilt} piers={piers} pierPreview={pierPreview} />
+            <SideView world={world} plot={plot} built={built} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} />
           ) : (
-            <TopView world={world} plot={plot} building={shown} t={t} />
+            <TopView
+              world={world}
+              plot={plot}
+              building={shown}
+              t={t}
+              things={here}
+              arrange={
+                arranging && onArrange
+                  ? { selected: moving, onPick: setMoving, onPlace: (id, x, y) => { onArrange(id, { plotId: plot.id, x, y }); setMoving(null); } }
+                  : null
+              }
+            />
           )}
           <div className="absolute left-3 top-3 flex gap-1 rounded-lg border border-border bg-background/85 p-1 backdrop-blur">
             {(["side", "top"] as const).map((v) => (
@@ -313,13 +348,41 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
             )}
           </section>
 
-          <section className="space-y-1.5 rounded-lg border border-dashed border-border p-3">
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold">
-              <Car className="h-4 w-4 text-primary" />
-              {t.assets}
-            </h3>
-            <p className="text-xs text-muted-foreground">{t.assetsSoon}</p>
-          </section>
+          {home ? (
+            <HomePanel
+              plot={plot}
+              things={here}
+              home={home}
+              session={session}
+              yours={yours}
+              owner={owner}
+              arranging={arranging}
+              moving={moving}
+              onArrangeToggle={() => {
+                const on = !arranging;
+                setArranging(on);
+                setMoving(null);
+                if (on) setView("top");
+              }}
+              onMove={(id) => {
+                setArranging(true);
+                setView("top");
+                setMoving(id);
+              }}
+              onReset={() => here.filter((x) => x.mine).forEach((x) => onArrange?.(x.id, null))}
+              onChanged={async () => {
+                await onHomeChanged?.();
+              }}
+            />
+          ) : (
+            <section className="space-y-1.5 rounded-lg border border-dashed border-border p-3">
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+                <Car className="h-4 w-4 text-primary" />
+                {t.assets}
+              </h3>
+              <p className="text-xs text-muted-foreground">{t.assetsSoon}</p>
+            </section>
+          )}
 
           {centre && rules && (
             <p className="rounded-md bg-muted/60 p-2.5 text-xs text-muted-foreground">
@@ -556,7 +619,7 @@ function Ladder({ rules, t, level }: { rules: BuildRules; t: BuildStrings; level
 }
 
 /** A close look at the plot and its neighbours, from the side, in the map's own renderer. */
-function SideView({ world, plot, built, preview, piers, pierPreview }: { world: World; plot: Plot; built: Map<number, Built>; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null }) {
+function SideView({ world, plot, built, preview, piers, pierPreview, things, hue }: { world: World; plot: Plot; built: Map<number, Built>; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const rRef = useRef<WorldRenderer | null>(null);
@@ -572,6 +635,7 @@ function SideView({ world, plot, built, preview, piers, pierPreview }: { world: 
     };
     size();
     r.liftSelected = false;
+    r.pickThings = false;
     r.selectedPlot = plot.id;
     const big = plot.tiles.length >= 5;
     r.focusTile(plot.anchor.x, plot.anchor.y, big ? 2.2 : 3.4);
@@ -618,6 +682,13 @@ function SideView({ world, plot, built, preview, piers, pierPreview }: { world: 
   }, [world, plot]);
 
   useEffect(() => {
+    const r = rRef.current;
+    if (!r) return;
+    r.things = things;
+    r.thingHue = hue;
+  }, [things, hue, world, plot]);
+
+  useEffect(() => {
     const m = new Map(built);
     if (preview) m.set(plot.id, preview);
     rRef.current?.setBuilt(m);
@@ -651,8 +722,9 @@ function SideView({ world, plot, built, preview, piers, pierPreview }: { world: 
 }
 
 /** The plot from above: its tiles to scale, the building's footprint and height, and a scale bar. */
-function TopView({ world, plot, building, t }: { world: World; plot: Plot; building: Building | null; t: BuildStrings }) {
+function TopView({ world, plot, building, t, things = [], arrange }: { world: World; plot: Plot; building: Building | null; t: BuildStrings; things?: Thing[]; arrange?: Arranging | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const geo = useRef({ ox: 0, oy: 0, s: 1 });
   const wrapRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 600, h: 400 });
   useEffect(() => {
@@ -686,6 +758,7 @@ function TopView({ world, plot, building, t }: { world: World; plot: Plot; build
     const s = Math.min((box.w - 40) / cols, (box.h - 70) / rows);
     const ox = (box.w - s * cols) / 2;
     const oy = (box.h - s * rows) / 2;
+    geo.current = { ox, oy, s };
     const own = new Set(plot.tiles);
     const heights = new Map<number, number>();
     if (building?.tower) building.tower.tiles.forEach((tile, k) => heights.set(tile, building.tower!.heights[k]));
@@ -746,6 +819,26 @@ function TopView({ world, plot, building, t }: { world: World; plot: Plot; build
       ctx.lineWidth = 1;
       ctx.strokeRect(px, py, f * s, f * s);
     }
+    // what stands on the plot: each thing where it is, the one being moved ringed
+    for (const th of things) {
+      if (th.away) continue;
+      const px = ox + (th.x - bounds.x0) * s;
+      const py = oy + (th.y - bounds.y0) * s;
+      if (px < 0 || py < 0 || px > box.w || py > box.h) continue;
+      const r = Math.max(9, Math.min(18, s * 0.22));
+      ctx.fillStyle = th.mine ? "rgba(8,20,32,0.85)" : "rgba(40,20,40,0.85)";
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = arrange?.selected === th.id ? "#67e8f9" : th.mine ? "rgba(255,255,255,0.5)" : "rgba(244,114,182,0.6)";
+      ctx.lineWidth = arrange?.selected === th.id ? 3 : 1;
+      ctx.stroke();
+      ctx.font = `${r * 1.15}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(thingIcon(th.kind), px, py + 1);
+    }
+    ctx.textBaseline = "alphabetic";
     // scale bar: one tile is 20 m
     ctx.fillStyle = "#cfe8ff";
     ctx.fillRect(16, box.h - 22, s, 3);
@@ -758,10 +851,25 @@ function TopView({ world, plot, building, t }: { world: World; plot: Plot; build
       ctx.textAlign = "left";
       ctx.fillText(t.floors(top), 16, box.h - 34);
     }
-  }, [box, bounds, building, plot, world, n, t]);
+  }, [box, bounds, building, plot, world, n, t, things, arrange]);
+  // arrange mode: tap a thing of mine, then a free place on the plot
+  const tap = (e: RPointerEvent<HTMLCanvasElement>) => {
+    if (!arrange) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const { ox, oy, s } = geo.current;
+    const fx = (e.clientX - rect.left - ox) / s + bounds.x0;
+    const fy = (e.clientY - rect.top - oy) / s + bounds.y0;
+    const hit = things
+      .filter((th) => th.mine && !th.away && th.group !== "boat")
+      .map((th) => ({ th, d: Math.hypot(th.x - fx, th.y - fy) }))
+      .sort((a, b) => a.d - b.d)[0];
+    if (hit && hit.d < Math.max(0.25, 14 / s)) return arrange.onPick(hit.th.id === arrange.selected ? null : hit.th.id);
+    const tile = Math.floor(fy) * n + Math.floor(fx);
+    if (arrange.selected && plot.tiles.includes(tile)) arrange.onPlace(arrange.selected, fx, fy);
+  };
   return (
     <div ref={wrapRef} className="absolute inset-0">
-      <canvas ref={ref} className="h-full w-full" style={{ width: box.w, height: box.h }} />
+      <canvas ref={ref} onPointerUp={tap} className={`h-full w-full ${arrange ? "cursor-crosshair" : ""}`} style={{ width: box.w, height: box.h }} />
     </div>
   );
 }

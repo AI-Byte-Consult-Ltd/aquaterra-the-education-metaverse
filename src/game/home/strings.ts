@@ -1,0 +1,75 @@
+import type { Language } from "@/i18n/translations";
+
+const n = (v: number) => Math.round(v).toLocaleString("en");
+
+const en = {
+  n,
+  home: "Home",
+  yourHome: "Your home",
+  onThisPlot: "On this plot",
+  nothingHere: "Nothing here yet. Things you buy stand on your plot: vehicles park at home, boats moor at your pier, decor goes where you place it.",
+  openHome: "Open home",
+  parked: "Parked at home",
+  moored: "Moored at your pier",
+  mooredShore: "Moored off your shore",
+  noHarbour: "No shore of yours to moor at: it waits in the city harbour. Own a coastal plot to see it here.",
+  placed: "Placed here",
+  atSea: (ground: string, left: string) => `Fishing at ${ground} · back in ${left}`,
+  catchReady: "Back with a catch",
+  onRoute: (to: string, left: string) => `On the road to ${to} · arrives in ${left}`,
+  delivered: (to: string) => `Delivered to ${to}`,
+  goFishing: "Go fishing",
+  haul: "Bring in the catch",
+  collect: "Collect the delivery",
+  planRoute: "Plan a trade route",
+  race: "Enter today's race",
+  raced: "In today's race",
+  arrange: "Arrange",
+  arrangeDone: "Done",
+  arrangeHint: "Tap a thing, then tap a free place on your plot. Spots are kept on this device.",
+  arrangeReset: "Back to the usual places",
+  shop: { vehicle: "Garage", boat: "Sea", decor: "Decor shop" } as Record<string, string>,
+  buyFirst: { vehicle: "Buy a vehicle", boat: "Buy a boat", decor: "Buy decor" } as Record<string, string>,
+  bonus: (p: number) => `+${p}% plot income`,
+  sent: (what: string, where: string) => `${what} sailed for ${where}`,
+  // the next goal from NICS
+  goalFrom: "Next goal from NICS",
+  reward: "Reward",
+  goals: {
+    settle: { title: "Settle in AquaTerra", text: "Take a name and a home district. Your 1,000 TIDE are waiting.", reward: "1,000 TIDE to start", cta: "Settle in" },
+    plot: { title: "Own your first plot", text: "Pick a free plot on the map and buy it. Land earns every day.", reward: "1% of its price a day", cta: "Find a plot" },
+    house: { title: "Build a home", text: "Open your plot and build on it. A finished house earns rent.", reward: "Rent income every day", cta: "Open my plot" },
+    income: { title: "Collect your income", text: "Your buildings have earned. Take it.", reward: "", cta: "Open my plot" },
+    decor: { title: "Make your plot yours", text: "Place a flag, palms or a fountain. Everyone who visits sees it.", reward: "+3% to +25% plot income", cta: "Decor shop" },
+    haul: { title: "Your boat is back", text: "Bring in the catch: fish for your storehouse and maybe a Find.", reward: "Catch and Finds", cta: "Show my boat" },
+    vehicle: { title: "Get your own wheels", text: "A scooter parks at your home and takes goods to other districts.", reward: "Trade routes and races", cta: "Garage" },
+    boat: { title: "Get a boat", text: "A dinghy moors at your shore and fishes in the shallows and on the reef.", reward: "Fish and Finds", cta: "Go to sea" },
+    fish: { title: "Send your boat fishing", text: "Tap your boat on the map and pick a fishing ground.", reward: "Catch and Finds", cta: "Show my boat" },
+    delivery: { title: "Delivery arrived", text: "Your goods reached their district. Collect the TIDE.", reward: "", cta: "Collect" },
+    route: { title: "Drive a trade route", text: "Load goods and drive them to a district that pays a premium.", reward: "Up to +40% for distance", cta: "Garage" },
+    visit: { title: "Visit a neighbour", text: "Look at another resident's plot, like it and sign the guestbook.", reward: "+2 TIDE to them, a friend for you", cta: "Visit" },
+    quests: { title: "Today's quests from NICS", text: "Small tasks every day, paid by the city.", reward: "TIDE from the quest fund", cta: "Quests" },
+  } as Record<string, { title: string; text: string; reward: string; cta: string }>,
+  // the short menu for newcomers
+  menuStart: "Start here",
+  menuAll: (k: number) => `All places (${k} more)`,
+  menuLess: "Fewer places",
+  menuOpens: "More places open as you play.",
+  // visiting a neighbour
+  visitTitle: (owner: string) => `${owner}'s plot`,
+  visitLike: "Like",
+  visitLiked: "Liked",
+  visitSign: "Sign the guestbook",
+  visitSigned: "Signed today",
+  visitNote: "A few kind words (optional)",
+  visitLikes: (k: number) => `${n(k)} ${k === 1 ? "like" : "likes"}`,
+  visitNext: "Next neighbour",
+  visitNone: "No neighbours to visit yet.",
+  visitSignedOk: "You signed the guestbook. The owner gets 2 TIDE.",
+  visitSignIn: "Sign in to like and sign guestbooks.",
+  noDecorThere: "No decor on this plot yet.",
+};
+
+export type HomeStrings = typeof en;
+const registry: Partial<Record<Language, HomeStrings>> = { en };
+export const homeStrings = (lang: Language): HomeStrings => registry[lang] ?? en;

@@ -80,6 +80,15 @@ import { bridgeSite, isFogDistrict, setProjectsDone } from "@/game/world/fog";
 import { fetchBriefing, fetchProjects, type Briefing as BriefingData } from "@/game/projects/api";
 import { projectStrings } from "@/game/projects/strings";
 import Briefing, { briefingSeen, markBriefingSeen } from "@/game/projects/Briefing";
+import { useHome } from "@/game/home/useHome";
+import { layoutThings, loadArrangement, saveArrangement, homePlot, type Arrangement, type Thing } from "@/game/home/things";
+import ThingCard from "@/game/home/ThingCard";
+import NextGoal from "@/game/home/NextGoal";
+import VisitPanel from "@/game/home/VisitPanel";
+import { nextGoal, visitedToday, type GoalKey } from "@/game/home/goals";
+import { homeStrings } from "@/game/home/strings";
+import { COLOR_HEX } from "@/game/decor/api";
+import { fetchSocial } from "@/game/social/api";
 
 const ARCADE_GLYPH: Record<MapAttraction["template"], string> = { quiz: "?", crystals: "◆", maze: "#", range: "◎", race: "≈" };
 
@@ -93,6 +102,7 @@ type Selection =
   | { kind: "civic"; id: CivicId }
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
+  | { kind: "thing"; id: string }
   | null;
 
 /** Road tiles: tapping one shows the roads of its district, to buy or repair. */
@@ -480,6 +490,42 @@ const City = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<WorldRenderer | null>(null);
   const [selection, setSelection] = useState<Selection>(null);
+  // --- home: what I own, standing on my plots (vehicles, boats, decor), and the neighbours' decor ---
+  const th = homeStrings(language);
+  const home = useHome(session);
+  const [arrangement, setArrangement] = useState<Arrangement>(() => loadArrangement(player?.email));
+  useEffect(() => setArrangement(loadArrangement(player?.email)), [player?.email]);
+  const myPlotIds = useMemo(() => [...economy.owners].filter(([, o]) => o.mine).map(([id]) => id), [economy.owners]);
+  const things = useMemo<Thing[]>(
+    () =>
+      layoutThings(city, {
+        myPlots: myPlotIds,
+        built,
+        piers,
+        vehicles: home.garage?.me?.garage ?? [],
+        boats: home.sea?.me?.boats ?? [],
+        decor: home.decor?.me?.owned ?? [],
+        trips: home.sea?.me?.trips ?? [],
+        runs: home.garage?.me?.runs ?? [],
+        now: Date.now() / 1000 + home.skew,
+        gallery: home.decor?.gallery ?? [],
+        arrangement,
+        colorHex: (c) => (c ? COLOR_HEX[c] ?? null : null),
+      }),
+    // nowTick: a trip that ends shows its badge within half a minute
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [city, myPlotIds, built, piers, home.garage, home.sea, home.decor, home.skew, arrangement, nowTick],
+  );
+  const thingsRef = useRef<Thing[]>([]);
+  thingsRef.current = things;
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (!r) return;
+    r.things = things;
+    r.thingHue = hue;
+    r.thingSkew = home.skew;
+  }, [things, hue, home.skew]);
+  const myHome = useMemo(() => homePlot(city, myPlotIds, built), [city, myPlotIds, built]);
   useEffect(() => {
     if (!selection && !plotOpen) return;
     quietRef.current = true;
@@ -519,6 +565,8 @@ const City = () => {
     r.attractions = attractionsRef.current;
     if (fieldsRef.current.map.size) r.setFields(fieldsRef.current.map, fieldsRef.current.wilt, Date.now() / 1000 + fieldsRef.current.skew);
     r.residents = crowdRef.current;
+    r.things = thingsRef.current;
+    r.thingHue = hueRef.current;
     r.workers = workersRef.current;
     r.caravan = caravanRef.current;
     r.myCompanion = companionRef.current;
@@ -559,6 +607,7 @@ const City = () => {
       r.towerSelected = s?.kind === "tower" && (s.id ?? "first-light") === "first-light";
       r.secondSelected = s?.kind === "tower" && s.id === "second-light";
       r.selectedCivic = s?.kind === "civic" ? s.id : null;
+      r.selectedThing = s?.kind === "thing" ? s.id : null;
       if (focus && s?.kind === "hub" && netRef.current) {
         const h = netRef.current.hubs.find((x) => x.id === s.id);
         if (h) r.focusPoint(h.x, h.y, 1);
@@ -660,7 +709,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -700,6 +749,7 @@ const City = () => {
       if (!r || !wasTap) return;
       const pick = r.pick(p.x, p.y);
       if (pick?.kind === "caravan") navigate("/caravan");
+      else if (pick?.kind === "thing") select({ kind: "thing", id: pick.id });
       else if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
       else if (pick?.kind === "plot") select({ kind: "plot", plot: city.plots[pick.plotId] });
       else if (pick?.kind === "tower") select({ kind: "tower", id: pick.id });
@@ -783,6 +833,56 @@ const City = () => {
     const r = rendererRef.current;
     if (!r?.player) return;
     r.focusPoint(r.player.x, r.player.y, Math.max(r.camera.scale, 0.7));
+  };
+
+  // --- the next goal from NICS, visits to neighbours ---
+  const [arrangeStart, setArrangeStart] = useState(false);
+  const visitNeighbour = async (skip?: number) => {
+    const r = await fetchSocial(session);
+    const list = r.ok ? [...r.data.visit, ...r.data.popular].filter((p) => !p.mine && p.id !== skip && city.plots[p.id]) : [];
+    if (!list.length) return void toast(th.visitNone);
+    const pick = list[Math.floor(Math.random() * list.length)];
+    select({ kind: "plot", plot: city.plots[pick.id] }, true);
+  };
+  const showThing = (f: (x: Thing) => boolean) => {
+    const x = things.find((y) => y.mine && f(y));
+    if (!x) return false;
+    select({ kind: "thing", id: x.id });
+    rendererRef.current?.focusPoint(x.x - 0.5, x.y - 0.5, 1.6);
+    return true;
+  };
+  // a new resident sees a short menu; everything opens once they own land and have built or bought a few things
+  const newcomer = !player || myPlotIds.length === 0 || (myBuildings.length === 0 && things.filter((x) => x.mine).length < 2);
+  const pendingIncome = myBuildings.reduce((a, b) => a + (b.pending || 0), 0);
+  const goal: GoalKey = nextGoal({
+    guest: status === "guest" || !player,
+    plots: myPlotIds.length,
+    buildings: myBuildings.length,
+    pending: pendingIncome,
+    things,
+    storeUnits: (home.garage?.me?.store ?? []).reduce((a, x) => a + x.units, 0),
+    visitedToday: visitedToday(),
+  });
+  const onGoal = (g: GoalKey) => {
+    const openHome = () => {
+      if (!myHome) return;
+      select({ kind: "plot", plot: myHome });
+      setPlotOpen(myHome);
+    };
+    if (g === "settle") settleIn();
+    else if (g === "plot") {
+      findMe();
+      toast(t.hint);
+    } else if (g === "house" || g === "income") openHome();
+    else if (g === "decor") navigate("/decor");
+    else if (g === "haul") showThing((x) => !!x.ready && x.away?.kind === "fish");
+    else if (g === "delivery") showThing((x) => !!x.ready && x.away?.kind === "route");
+    else if (g === "fish") showThing((x) => x.group === "boat" && x.kind !== "yacht" && !x.away);
+    else if (g === "vehicle") navigate("/garage");
+    else if (g === "route") navigate("/garage?tab=routes");
+    else if (g === "boat") navigate("/sea");
+    else if (g === "visit") void visitNeighbour();
+    else navigate("/quests");
   };
 
   const zoom = (f: number) => {
@@ -892,6 +992,26 @@ const City = () => {
           title={t.title}
           subtitle={t.menuSubtitle}
           alert={toVote > 0 || !!caravan?.here}
+          starter={
+            newcomer
+              ? {
+                  title: th.menuStart,
+                  items: [
+                    ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
+                    { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" as const },
+                    { to: "/sea", label: tsea.short, icon: Fish, tone: "sky" as const },
+                    { to: "/garage", label: tgarage.short, icon: Car, tone: "orange" as const },
+                    { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" as const },
+                    { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" as const },
+                    { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" as const },
+                    { to: "/square", label: tsocial.short, icon: MessagesSquare, tone: "emerald" as const },
+                  ],
+                  more: th.menuAll,
+                  less: th.menuLess,
+                  note: th.menuOpens,
+                }
+              : undefined
+          }
           top={
             player ? (
               <>
@@ -1034,6 +1154,12 @@ const City = () => {
           ))}
         </div>
 
+        {player && status !== "guest" && !briefingOpen && !tourOpen && !selection && !plotOpen && (
+          <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
+            <NextGoal key={goal} goal={goal} extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
+          </div>
+        )}
+
         {briefingOpen && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} onClose={closeBriefing} />}
 
         {tourOpen && player && !selection && !plotOpen && (
@@ -1059,6 +1185,7 @@ const City = () => {
             </button>
             {selection.kind === "plot" && <PlotPreview world={city} plot={selection.plot} built={built} className="mb-2 h-[72px] md:mb-2.5 md:h-36" />}
             {selection.kind === "plot" ? (
+              <>
               <PlotCard
                 key={selection.plot.id}
                 plot={selection.plot}
@@ -1110,6 +1237,16 @@ const City = () => {
                   await economy.refresh();
                 }}
               />
+              {(() => {
+                const o = economy.owners.get(selection.plot.id);
+                if (!o || o.mine) return null;
+                return (
+                  <div className="mt-2">
+                    <VisitPanel plotId={selection.plot.id} owner={o.name} things={things} session={session} onNext={() => void visitNeighbour(selection.plot.id)} onSignIn={settleIn} />
+                  </div>
+                );
+              })()}
+              </>
             ) : selection.kind === "hub" ? (
               (() => {
                 const hub = net?.hubs.find((h) => h.id === selection.id);
@@ -1138,6 +1275,36 @@ const City = () => {
                         <TravelOptions world={city} net={net} me={me} target={hub.district} balance={economy.wallet?.balance ?? null} busy={travelling} t={tt} onGo={(legs) => void go(legs, null)} />
                       ) : null
                     }
+                  />
+                );
+              })()
+            ) : selection.kind === "thing" ? (
+              (() => {
+                const th0 = things.find((x) => x.id === selection.id);
+                if (!th0) return <p className="pr-6 text-sm text-muted-foreground">{th.nothingHere}</p>;
+                return (
+                  <ThingCard
+                    thing={th0}
+                    home={home}
+                    session={session}
+                    onChanged={async () => {
+                      await Promise.all([home.refresh(), economy.refresh()]);
+                    }}
+                    onOpenHome={() => {
+                      const p = city.plots[th0.plotId];
+                      if (p) {
+                        select({ kind: "plot", plot: p });
+                        setPlotOpen(p);
+                      }
+                    }}
+                    onArrange={th0.group === "boat" ? undefined : () => {
+                      const p = city.plots[th0.plotId];
+                      if (p) {
+                        setArrangeStart(true);
+                        select({ kind: "plot", plot: p });
+                        setPlotOpen(p);
+                      }
+                    }}
                   />
                 );
               })()
@@ -1208,9 +1375,27 @@ const City = () => {
           onChanged={async () => {
             await Promise.all([loadBuilt(), loadPiers(), economy.refresh()]);
           }}
+          things={things}
+          home={home}
+          hue={hue}
+          arrangeStart={arrangeStart}
+          onHomeChanged={async () => {
+            await Promise.all([home.refresh(), economy.refresh()]);
+          }}
+          onArrange={(id, spot) => {
+            if (!player?.email) return;
+            setArrangement((a) => {
+              const next = { ...a };
+              if (spot) next[id] = spot;
+              else delete next[id];
+              saveArrangement(player.email, next);
+              return next;
+            });
+          }}
           onClose={() => {
             // one close: back to the map, not to the small card that was under the window
             setPlotOpen(null);
+            setArrangeStart(false);
             select(null);
           }}
         />
