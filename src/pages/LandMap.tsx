@@ -55,10 +55,10 @@ const TYPE_ICON: Record<ParcelType, typeof Home> = {
 
 const STR = {
   en: {
-    back: "Back to Aquaterra",
-    eyebrow: "Aquaterra World · v1",
+    back: "Back to AquaTerra World",
+    eyebrow: "AquaTerra World · v1",
     title: "Land Map",
-    subtitle: "The Aquaterra world grid, mapped into eight realms — a fresh coordinate system, built from scratch, not tied to any legacy contract.",
+    subtitle: "The AquaTerra World world grid, mapped into eight realms — a fresh coordinate system, built from scratch, not tied to any legacy contract.",
     statTotal: "Parcels mapped",
     statAvailable: "Available",
     statReserved: "Reserved",
@@ -106,10 +106,10 @@ const STR = {
     collectGained: (n: number, material: string) => `+${n} ${material}!`,
   },
   ru: {
-    back: "Назад на Aquaterra",
-    eyebrow: "Мир Aquaterra · v1",
+    back: "Назад на AquaTerra World",
+    eyebrow: "Мир AquaTerra World · v1",
     title: "Карта земельных участков",
-    subtitle: "Мир Aquaterra, разделённый на восемь земель — новая система координат, построена с нуля, без привязки к старым контрактам.",
+    subtitle: "Мир AquaTerra World, разделённый на восемь земель — новая система координат, построена с нуля, без привязки к старым контрактам.",
     statTotal: "Участков на карте",
     statAvailable: "Свободно",
     statReserved: "Зарезервировано",

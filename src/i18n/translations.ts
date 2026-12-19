@@ -39,9 +39,9 @@ const en = {
   nav_startLearning: "Play free",
 
   // Hero
-  hero_badge: "Free browser game · life simulation",
+  hero_badge: "Free game · browser & app",
   hero_welcome: "Welcome to",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "A living simulation world, co-run by",
   hero_sub2: "Build, farm, trade and govern a growing city of continents, islands and ocean.",
   hero_cta1: "Play",
@@ -147,7 +147,7 @@ const en = {
 
   // Footer
   ft_cta_title1: "Ready to",
-  ft_cta_title2: "Enter Aquaterra",
+  ft_cta_title2: "Enter AquaTerra World",
   ft_cta_sub: "Join thousands of learners and educators transforming education in the metaverse.",
   ft_cta1: "Start Learning Free",
   ft_cta2: "Book a Demo",
@@ -172,7 +172,7 @@ const en = {
   ft_legal_2: "Terms of Service",
   ft_legal_3: "Cookie Policy",
   ft_legal_4: "GDPR",
-  ft_copyright: "© 2024 Aquaterra. All rights reserved.",
+  ft_copyright: "© 2024 AquaTerra World. All rights reserved.",
 };
 
 const fr: TranslationKeys = {
@@ -183,9 +183,9 @@ const fr: TranslationKeys = {
   nav_logIn: "Connexion",
   nav_startLearning: "Jouer gratuitement",
 
-  hero_badge: "Jeu gratuit sur navigateur · simulation de vie",
+  hero_badge: "Jeu gratuit · navigateur & appli",
   hero_welcome: "Bienvenue sur",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "Un monde de simulation vivant, co-dirigé par",
   hero_sub2: "Construisez, cultivez, commercez et gouvernez une ville qui grandit entre continents, îles et océan.",
   hero_cta1: "Jouer",
@@ -286,7 +286,7 @@ const fr: TranslationKeys = {
   pr_payment: "Paiements sécurisés par",
 
   ft_cta_title1: "Prêt à",
-  ft_cta_title2: "Rejoindre Aquaterra",
+  ft_cta_title2: "Rejoindre AquaTerra World",
   ft_cta_sub: "Rejoignez des milliers d'apprenants et d'éducateurs qui transforment l'éducation dans le métavers.",
   ft_cta1: "Commencer gratuitement",
   ft_cta2: "Réserver une démo",
@@ -311,7 +311,7 @@ const fr: TranslationKeys = {
   ft_legal_2: "Conditions d'utilisation",
   ft_legal_3: "Politique de cookies",
   ft_legal_4: "RGPD",
-  ft_copyright: "© 2024 Aquaterra. Tous droits réservés.",
+  ft_copyright: "© 2024 AquaTerra World. Tous droits réservés.",
 };
 
 const it: TranslationKeys = {
@@ -322,9 +322,9 @@ const it: TranslationKeys = {
   nav_logIn: "Accedi",
   nav_startLearning: "Gioca gratis",
 
-  hero_badge: "Gioco gratuito nel browser · simulazione di vita",
+  hero_badge: "Gioco gratuito · browser & app",
   hero_welcome: "Benvenuti su",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "Un mondo di simulazione vivo, co-gestito da",
   hero_sub2: "Costruisci, coltiva, commercia e governa una città che cresce tra continenti, isole e oceano.",
   hero_cta1: "Gioca",
@@ -425,7 +425,7 @@ const it: TranslationKeys = {
   pr_payment: "Pagamenti sicuri con",
 
   ft_cta_title1: "Pronto a",
-  ft_cta_title2: "Entrare in Aquaterra",
+  ft_cta_title2: "Entrare in AquaTerra World",
   ft_cta_sub: "Unisciti a migliaia di studenti ed educatori che trasformano l'educazione nel metaverso.",
   ft_cta1: "Inizia gratis",
   ft_cta2: "Prenota una demo",
@@ -450,7 +450,7 @@ const it: TranslationKeys = {
   ft_legal_2: "Termini di servizio",
   ft_legal_3: "Politica dei cookie",
   ft_legal_4: "GDPR",
-  ft_copyright: "© 2024 Aquaterra. Tutti i diritti riservati.",
+  ft_copyright: "© 2024 AquaTerra World. Tutti i diritti riservati.",
 };
 
 const de: TranslationKeys = {
@@ -461,9 +461,9 @@ const de: TranslationKeys = {
   nav_logIn: "Anmelden",
   nav_startLearning: "Kostenlos spielen",
 
-  hero_badge: "Kostenloses Browserspiel · Lebenssimulation",
+  hero_badge: "Kostenloses Spiel · Browser & App",
   hero_welcome: "Willkommen bei",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "Eine lebendige Simulationswelt, mitregiert von",
   hero_sub2: "Baue, bewirtschafte, handle und regiere eine wachsende Stadt aus Kontinenten, Inseln und Ozean.",
   hero_cta1: "Spielen",
@@ -564,7 +564,7 @@ const de: TranslationKeys = {
   pr_payment: "Sichere Zahlungen über",
 
   ft_cta_title1: "Bereit",
-  ft_cta_title2: "Aquaterra beizutreten",
+  ft_cta_title2: "AquaTerra World beizutreten",
   ft_cta_sub: "Schließen Sie sich Tausenden von Lernenden und Lehrkräften an, die Bildung im Metaverse transformieren.",
   ft_cta1: "Kostenlos starten",
   ft_cta2: "Demo buchen",
@@ -589,7 +589,7 @@ const de: TranslationKeys = {
   ft_legal_2: "Nutzungsbedingungen",
   ft_legal_3: "Cookie-Richtlinie",
   ft_legal_4: "DSGVO",
-  ft_copyright: "© 2024 Aquaterra. Alle Rechte vorbehalten.",
+  ft_copyright: "© 2024 AquaTerra World. Alle Rechte vorbehalten.",
 };
 
 const id: TranslationKeys = {
@@ -600,9 +600,9 @@ const id: TranslationKeys = {
   nav_logIn: "Masuk",
   nav_startLearning: "Main gratis",
 
-  hero_badge: "Game browser gratis · simulasi kehidupan",
+  hero_badge: "Game gratis · browser & aplikasi",
   hero_welcome: "Selamat datang di",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "Dunia simulasi yang hidup, dikelola bersama",
   hero_sub2: "Bangun, bertani, berdagang, dan pimpin kota yang terus tumbuh di benua, pulau, dan lautan.",
   hero_cta1: "Main",
@@ -703,7 +703,7 @@ const id: TranslationKeys = {
   pr_payment: "Pembayaran aman oleh",
 
   ft_cta_title1: "Siap",
-  ft_cta_title2: "Bergabung dengan Aquaterra",
+  ft_cta_title2: "Bergabung dengan AquaTerra World",
   ft_cta_sub: "Bergabunglah dengan ribuan pelajar dan pendidik yang mengubah pendidikan di metaverse.",
   ft_cta1: "Mulai Gratis",
   ft_cta2: "Pesan Demo",
@@ -728,7 +728,7 @@ const id: TranslationKeys = {
   ft_legal_2: "Ketentuan Layanan",
   ft_legal_3: "Kebijakan Cookie",
   ft_legal_4: "GDPR",
-  ft_copyright: "© 2024 Aquaterra. Hak cipta dilindungi.",
+  ft_copyright: "© 2024 AquaTerra World. Hak cipta dilindungi.",
 };
 
 const ar: TranslationKeys = {
@@ -739,9 +739,9 @@ const ar: TranslationKeys = {
   nav_logIn: "تسجيل الدخول",
   nav_startLearning: "العب مجاناً",
 
-  hero_badge: "لعبة مجانية في المتصفح · محاكاة حياة",
+  hero_badge: "لعبة مجانية · المتصفح والتطبيق",
   hero_welcome: "مرحباً بكم في",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "عالم محاكاة حيّ يديره بالشراكة",
   hero_sub2: "ابنِ وازرع وتاجر واحكم مدينة تنمو بين القارات والجزر والمحيط.",
   hero_cta1: "العب",
@@ -842,7 +842,7 @@ const ar: TranslationKeys = {
   pr_payment: "مدفوعات آمنة بواسطة",
 
   ft_cta_title1: "مستعد",
-  ft_cta_title2: "للانضمام إلى Aquaterra",
+  ft_cta_title2: "للانضمام إلى AquaTerra World",
   ft_cta_sub: "انضم إلى آلاف المتعلمين والمعلمين الذين يحولون التعليم في الميتافيرس.",
   ft_cta1: "ابدأ التعلم مجاناً",
   ft_cta2: "احجز عرضاً",
@@ -867,7 +867,7 @@ const ar: TranslationKeys = {
   ft_legal_2: "شروط الخدمة",
   ft_legal_3: "سياسة ملفات تعريف الارتباط",
   ft_legal_4: "GDPR",
-  ft_copyright: "© 2024 Aquaterra. جميع الحقوق محفوظة.",
+  ft_copyright: "© 2024 AquaTerra World. جميع الحقوق محفوظة.",
 };
 
 const bg: TranslationKeys = {
@@ -878,9 +878,9 @@ const bg: TranslationKeys = {
   nav_logIn: "Вход",
   nav_startLearning: "Играй безплатно",
 
-  hero_badge: "Безплатна игра в браузъра · симулация на живот",
+  hero_badge: "Безплатна игра · браузър и приложение",
   hero_welcome: "Добре дошли в",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "Жив симулационен свят, управляван съвместно с",
   hero_sub2: "Строй, отглеждай, търгувай и управлявай растящ град от континенти, острови и океан.",
   hero_cta1: "Играй",
@@ -981,7 +981,7 @@ const bg: TranslationKeys = {
   pr_payment: "Сигурни плащания чрез",
 
   ft_cta_title1: "Готови ли сте да",
-  ft_cta_title2: "Влезете в Aquaterra",
+  ft_cta_title2: "Влезете в AquaTerra World",
   ft_cta_sub: "Присъединете се към хиляди учащи и преподаватели, трансформиращи образованието в метавселената.",
   ft_cta1: "Започнете безплатно",
   ft_cta2: "Резервирайте демо",
@@ -1006,7 +1006,7 @@ const bg: TranslationKeys = {
   ft_legal_2: "Условия за ползване",
   ft_legal_3: "Политика за бисквитки",
   ft_legal_4: "GDPR",
-  ft_copyright: "© 2024 Aquaterra. Всички права запазени.",
+  ft_copyright: "© 2024 AquaTerra World. Всички права запазени.",
 };
 
 const ru: TranslationKeys = {
@@ -1017,9 +1017,9 @@ const ru: TranslationKeys = {
   nav_logIn: "Войти",
   nav_startLearning: "Играть бесплатно",
 
-  hero_badge: "Бесплатная браузерная игра · симулятор жизни",
+  hero_badge: "Бесплатная игра · браузер и приложение",
   hero_welcome: "Добро пожаловать в",
-  hero_brand: "Aquaterra",
+  hero_brand: "AquaTerra World",
   hero_sub1: "Живой мир-симуляция, которым вместе управляет",
   hero_sub2: "Стройте, выращивайте, торгуйте и управляйте растущим городом из континентов, островов и океана.",
   hero_cta1: "Играть",
@@ -1120,7 +1120,7 @@ const ru: TranslationKeys = {
   pr_payment: "Безопасные платежи через",
 
   ft_cta_title1: "Готовы",
-  ft_cta_title2: "Войти в Aquaterra",
+  ft_cta_title2: "Войти в AquaTerra World",
   ft_cta_sub: "Присоединяйтесь к тысячам учащихся и педагогов, трансформирующих образование в метавселенной.",
   ft_cta1: "Начать бесплатно",
   ft_cta2: "Заказать демо",
@@ -1145,7 +1145,7 @@ const ru: TranslationKeys = {
   ft_legal_2: "Условия использования",
   ft_legal_3: "Политика файлов cookie",
   ft_legal_4: "GDPR",
-  ft_copyright: "© 2024 Aquaterra. Все права защищены.",
+  ft_copyright: "© 2024 AquaTerra World. Все права защищены.",
 };
 
 export const translations: Record<Language, TranslationKeys> = {
