@@ -6,6 +6,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { isStaff, safeNext, saveDisplayName, validDisplayName, type AccountError } from "@/game/account/api";
 import CouncilBadge from "@/game/account/CouncilBadge";
+import FirstResidentBadge from "@/game/account/FirstResidentBadge";
 import { stateStrings } from "@/game/state/strings";
 import HomePicker from "@/game/state/HomePicker";
 import AvatarPicker from "@/game/residents/AvatarPicker";
@@ -117,7 +118,10 @@ const Profile = () => {
             </div>
             <div className="min-w-0 space-y-1">
               <h1 className="font-display text-2xl font-bold">{welcome ? t.chooseName : t.profileTitle}</h1>
-              <CouncilBadge player={player} label={t.councilBadge} />
+              <div className="flex flex-wrap gap-1.5">
+                <CouncilBadge player={player} label={t.councilBadge} />
+                <FirstResidentBadge player={player} />
+              </div>
               <p className="text-sm text-muted-foreground">{t.profileIntro}</p>
             </div>
           </div>

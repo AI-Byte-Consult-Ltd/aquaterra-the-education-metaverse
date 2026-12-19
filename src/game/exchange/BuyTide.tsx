@@ -15,6 +15,7 @@ import { exchangeStrings } from "./strings";
 import { isStoreBuild } from "@/lib/storeBuild";
 import StoreTide from "./StoreTide";
 import TidePromoBanner, { promoBonus, readPromo } from "./TidePromo";
+import { isFirstResident } from "@/game/account/FirstResidentBadge";
 
 const eur = (cents: number) => `€${(cents / 100).toFixed(2)}`;
 const usdt = (m: number) => (m / 1e6).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -48,7 +49,7 @@ const CopyLine = ({ label, value }: { label: string; value: string }) => {
 const BuyTidePanel = () => {
   const { language } = useLanguage();
   const t = exchangeStrings(language);
-  const { session, signOut } = useAccount();
+  const { session, signOut, player } = useAccount();
   const { refresh } = useEconomy();
   const [info, setInfo] = useState<ExchangeInfo | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -80,6 +81,13 @@ const BuyTidePanel = () => {
     }
     setInfo(r.data);
   }, [session, signOut, t]);
+
+  // Link from a letter: /wallet?buy=starter brings the resident straight to the Starter Pack (one click to pay).
+  const wantStarter = params.get("buy") === "starter";
+  const panel = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (wantStarter && info) panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [wantStarter, info]);
 
   const waiting = (info?.orders ?? []).some((o) => o.status === "pending" && o.method !== "card") || (info?.trades ?? []).some((x) => x.status === "pending");
   useEffect(() => {
@@ -202,7 +210,7 @@ const BuyTidePanel = () => {
         type="button"
         disabled={!label || busy !== null}
         onClick={() => action(starter)}
-        className="relative w-full overflow-hidden rounded-xl border border-amber-300/70 bg-gradient-to-r from-amber-400/15 via-cyan-400/10 to-emerald-400/15 p-4 text-left transition hover:border-amber-200 disabled:opacity-50"
+        className={`relative w-full overflow-hidden rounded-xl border ${wantStarter ? "border-amber-200 ring-2 ring-amber-300/70" : "border-amber-300/70"} bg-gradient-to-r from-amber-400/15 via-cyan-400/10 to-emerald-400/15 p-4 text-left transition hover:border-amber-200 disabled:opacity-50`}
       >
         <span className="absolute right-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.starterBadge}</span>
         <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-200"><Gift className="h-4 w-4" />{t.starterTitle}</div>
@@ -265,10 +273,15 @@ const BuyTidePanel = () => {
   };
 
   return (
-    <section className="rounded-2xl border border-cyan-400/30 bg-card/80 p-5 md:col-span-2">
+    <section ref={panel} id="get-tide" className="scroll-mt-4 rounded-2xl border border-cyan-400/30 bg-card/80 p-5 md:col-span-2">
       <h2 className="font-display text-lg font-bold">{t.title}</h2>
       <p className="mb-4 text-sm text-muted-foreground">{t.intro}</p>
       <TidePromoBanner promo={promo} />
+      {isFirstResident(player) && (
+        <p className="mb-3 rounded-lg border border-cyan-300/40 bg-cyan-400/5 px-3 py-2 text-xs text-cyan-100">
+          First Resident gift: your first Tide purchase also brings a NICS Beacon for your plot (once per resident).
+        </p>
+      )}
       {!info ? (
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       ) : (
