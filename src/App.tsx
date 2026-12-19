@@ -56,6 +56,7 @@ import Guilds from "./pages/Guilds";
 import Estates from "./pages/Estates";
 import Storm from "./pages/Storm";
 import Bonds from "./pages/Bonds";
+import Naming from "./pages/Naming";
 import Social from "./pages/Social";
 import Orders from "./pages/Orders";
 import Projects from "./pages/Projects";
@@ -146,6 +147,7 @@ const App = () => (
             <Route path="/estates" element={<Estates />} />
             <Route path="/storm" element={<Storm />} />
             <Route path="/bonds" element={<Bonds />} />
+            <Route path="/naming" element={<Naming />} />
             <Route path="/square" element={<Social />} />
             <Route path="/museum" element={<RequireAccount><Suspense fallback={<div className="fixed inset-0 bg-[#05060c]" />}><Museum /></Suspense></RequireAccount>} />
             <Route path="/orders" element={<Orders />} />
