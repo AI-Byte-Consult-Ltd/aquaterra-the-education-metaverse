@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_WORLD, generateWorld, kindName } from "@/game/world/generator";
 import { hasHouse, type Built } from "@/game/world/buildings";
 import { isCoastal, type Pier } from "@/game/build/piers";
-import { homePlot, layoutThings, thingAt, type HomeInput } from "./things";
+import { homePlot, layoutThings, nftSprite, thingAt, type HomeInput, type NftThing } from "./things";
+import { nftBuilding } from "@/game/world/buildings";
 import { nextGoal, type GoalState } from "./goals";
 
 const world = generateWorld(DEFAULT_WORLD);
@@ -116,5 +117,37 @@ describe("next goal from NICS", () => {
     const ready = thing({ ready: true, away: { kind: "fish", path: [], started: 0, ends: 1, to: "reef", mode: "boat" } });
     expect(nextGoal(s({ buildings: 0, things: [ready] }))).toBe("haul");
     expect(nextGoal(s({ pending: 5 }))).toBe("income");
+  });
+});
+
+describe("Crypto.com NFTs in the world", () => {
+  const nft = (edition: string, kind: NftThing["kind"], name: string, plotId: number | null = null): NftThing =>
+    ({ edition, asset: "a" + edition, index: 1, copies: 10, name, kind, plotId, cover: null });
+  it("vehicles park at home, boats moor, decor stands on its plot; each copy is its own thing", () => {
+    const things = layoutThings(world, base({ nft: [
+      nft("1", "vehicle", "Into the Metaverse: Red Speedster"), nft("2", "vehicle", "Into the Metaverse: Red Speedster"),
+      nft("3", "boat", "Into the Metaverse: Luxury Yacht"), nft("4", "decor", "Into the Metaverse: Swimming Pool", inland.id), nft("5", "decor", "Garden Bench"),
+    ] }));
+    const ids = things.map((t) => t.id).sort();
+    expect(ids).toEqual(["n:1", "n:2", "n:3", "n:4"]);
+    const home = homePlot(world, [inland.id, coastal.id], new Map())!;
+    for (const t of things.filter((x) => x.group === "vehicle")) expect(t.plotId).toBe(home.id);
+    const boat = things.find((t) => t.id === "n:3")!;
+    expect(boat.kind).toBe("yacht");
+    expect(WATER.has(kindName(world, tileOf(boat.x, boat.y)))).toBe(true);
+    const pool = things.find((t) => t.id === "n:4")!;
+    expect(pool.kind).toBe("fountain");
+    expect(inland.tiles).toContain(tileOf(pool.x, pool.y));
+    expect(pool.nft?.copies).toBe(10);
+  });
+  it("sprites and buildings are read from the name, the same item looks the same", () => {
+    expect(nftSprite({ kind: "vehicle", name: "Tow Master Truck" })).toBe("truck");
+    expect(nftSprite({ kind: "vehicle", name: "Private Jet" })).toBe("jet");
+    const a = nftBuilding(world, inland, { asset: "x1", name: "Into the Metaverse: Shade House", kind: "home" });
+    const b = nftBuilding(world, inland, { asset: "x1", name: "Into the Metaverse: Shade House", kind: "home" });
+    expect(a.cottage?.form).toBe(b.cottage?.form);
+    expect(a.cottage?.material).toMatch(/white|graphite|concrete/);
+    expect(nftBuilding(world, inland, { asset: "x2", name: "Grand Hotel", kind: "business" }).style.id).toBe("loft");
+    expect(nftBuilding(world, inland, { asset: "x3", name: "Japanese Temple", kind: "landmark" }).style.id).toBe("pagoda");
   });
 });

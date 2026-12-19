@@ -44,6 +44,37 @@ export interface Thing {
   ready?: boolean;
   /** A boat lies at a pier (not just off the shore). */
   atPier?: boolean;
+  /** A copy of a Crypto.com NFT (server/nft): its picture and copy number. */
+  nft?: { edition: string; asset: string; index: number; copies: number; cover: string | null };
+}
+
+/** A Crypto.com NFT copy that is not a building: a vehicle, a boat or a decor piece (decor only when placed). */
+export interface NftThing { edition: string; asset: string; index: number; copies: number; name: string; kind: "vehicle" | "boat" | "decor"; plotId: number | null; cover: string | null }
+
+const has = (name: string, words: string) => new RegExp(`\\b(${words})\\b`, "i").test(name);
+/** The drawing used for an NFT thing, from its name. */
+export function nftSprite(t: Pick<NftThing, "kind" | "name">): string {
+  const n = t.name;
+  if (t.kind === "vehicle") {
+    if (has(n, "plane|jet|starship|rocket|helicopter|shuttle|ufo")) return "jet";
+    if (has(n, "truck|van|minivan|tractor|harvester|pickup|tow master|fuel voyager|carrinha|bus")) return "truck";
+    if (has(n, "scooter|bike|motorbike|motorcycle|quad|hoverboard")) return "scooter";
+    return "car";
+  }
+  if (t.kind === "boat") {
+    if (has(n, "yacht|cruiser|catamaran")) return "yacht";
+    if (has(n, "trawler|fishing|ship")) return "trawler";
+    if (has(n, "submarine|explorer")) return "explorer";
+    return "dinghy";
+  }
+  if (has(n, "fountain|waterfall|pool|pond")) return "fountain";
+  if (has(n, "palm|tree|garden|plant|flower")) return "palms";
+  if (has(n, "statue|sculpture|bust|chess")) return "statue";
+  if (has(n, "lamp|lantern|light|radio|solar")) return "lanterns";
+  if (has(n, "bench|chair|sofa|table|cooler")) return "bench";
+  if (has(n, "flag|banner")) return "flag";
+  if (has(n, "gazebo|pavilion|tent")) return "gazebo";
+  return "sculpture";
 }
 
 export interface Spot {
@@ -67,6 +98,10 @@ export interface HomeInput {
   /** Decorated plots of other residents (public gallery of the decor office). */
   gallery: { plotId: number; owner: string; pieces: { item: string; color: string | null; name: string | null }[] }[];
   arrangement?: Arrangement;
+  /** My Crypto.com NFT vehicles, boats and decor (server/nft). */
+  nft?: NftThing[];
+  /** Other residents' placed NFT decor, from the public NFT map. */
+  nftGallery?: { plotId: number; edition: string; asset: string; index: number; copies: number; name: string; cover: string | null }[];
   colorHex?: (c: string | null) => string | null;
 }
 
@@ -222,8 +257,21 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
     const s = arranged(id, onLand(d.plotId)) ?? nextSpot(d.plotId);
     if (s) out.push({ id, kind: d.item, group: "decor", plotId: d.plotId, x: s.x, y: s.y, mine: true, color: hex(d.color), name: d.name });
   }
+  const nftOf = (x: NftThing) => ({ edition: x.edition, asset: x.asset, index: x.index, copies: x.copies, cover: x.cover });
+  for (const d of h.nft ?? []) {
+    if (d.kind !== "decor" || d.plotId === null || !mine.has(d.plotId) || !world.plots[d.plotId]) continue;
+    const id = `n:${d.edition}`;
+    const s = arranged(id, onLand(d.plotId)) ?? nextSpot(d.plotId);
+    if (s) out.push({ id, kind: nftSprite(d), group: "decor", plotId: d.plotId, x: s.x, y: s.y, mine: true, name: d.name, nft: nftOf(d) });
+  }
   // vehicles park at home
   if (home) {
+    for (const v of h.nft ?? []) {
+      if (v.kind !== "vehicle") continue;
+      const id = `n:${v.edition}`;
+      const s = arranged(id, onLand(home.id)) ?? nextSpot(home.id);
+      if (s) out.push({ id, kind: nftSprite(v), group: "vehicle", plotId: home.id, x: s.x, y: s.y, mine: true, name: v.name, nft: nftOf(v) });
+    }
     const homeTile = home.anchor.y * world.size + home.anchor.x;
     for (const v of h.vehicles) {
       if (isBoat(v)) continue;
@@ -244,7 +292,8 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
   }
   // boats moor at the best harbour of mine: a finished pier, else a shore, else a water plot
   const boats = [...h.boats, ...h.vehicles.filter(isBoat)];
-  if (boats.length) {
+  const nftBoats = (h.nft ?? []).filter((b) => b.kind === "boat");
+  if (boats.length || nftBoats.length) {
     const plots = h.myPlots.map((id) => world.plots[id]).filter(Boolean);
     const withPier = plots.filter((p) => { const pr = h.piers.get(p.id); return pr && pr.readyAt <= h.now; });
     const order = [...withPier, ...(home ? [home] : []), ...plots.filter((p) => !p.water), ...plots.filter((p) => p.water)];
@@ -280,6 +329,14 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
         }
         out.push(t);
       });
+      nftBoats.forEach((b, j) => {
+        const k = boats.length + j;
+        const base = m.spots[k % m.spots.length];
+        const row = Math.floor(k / m.spots.length);
+        const pr = h.piers.get(plot.id);
+        out.push({ id: `n:${b.edition}`, kind: nftSprite(b), group: "boat", plotId: plot.id, x: base.x - m.out.dy * 0.3 * row, y: base.y - m.out.dx * 0.3 * row,
+          mine: true, atPier: !!pr && pr.readyAt <= h.now, name: b.name, nft: nftOf(b) });
+      });
     }
   }
   // the neighbours' decor, as their plots show it to every visitor
@@ -289,6 +346,12 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
       const s = nextSpot(g.plotId);
       if (s) out.push({ id: `o:${g.plotId}:${k}`, kind: p.item, group: "decor", plotId: g.plotId, x: s.x, y: s.y, mine: false, color: hex(p.color), name: p.name ?? null });
     });
+  }
+  for (const d of h.nftGallery ?? []) {
+    if (mine.has(d.plotId) || !world.plots[d.plotId]) continue;
+    const s = nextSpot(d.plotId);
+    if (s) out.push({ id: `n:${d.edition}`, kind: nftSprite({ kind: "decor", name: d.name }), group: "decor", plotId: d.plotId, x: s.x, y: s.y, mine: false, name: d.name,
+      nft: { edition: d.edition, asset: d.asset, index: d.index, copies: d.copies, cover: d.cover } });
   }
   return out;
 }

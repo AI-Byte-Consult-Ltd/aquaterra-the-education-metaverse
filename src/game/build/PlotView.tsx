@@ -12,6 +12,7 @@ import {
   hasHouse,
   isCentre,
   LEVEL_FLOORS,
+  nftBuilding,
   starterKind,
   TOWER_CHOICES,
   towerChoice,
@@ -38,6 +39,8 @@ import type { Thing } from "@/game/home/things";
 import { thingIcon } from "@/game/home/names";
 import HomePanel from "@/game/home/HomePanel";
 import type { HomeData } from "@/game/home/useHome";
+import NftPlotPanel from "@/game/nft/NftPlotPanel";
+import { BUILDING_KINDS } from "@/game/nft/api";
 
 /** Arrange mode in the plan of the plot: which thing is being moved, and what to do on a tap. */
 export interface Arranging {
@@ -160,6 +163,8 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
   const start = buildingFor(world, plot);
   const standing: Building | null = b ? builtBuilding(world, plot, b, now / 1000) : start;
   const has = b ? b.kind !== "empty" : !!start;
+  const nftHere = home?.nft?.map.find((m) => m.plotId === plot.id && BUILDING_KINDS.includes(m.kind)) ?? null;
+  const nftLook = useMemo(() => (nftHere ? nftBuilding(world, plot, { asset: nftHere.asset, name: nftHere.name, kind: nftHere.kind }) : null), [world, plot, nftHere]);
   const yours = !!owner?.mine;
   const canBuild = hasHouse(plot);
   const towerOk = towerSite(plot);
@@ -203,7 +208,7 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
         {/* the plot itself */}
         <div className="relative min-h-[45dvh] flex-1 bg-[#0b1622] md:min-h-0">
           {view === "side" ? (
-            <SideView world={world} plot={plot} built={built} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} />
+            <SideView world={world} plot={plot} built={built} nft={nftLook} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} />
           ) : (
             <TopView
               world={world}
@@ -302,7 +307,9 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
               <Home className="h-4 w-4 text-primary" />
               {t.onPlot}
             </h3>
-            {!has || !standing ? (
+            {nftHere && !(b && b.kind !== "empty") ? (
+              <p className="text-sm">✨ {nftHere.name.replace(/^\s*into the metaverse:\s*/i, "")}</p>
+            ) : !has || !standing ? (
               <p className="text-sm text-muted-foreground">{building ? t.foundation : t.nothingYet}</p>
             ) : (
               <p className="text-sm">
@@ -347,6 +354,8 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
               </button>
             )}
           </section>
+
+          <NftPlotPanel plot={plot} nft={home?.nft ?? null} session={session} yours={yours} hasBuilding={!!b && b.kind !== "empty"} onChanged={async () => { await onHomeChanged?.(); }} />
 
           {home ? (
             <HomePanel
@@ -619,7 +628,7 @@ function Ladder({ rules, t, level }: { rules: BuildRules; t: BuildStrings; level
 }
 
 /** A close look at the plot and its neighbours, from the side, in the map's own renderer. */
-function SideView({ world, plot, built, preview, piers, pierPreview, things, hue }: { world: World; plot: Plot; built: Map<number, Built>; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
+function SideView({ world, plot, built, nft, preview, piers, pierPreview, things, hue }: { world: World; plot: Plot; built: Map<number, Built>; nft: Building | null; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const rRef = useRef<WorldRenderer | null>(null);
@@ -692,7 +701,8 @@ function SideView({ world, plot, built, preview, piers, pierPreview, things, hue
     const m = new Map(built);
     if (preview) m.set(plot.id, preview);
     rRef.current?.setBuilt(m);
-  }, [built, preview, plot.id]);
+    rRef.current?.setNft(nft ? new Map([[plot.id, nft]]) : new Map());
+  }, [built, preview, plot.id, nft]);
 
   useEffect(() => {
     const m = new Map(piers);

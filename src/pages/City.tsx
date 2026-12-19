@@ -9,7 +9,7 @@ import SoundButton from "@/game/sound/SoundButton";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { DEFAULT_WORLD, findPlotByAddress, generateWorld, type Kind, type Plot, type World } from "@/game/world/generator";
-import { buildingFor, builtBuilding, hasHouse, type Built } from "@/game/world/buildings";
+import { buildingFor, builtBuilding, hasHouse, nftBuilding, type Building, type Built } from "@/game/world/buildings";
 import PlotView from "@/game/build/PlotView";
 import TowerPanel from "@/game/heritage/TowerPanel";
 import type { TowerId } from "@/game/heritage/api";
@@ -81,7 +81,8 @@ import { fetchBriefing, fetchProjects, type Briefing as BriefingData } from "@/g
 import { projectStrings } from "@/game/projects/strings";
 import Briefing, { briefingSeen, markBriefingSeen } from "@/game/projects/Briefing";
 import { useHome } from "@/game/home/useHome";
-import { layoutThings, loadArrangement, saveArrangement, homePlot, type Arrangement, type Thing } from "@/game/home/things";
+import { layoutThings, loadArrangement, saveArrangement, homePlot, type Arrangement, type NftThing, type Thing } from "@/game/home/things";
+import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import NextGoal from "@/game/home/NextGoal";
 import VisitPanel from "@/game/home/VisitPanel";
@@ -496,6 +497,27 @@ const City = () => {
   const [arrangement, setArrangement] = useState<Arrangement>(() => loadArrangement(player?.email));
   useEffect(() => setArrangement(loadArrangement(player?.email)), [player?.email]);
   const myPlotIds = useMemo(() => [...economy.owners].filter(([, o]) => o.mine).map(([id]) => id), [economy.owners]);
+  // Crypto.com NFTs: buildings stand on their plots, the rest are things (vehicles at home, boats moored, decor)
+  const nftThings = useMemo<NftThing[]>(
+    () => (home.nft?.me?.owned ?? []).filter((o) => o.kind === "vehicle" || o.kind === "boat" || o.kind === "decor")
+      .map((o) => ({ edition: o.edition, asset: o.asset, index: o.index, copies: o.copies, name: o.name, kind: o.kind as NftThing["kind"], plotId: o.plotId, cover: o.cover })),
+    [home.nft],
+  );
+  const nftGallery = useMemo(
+    () => (home.nft?.map ?? []).filter((m) => m.kind === "decor").map((m) => ({ plotId: m.plotId, edition: m.edition, asset: m.asset, index: m.index, copies: m.copies, name: m.name, cover: m.cover })),
+    [home.nft],
+  );
+  const nftLooks = useMemo(() => {
+    const out = new Map<number, Building>();
+    for (const m of home.nft?.map ?? []) {
+      const p = city.plots[m.plotId];
+      if (p && BUILDING_KINDS.includes(m.kind)) out.set(m.plotId, nftBuilding(city, p, { asset: m.asset, name: m.name, kind: m.kind }));
+    }
+    return out;
+  }, [city, home.nft]);
+  const nftLooksRef = useRef(nftLooks);
+  nftLooksRef.current = nftLooks;
+  useEffect(() => rendererRef.current?.setNft(nftLooks), [nftLooks]);
   const things = useMemo<Thing[]>(
     () =>
       layoutThings(city, {
@@ -509,12 +531,14 @@ const City = () => {
         runs: home.garage?.me?.runs ?? [],
         now: Date.now() / 1000 + home.skew,
         gallery: home.decor?.gallery ?? [],
+        nft: nftThings,
+        nftGallery,
         arrangement,
         colorHex: (c) => (c ? COLOR_HEX[c] ?? null : null),
       }),
     // nowTick: a trip that ends shows its badge within half a minute
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, myPlotIds, built, piers, home.garage, home.sea, home.decor, home.skew, arrangement, nowTick],
+    [city, myPlotIds, built, piers, home.garage, home.sea, home.decor, nftThings, nftGallery, home.skew, arrangement, nowTick],
   );
   const thingsRef = useRef<Thing[]>([]);
   thingsRef.current = things;
@@ -559,6 +583,7 @@ const City = () => {
     };
     size();
     if (builtRef.current.size) r.setBuilt(builtRef.current);
+    if (nftLooksRef.current.size) r.setNft(nftLooksRef.current);
     if (piersRef.current.size) r.setPiers(pierDraw(city, piersRef.current.values()));
     r.owned = ownedRef.current;
     r.selectedPlot = selectedPlotRef.current;
@@ -1076,6 +1101,7 @@ const City = () => {
               title: t.menuHeritageGroup,
               items: [
                 ...(isPlayBuild ? [] : [{ to: "/heritage", label: t.menuHeritage, icon: Anchor, tone: "cyan" as const }]),
+                ...(isPlayBuild ? [] : [{ to: "/nft", label: "NFT Homes", icon: Sparkles, tone: "amber" as const }]),
                 { to: "/rainbowland", label: "Rainbowland", icon: Rainbow, tone: "pink" },
                 { to: "/orbit", label: to.short, icon: OrbitIcon, tone: "indigo" },
               ],
