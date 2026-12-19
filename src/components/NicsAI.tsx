@@ -1,4 +1,5 @@
 import { Sparkles, Target, Users, Zap, BarChart3, Shield } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -27,7 +28,7 @@ const NicsAI = () => {
             </h2>
             <p className="text-muted-foreground text-lg mb-8 leading-relaxed">{t("nics_desc1")}</p>
             <p className="text-muted-foreground text-lg mb-8 leading-relaxed">{t("nics_desc2")}</p>
-            <Button variant="hero" size="lg">{t("nics_cta")}</Button>
+            <Button variant="hero" size="lg" asChild><Link to="/mind">{t("nics_cta")}</Link></Button>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {features.map((feature, index) => (
