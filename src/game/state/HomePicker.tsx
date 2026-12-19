@@ -6,7 +6,7 @@ import { useLoad, useStateT } from "./ui";
 
 /**
  * Sign-up step after the name: the citizen picks a home district.
- * Skipping makes First Light City the home; the server lets the first real choice through without the 30-day wait.
+ * Skipping gives a random district as home (spread newcomers, 2026-12-19); the server lets the first real choice through without the 30-day wait.
  */
 export default function HomePicker({ onDone }: { onDone: (c: CivicStatus) => void }) {
   const { t } = useStateT();

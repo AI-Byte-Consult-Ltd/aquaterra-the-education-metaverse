@@ -28,7 +28,7 @@ const en = {
   skip: "Skip for now",
   // on the map
   online: (n: number) => (n === 1 ? "1 resident online" : `${n.toLocaleString("en")} residents online`),
-  recent: (n: number) => (n === 1 ? "1 resident this week" : `${n.toLocaleString("en")} residents this week`),
+  recent: (n: number) => (n === 1 ? "1 resident in the last 3 days" : `${n.toLocaleString("en")} residents in the last 3 days`),
   aloneNow: "No other residents online right now",
   showResidents: "Show residents",
   hideResidents: "Hide residents",

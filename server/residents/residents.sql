@@ -9,7 +9,7 @@
 --    A resident who has not picked one is shown as the classic glowing drop.
 --  * A resident may hide from the map ("visible" off): then nobody else sees them.
 --  * The map shows real residents only: those who opened the world in the last
---    7 days, where they really stand (aquaterra_locations). Online = seen in the last 5 minutes.
+--    3 days (2026-12-19, Alexander: hide avatars of residents away for several days), where they really stand (aquaterra_locations). Online = seen in the last 5 minutes.
 --  * Emails never leave the server: other residents get the citizen name and a short
 --    stable key (a hash) so the site can place people who stand at the same spot side by side.
 
@@ -80,7 +80,7 @@ BEGIN
         JOIN aquaterra_locations l ON l.email = p.email
         LEFT JOIN aquaterra_presence pr ON pr.email = p.email
         WHERE p.on_map AND p.email <> me
-          AND greatest(pr.seen_at, p.last_login_at) > now() - interval '7 days'
+          AND greatest(pr.seen_at, p.last_login_at) > now() - interval '3 days'
         ORDER BY greatest(pr.seen_at, p.last_login_at) DESC
         LIMIT 500
       )
