@@ -8,6 +8,9 @@ const en = {
   intro: "Top up your wallet. Tide arrive as soon as the payment is confirmed; every purchase is in your history.",
   tabs: { card: "Card", crypto: "Crypto", market: "Market", token: "Cronos token" },
   bestValue: "Best value",
+  starterTitle: "Starter Pack",
+  starterNote: "One per resident · the best price in AquaTerra",
+  starterBadge: "New residents",
   save: (pct: number) => `Save ${pct}%`,
   // card
   cardNote: "Card, Apple Pay, Google Pay or Revolut Pay. Payment is handled by Revolut; we never see your card.",
@@ -90,6 +93,7 @@ const en = {
     param: "Unknown setting.",
     action: "Unknown request.",
     network: "Connection problem. Check your internet and try again.",
+    starter_used: "You already have the Starter Pack.",
   } satisfies Record<ExchangeError, string>,
   // admin
   admin: {

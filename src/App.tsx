@@ -10,6 +10,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { AccountProvider } from "@/game/account/AccountContext";
 import RequireAccount from "@/game/account/RequireAccount";
+import ReferralWatcher from "@/game/referral/ReferralWatcher";
 import { EconomyProvider } from "@/game/economy/EconomyContext";
 import Index from "./pages/Index";
 import City from "./pages/City";
@@ -99,6 +100,7 @@ const App = () => (
           {isNativeApp && <OfflineBanner />}
           <FloatingSoundButton />
           <PromoNotice />
+          <ReferralWatcher />
           {!isNativeApp && <WebPushPrompt />}
           <Routes>
             <Route path="/" element={<Index />} />
