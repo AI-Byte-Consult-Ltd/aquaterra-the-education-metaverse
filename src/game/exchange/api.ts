@@ -96,6 +96,8 @@ export interface ExchangeInfo {
   tokenMin: number;
   packs: Pack[];
   market_offers: MarketOffer[];
+  /** a Tide bonus event running now (added by n8n [68]), or null */
+  promo?: unknown;
   /** signed in only */
   free?: number;
   orders?: TideOrder[];

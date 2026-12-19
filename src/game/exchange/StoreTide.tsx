@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
 import { storeName } from "@/lib/storeBuild";
+import TidePromoBanner, { promoBonus, type TidePromo } from "./TidePromo";
 import { buyStorePack, loadStorePacks, settleStorePurchases, type StoreError, type StorePack } from "./storeBilling";
 
 const ERR: Record<StoreError, string> = {
@@ -26,6 +27,7 @@ const StoreTide = () => {
   const [enabled, setEnabled] = useState(false);
   const [locked, setLocked] = useState<number | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [promo, setPromo] = useState<TidePromo | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -39,6 +41,7 @@ const StoreTide = () => {
     setEnabled(r.enabled);
     setLocked(r.locked);
     setNote(r.note);
+    setPromo(r.promo);
   }, [session]);
 
   useEffect(() => {
@@ -63,7 +66,7 @@ const StoreTide = () => {
       if (r !== "cancelled") toast.error(ERR[r]);
       return;
     }
-    toast.success(`${(r.tide ?? p.tide).toLocaleString("en")} TIDE added to your wallet.`);
+    toast.success(`${((r.tide ?? p.tide) + promoBonus(promo, r.tide ?? p.tide)).toLocaleString("en")} TIDE added to your wallet.`);
     void refresh();
     void load();
   };
@@ -78,6 +81,7 @@ const StoreTide = () => {
         Tide packs are paid securely through {storeName}. Tide from packs is spent inside the world on land, building, travel and more; it cannot be
         sent to other residents or sold.
       </p>
+      <TidePromoBanner promo={promo} />
       {packs === null && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
       {packs && !enabled && <p className="text-sm text-muted-foreground">{ERR.store_off}</p>}
       {packs && enabled && (
@@ -92,6 +96,7 @@ const StoreTide = () => {
             >
               <span className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground"><Coins className="h-3.5 w-3.5" />{p.label}</span>
               <span className="font-display text-2xl font-bold tabular-nums">{p.tide.toLocaleString("en")} <span className="text-sm text-cyan-300">TIDE</span></span>
+              {promoBonus(promo, p.tide) > 0 && <span className="text-xs font-semibold text-amber-300">+{promoBonus(promo, p.tide).toLocaleString("en")} bonus</span>}
               <span className="text-sm font-semibold text-cyan-200">{busy === p.sku ? <Loader2 className="h-4 w-4 animate-spin" /> : p.price ?? "—"}</span>
             </button>
           ))}

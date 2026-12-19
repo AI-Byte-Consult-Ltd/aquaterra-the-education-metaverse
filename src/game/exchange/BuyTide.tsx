@@ -14,6 +14,7 @@ import {
 import { exchangeStrings } from "./strings";
 import { isStoreBuild } from "@/lib/storeBuild";
 import StoreTide from "./StoreTide";
+import TidePromoBanner, { promoBonus, readPromo } from "./TidePromo";
 
 const eur = (cents: number) => `€${(cents / 100).toFixed(2)}`;
 const usdt = (m: number) => (m / 1e6).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -135,6 +136,7 @@ const BuyTidePanel = () => {
   };
 
   const packs = info?.packs ?? [];
+  const promo = readPromo(info?.promo);
   const base = packs[0];
   const discount = (p: Pack) => (base && p.pack > 1 ? Math.round((1 - p.eurCents / p.tide / (base.eurCents / base.tide)) * 100) : 0);
   const openCrypto = (info?.orders ?? []).filter((o) => o.status === "pending" && o.method !== "card");
@@ -157,6 +159,7 @@ const BuyTidePanel = () => {
             {p.pack === 3 && <span className="absolute right-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.bestValue}</span>}
             <div className="font-display text-2xl font-bold">{p.tide.toLocaleString("en")}</div>
             <div className="text-xs text-muted-foreground">TIDE</div>
+            {promoBonus(promo, p.tide) > 0 && <div className="mt-1 text-xs font-semibold text-amber-300">+{promoBonus(promo, p.tide).toLocaleString("en")} bonus</div>}
             <div className="mt-3 flex items-center justify-between">
               <span className="font-semibold text-cyan-300">{busy === `pack${p.pack}` ? <Loader2 className="h-4 w-4 animate-spin" /> : label ?? "—"}</span>
               {d > 0 && <span className="text-xs text-emerald-400">{t.save(d)}</span>}
@@ -240,6 +243,7 @@ const BuyTidePanel = () => {
     <section className="rounded-2xl border border-cyan-400/30 bg-card/80 p-5 md:col-span-2">
       <h2 className="font-display text-lg font-bold">{t.title}</h2>
       <p className="mb-4 text-sm text-muted-foreground">{t.intro}</p>
+      <TidePromoBanner promo={promo} />
       {!info ? (
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       ) : (
