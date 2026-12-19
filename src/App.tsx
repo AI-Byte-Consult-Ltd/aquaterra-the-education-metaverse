@@ -71,6 +71,7 @@ import Start from "./pages/Start";
 import { LaunchGate } from "@/game/start/launch";
 import { SoundScene } from "@/game/sound/hooks";
 import { FloatingSoundButton } from "@/game/sound/SoundButton";
+import PromoNotice from "@/game/exchange/PromoNotice";
 // three.js comes only with the museum page
 const Museum = lazy(() => import("./pages/Museum"));
 
@@ -96,6 +97,7 @@ const App = () => (
           <SoundScene />
           {isNativeApp && <OfflineBanner />}
           <FloatingSoundButton />
+          <PromoNotice />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/start" element={<Start />} />
