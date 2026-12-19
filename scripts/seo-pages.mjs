@@ -10,7 +10,8 @@ const dist = path.resolve("dist");
 const base = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 
 const pages = [
-  ["/", "AquaTerra World: a living simulation world with NICS AI", "Own land on a 640 × 640 world of continents, islands and ocean. Build, farm, trade in Tide and govern the city together with NICS AI, the company's own AI."],
+  ["/", "AquaTerra World: a living simulation world with NICS AI", "A free browser life simulation game. Own land on a 640 × 640 world of continents, islands and ocean. Build, farm, trade in Tide and govern the city together with NICS AI, the company's own AI."],
+  ["/world", "Play AquaTerra World: free browser life simulation game", "Play AquaTerra World in your browser: a free life simulation and city-building game. Own plots, build homes and towers, farm, trade in Tide and govern the city with NICS AI."],
   ["/start", "Start playing AquaTerra World", "Fly over AquaTerra World at dusk and step in: get 1,000 Tide, pick your first plot and start building."],
   ["/map", "World map of AquaTerra: districts, islands and ocean", "Explore the AquaTerra World map: more than 30 districts, islands, ocean plots and the fogged lands of Terra Incognita."],
   ["/state", "AquaTerra Commonwealth: council, assembly and laws", "How AquaTerra is governed: the Council, the Assembly, elections by resident count and laws residents propose and vote on."],
@@ -29,6 +30,29 @@ const pages = [
   ["/delete-account", "Delete your AquaTerra account", "How to delete your AquaTerra World account and data."],
 ];
 
+// Crawlers and game directories often read the HTML without running JavaScript, and the
+// app's <div id="root"> is empty until React mounts. Each page gets a short, real text
+// block inside #root; createRoot().render() replaces it as soon as the app starts.
+const GAME = "AquaTerra World is a free browser game: a life simulation and city-building sandbox " +
+  "on a 640 × 640 world of continents, islands and ocean. Every new resident gets 1,000 Tide and a first plot. " +
+  "Build houses, towers and piers, run farms, sea farms and factories, trade on the city market, sail and travel, " +
+  "play mini-games, join guilds and vote in the Commonwealth. The city is co-run by NICS, the company's own AI, " +
+  "which learns from how residents play. Plays on desktop and phone, no download needed.";
+const NAV = [["/world/", "Play now"], ["/start/", "Start"], ["/map/", "World map"], ["/state/", "Commonwealth"],
+  ["/tech/", "Technology tree"], ["/career/", "Career"], ["/arcade/", "Arcade"], ["/mind/", "NICS AI"]];
+const body = (title, desc) =>
+  `<main style="max-width:720px;margin:0 auto;padding:48px 20px;font:16px/1.55 system-ui,sans-serif;color:#cfd8ea;background:#070b16">` +
+  `<h1 style="font-size:28px;color:#fff">${title}</h1><p>${desc}</p><p>${GAME}</p>` +
+  `<nav>${NAV.map(([h, t]) => `<a href="${h}" style="color:#7fd4ff;margin-right:14px">${t}</a>`).join("")}</nav></main>`;
+const LD = JSON.stringify({
+  "@context": "https://schema.org", "@type": "VideoGame", name: "AquaTerra World", url: SITE + "/",
+  description: "Free browser life simulation and city-building game with NICS AI.",
+  genre: ["Life simulation", "City builder", "Sandbox"], gamePlatform: ["Web browser", "Android", "iOS"],
+  applicationCategory: "Game", operatingSystem: "Any", playMode: "MultiPlayer", image: SITE + "/og-image.png",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  publisher: { "@type": "Organization", name: "AI Byte Consult Ltd" },
+});
+
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const today = new Date().toISOString().slice(0, 10);
 
@@ -43,7 +67,9 @@ for (const [route, title, desc] of pages) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${t}`)
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${d}`)
     .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${t}`)
-    .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${d}`);
+    .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${d}`)
+    .replace('<div id="root"></div>', `<div id="root">${body(t, d)}</div>`)
+    .replace("</head>", `<script type="application/ld+json">${LD}</script>\n  </head>`);
   const dir = route === "/" ? dist : path.join(dist, route);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), html);
