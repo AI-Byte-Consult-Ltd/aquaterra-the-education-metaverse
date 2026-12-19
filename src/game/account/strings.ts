@@ -3,6 +3,9 @@ import type { AccountError } from "./api";
 
 const en = {
   brand: "AquaTerra World",
+  guestTitle: "You are a guest",
+  guestText: "Look around freely. Settle in to claim land and get 1,000 Tide.",
+  guestCta: "Settle in",
   back: "Home",
   loginTitle: "Enter AquaTerra World",
   loginIntro: "Sign in or create your citizen account with your email. We send a 6-digit code, no password needed.",
