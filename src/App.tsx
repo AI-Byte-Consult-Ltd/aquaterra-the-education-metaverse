@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
-import { isPlayBuild } from "@/lib/storeBuild";
+import { isPlayBuild, isStoreBuild } from "@/lib/storeBuild";
 import { isNativeApp } from "@/native/native";
 import OfflineBanner from "@/native/OfflineBanner";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -103,7 +103,7 @@ const App = () => (
           <ReferralWatcher />
           {!isNativeApp && <WebPushPrompt />}
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route path="/" element={isStoreBuild ? <Navigate to="/world" replace /> : <Index />} />
             <Route path="/start" element={<Start />} />
             <Route path="/login" element={<Login />} />
             <Route path="/terms" element={<Terms />} />

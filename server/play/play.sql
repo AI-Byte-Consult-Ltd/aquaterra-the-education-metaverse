@@ -41,14 +41,17 @@ BEGIN
   IF act = 'store_packs' THEN
     RETURN jsonb_build_object('ok', true, 'status', 200,
       'enabled', aquaterra_ss('play_enabled') = 1,
-      'packs', COALESCE((SELECT jsonb_agg(jsonb_build_object('sku', sku, 'tide', tide, 'label', label) ORDER BY sort)
-                         FROM aquaterra_store_packs WHERE active), '[]'::jsonb),
+      -- Starter Pack (starter = true) only while this resident may still buy it (server/play/starter.sql).
+      'packs', COALESCE((SELECT jsonb_agg(jsonb_build_object('sku', sku, 'tide', tide, 'label', label, 'starter', starter) ORDER BY sort)
+                         FROM aquaterra_store_packs WHERE active AND coalesce(store, 'play') = 'play'
+                           AND (NOT starter OR (CASE WHEN me IS NULL THEN aquaterra_xp('starter_enabled') = 1
+                                                     ELSE aquaterra_starter_open(me) END))), '[]'::jsonb),
       'locked', CASE WHEN me IS NULL THEN NULL ELSE aquaterra_store_locked(me) END);
   END IF;
   IF act <> 'store_claim' THEN RETURN jsonb_build_object('ok', false, 'error', 'invalid', 'status', 400); END IF;
   IF me IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401); END IF;
   IF aquaterra_ss('play_enabled') <> 1 THEN RETURN jsonb_build_object('ok', false, 'error', 'store_off', 'status', 403); END IF;
-  SELECT * INTO pk FROM aquaterra_store_packs WHERE sku = req->>'sku' AND active;
+  SELECT * INTO pk FROM aquaterra_store_packs WHERE sku = req->>'sku' AND active AND coalesce(store, 'play') = 'play';
   IF pk.sku IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'pack', 'status', 400); END IF;
   IF length(coalesce(req->>'token', '')) < 16 THEN RETURN jsonb_build_object('ok', false, 'error', 'token', 'status', 400); END IF;
   v_hash := encode(sha256(convert_to(req->>'token', 'UTF8')), 'hex');
@@ -60,6 +63,10 @@ BEGIN
       'balance', (SELECT balance FROM aquaterra_wallets WHERE account = me));
   END IF;
 
+  -- One Starter Pack per resident: a second one is not credited (never consumed, Google refunds it).
+  IF pk.starter AND NOT aquaterra_starter_open(me) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'starter_used', 'status', 409);
+  END IF;
   SELECT count(*), COALESCE(sum(tide), 0) INTO v_n, v_sum FROM aquaterra_store_purchases
   WHERE account = me AND created_at > now() - interval '24 hours' AND status <> 'rejected';
   IF v_n >= aquaterra_ss('store_daily_claims') OR v_sum + pk.tide > aquaterra_ss('store_daily_tide') THEN
@@ -78,7 +85,7 @@ DECLARE
   v_hash text; v_id bigint; v_lid bigint; v_n int; v_sum bigint;
 BEGIN
   IF me IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401); END IF;
-  SELECT * INTO pk FROM aquaterra_store_packs WHERE sku = req->>'sku' AND active;
+  SELECT * INTO pk FROM aquaterra_store_packs WHERE sku = req->>'sku' AND active AND coalesce(store, 'play') = 'play';
   IF pk.sku IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'pack', 'status', 400); END IF;
   v_hash := encode(sha256(convert_to(coalesce(req->>'token', ''), 'UTF8')), 'hex');
 
@@ -100,6 +107,10 @@ BEGIN
   -- Consumed already but never credited here: not ours to credit (another client or a replay).
   IF coalesce((g->>'consumptionState')::int, 0) <> 0 THEN RETURN jsonb_build_object('ok', false, 'error', 'token', 'status', 409); END IF;
 
+  -- One Starter Pack per resident: a second one is not credited (never consumed, Google refunds it).
+  IF pk.starter AND NOT aquaterra_starter_open(me) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'starter_used', 'status', 409);
+  END IF;
   SELECT count(*), COALESCE(sum(tide), 0) INTO v_n, v_sum FROM aquaterra_store_purchases
   WHERE account = me AND created_at > now() - interval '24 hours' AND status <> 'rejected';
   IF v_n >= aquaterra_ss('store_daily_claims') OR v_sum + pk.tide > aquaterra_ss('store_daily_tide') THEN

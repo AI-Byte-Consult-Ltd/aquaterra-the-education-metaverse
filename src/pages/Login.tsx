@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { isStoreBuild } from "@/lib/storeBuild";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail, Wallet } from "lucide-react";
@@ -86,7 +87,7 @@ const Login = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="flex items-center gap-2 px-4 py-3">
-        <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <Link to={isStoreBuild ? "/start" : "/"} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" />
           {t.back}
         </Link>

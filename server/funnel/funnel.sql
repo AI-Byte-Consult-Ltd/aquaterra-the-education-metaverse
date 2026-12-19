@@ -34,11 +34,18 @@ CREATE OR REPLACE FUNCTION aquaterra_session_email(tok text) RETURNS text LANGUA
   WHERE coalesce(tok, '') <> '' AND s.token_hash = encode(sha256(convert_to(tok, 'UTF8')), 'hex') AND s.expires_at > now()
 $fn$;
 
+-- Marks the Starter Pack among app store packs (server/play/starter.sql).
+ALTER TABLE aquaterra_store_packs ADD COLUMN IF NOT EXISTS starter boolean NOT NULL DEFAULT false;
+
 -- May this resident buy the Starter Pack now?
 CREATE OR REPLACE FUNCTION aquaterra_starter_open(acct text) RETURNS boolean LANGUAGE sql STABLE AS $fn$
   SELECT aquaterra_xp('starter_enabled') = 1 AND NOT EXISTS (
     SELECT 1 FROM aquaterra_tide_orders WHERE account = acct AND pack = 4
       AND (status = 'credited' OR (status = 'pending' AND method <> 'card' AND expires_at > now())))
+  -- a Starter Pack bought in the Google Play app counts too (server/play/starter.sql)
+  AND NOT EXISTS (
+    SELECT 1 FROM aquaterra_store_purchases sp JOIN aquaterra_store_packs pk ON pk.sku = sp.sku
+    WHERE sp.account = acct AND pk.starter AND sp.status <> 'rejected')
 $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_starter_json(acct text) RETURNS jsonb LANGUAGE sql STABLE AS $fn$
