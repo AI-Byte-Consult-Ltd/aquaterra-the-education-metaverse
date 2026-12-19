@@ -88,7 +88,7 @@ CREATE TRIGGER aquaterra_founders_credit AFTER UPDATE OF status ON aquaterra_tid
 DO $do$
 DECLARE d text;
   old_check text := $r$IF v_pack NOT BETWEEN 1 AND 4 THEN RAISE EXCEPTION 'pack'; END IF;$r$;
-  old_desc text := $r$'description', o.tide || ' TIDE for AquaTerra World'$r$;
+  old_desc text := $r$ 'description', o.tide || ' TIDE for AquaTerra World'$r$;
 BEGIN
   d := pg_get_functiondef('aquaterra_exchange(jsonb)'::regprocedure);
   IF position('founder_closed' IN d) = 0 THEN
@@ -96,7 +96,7 @@ BEGIN
     d := replace(d, old_check, $r$IF v_pack NOT BETWEEN 1 AND 5 THEN RAISE EXCEPTION 'pack'; END IF;
       IF v_pack = 5 AND NOT aquaterra_founder_open(me) THEN RAISE EXCEPTION 'founder_closed'; END IF;$r$);
     IF position(old_desc IN d) > 0 THEN
-      d := replace(d, old_desc, $r$'description', CASE WHEN o.pack = 5 THEN 'Founding Citizen seat in AquaTerra World (with ' || o.tide || ' TIDE)' ELSE o.tide || ' TIDE for AquaTerra World' END$r$);
+      d := replace(d, old_desc, $r$ 'description', CASE WHEN o.pack = 5 THEN 'Founding Citizen seat in AquaTerra World (with ' || o.tide || ' TIDE)' ELSE o.tide || ' TIDE for AquaTerra World' END$r$);
     END IF;
     EXECUTE d;
   END IF;
