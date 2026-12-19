@@ -8,7 +8,7 @@ import { isNativeApp } from "@/native/native";
 
 export const PUSH_ENDPOINT = "https://n8n.aibyteconsult.com/webhook/aquaterra-push";
 /** Public half of the VAPID key; the private half lives only on the server (app_secrets). */
-const VAPID_PUBLIC = "BICBn_H2tqF_PHKyn4KTJZ6Wrpo7kYP8ngknlzdYOzQGyl8QIWajIfa3PEEWT-w5WJ6z5o2uTay-s5FN6yBthow";
+const VAPID_PUBLIC = "BHusoCqp6H1IjNprCDA5uQ2k5-gk_JmK4TSQa-qFeIZocUQBtdmM504BaASBxboyXdxpvDlXZvz7rx9lFD9B6ao";
 
 export const webPushSupported = () =>
   !isNativeApp && typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;

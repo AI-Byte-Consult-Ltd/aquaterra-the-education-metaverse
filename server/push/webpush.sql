@@ -5,6 +5,8 @@
 -- device's language), then sends an empty push (VAPID JWT signed with the key in app_secrets
 -- 'aquaterra_vapid_private_pem'). The site's service worker (public/sw.js) wakes up, asks [77] for its inbox
 -- (action push_inbox, by endpoint) and shows the notifications. No personal data travels through the push service.
+-- The VAPID private key was generated inside the database (2026-12-19) and never left the server; its public half
+-- is VAPID_PUBLIC in src/game/push/webPush.ts and PUB in [78] Web Request (recovered from two signatures).
 
 ALTER TABLE aquaterra_push_devices DROP CONSTRAINT IF EXISTS aquaterra_push_devices_platform_check;
 ALTER TABLE aquaterra_push_devices ADD CONSTRAINT aquaterra_push_devices_platform_check CHECK (platform IN ('android', 'ios', 'web'));
@@ -22,7 +24,7 @@ CREATE TABLE IF NOT EXISTS aquaterra_push_inbox (
 CREATE INDEX IF NOT EXISTS aquaterra_push_inbox_open ON aquaterra_push_inbox (token, id) WHERE shown_at IS NULL;
 
 -- Public API (from the app and the site): register / unregister a device, read a browser's inbox.
-CREATE OR REPLACE FUNCTION aquaterra_push(req jsonb) RETURNS jsonb LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION aquaterra_push(req jsonb) RETURNS jsonb LANGUAGE plpgsql AS $fn$
 DECLARE
   act text := COALESCE(req->>'action', '');
   me text; tok text := left(COALESCE(req->>'token', ''), 4096);
@@ -59,11 +61,11 @@ BEGIN
   DELETE FROM aquaterra_push_devices d WHERE d.email = me AND d.token IN (
     SELECT token FROM aquaterra_push_devices WHERE email = me ORDER BY seen_at DESC OFFSET keep);
   RETURN jsonb_build_object('ok', true);
-END $$;
+END $fn$;
 
 -- From the sender: keep the rendered web messages before the empty pushes go out.
 -- items: [{id, token, title, body, path}]
-CREATE OR REPLACE FUNCTION aquaterra_push_inbox_put(items jsonb) RETURNS integer LANGUAGE sql AS $$
+CREATE OR REPLACE FUNCTION aquaterra_push_inbox_put(items jsonb) RETURNS integer LANGUAGE sql AS $fn$
   WITH ins AS (
     INSERT INTO aquaterra_push_inbox (token, queue_id, title, body, path)
     SELECT i->>'token', (i->>'id')::bigint, left(i->>'title', 200), left(i->>'body', 500),
@@ -72,4 +74,4 @@ CREATE OR REPLACE FUNCTION aquaterra_push_inbox_put(items jsonb) RETURNS integer
     WHERE COALESCE(i->>'token', '') <> ''
     RETURNING 1)
   SELECT count(*)::int FROM ins
-$$;
+$fn$;
