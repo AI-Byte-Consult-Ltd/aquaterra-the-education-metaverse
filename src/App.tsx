@@ -47,6 +47,7 @@ import Hunt from "./pages/Hunt";
 import Season from "./pages/Season";
 import Census from "./pages/Census";
 import Contest from "./pages/Contest";
+import Founders from "./pages/Founders";
 import Decor from "./pages/Decor";
 import Nft from "./pages/Nft";
 import Garage from "./pages/Garage";
@@ -137,6 +138,7 @@ const App = () => (
             <Route path="/season" element={<Season />} />
             <Route path="/census" element={<Census />} />
             <Route path="/contest" element={<Contest />} />
+            <Route path="/founders" element={<Founders />} />
             <Route path="/decor" element={<Decor />} />
             <Route path="/nft" element={<Nft />} />
             <Route path="/garage" element={<Garage />} />
