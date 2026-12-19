@@ -94,6 +94,7 @@ const en = {
     action: "Unknown request.",
     network: "Connection problem. Check your internet and try again.",
     starter_used: "You already have the Starter Pack.",
+    founder_closed: "You already have a Founding Citizen seat or an open order for one, or all seats are taken.",
   } satisfies Record<ExchangeError, string>,
   // admin
   admin: {
