@@ -1,3 +1,4 @@
+import { readPromo, type TidePromo } from "./TidePromo";
 /*
  * Buying Tide inside the Microsoft Store app (PWA installed from the Store).
  * Microsoft takes the payment (Digital Goods API + Payment Request API in Edge,
@@ -64,7 +65,7 @@ const call = async (body: Record<string, unknown>) => {
   }
 };
 
-export const loadStorePacks = async (session: string): Promise<{ enabled: boolean; packs: StorePack[]; locked: number | null; note: string | null } | StoreError> => {
+export const loadStorePacks = async (session: string): Promise<{ enabled: boolean; packs: StorePack[]; locked: number | null; note: string | null; promo: TidePromo | null } | StoreError> => {
   const [svc, r] = await Promise.all([storeService(), call({ action: "store_packs", session, store: storeKind ?? "msstore" })]);
   if (!r || !r.ok) return "network";
   const packs = (r.packs as { sku: string; tide: number; label: string }[]) ?? [];
@@ -96,6 +97,7 @@ export const loadStorePacks = async (session: string): Promise<{ enabled: boolea
     packs: packs.map((p) => ({ ...p, price: prices.get(p.sku) ?? null })),
     locked: typeof r.locked === "number" ? r.locked : null,
     note,
+    promo: readPromo(r.promo),
   };
 };
 
