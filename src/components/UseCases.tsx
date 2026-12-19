@@ -1,16 +1,16 @@
-import { GraduationCap, Building2, School, Briefcase, BookMarked, Users } from "lucide-react";
+import { Hammer, Wheat, Compass, Gamepad2, Landmark, Gem } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const UseCases = () => {
   const { t } = useLanguage();
 
   const useCases = [
-    { icon: GraduationCap, title: t("uc_students"), description: t("uc_students_desc"), color: "from-cyan-500 to-teal-500" },
-    { icon: Users, title: t("uc_educators"), description: t("uc_educators_desc"), color: "from-violet-500 to-purple-500" },
-    { icon: Building2, title: t("uc_universities"), description: t("uc_universities_desc"), color: "from-blue-500 to-indigo-500" },
-    { icon: School, title: t("uc_schools"), description: t("uc_schools_desc"), color: "from-emerald-500 to-green-500" },
-    { icon: BookMarked, title: t("uc_training"), description: t("uc_training_desc"), color: "from-orange-500 to-amber-500" },
-    { icon: Briefcase, title: t("uc_enterprises"), description: t("uc_enterprises_desc"), color: "from-pink-500 to-rose-500" },
+    { icon: Hammer, title: t("uc_students"), description: t("uc_students_desc"), color: "from-cyan-500 to-teal-500" },
+    { icon: Wheat, title: t("uc_educators"), description: t("uc_educators_desc"), color: "from-violet-500 to-purple-500" },
+    { icon: Compass, title: t("uc_universities"), description: t("uc_universities_desc"), color: "from-blue-500 to-indigo-500" },
+    { icon: Gamepad2, title: t("uc_schools"), description: t("uc_schools_desc"), color: "from-emerald-500 to-green-500" },
+    { icon: Landmark, title: t("uc_training"), description: t("uc_training_desc"), color: "from-orange-500 to-amber-500" },
+    { icon: Gem, title: t("uc_enterprises"), description: t("uc_enterprises_desc"), color: "from-pink-500 to-rose-500" },
   ];
 
   return (

@@ -1,14 +1,14 @@
-import { Globe, BookOpen, Brain, Award } from "lucide-react";
+import { MapPin, Hammer, Ship, Landmark } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const HowItWorks = () => {
   const { t } = useLanguage();
 
   const steps = [
-    { icon: Globe, title: t("hiw_step1_title"), description: t("hiw_step1_desc") },
-    { icon: BookOpen, title: t("hiw_step2_title"), description: t("hiw_step2_desc") },
-    { icon: Brain, title: t("hiw_step3_title"), description: t("hiw_step3_desc") },
-    { icon: Award, title: t("hiw_step4_title"), description: t("hiw_step4_desc") },
+    { icon: MapPin, title: t("hiw_step1_title"), description: t("hiw_step1_desc") },
+    { icon: Hammer, title: t("hiw_step2_title"), description: t("hiw_step2_desc") },
+    { icon: Ship, title: t("hiw_step3_title"), description: t("hiw_step3_desc") },
+    { icon: Landmark, title: t("hiw_step4_title"), description: t("hiw_step4_desc") },
   ];
 
   return (

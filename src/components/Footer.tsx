@@ -8,10 +8,10 @@ const Footer = () => {
     product: {
       title: t("ft_product"),
       links: [
-        { name: t("ft_product_1"), href: "#" },
-        { name: t("ft_product_2"), href: "#nics-ai" },
-        { name: t("ft_product_3"), href: "#" },
-        { name: t("ft_product_4"), href: "#" },
+        { name: t("ft_product_1"), href: "/start" },
+        { name: t("ft_product_2"), href: "/mind" },
+        { name: t("ft_product_3"), href: "/map" },
+        { name: t("ft_product_4"), href: "/tech" },
       ],
     },
     resources: {
@@ -53,7 +53,7 @@ const Footer = () => {
               <span className="font-display font-bold text-xl text-foreground">AquaTerra World</span>
             </div>
             <p className="text-muted-foreground text-sm mb-6">
-              The Education Metaverse powered by NICS AI. Learn, teach, and grow in immersive digital worlds.
+              {t("ft_brand_desc")}
             </p>
             <LanguageSwitcher />
           </div>
