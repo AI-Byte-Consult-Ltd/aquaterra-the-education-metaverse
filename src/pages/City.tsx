@@ -828,10 +828,6 @@ const City = () => {
     <div className="p-safe fixed inset-0 flex flex-col bg-background text-foreground">
       {/* top bar: one compact row; every place in the city lives in the menu */}
       <header className="z-20 flex items-center gap-2 border-b border-border/60 bg-background/85 px-3 py-2 backdrop-blur md:gap-3 md:px-4">
-        <Link to="/" className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground" aria-label={t.back}>
-          <ArrowLeft className="h-4 w-4" />
-          <span className="hidden lg:inline">{t.back}</span>
-        </Link>
         <div className="hidden min-w-0 items-center gap-2 lg:flex">
           <h1 className="font-display text-lg font-bold">{t.title}</h1>
         </div>
