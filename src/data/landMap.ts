@@ -1,4 +1,4 @@
-// Aquaterra world grid — first-generation land parcel map.
+// AquaTerra world grid — first-generation land parcel map.
 //
 // This is a small illustrative prototype, NOT the real production grid.
 // Per the official docs (info.aquaterra.world), the real world is 640x640
@@ -98,10 +98,10 @@ export const DISTRICTS: District[] = [
   { id: "timber-plaza", name: "Timber Plaza", baseType: "residential", waterfront: false,
     blurb: { en: "Planked boardwalk ground, long since built up — open for any settler now.", ru: "Дощатая мостовая, давно обжитая земля — теперь открыта для любого поселенца." } },
   { id: "svartalfheim", name: "Svartalfheim", baseType: "resource", waterfront: false,
-    blurb: { en: "A secretive enclave of rare hues — said to hide the richest veins in Aquaterra.", ru: "Скрытный анклав редких оттенков — говорят, здесь залегают самые богатые жилы Aquaterra." },
+    blurb: { en: "A secretive enclave of rare hues — said to hide the richest veins in AquaTerra.", ru: "Скрытный анклав редких оттенков — говорят, здесь залегают самые богатые жилы AquaTerra." },
     resourceMaterials: ["Emerald", "Rare Earth", "Shadow Opal"], rewardMultiplier: 1.15 },
   { id: "coastal-reach", name: "Coastal Reach", baseType: "resource", waterfront: true,
-    blurb: { en: "The shoreline itself — wherever land meets water, all around Aquaterra.", ru: "Сама береговая линия — везде, где земля встречается с водой, по всей Aquaterra." },
+    blurb: { en: "The shoreline itself — wherever land meets water, all around AquaTerra.", ru: "Сама береговая линия — везде, где земля встречается с водой, по всей AquaTerra." },
     resourceMaterials: ["Sea Salt", "Driftwood", "Coral"] },
   { id: "rivers-bend", name: "River's Bend", baseType: "resource", waterfront: true,
     blurb: { en: "Wherever a river curls back on itself, cutting the richest banks.", ru: "Там, где река делает петлю, вырезая самые плодородные берега." },
@@ -112,7 +112,7 @@ export const DISTRICTS: District[] = [
   { id: "yggdrasils-grove", name: "Yggdrasil's Grove", baseType: "residential", waterfront: false,
     blurb: { en: "Named for the World Tree — wherever the land grows thick with trees.", ru: "Названо в честь Мирового Древа — везде, где земля густо поросла деревьями." } },
   { id: "old-road", name: "The Old Road", baseType: "commercial", waterfront: false,
-    blurb: { en: "The paved way that ties every realm of Aquaterra together.", ru: "Мощёный путь, связывающий все земли Aquaterra воедино." }, rewardMultiplier: 1.1 },
+    blurb: { en: "The paved way that ties every realm of AquaTerra together.", ru: "Мощёный путь, связывающий все земли AquaTerra воедино." }, rewardMultiplier: 1.1 },
   { id: "railway", name: "Railway", baseType: "commercial", waterfront: false,
     blurb: { en: "Iron rails carrying goods between the realms.", ru: "Железные пути, перевозящие товары между землями." }, rewardMultiplier: 1.15 },
   { id: "tidewater", name: "Tidewater", baseType: "resource", waterfront: true,
@@ -123,7 +123,7 @@ export const DISTRICTS: District[] = [
   { id: "sunmeadow", name: "Sunmeadow", baseType: "residential", waterfront: false,
     blurb: { en: "Open green ground, unremarkable and easy to build on.", ru: "Открытая зелёная земля, ничем не примечательная и удобная для застройки." } },
   { id: "midgard", name: "Midgard", baseType: "commercial", waterfront: true,
-    blurb: { en: "The mortal crossing — Aquaterra's harbor, markets and the causeway to every realm.", ru: "Мир смертных — гавань Aquaterra, рынки и дамба, ведущая во все земли." }, rewardMultiplier: 1.3 },
+    blurb: { en: "The mortal crossing — AquaTerra's harbor, markets and the causeway to every realm.", ru: "Мир смертных — гавань AquaTerra, рынки и дамба, ведущая во все земли." }, rewardMultiplier: 1.3 },
   { id: "windshore", name: "Windshore", baseType: "resource", waterfront: true,
     blurb: { en: "An exposed, wind-scoured stretch of water's edge.", ru: "Открытый, обдуваемый ветром край воды." },
     resourceMaterials: ["Sea Salt", "Driftwood"] },
@@ -131,10 +131,10 @@ export const DISTRICTS: District[] = [
     blurb: { en: "A scatter of small rocky islets, barely above the waterline.", ru: "Россыпь маленьких скалистых островков, едва выступающих над водой." },
     resourceMaterials: ["Coral", "Driftwood", "Pearl"] },
   { id: "folkvangr", name: "Fólkvangr", baseType: "resource", waterfront: true,
-    blurb: { en: "Freyja's flowering fields — little blooming isles scattered across Aquaterra's waters.", ru: "Цветущие поля Фрейи — маленькие цветущие островки, разбросанные по водам Aquaterra." },
+    blurb: { en: "Freyja's flowering fields — little blooming isles scattered across AquaTerra's waters.", ru: "Цветущие поля Фрейи — маленькие цветущие островки, разбросанные по водам AquaTerra." },
     resourceMaterials: ["Wildflower Pollen", "Honey", "Herbal Extract"], rewardMultiplier: 1.1 },
   { id: "terra-incognita", name: "Terra Incognita", baseType: "resource", waterfront: false,
-    blurb: { en: "Unmapped ground — not yet classified, same as most real Aquaterra LANDs today.", ru: "Неразмеченная земля — пока не классифицирована, как и большинство настоящих участков Aquaterra сегодня." },
+    blurb: { en: "Unmapped ground — not yet classified, same as most real AquaTerra LANDs today.", ru: "Неразмеченная земля — пока не классифицирована, как и большинство настоящих участков AquaTerra сегодня." },
     resourceMaterials: DEFAULT_RESOURCE_MATERIALS, rewardMultiplier: 0.7 },
 ];
 
@@ -189,7 +189,7 @@ function districtForTile(localId: number): District {
 
 const SEED = 1337;
 
-// Towers: fixed 2x2 blocks near Aquaterra's original "capital" corner.
+// Towers: fixed 2x2 blocks near AquaTerra's original "capital" corner.
 const TOWERS: Array<{ cells: [number, number][]; name: string; apartments: number }> = [
   { cells: [[125, 85], [126, 85], [125, 86], [126, 86]], name: "Asgard Spire I", apartments: 36 },
   { cells: [[137, 96], [138, 96], [137, 97], [138, 97]], name: "Asgard Spire II", apartments: 28 },
@@ -250,7 +250,7 @@ function resourceTypeFor(district: District, type: ParcelType, wx: number, wy: n
 function ownerFor(status: ParcelStatus, type: ParcelType, wx: number, wy: number): string | null {
   if (status === "reserved") {
     if (type === "education") return "NICS AI Foundation";
-    if (type === "tower" || type === "landmark") return "Aquaterra Foundation";
+    if (type === "tower" || type === "landmark") return "AquaTerra Foundation";
   }
   const roll = hashCell(SEED + 5, wx, wy);
   if (roll < 0.72) return null; // unclaimed
