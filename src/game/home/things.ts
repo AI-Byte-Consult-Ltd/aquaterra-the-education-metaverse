@@ -1,0 +1,364 @@
+/**
+ * "Your home": where the things a resident owns stand on the map. Vehicles from the garage park at
+ * the home plot, boats (and the yacht) moor at the resident's pier or shore, decor stands on the
+ * plot it was placed on. Boats out fishing and vehicles on a trade route are drawn on their way.
+ *
+ * Pure layout: data from the garage, sea and decor offices in, points in world tiles out
+ * (x, y: tile corner = integer, so a tile's middle is x + 0.5). Residents may move things
+ * around their plot (arrange mode); those spots are kept on this device.
+ */
+import type { Plot, World } from "@/game/world/generator";
+import type { Built } from "@/game/world/buildings";
+import { hasHouse } from "@/game/world/buildings";
+import { pierSite, pierTiles, type Pier } from "@/game/build/piers";
+import { districtCentre, isWater, tilePath, type Mode } from "@/game/travel/network";
+import { BOAT_KINDS } from "./sprites";
+
+export type ThingGroup = "vehicle" | "boat" | "decor";
+
+export interface Away {
+  kind: "fish" | "route";
+  /** Path in world tiles (tile middles). */
+  path: { x: number; y: number }[];
+  started: number;
+  ends: number;
+  /** Where it goes: a fishing ground key or a district name. */
+  to: string;
+  /** Travel mode for the drawing of a vehicle on its way. */
+  mode: Mode;
+}
+
+export interface Thing {
+  /** v:car, b:dinghy, d:12 (decor piece id), o:<plot>:<k> (a neighbour's decor). */
+  id: string;
+  kind: string;
+  group: ThingGroup;
+  plotId: number;
+  x: number;
+  y: number;
+  mine: boolean;
+  color?: string | null;
+  name?: string | null;
+  away?: Away;
+  /** A haul or a delivery waits to be brought in. */
+  ready?: boolean;
+  /** A boat lies at a pier (not just off the shore). */
+  atPier?: boolean;
+}
+
+export interface Spot {
+  plotId: number;
+  x: number;
+  y: number;
+}
+export type Arrangement = Record<string, Spot>;
+
+export interface HomeInput {
+  myPlots: number[];
+  built: Map<number, Built>;
+  piers: Map<number, Pier>;
+  vehicles: string[];
+  boats: string[];
+  decor: { id: number; item: string; color: string | null; name: string | null; plotId: number | null }[];
+  trips: { boat: string; ground: string; started: number; ends: number }[];
+  runs: { vehicle: string; to: string; started: number; ends: number; done: boolean }[];
+  /** Server clock, epoch seconds. */
+  now: number;
+  /** Decorated plots of other residents (public gallery of the decor office). */
+  gallery: { plotId: number; owner: string; pieces: { item: string; color: string | null; name: string | null }[] }[];
+  arrangement?: Arrangement;
+  colorHex?: (c: string | null) => string | null;
+}
+
+const isBoat = (k: string) => (BOAT_KINDS as readonly string[]).includes(k);
+
+/** The plot a resident calls home: a land plot with a building of theirs, else their first land plot, else any. */
+export function homePlot(world: World, myPlots: number[], built: Map<number, Built>): Plot | null {
+  const plots = myPlots.map((id) => world.plots[id]).filter(Boolean).sort((a, b) => a.id - b.id);
+  const land = plots.filter((p) => !p.water);
+  return (
+    land.find((p) => { const b = built.get(p.id); return b && b.kind !== "empty"; }) ??
+    land.find((p) => hasHouse(p)) ??
+    land[0] ??
+    plots[0] ??
+    null
+  );
+}
+
+/**
+ * Free spots on a plot, best first: tiles away from the house first (four places on each),
+ * then the front corner of the house tile. Spots never repeat.
+ */
+export function plotSpots(world: World, plot: Plot): Spot[] {
+  const n = world.size;
+  const anchor = plot.anchor.y * n + plot.anchor.x;
+  const out: Spot[] = [];
+  const tiles = [...plot.tiles].filter((t) => !isWater(world.kind[t]) || plot.water);
+  const others = tiles.filter((t) => t !== anchor);
+  others.sort((a, b) => dist(a, anchor, n) - dist(b, anchor, n) || a - b);
+  for (const t of others) {
+    const x = t % n;
+    const y = (t - x) / n;
+    for (const [ox, oy] of [[0.3, 0.3], [0.72, 0.72], [0.72, 0.3], [0.3, 0.72]]) out.push({ plotId: plot.id, x: x + ox, y: y + oy });
+  }
+  if (tiles.includes(anchor) || !others.length) {
+    const x = plot.anchor.x;
+    const y = plot.anchor.y;
+    for (const [ox, oy] of [[0.86, 0.86], [0.86, 0.5], [0.5, 0.86], [0.14, 0.86], [0.86, 0.14]]) out.push({ plotId: plot.id, x: x + ox, y: y + oy });
+  }
+  return out;
+}
+const dist = (a: number, b: number, n: number) => Math.hypot((a % n) - (b % n), Math.floor(a / n) - Math.floor(b / n));
+
+/** Where boats lie: alongside the deck of a pier, else on the water just off the shore. Also the way out to sea. */
+export function mooring(world: World, plot: Plot, pier: Pier | null): { spots: Spot[]; out: { dx: number; dy: number }; mouth: { x: number; y: number } } | null {
+  const n = world.size;
+  const site = pierSite(world, plot);
+  if (site) {
+    const deck = pier ? pierTiles(world, plot, pier.level) : [];
+    const sx = site.shore % n;
+    const sy = (site.shore - sx) / n;
+    const spots: Spot[] = [];
+    // along each side of the deck, from the head back to the shore
+    const tiles = deck.length ? [...deck].reverse().map((d) => d.tile) : [(sy + site.dy) * n + (sx + site.dx)];
+    for (const t of tiles) {
+      const x = t % n;
+      const y = (t - x) / n;
+      for (const s of [1, -1]) {
+        const px = x + 0.5 + site.dy * s * 0.55;
+        const py = y + 0.5 + site.dx * s * 0.55;
+        const tx = Math.floor(px);
+        const ty = Math.floor(py);
+        if (tx < 0 || ty < 0 || tx >= n || ty >= n || !isWater(world.kind[ty * n + tx])) continue;
+        spots.push({ plotId: plot.id, x: px, y: py });
+      }
+      if (!deck.length) spots.push({ plotId: plot.id, x: x + 0.5, y: y + 0.5 });
+    }
+    const last = tiles[0];
+    const mx = last % n;
+    return { spots, out: { dx: site.dx, dy: site.dy }, mouth: { x: mx + 0.5, y: (last - mx) / n + 0.5 } };
+  }
+  if (plot.water) {
+    const spots = plotSpots(world, plot);
+    // out to sea: away from the nearest land
+    return { spots, out: { dx: 1, dy: 0 }, mouth: { x: spots[0]?.x ?? plot.anchor.x, y: spots[0]?.y ?? plot.anchor.y } };
+  }
+  return null;
+}
+
+/** The fishing run: out of the harbour along the open water, as far as 10 tiles. */
+export function seaPath(world: World, from: { x: number; y: number }, out: { dx: number; dy: number }) {
+  const n = world.size;
+  const pts = [{ x: from.x, y: from.y }];
+  let x = from.x;
+  let y = from.y;
+  for (let k = 0; k < 10; k++) {
+    const nx = x + out.dx;
+    const ny = y + out.dy;
+    const tx = Math.floor(nx);
+    const ty = Math.floor(ny);
+    if (tx < 0 || ty < 0 || tx >= n || ty >= n || !isWater(world.kind[ty * n + tx])) break;
+    x = nx;
+    y = ny;
+  }
+  // a little bend, so it looks like steering, not a ruler
+  pts.push({ x: from.x + (x - from.x) * 0.5 + out.dy * 0.8, y: from.y + (y - from.y) * 0.5 + out.dx * 0.8 });
+  pts.push({ x, y });
+  return pts;
+}
+
+const pathCache = new Map<string, { x: number; y: number }[] | null>();
+/** A road (or water) path between two tiles, cached; a straight line if no path is found. */
+export function routePath(world: World, mode: Mode, from: number, to: number) {
+  const key = `${mode}:${from}:${to}`;
+  if (!pathCache.has(key)) {
+    const tiles = mode === "plane" ? null : tilePath(world, mode, from, to, 4000);
+    const n = world.size;
+    pathCache.set(key, tiles ? tiles.filter((_, k) => k % 2 === 0 || k === tiles.length - 1).map((t) => ({ x: (t % n) + 0.5, y: Math.floor(t / n) + 0.5 })) : null);
+  }
+  const p = pathCache.get(key);
+  if (p) return p;
+  const n = world.size;
+  return [
+    { x: (from % n) + 0.5, y: Math.floor(from / n) + 0.5 },
+    { x: (to % n) + 0.5, y: Math.floor(to / n) + 0.5 },
+  ];
+}
+
+/** Everything that stands on plots, mine and the neighbours' decor. */
+export function layoutThings(world: World, h: HomeInput): Thing[] {
+  const out: Thing[] = [];
+  const hex = h.colorHex ?? ((c: string | null) => c);
+  const mine = new Set(h.myPlots);
+  const home = homePlot(world, h.myPlots, h.built);
+  const used = new Set<string>();
+  const key = (s: Spot) => `${s.plotId}:${s.x.toFixed(2)}:${s.y.toFixed(2)}`;
+  const spotsOf = new Map<number, Spot[]>();
+  const nextSpot = (plotId: number): Spot | null => {
+    let list = spotsOf.get(plotId);
+    if (!list) spotsOf.set(plotId, (list = plotSpots(world, world.plots[plotId])));
+    for (const s of list) if (!used.has(key(s))) return take(s);
+    // a full plot: stand a little apart around the last spot
+    const last = list[list.length - 1];
+    if (!last) return null;
+    const k = used.size;
+    return take({ plotId, x: last.x - 0.12 * (k % 4), y: last.y - 0.12 * Math.floor(k / 4) });
+  };
+  const take = (s: Spot) => {
+    used.add(key(s));
+    return s;
+  };
+  const arranged = (id: string, ok: (s: Spot) => boolean) => {
+    const s = h.arrangement?.[id];
+    if (s && ok(s)) return take(s);
+    return null;
+  };
+  const onLand = (plotId: number) => (s: Spot) => s.plotId === plotId && inPlot(world, s);
+
+  // decor stands on its own plot
+  for (const d of h.decor) {
+    if (d.plotId === null || !mine.has(d.plotId) || !world.plots[d.plotId]) continue;
+    const id = `d:${d.id}`;
+    const s = arranged(id, onLand(d.plotId)) ?? nextSpot(d.plotId);
+    if (s) out.push({ id, kind: d.item, group: "decor", plotId: d.plotId, x: s.x, y: s.y, mine: true, color: hex(d.color), name: d.name });
+  }
+  // vehicles park at home
+  if (home) {
+    const homeTile = home.anchor.y * world.size + home.anchor.x;
+    for (const v of h.vehicles) {
+      if (isBoat(v)) continue;
+      const id = `v:${v}`;
+      const s = arranged(id, onLand(home.id)) ?? nextSpot(home.id);
+      if (!s) continue;
+      const t: Thing = { id, kind: v, group: "vehicle", plotId: home.id, x: s.x, y: s.y, mine: true };
+      const run = h.runs.find((r) => r.vehicle === v && !r.done);
+      const d = run ? world.districts.find((x) => x.name === run.to) : undefined;
+      if (run && d) {
+        const c = districtCentre(world, d.id);
+        const mode: Mode = v === "jet" ? "plane" : "car";
+        t.away = { kind: "route", path: routePath(world, mode, homeTile, c.y * world.size + c.x), started: run.started, ends: run.ends, to: run.to, mode };
+        t.ready = h.now >= run.ends;
+      }
+      out.push(t);
+    }
+  }
+  // boats moor at the best harbour of mine: a finished pier, else a shore, else a water plot
+  const boats = [...h.boats, ...h.vehicles.filter(isBoat)];
+  if (boats.length) {
+    const plots = h.myPlots.map((id) => world.plots[id]).filter(Boolean);
+    const withPier = plots.filter((p) => { const pr = h.piers.get(p.id); return pr && pr.readyAt <= h.now; });
+    const order = [...withPier, ...(home ? [home] : []), ...plots.filter((p) => !p.water), ...plots.filter((p) => p.water)];
+    let harbour: { plot: Plot; m: NonNullable<ReturnType<typeof mooring>> } | null = null;
+    for (const p of order) {
+      const pr = h.piers.get(p.id);
+      const m = mooring(world, p, pr && pr.readyAt <= h.now ? pr : null);
+      if (m && m.spots.length) {
+        harbour = { plot: p, m };
+        break;
+      }
+    }
+    if (harbour) {
+      const { plot, m } = harbour;
+      boats.forEach((b, k) => {
+        const id = `b:${b}`;
+        const base = m.spots[k % m.spots.length];
+        const s = { plotId: plot.id, x: base.x - m.out.dy * 0.3 * Math.floor(k / m.spots.length), y: base.y - m.out.dx * 0.3 * Math.floor(k / m.spots.length) };
+        const pr = h.piers.get(plot.id);
+        const t: Thing = { id, kind: b, group: "boat", plotId: plot.id, x: s.x, y: s.y, mine: true, atPier: !!pr && pr.readyAt <= h.now };
+        const trip = h.trips.find((x) => x.boat === b);
+        if (trip) {
+          t.away = { kind: "fish", path: seaPath(world, { x: s.x, y: s.y }, m.out), started: trip.started, ends: trip.ends, to: trip.ground, mode: "boat" };
+          t.ready = h.now >= trip.ends;
+        }
+        const run = h.runs.find((r) => r.vehicle === b && !r.done);
+        const d = run ? world.districts.find((x) => x.name === run.to) : undefined;
+        if (run && d) {
+          const c = districtCentre(world, d.id);
+          const from = Math.floor(s.y) * world.size + Math.floor(s.x);
+          t.away = { kind: "route", path: routePath(world, "boat", from, c.y * world.size + c.x), started: run.started, ends: run.ends, to: run.to, mode: "boat" };
+          t.ready = h.now >= run.ends;
+        }
+        out.push(t);
+      });
+    }
+  }
+  // the neighbours' decor, as their plots show it to every visitor
+  for (const g of h.gallery) {
+    if (mine.has(g.plotId) || !world.plots[g.plotId]) continue;
+    g.pieces.forEach((p, k) => {
+      const s = nextSpot(g.plotId);
+      if (s) out.push({ id: `o:${g.plotId}:${k}`, kind: p.item, group: "decor", plotId: g.plotId, x: s.x, y: s.y, mine: false, color: hex(p.color), name: p.name ?? null });
+    });
+  }
+  return out;
+}
+
+const inPlot = (world: World, s: Spot) => {
+  const p = world.plots[s.plotId];
+  if (!p) return false;
+  const n = world.size;
+  const t = Math.floor(s.y) * n + Math.floor(s.x);
+  return p.tiles.includes(t);
+};
+
+/** Where a thing is drawn at a moment (epoch seconds), and which way it faces in world tiles. */
+export function thingAt(t: Thing, now: number): { x: number; y: number; moving: boolean; out: boolean } {
+  const a = t.away;
+  if (!a || a.ends <= a.started) return { x: t.x, y: t.y, moving: false, out: false };
+  const p = (now - a.started) / (a.ends - a.started);
+  if (a.kind === "fish") {
+    // out of the harbour in the first 15% of the trip, fishing, back in the last 15%; done = home with the catch
+    if (p >= 1) return { x: t.x, y: t.y, moving: false, out: false };
+    const leg = p < 0.15 ? p / 0.15 : p > 0.85 ? (1 - p) / 0.15 : 1;
+    const at = alongPath(a.path, leg);
+    if (leg === 1) {
+      const w = now / 40;
+      return { x: at.x + Math.cos(w) * 0.6, y: at.y + Math.sin(w) * 0.6, moving: true, out: true };
+    }
+    return { ...at, moving: true, out: true };
+  }
+  if (p >= 1) {
+    const end = a.path[a.path.length - 1];
+    return { x: end.x, y: end.y, moving: false, out: true };
+  }
+  return { ...alongPath(a.path, Math.max(0, p)), moving: true, out: true };
+}
+
+function alongPath(pts: { x: number; y: number }[], t: number) {
+  if (pts.length === 1) return pts[0];
+  let total = 0;
+  const seg: number[] = [];
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    seg.push(d);
+    total += d;
+  }
+  if (!total) return pts[pts.length - 1];
+  let left = Math.max(0, Math.min(1, t)) * total;
+  for (let i = 0; i < seg.length; i++) {
+    if (left <= seg[i] || i === seg.length - 1) {
+      const k = seg[i] ? Math.min(1, left / seg[i]) : 1;
+      return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * k, y: pts[i].y + (pts[i + 1].y - pts[i].y) * k };
+    }
+    left -= seg[i];
+  }
+  return pts[pts.length - 1];
+}
+
+const ARR_KEY = (email: string) => `aquaterra-arrange:${email}`;
+export function loadArrangement(email: string | null | undefined): Arrangement {
+  if (!email) return {};
+  try {
+    const v = JSON.parse(localStorage.getItem(ARR_KEY(email)) ?? "{}");
+    return v && typeof v === "object" ? (v as Arrangement) : {};
+  } catch {
+    return {};
+  }
+}
+export function saveArrangement(email: string, a: Arrangement) {
+  try {
+    localStorage.setItem(ARR_KEY(email), JSON.stringify(a));
+  } catch {
+    /* private mode: arranging still works until the page reloads */
+  }
+}

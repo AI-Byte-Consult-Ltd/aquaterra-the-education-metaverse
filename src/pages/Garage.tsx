@@ -17,7 +17,11 @@ export default function Garage() {
   const t = garageStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<G | null>(null);
-  const [tab, setTab] = useState<Tab>("garage");
+  const [tab, setTab] = useState<Tab>(() => {
+    // from the map: /garage?tab=routes opens the trade routes
+    const q = new URLSearchParams(window.location.search).get("tab");
+    return q === "routes" || q === "race" ? q : "garage";
+  });
   const [busy, setBusy] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [plan, setPlan] = useState({ vehicle: "", good: "", units: 0, to: 0 });

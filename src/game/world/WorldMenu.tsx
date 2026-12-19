@@ -1,6 +1,6 @@
 import { useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { LayoutGrid } from "lucide-react";
+import { ChevronDown, ChevronUp, LayoutGrid } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 /** Colour family of a tile; matches the chips the top bar used before. */
@@ -21,6 +21,8 @@ export type MenuItem = {
 
 /** compact: a short list of small links instead of big tiles (quieter places). */
 export type MenuSection = { title: string; items: MenuItem[]; compact?: boolean };
+
+const ALL_KEY = "aquaterra-menu-all";
 
 const TONE: Record<MenuTone, { tile: string; icon: string }> = {
   amber: { tile: "border-amber-400/40 from-amber-400/20 hover:border-amber-300", icon: "bg-amber-400/20 text-amber-200" },
@@ -46,6 +48,7 @@ const WorldMenu = ({
   sections,
   top,
   alert,
+  starter,
 }: {
   label: string;
   title: string;
@@ -55,8 +58,30 @@ const WorldMenu = ({
   top?: ReactNode;
   /** a dot on the button: something waits inside */
   alert?: boolean;
+  /**
+   * New residents see only these few places first; the rest open as they play
+   * (or with one tap on "All places").
+   */
+  starter?: { title: string; items: MenuItem[]; more: (k: number) => string; less: string; note: string };
 }) => {
   const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(() => {
+    try {
+      return localStorage.getItem(ALL_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const showAll = (v: boolean) => {
+    setAll(v);
+    try {
+      localStorage.setItem(ALL_KEY, v ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
+  const hidden = starter ? sections.reduce((a, x) => a + x.items.length, 0) : 0;
+  const shown: MenuSection[] = starter ? [{ title: starter.title, items: starter.items }, ...(all ? sections : [])] : sections;
   return (
     <>
       <button
@@ -83,7 +108,7 @@ const WorldMenu = ({
             {top && <div className="relative mt-3 flex flex-wrap items-center gap-2">{top}</div>}
           </div>
           <nav className="flex shrink-0 flex-col gap-4 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            {sections.map((s) => (
+            {shown.map((s) => (
               <section key={s.title}>
                 <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{s.title}</h3>
                 {s.compact ? (
@@ -131,6 +156,19 @@ const WorldMenu = ({
                 )}
               </section>
             ))}
+            {starter && (
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => showAll(!all)}
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/50 text-sm font-semibold text-primary hover:bg-primary/10"
+                >
+                  {all ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  {all ? starter.less : starter.more(hidden)}
+                </button>
+                {!all && <p className="text-center text-[11px] text-muted-foreground">{starter.note}</p>}
+              </div>
+            )}
           </nav>
         </SheetContent>
       </Sheet>

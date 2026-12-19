@@ -13,6 +13,8 @@ import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/
 import { walkerAt, type Walker } from "../orders/workers";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
+import { drawThing, thingUnit } from "../home/sprites";
+import { thingAt, type Thing } from "../home/things";
 
 export const TW = 32;
 export const TH = 16;
@@ -30,7 +32,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "caravan" } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "caravan" } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 const isoX = (x: number, y: number) => ((x - y) * TW) / 2;
 const isoY = (x: number, y: number) => ((x + y) * TH) / 2;
@@ -101,6 +103,16 @@ export class WorldRenderer {
   /** My AI companion (NICS AI Agent), floating beside me. */
   myCompanion: string | null = null;
   showResidents = true;
+  /** What residents own, standing on their plots (src/game/home): vehicles, boats, decor. */
+  things: Thing[] = [];
+  selectedThing: string | null = null;
+  /** Colour of my things (my avatar's hue). */
+  thingHue = 200;
+  /** Server clock minus this device's clock, seconds: trips are timed by the server. */
+  thingSkew = 0;
+  /** Things that can be picked on the map (off in the plot window, where the panel lists them). */
+  pickThings = true;
+  private liftNow = { id: null as number | null, h: 0 };
   /** NPC workers walking between the homes and workplaces of their owner (server/city). */
   workers: Walker[] = [];
   /** A trip being played: the drop moves along it, the camera follows while `follow` is on. */
@@ -565,6 +577,8 @@ export class WorldRenderer {
       const z = Math.max(0.55, Math.min(1.6, this.camera.scale)) / this.camera.scale * 1.7;
       if (Math.abs(wx - px) < 34 * z && wy < py + 14 * z && wy > py - 52 * z) return { kind: "caravan" };
     }
+    const th = this.pickThing(wx, wy);
+    if (th) return { kind: "thing", id: th };
     for (const b of CIVIC) {
       const { px, py } = this.at(c + b.dx, c + b.dy);
       if (civicHit(wx, wy, px, py)) return { kind: "civic", id: b.id };
@@ -632,8 +646,10 @@ export class WorldRenderer {
     if (!(this.focusSelected && this.selectedPlot !== null))
       for (const [id, mine] of this.owned) this.highlight(id, mine ? "rgba(255,196,60,0.42)" : "rgba(255,110,90,0.24)", null);
     this.highlight(this.hoverPlot, "rgba(255,255,255,0.28)", null);
+    this.liftNow = { id: null, h: 0 };
     if (this.liftSelected && this.selectedPlot !== null && s > 0.3) this.drawLifted(time);
     else this.highlight(this.selectedPlot, "rgba(120,240,255,0.5)", "rgba(160,250,255,0.95)");
+    if (s > 0.45 && this.things.length) this.drawThings(time);
     this.drawTower(time);
     this.drawFog(time);
     this.drawBridge(time);
@@ -655,6 +671,7 @@ export class WorldRenderer {
     const p = clamp((time - this.lift.start) / LIFT_MS, 0, 1);
     const e = 1 - Math.pow(1 - p, 3);
     const h = LIFT_PX * e;
+    this.liftNow = { id, h };
     const { ctx } = this;
     const n = this.world.size;
     const hw = TW / 2;
@@ -800,6 +817,69 @@ export class WorldRenderer {
     this.lastLift = 0;
     drawAvatar(ctx, px, py, s, av, time, { lift, label: me.label, online: true, rank: this.myRank });
     if (this.myCompanion) drawCompanion(ctx, px, py - lift * 70 / s, s, this.myCompanion, time, { label: s >= 0.9 });
+  }
+
+  /** Screen point of a thing right now, lifted with its plot when that plot is raised. */
+  private thingPoint(t: Thing, now: number) {
+    const at = thingAt(t, now);
+    const p = this.atPoint(at.x - 0.5, at.y - 0.5);
+    const lift = !at.out && this.liftNow.id === t.plotId ? this.liftNow.h : 0;
+    return { px: p.px, py: p.py - lift, at };
+  }
+
+  /** The thing under a world point (mine first), for taps on the map. */
+  private pickThing(wx: number, wy: number): string | null {
+    if (!this.pickThings || this.camera.scale <= 0.45 || !this.things.length) return null;
+    const now = Date.now() / 1000 + this.thingSkew;
+    const u = thingUnit(this.camera.scale);
+    let best: { id: string; d: number } | null = null;
+    for (const t of this.things) {
+      if (!t.mine) continue;
+      const { px, py } = this.thingPoint(t, now);
+      const w = (t.group === "decor" ? 12 : 22) * u;
+      if (Math.abs(wx - px) > w || wy > py + 4 * u || wy < py - 26 * u) continue;
+      const d = Math.hypot(wx - px, wy - (py - 8 * u));
+      if (!best || d < best.d) best = { id: t.id, d };
+    }
+    return best?.id ?? null;
+  }
+
+  /** Vehicles, boats and decor on their plots; those on a trip on their way, back to front. */
+  private drawThings(time: number) {
+    const { ctx } = this;
+    const s = this.camera.scale;
+    const w = this.width / s;
+    const h = this.height / s;
+    const now = Date.now() / 1000 + this.thingSkew;
+    const list = this.things
+      .map((t) => ({ t, ...this.thingPoint(t, now) }))
+      .filter(({ px, py }) => Math.abs(px - this.camera.cx) < w && Math.abs(py - this.camera.cy) < h)
+      .sort((a, b) => a.py - b.py);
+    for (const { t, px, py, at } of list) {
+      const moving = at.moving;
+      // a vehicle on its way is drawn like a trip: car on the road, plane in the air
+      if (moving && t.away && t.group !== "decor") {
+        const ahead = thingAt(t, now + 30);
+        const q = this.atPoint(ahead.x - 0.5, ahead.y - 0.5);
+        const facing = q.px >= px ? 1 : -1;
+        if (t.away.mode === "plane") {
+          drawVehicle(ctx, "plane", px, py, s, time, { facing, lift: 1, pitch: 0, hue: this.thingHue }, () => {});
+          continue;
+        }
+        if (t.away.mode === "car" && t.kind === "car") {
+          drawVehicle(ctx, "car", px, py, s, time, { facing, lift: 0, pitch: 0, hue: this.thingHue }, () => {});
+          continue;
+        }
+        drawThing(ctx, t.kind, px, py, s, time, { hue: this.thingHue, facing, moving: true, ready: t.ready, selected: this.selectedThing === t.id });
+        continue;
+      }
+      drawThing(ctx, t.kind, px, py, s, time, {
+        hue: t.mine ? this.thingHue : 30,
+        color: t.color,
+        ready: t.mine && t.ready,
+        selected: this.selectedThing === t.id,
+      });
+    }
   }
 
   /** NPC workers: small figures in hard hats, only when the map is close enough to see them. */
@@ -1122,8 +1202,13 @@ export class WorldRenderer {
   private drawMoored() {
     const { ctx } = this;
     const n = this.world.size;
+    const mine = this.things.filter((t) => t.group === "boat");
     for (const [tile, p] of this.pierAt) {
       if (!p.boat) continue;
+      // the owner's own boats lie here: no stand-in boat
+      const wx = tile % n;
+      const wy = (tile - wx) / n;
+      if (mine.some((t) => Math.abs(t.x - 0.5 - wx) < 2.2 && Math.abs(t.y - 0.5 - wy) < 2.2)) continue;
       const v = this.wmap[tile];
       const x = v % n;
       const y = (v - x) / n;
