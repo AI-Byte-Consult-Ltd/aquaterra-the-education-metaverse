@@ -14,7 +14,8 @@ rmSync("dist-app", { recursive: true, force: true });
 cpSync("dist", "dist-app", {
   recursive: true,
   filter: (src) => {
-    const rel = src.replace(/^dist\/?/, "");
+    // Windows paths use backslashes: normalise first, or nothing is filtered out.
+    const rel = src.replace(/\\/g, "/").replace(/^dist\/?/, "");
     const top = rel.split("/")[0];
     if (SKIP.has(top)) return false;
     // SEO copies of pages: <route>/index.html folders made by scripts/seo-pages.mjs
