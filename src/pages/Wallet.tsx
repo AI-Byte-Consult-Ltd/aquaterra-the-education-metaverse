@@ -11,6 +11,7 @@ import { claimIncome, dailyIncome, sendTide, transferFee, type EconomyError } fr
 import { economyStrings } from "@/game/economy/strings";
 import { TaxesCard } from "@/game/bank/ui";
 import BuyTide from "@/game/exchange/BuyTide";
+import InviteCard from "@/game/referral/InviteCard";
 import RecipientInput from "@/game/handles/RecipientInput";
 
 /** Default rules, shown until the server sends its own. */
@@ -105,6 +106,7 @@ const Wallet = () => {
         </section>
 
         <BuyTide />
+        <InviteCard />
 
         {/* land and income */}
         <section className="space-y-3 rounded-2xl border border-border bg-card/80 p-5">

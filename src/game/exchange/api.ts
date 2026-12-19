@@ -10,10 +10,12 @@ export const EXCHANGE_ENDPOINT = (import.meta.env.VITE_EXCHANGE_ENDPOINT as stri
 
 export type ExchangeError =
   | "session" | "disabled" | "pack" | "coin" | "limit" | "too_many" | "no_rate" | "busy" | "not_found" | "self"
-  | "amount" | "price" | "address" | "insufficient" | "treasury_empty" | "provider" | "forbidden" | "param" | "action" | "network";
+  | "amount" | "price" | "address" | "insufficient" | "treasury_empty" | "provider" | "forbidden" | "param" | "action" | "network"
+  | "starter_used";
 const KNOWN = new Set<ExchangeError>([
   "session", "disabled", "pack", "coin", "limit", "too_many", "no_rate", "busy", "not_found", "self",
   "amount", "price", "address", "insufficient", "treasury_empty", "provider", "forbidden", "param", "action",
+  "starter_used",
 ]);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: ExchangeError };
@@ -95,6 +97,8 @@ export interface ExchangeInfo {
   tokenFeeBp: number;
   tokenMin: number;
   packs: Pack[];
+  /** the one-per-resident Starter Pack (added by n8n [68]); open: this resident may still buy it */
+  starter?: (Pack & { open: boolean }) | null;
   market_offers: MarketOffer[];
   /** a Tide bonus event running now (added by n8n [68]), or null */
   promo?: unknown;

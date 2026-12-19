@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Bitcoin, Copy, CreditCard, Landmark, Loader2, Store, Wallet as WalletIcon } from "lucide-react";
+import { Bitcoin, Copy, CreditCard, Gift, Landmark, Loader2, Store, Wallet as WalletIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -192,6 +192,31 @@ const BuyTidePanel = () => {
     });
   };
 
+  const starter = info?.starter && info.starter.open ? info.starter : null;
+  const starterSave = starter && base ? Math.round((1 - starter.eurCents / starter.tide / (base.eurCents / base.tide)) * 100) : 0;
+  const StarterOffer = ({ price, action }: { price: (p: Pack) => string | null; action: (p: Pack) => void }) => {
+    if (!starter) return null;
+    const label = price(starter);
+    return (
+      <button
+        type="button"
+        disabled={!label || busy !== null}
+        onClick={() => action(starter)}
+        className="relative w-full overflow-hidden rounded-xl border border-amber-300/70 bg-gradient-to-r from-amber-400/15 via-cyan-400/10 to-emerald-400/15 p-4 text-left transition hover:border-amber-200 disabled:opacity-50"
+      >
+        <span className="absolute right-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.starterBadge}</span>
+        <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-200"><Gift className="h-4 w-4" />{t.starterTitle}</div>
+        <div className="mt-1 font-display text-2xl font-bold">{starter.tide.toLocaleString("en")} <span className="text-xs font-normal text-muted-foreground">TIDE</span></div>
+        {promoBonus(promo, starter.tide) > 0 && <div className="text-xs font-semibold text-amber-300">+{promoBonus(promo, starter.tide).toLocaleString("en")} bonus</div>}
+        <div className="mt-1 text-xs text-muted-foreground">{t.starterNote}</div>
+        <div className="mt-3 flex items-center justify-between">
+          <span className="font-semibold text-cyan-300">{busy === `pack${starter.pack}` ? <Loader2 className="h-4 w-4 animate-spin" /> : label ?? "—"}</span>
+          {starterSave > 0 && <span className="text-xs text-emerald-400">{t.save(starterSave)}</span>}
+        </div>
+      </button>
+    );
+  };
+
   const OrderBox = ({ o }: { o: TideOrder }) => (
     <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4">
       <div className="text-sm font-semibold">{o.tide.toLocaleString("en")} TIDE</div>
@@ -257,6 +282,7 @@ const BuyTidePanel = () => {
 
           <TabsContent value="card" className="space-y-3">
             <p className="text-sm text-muted-foreground">{info.card ? t.cardNote : t.cardOff}</p>
+            <StarterOffer price={(p) => (info.card ? eur(p.eurCents) : null)} action={payCard} />
             <PackGrid price={(p) => (info.card ? eur(p.eurCents) : null)} action={payCard} />
           </TabsContent>
 
@@ -274,6 +300,10 @@ const BuyTidePanel = () => {
               </div>
             )}
             {openCrypto.map((o) => <OrderBox key={o.id} o={o} />)}
+            <StarterOffer
+              price={(p) => (!info.crypto ? null : coin === "usdt" ? `${usdt(p.usdtMicro)} USDT` : p.croMicro ? `${(p.croMicro / 1e6).toFixed(3)} CRO` : null)}
+              action={(p) => void run(`pack${p.pack}`, buyByCrypto(session, p.pack, coin))}
+            />
             <PackGrid
               price={(p) => (!info.crypto ? null : coin === "usdt" ? `${usdt(p.usdtMicro)} USDT` : p.croMicro ? `${(p.croMicro / 1e6).toFixed(3)} CRO` : null)}
               action={(p) => void run(`pack${p.pack}`, buyByCrypto(session, p.pack, coin))}
