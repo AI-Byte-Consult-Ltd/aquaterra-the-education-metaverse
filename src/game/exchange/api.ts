@@ -11,11 +11,11 @@ export const EXCHANGE_ENDPOINT = (import.meta.env.VITE_EXCHANGE_ENDPOINT as stri
 export type ExchangeError =
   | "session" | "disabled" | "pack" | "coin" | "limit" | "too_many" | "no_rate" | "busy" | "not_found" | "self"
   | "amount" | "price" | "address" | "insufficient" | "treasury_empty" | "provider" | "forbidden" | "param" | "action" | "network"
-  | "starter_used";
+  | "starter_used" | "founder_closed";
 const KNOWN = new Set<ExchangeError>([
   "session", "disabled", "pack", "coin", "limit", "too_many", "no_rate", "busy", "not_found", "self",
   "amount", "price", "address", "insufficient", "treasury_empty", "provider", "forbidden", "param", "action",
-  "starter_used",
+  "starter_used", "founder_closed",
 ]);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: ExchangeError };
@@ -142,6 +142,20 @@ const call = async <T>(body: Record<string, unknown>): Promise<Result<T>> => {
 };
 
 export const fetchExchange = (session: string | null) => call<ExchangeInfo>({ action: "offers", session: session ?? "" });
+/** Founding Citizen seats #1-100 (pack 5, server/founders/founders.sql). */
+export interface FoundersOffer extends Pack {
+  enabled: boolean;
+  seats: number;
+  taken: number;
+  left: number;
+  /** this resident may order a seat now */
+  open: boolean;
+  /** this resident's seat number, if they have one */
+  mine: number | null;
+}
+export interface FounderSeat { n: number; name: string; handle: string | null; at: string }
+export const fetchFounders = (session: string | null) =>
+  call<{ founders: FoundersOffer; list: FounderSeat[] }>({ action: "founders", session: session ?? "" });
 export const buyByCard = (session: string, pack: number) => call<{ order: TideOrder }>({ action: "buy_card", session, pack });
 export const fetchOrder = (session: string, id: number) => call<{ order: TideOrder }>({ action: "order", session, id });
 export const buyByCrypto = (session: string, pack: number, coin: "usdt" | "cro") => call<{ order: TideOrder }>({ action: "buy_crypto", session, pack, coin });

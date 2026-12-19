@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -53,6 +53,7 @@ import { huntStrings } from "@/game/hunt/strings";
 import { seasonStrings } from "@/game/season/strings";
 import { censusStrings } from "@/game/census/strings";
 import { contestStrings } from "@/game/contest/strings";
+import { foundersStrings } from "@/game/founders/strings";
 import { decorStrings } from "@/game/decor/strings";
 import { garageStrings } from "@/game/garage/strings";
 import { freightStrings } from "@/game/freight/strings";
@@ -146,6 +147,7 @@ const City = () => {
   const tseason = seasonStrings(language);
   const tcensus = censusStrings(language);
   const tcontest = contestStrings(language);
+  const tfound = foundersStrings(language);
   const tdecor = decorStrings(language);
   const tbonds = bondStrings(language);
   const tmuseum = museumStrings(language);
@@ -1078,6 +1080,7 @@ const City = () => {
                 { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
                 { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
                 { to: "/contest", label: tcontest.short, icon: Trophy, tone: "amber" },
+                { to: "/founders", label: tfound.short, icon: Gem, tone: "amber" },
                 { to: "/season", label: tseason.short, icon: CalendarHeart, tone: "violet" },
                 { to: "/census", label: tcensus.short, icon: BarChart3, tone: "emerald" },
                 { to: "/guilds", label: tguild.short, icon: Shield, tone: "fuchsia" },
