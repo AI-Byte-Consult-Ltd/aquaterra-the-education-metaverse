@@ -31,8 +31,9 @@ declare global {
   interface Window { getDigitalGoodsService?: (provider: string) => Promise<DigitalGoodsService> }
 }
 
-export interface StorePack { sku: string; tide: number; label: string; price: string | null }
-export type StoreError = "unavailable" | "store_off" | "cancelled" | "daily_limit" | "session" | "network" | "token" | "pack" | "pending";
+/** starter: the Starter Pack (one per resident), listed only while this resident may still buy it. */
+export interface StorePack { sku: string; tide: number; label: string; price: string | null; starter?: boolean }
+export type StoreError = "unavailable" | "store_off" | "cancelled" | "daily_limit" | "session" | "network" | "token" | "pack" | "pending" | "starter_used";
 
 let service: Promise<DigitalGoodsService | null> | null = null;
 export const storeService = () => {
@@ -68,7 +69,7 @@ const call = async (body: Record<string, unknown>) => {
 export const loadStorePacks = async (session: string): Promise<{ enabled: boolean; packs: StorePack[]; locked: number | null; note: string | null; promo: TidePromo | null } | StoreError> => {
   const [svc, r] = await Promise.all([storeService(), call({ action: "store_packs", session, store: storeKind ?? "msstore" })]);
   if (!r || !r.ok) return "network";
-  const packs = (r.packs as { sku: string; tide: number; label: string }[]) ?? [];
+  const packs = (r.packs as { sku: string; tide: number; label: string; starter?: boolean }[]) ?? [];
   let prices = new Map<string, string>();
   // Shown under the packs when the store gives no prices, so a tester can tell us why.
   let note: string | null = null;
@@ -107,7 +108,7 @@ const claim = async (session: string, sku: string, token: string): Promise<{ tid
   if (r.ok) return { tide: r.tide as number | undefined, already: !!r.already };
   const e = String(r.error);
   // pending (Google: payment not finished) and verify_unavailable keep the purchase unconsumed, so it is credited later.
-  return (["store_off", "daily_limit", "session", "token", "pack", "pending"].includes(e) ? e : "network") as StoreError;
+  return (["store_off", "daily_limit", "session", "token", "pack", "pending", "starter_used"].includes(e) ? e : "network") as StoreError;
 };
 
 /** Pay with Microsoft, credit on our server, then consume. */

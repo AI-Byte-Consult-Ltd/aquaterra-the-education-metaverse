@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { isStoreBuild } from "@/lib/storeBuild";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 /** Privacy policy of AquaTerra World (website, Microsoft Store and Google Play apps). English only. */
@@ -67,7 +68,7 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
 const Privacy = () => (
   <div className="min-h-screen bg-background text-foreground">
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <Link to="/" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link to={isStoreBuild ? "/world" : "/"} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" />
         AquaTerra World
       </Link>
