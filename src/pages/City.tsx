@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -62,6 +62,8 @@ import { guildStrings } from "@/game/guilds/strings";
 import { estateStrings } from "@/game/levels/strings";
 import { stormStrings } from "@/game/storm/strings";
 import { bondStrings } from "@/game/bonds/strings";
+import { namingStrings } from "@/game/naming/strings";
+import { useHonorName } from "@/game/naming/api";
 import { museumStrings } from "@/game/museum/strings";
 import { socialStrings } from "@/game/social/strings";
 import { seaStrings } from "@/game/sea/strings";
@@ -150,6 +152,7 @@ const City = () => {
   const tfound = foundersStrings(language);
   const tdecor = decorStrings(language);
   const tbonds = bondStrings(language);
+  const tnaming = namingStrings(language);
   const tmuseum = museumStrings(language);
   const tgarage = garageStrings(language);
   const tfreight = freightStrings(language);
@@ -1081,6 +1084,7 @@ const City = () => {
                 { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
                 { to: "/contest", label: tcontest.short, icon: Trophy, tone: "amber" },
                 { to: "/founders", label: tfound.short, icon: Gem, tone: "amber" },
+                { to: "/naming", label: tnaming.short, icon: Gavel, tone: "amber" },
                 { to: "/season", label: tseason.short, icon: CalendarHeart, tone: "violet" },
                 { to: "/census", label: tcensus.short, icon: BarChart3, tone: "emerald" },
                 { to: "/guilds", label: tguild.short, icon: Shield, tone: "fuchsia" },
@@ -1555,6 +1559,7 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
         {plot.water ? <Waves className="h-4 w-4 shrink-0 text-sky-400" /> : <MapPin className="h-4 w-4 shrink-0 text-primary" />}
         <h2 className="truncate font-display text-base font-bold md:text-lg">{plot.address}</h2>
       </div>
+      <HonorLine plotId={plot.id} address={plot.address} />
       {pane === "info" ? (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 md:gap-y-1.5">
           {fact(t.district, d?.name ?? (plot.water ? t.openSea : "—"))}
@@ -1659,3 +1664,15 @@ function canBuyHere(world: World, net: NetworkInfo | null, me: Location, plot: P
 }
 
 export default City;
+
+/** Honorary name won at the Name Auction for the street of this plot, or for this island. */
+function HonorLine({ plotId, address }: { plotId: number; address: string }) {
+  const { language } = useLanguage();
+  const lot = useHonorName(plotId, address);
+  if (!lot?.name) return null;
+  return (
+    <Link to="/naming" className="-mt-1 block truncate text-xs text-amber-200 hover:underline">
+      🪧 {namingStrings(language).honor(lot.name, lot.winner ?? "")}
+    </Link>
+  );
+}
