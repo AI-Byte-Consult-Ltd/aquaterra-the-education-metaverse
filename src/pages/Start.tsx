@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isStoreBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronRight, Play } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -197,9 +198,11 @@ const Start = () => {
         <div className="mt-2 text-[11px] uppercase tracking-[0.2em] text-white/45">{progress < 1 ? `${step}…` : t.ready}</div>
       </section>
 
-      <Link to="/" className="absolute bottom-6 left-6 hidden text-xs text-white/45 hover:text-white/80 md:block">
-        {t.site}
-      </Link>
+      {!isStoreBuild && (
+        <Link to="/" className="absolute bottom-6 left-6 hidden text-xs text-white/45 hover:text-white/80 md:block">
+          {t.site}
+        </Link>
+      )}
     </main>
   );
 };
