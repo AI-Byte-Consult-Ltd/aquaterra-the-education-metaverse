@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { StorageError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -96,5 +97,5 @@ const fr: StorageStrings = {
   },
 };
 
-const registry: Partial<Record<Language, StorageStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, StorageStrings>> = { en, vi, zh, id, fr, bg };
 export const storageStrings = (lang: Language): StorageStrings => registry[lang] ?? en;

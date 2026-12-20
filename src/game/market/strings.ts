@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 const p2 = (v: number) => v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
@@ -192,5 +193,5 @@ const fr: MarketStrings = {
   heritageNote: "Échanger d'anciens NFT",
 };
 
-const registry: Partial<Record<Language, MarketStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, MarketStrings>> = { en, vi, zh, id, fr, bg };
 export const marketStrings = (lang: Language): MarketStrings => registry[lang] ?? en;

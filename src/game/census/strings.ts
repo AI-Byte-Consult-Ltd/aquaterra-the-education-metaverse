@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -103,5 +104,5 @@ const fr: CensusStrings = {
   toMap: "Trouver un terrain sur la carte",
 };
 
-const registry: Partial<Record<Language, CensusStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, CensusStrings>> = { en, vi, zh, id, fr, bg };
 export const censusStrings = (lang: Language): CensusStrings => registry[lang] ?? en;

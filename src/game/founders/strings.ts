@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -122,5 +123,5 @@ const fr: FoundersStrings = {
   failed: "Pas de connexion à la ville. Veuillez réessayer.",
 };
 
-const registry: Partial<Record<Language, FoundersStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, FoundersStrings>> = { en, vi, zh, id, fr, bg };
 export const foundersStrings = (lang: Language): FoundersStrings => registry[lang] ?? en;

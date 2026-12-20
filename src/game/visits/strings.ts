@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const en = {
   title: "Visitors",
@@ -111,5 +112,5 @@ const fr: VisitsStrings = {
   errors: { session: "Veuillez vous reconnecter.", forbidden: "Seuls le Fondateur et les admins voient les visiteurs.", network: "Le compteur n'a pas répondu." },
 };
 
-const registry: Partial<Record<Language, VisitsStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, VisitsStrings>> = { en, vi, zh, id, fr, bg };
 export const visitsStrings = (lang: Language): VisitsStrings => registry[lang] ?? en;

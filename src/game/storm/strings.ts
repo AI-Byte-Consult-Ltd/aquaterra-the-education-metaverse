@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { StormError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -203,5 +204,5 @@ const fr: StormStrings = {
   },
 };
 
-const registry: Partial<Record<Language, StormStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, StormStrings>> = { en, vi, zh, id, fr, bg };
 export const stormStrings = (lang: Language): StormStrings => registry[lang] ?? en;

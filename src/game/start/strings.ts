@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const en = {
   brand: "AQUATERRA",
@@ -137,6 +138,6 @@ const fr: StartStrings = {
   site: "À propos d'AquaTerra",
 };
 
-const registry: Partial<Record<Language, StartStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, StartStrings>> = { en, vi, zh, id, fr, bg };
 
 export const startStrings = (lang: Language): StartStrings => registry[lang] ?? en;

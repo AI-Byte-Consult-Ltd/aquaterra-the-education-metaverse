@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const en = {
   title: "Museum of Digital Art",
@@ -117,5 +118,5 @@ const fr: MuseumStrings = {
   you: "Vous",
 };
 
-const registry: Partial<Record<Language, MuseumStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, MuseumStrings>> = { en, vi, zh, id, fr, bg };
 export const museumStrings = (lang: Language): MuseumStrings => registry[lang] ?? en;

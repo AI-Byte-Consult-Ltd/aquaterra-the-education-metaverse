@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { LotKind, NamingError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -175,5 +176,5 @@ const fr: NamingStrings = {
   },
 };
 
-const registry: Partial<Record<Language, NamingStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, NamingStrings>> = { en, vi, zh, id, fr, bg };
 export const namingStrings = (lang: Language): NamingStrings => registry[lang] ?? en;

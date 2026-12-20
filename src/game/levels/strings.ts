@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { EstateError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -138,5 +139,5 @@ const fr: EstateStrings = {
   },
 };
 
-const registry: Partial<Record<Language, EstateStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, EstateStrings>> = { en, vi, zh, id, fr, bg };
 export const estateStrings = (lang: Language): EstateStrings => registry[lang] ?? en;
