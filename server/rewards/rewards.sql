@@ -55,12 +55,13 @@ INSERT INTO aquaterra_explorer_visits (email, district_id, prize)
     UNION SELECT email, district_id FROM aquaterra_locations
   ) x WHERE d IS NOT NULL
 ON CONFLICT DO NOTHING;
-DO $fn$ BEGIN
+DO $do$
+BEGIN
   IF to_regclass('aquaterra_residents') IS NOT NULL THEN
     INSERT INTO aquaterra_explorer_visits (email, district_id, prize)
       SELECT email, district_id, 0 FROM aquaterra_residents WHERE district_id IS NOT NULL ON CONFLICT DO NOTHING;
   END IF;
-END $fn$;
+END $do$;
 
 CREATE OR REPLACE FUNCTION aquaterra_reward_law(k text, dflt numeric) RETURNS bigint LANGUAGE sql STABLE AS
 $fn$ SELECT greatest(0, floor(COALESCE((SELECT value FROM aquaterra_gov_params WHERE key = k), dflt)))::bigint $fn$;
@@ -147,7 +148,7 @@ CREATE OR REPLACE FUNCTION aquaterra_explorer_last(who text) RETURNS jsonb LANGU
 $fn$;
 
 -- Add the fields to the briefing and travel answers (text replace, once).
-DO $fn$
+DO $do$
 DECLARE src text; a text; b text;
 BEGIN
   SELECT prosrc INTO src FROM pg_proc WHERE proname = 'aquaterra_projects';
@@ -167,7 +168,7 @@ BEGIN
   ELSIF src IS NULL OR position(b IN src) = 0 THEN
     RAISE WARNING 'travel not patched: text not found';
   END IF;
-END $fn$;
+END $do$;
 
 SELECT position('aquaterra_streak_week' IN (SELECT prosrc FROM pg_proc WHERE proname = 'aquaterra_projects')) > 0 AS briefing_patched,
        position('aquaterra_explorer_last' IN (SELECT prosrc FROM pg_proc WHERE proname = 'aquaterra_travel')) > 0 AS travel_patched;
