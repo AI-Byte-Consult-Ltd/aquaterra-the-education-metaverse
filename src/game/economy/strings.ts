@@ -143,6 +143,66 @@ const en = {
 export type EconomyStrings = typeof en;
 
 /** English only for now (decision 2026-11-22). Add a language by registering another object. */
-const registry: Partial<Record<Language, EconomyStrings>> = { en };
+const tx = (v: number) => `${v.toLocaleString("en")} TIDE`;
+const eAdm = { adminTitle: en.adminTitle, adminIntro: en.adminIntro, reserve: en.reserve, stateTreasury: en.stateTreasury, inCirculation: en.inCirculation, supply: en.supply, plotsSold: en.plotsSold, landSales: en.landSales, holders: en.holders, colBalance: en.colBalance, colPlots: en.colPlots, grantTitle: en.grantTitle, grantTo: en.grantTo, grant: en.grant, granted: en.granted, paramsTitle: en.paramsTitle, paramsNote: en.paramsNote, paramLabels: en.paramLabels, saveParam: en.saveParam, ledgerTitle: en.ledgerTitle, colWhen: en.colWhen, colKind: en.colKind, colFrom: en.colFrom, colTo: en.colTo, colAmount: en.colAmount };
+const vi: EconomyStrings = {
+  ...eAdm, coin: "Tide", ticker: "TIDE", tide: tx, walletTitle: "Ví Tide",
+  walletIntro: "Tide là đồng tiền của AquaTerra. Mua bằng thẻ, crypto hoặc từ cư dân khác; tiêu dùng bên trong thế giới.",
+  walletIntroApp: "Tide là đồng tiền của AquaTerra: kiếm từ đất, công việc, nông trại và buôn bán, và tiêu dùng bên trong thế giới.",
+  balance: "Số dư", locked: (n: number) => `${tx(n)} là xu chào mừng: dùng để mua đất, không gửi cho người khác được.`,
+  welcome: (n: number) => `Chào mừng tới AquaTerra! Quỹ Dự trữ đã gửi bạn ${tx(n)} để mua lô đất đầu tiên.`,
+  openWallet: "Mở ví", myLand: "Đất của tôi", noLand: "Bạn chưa có đất. Mở bản đồ, chạm vào một lô trống và mua nó.",
+  pending: "Thu nhập đang chờ", collect: "Nhận thu nhập", collecting: "Đang nhận…", collected: (n: number) => `Đã nhận ${tx(n)}`,
+  incomeRule: (pct: string, days: number) => `Mỗi lô sinh lời ${pct}% giá mỗi ngày. Thu nhập được giữ tối đa ${days} ngày, nên hãy quay lại để nhận.`,
+  perDay: (n: number) => `+${tx(n)} mỗi ngày`, sendTitle: "Gửi Tide", sendTo: "Tới @tên", sendToPlaceholder: "@coral_pioneer hoặc tên", sendAmount: "Số tiền", sendMemo: "Ghi chú (không bắt buộc)",
+  send: "Gửi", sending: "Đang gửi…", sent: (n: number, to: string) => `Đã gửi ${tx(n)} tới ${to}`, feeNote: (fee: number) => `Phí chuyển ${tx(fee)} vào Ngân khố Nhà nước.`,
+  history: "Lịch sử", noHistory: "Chưa có giao dịch.",
+  kinds: { genesis: "Khởi tạo", welcome: "Xu chào mừng", plot_purchase: "Mua đất", transfer: "Chuyển tiền", fee: "Phí chuyển", tax: "Thuế", income: "Thu nhập từ đất", grant: "Trợ cấp của Người sáng lập", state: "Khoản trả của nhà nước", fare: "Vé đi lại", hub_purchase: "Mua công trình giao thông", arcade_entry: "Vé trò chơi", arcade_prize: "Giải trò chơi", arcade_pool: "Quỹ giải", arcade_refund: "Hoàn quỹ giải", rent: "Tiền thuê lô", quest: "Nhiệm vụ hằng ngày", salary: "Lương", income_tax: "Thuế thu nhập", duty: "Phí giao dịch", land_tax: "Thuế đất", fine: "Tiền phạt", civic_bonus: "Thưởng công dân", deposit: "Gửi ngân hàng", withdraw: "Rút ngân hàng", interest: "Lãi tiền gửi", loan: "Khoản vay", loan_repay: "Trả nợ vay", bank_capital: "Vốn ngân hàng", auction_bid: "Đặt giá đấu", auction_refund: "Hoàn giá đấu", auction_proceeds: "Bán đấu giá", build: "Xây dựng", permit: "Giấy phép xây dựng", building_income: "Thu nhập công trình", building_sale: "Bán công trình", tide_purchase: "Mua Tide", market_escrow: "Đưa lên chợ", market_return: "Rút từ chợ", market_buy: "Mua ở chợ", token_withdraw: "Rút về Cronos", streak_prize: "Thưởng chuỗi tuần", explore_prize: "Thưởng nhà thám hiểm" },
+  price: "Giá", owner: "Chủ sở hữu", yours: "Của bạn", ownedBy: (name: string) => `Thuộc sở hữu của ${name}`, buy: (price: string) => `Mua với ${price}`, buying: "Đang mua…",
+  bought: (address: string) => `${address} giờ là của bạn`, needMore: (n: number) => `Bạn cần thêm ${tx(n)}.`,
+  dutyNote: (duty: number, pct: number) => `Cộng ${tx(duty)} phí giao dịch (${pct}%) vào Ngân khố Nhà nước.`,
+  notListed: "Lô này chưa được rao bán. Vùng đất mới được rao bán trong vòng một giờ sau khi xuất hiện.", yieldNote: (n: number) => `Mang lại cho chủ khoảng ${tx(n)} mỗi ngày.`,
+  errors: { session: "Phiên đã hết hạn. Vui lòng đăng nhập lại.", insufficient: "Không đủ Tide cho việc này.", taken: "Có người vừa mua lô này.", not_for_sale: "Lô này chưa được rao bán.", not_here: "Đất được mua tại nơi bạn đang đứng. Hãy tới quận này trước.", plot_limit: "Bạn đã sở hữu số lô tối đa một cư dân được giữ.", no_citizen: "Không có cư dân nào có @tên hoặc tên đó.", ambiguous: "Nhiều cư dân trùng tên đó. Hãy gửi theo @tên.", self: "Bạn không thể gửi Tide cho chính mình.", amount: "Nhập số TIDE nguyên.", nothing_to_claim: "Chưa có thu nhập để nhận.", treasury_empty: "Quỹ Dự trữ hiện không thể chi trả.", forbidden: "Chỉ người sáng lập mới làm được.", param: "Quy tắc không xác định.", network: "Lỗi kết nối. Kiểm tra internet và thử lại." },
+};
+const zh: EconomyStrings = {
+  ...eAdm, coin: "Tide", ticker: "TIDE", tide: tx, walletTitle: "Tide 錢包",
+  walletIntro: "Tide 是 AquaTerra 的貨幣。可以用信用卡、加密貨幣或向其他居民購買；在世界內使用。",
+  walletIntroApp: "Tide 是 AquaTerra 的貨幣：從土地、工作、農場和貿易中賺取，在世界內使用。",
+  balance: "餘額", locked: (n: number) => `其中 ${tx(n)} 是迎新幣：用來買地，不能轉給他人。`,
+  welcome: (n: number) => `歡迎來到 AquaTerra！儲備送你 ${tx(n)}，用來買你的第一塊地。`,
+  openWallet: "打開錢包", myLand: "我的土地", noLand: "你還沒有土地。打開地圖，點一塊空地並購買。",
+  pending: "待領收入", collect: "領取收入", collecting: "領取中…", collected: (n: number) => `已領取 ${tx(n)}`,
+  incomeRule: (pct: string, days: number) => `每塊地每天賺取其價格的 ${pct}%。收入最多保留 ${days} 天，記得回來領取。`,
+  perDay: (n: number) => `每天 +${tx(n)}`, sendTitle: "轉帳 Tide", sendTo: "轉給 @帳號", sendToPlaceholder: "@coral_pioneer 或名字", sendAmount: "金額", sendMemo: "備註（選填）",
+  send: "送出", sending: "傳送中…", sent: (n: number, to: string) => `已轉 ${tx(n)} 給 ${to}`, feeNote: (fee: number) => `轉帳手續費 ${tx(fee)} 歸國庫。`,
+  history: "紀錄", noHistory: "還沒有交易。",
+  kinds: { genesis: "創世", welcome: "迎新幣", plot_purchase: "購買土地", transfer: "轉帳", fee: "轉帳手續費", tax: "稅", income: "土地收入", grant: "創始人補助", state: "國家支付", fare: "旅行車資", hub_purchase: "購買交通設施", arcade_entry: "遊樂場門票", arcade_prize: "遊樂場獎金", arcade_pool: "獎金池", arcade_refund: "獎金池退回", rent: "地塊租金", quest: "每日任務", salary: "薪資", income_tax: "所得稅", duty: "交易稅", land_tax: "土地稅", fine: "罰款", civic_bonus: "市民獎勵", deposit: "銀行存款", withdraw: "銀行提款", interest: "存款利息", loan: "銀行貸款", loan_repay: "償還貸款", bank_capital: "銀行資本", auction_bid: "拍賣出價", auction_refund: "拍賣出價退回", auction_proceeds: "拍賣所得", build: "建造", permit: "建築許可", building_income: "建物收入", building_sale: "出售建物", tide_purchase: "購買 Tide", market_escrow: "上架到市場", market_return: "從市場退回", market_buy: "在市場購買", token_withdraw: "提領到 Cronos", streak_prize: "連續週獎勵", explore_prize: "探險家獎勵" },
+  price: "價格", owner: "擁有者", yours: "你的", ownedBy: (name: string) => `擁有者：${name}`, buy: (price: string) => `以 ${price} 購買`, buying: "購買中…",
+  bought: (address: string) => `${address} 是你的了`, needMore: (n: number) => `你還需要 ${tx(n)}。`,
+  dutyNote: (duty: number, pct: number) => `另加 ${tx(duty)} 交易稅（${pct}%）歸國庫。`,
+  notListed: "這塊地還沒開賣。新土地出現後一小時內開賣。", yieldNote: (n: number) => `每天為擁有者賺約 ${tx(n)}。`,
+  errors: { session: "登入已過期，請重新登入。", insufficient: "Tide 不足。", taken: "有人剛買下這塊地。", not_for_sale: "這塊地還沒開賣。", not_here: "土地要在你所在的地方購買。請先前往這個區。", plot_limit: "你擁有的地塊已達每位居民上限。", no_citizen: "沒有這個 @帳號或名字的居民。", ambiguous: "有好幾位居民同名。請改用 @帳號轉帳。", self: "你不能轉 Tide 給自己。", amount: "請輸入整數 TIDE。", nothing_to_claim: "目前沒有可領取的收入。", treasury_empty: "儲備目前無法支付。", forbidden: "只有創始人可以這麼做。", param: "未知的規則。", network: "連線有問題。請檢查網路後再試。" },
+};
+const id: EconomyStrings = {
+  ...eAdm, coin: "Tide", ticker: "TIDE", tide: tx, walletTitle: "Dompet Tide",
+  walletIntro: "Tide adalah koin AquaTerra. Beli dengan kartu, kripto, atau dari warga lain; dipakai di dalam dunia.",
+  walletIntroApp: "Tide adalah koin AquaTerra: dapatkan dari tanah, pekerjaan, pertanian, dan perdagangan, dan pakai di dalam dunia.",
+  balance: "Saldo", locked: (n: number) => `${tx(n)} adalah koin sambutan: pakai untuk tanah, tidak bisa dikirim ke orang lain.`,
+  welcome: (n: number) => `Selamat datang di AquaTerra! Cadangan mengirimimu ${tx(n)} untuk membeli petak pertamamu.`,
+  openWallet: "Buka dompet", myLand: "Tanahku", noLand: "Kamu belum punya tanah. Buka peta, ketuk petak kosong, dan beli.",
+  pending: "Pendapatan menunggu", collect: "Ambil pendapatan", collecting: "Mengambil…", collected: (n: number) => `${tx(n)} diambil`,
+  incomeRule: (pct: string, days: number) => `Setiap petak menghasilkan ${pct}% dari harganya per hari. Pendapatan menunggu hingga ${days} hari, jadi kembalilah untuk mengambilnya.`,
+  perDay: (n: number) => `+${tx(n)} per hari`, sendTitle: "Kirim Tide", sendTo: "Ke @handle", sendToPlaceholder: "@coral_pioneer atau nama", sendAmount: "Jumlah", sendMemo: "Catatan (opsional)",
+  send: "Kirim", sending: "Mengirim…", sent: (n: number, to: string) => `${tx(n)} dikirim ke ${to}`, feeNote: (fee: number) => `Biaya transfer ${tx(fee)} masuk ke Kas Negara.`,
+  history: "Riwayat", noHistory: "Belum ada transaksi.",
+  kinds: { genesis: "Genesis", welcome: "Koin sambutan", plot_purchase: "Pembelian tanah", transfer: "Transfer", fee: "Biaya transfer", tax: "Pajak", income: "Pendapatan tanah", grant: "Hibah Pendiri", state: "Pembayaran negara", fare: "Ongkos perjalanan", hub_purchase: "Pembelian transportasi", arcade_entry: "Tiket arkade", arcade_prize: "Hadiah arkade", arcade_pool: "Total hadiah", arcade_refund: "Total hadiah kembali", rent: "Sewa petak", quest: "Misi harian", salary: "Gaji", income_tax: "Pajak penghasilan", duty: "Bea transaksi", land_tax: "Pajak tanah", fine: "Denda", civic_bonus: "Bonus warga", deposit: "Setoran bank", withdraw: "Penarikan bank", interest: "Bunga deposito", loan: "Pinjaman bank", loan_repay: "Pelunasan pinjaman", bank_capital: "Modal bank", auction_bid: "Tawaran lelang", auction_refund: "Tawaran lelang kembali", auction_proceeds: "Hasil lelang", build: "Konstruksi", permit: "Izin bangunan", building_income: "Pendapatan bangunan", building_sale: "Bangunan terjual", tide_purchase: "Pembelian Tide", market_escrow: "Dipasang di pasar", market_return: "Kembali dari pasar", market_buy: "Dibeli di pasar", token_withdraw: "Ditarik ke Cronos", streak_prize: "Hadiah beruntun mingguan", explore_prize: "Hadiah penjelajah" },
+  price: "Harga", owner: "Pemilik", yours: "Milikmu", ownedBy: (name: string) => `Milik ${name}`, buy: (price: string) => `Beli seharga ${price}`, buying: "Membeli…",
+  bought: (address: string) => `${address} milikmu`, needMore: (n: number) => `Kamu butuh ${tx(n)} lagi.`,
+  dutyNote: (duty: number, pct: number) => `Ditambah bea transaksi ${tx(duty)} (${pct}%) ke Kas Negara.`,
+  notListed: "Petak ini belum dijual. Tanah baru dijual dalam satu jam setelah muncul.", yieldNote: (n: number) => `Menghasilkan sekitar ${tx(n)} per hari bagi pemiliknya.`,
+  errors: { session: "Sesimu telah berakhir. Silakan masuk lagi.", insufficient: "Tide tidak cukup untuk ini.", taken: "Seseorang baru saja membeli petak ini.", not_for_sale: "Petak ini belum dijual.", not_here: "Tanah dibeli di tempat kamu berada. Pergi ke distrik ini dulu.", plot_limit: "Kamu sudah memiliki petak sebanyak yang boleh dimiliki satu warga.", no_citizen: "Tidak ada warga dengan @handle atau nama itu.", ambiguous: "Beberapa warga punya nama itu. Kirim ke @handle mereka.", self: "Kamu tidak bisa mengirim Tide ke dirimu sendiri.", amount: "Masukkan bilangan bulat TIDE.", nothing_to_claim: "Belum ada pendapatan untuk diambil.", treasury_empty: "Cadangan tidak bisa membayar saat ini.", forbidden: "Hanya pendiri yang bisa melakukannya.", param: "Aturan tidak dikenal.", network: "Masalah koneksi. Periksa internet dan coba lagi." },
+};
+
+const registry: Partial<Record<Language, EconomyStrings>> = { en, vi, zh, id };
 
 export const economyStrings = (lang: Language): EconomyStrings => registry[lang] ?? en;
