@@ -69,5 +69,57 @@ const en = {
 
 export type BondStrings = typeof en;
 /** English only for now (decision 2026-11-22). Add a language by registering another object. */
-const registry: Partial<Record<Language, BondStrings>> = { en };
+const vi: BondStrings = {
+  n, span, title: "Văn phòng & Trái phiếu", short: "Văn phòng & Trái phiếu",
+  intro: "Ủng hộ những quận bạn tin tưởng. Cho quận vay TIDE bằng trái phiếu và nhận lại kèm lãi, hoặc mở văn phòng ở đó và kiếm tiền mỗi ngày từ sức sống của quận. Văn phòng của bạn phủ càng nhiều quận, mạng lưới càng mạnh.",
+  tabs: { bonds: "Trái phiếu quận", offices: "Văn phòng" }, total: (v: number) => `${n(v)} TIDE đang hỗ trợ các quận`,
+  bondsIntro: (unit: number, max: number) => `Trái phiếu theo bội số ${n(unit)} TIDE, tối đa ${n(max)} TIDE mỗi lần. Tiền vào Quỹ Dự trữ và xây dựng quận; khi đáo hạn bạn nhận lại kèm lãi. Không rút trước hạn.`,
+  district: "Quận", amount: "Số tiền, TIDE", term: "Kỳ hạn", termOpt: (d: number, r: number) => `${d} ngày · ${r}%`, coupon: (v: number) => `lãi ${n(v)} TIDE`,
+  buy: "Mua trái phiếu", mine: "Trái phiếu của bạn", outstanding: (v: number, max: number) => `${n(v)} / ${n(max)} TIDE trái phiếu`,
+  matures: (s: string) => `đáo hạn sau ${s}`, matured: "đã đáo hạn", repaid: "đã hoàn trả", redeem: "Nhận trái phiếu đáo hạn",
+  coupons: (v: number) => `Lãi đã nhận: ${n(v)} TIDE`, backed: "Quận được hỗ trợ nhiều nhất",
+  officesIntro: (price: number, seats: number, base: number, pct: number, max: number, net: number, netMax: number, cap: number) =>
+    `Một văn phòng giá ${n(price)} TIDE, mỗi quận một văn phòng, mỗi quận ${seats} chỗ. Văn phòng kiếm ${n(base)} TIDE mỗi ngày cộng một phần ${pct}% mỗi ngày từ trái phiếu của quận đó (tối đa ${n(max)} mỗi ngày). Mỗi quận thêm vào mạng lưới cộng +${net}% cho mọi văn phòng của bạn (tối đa +${netMax}%). Thu nhập chờ bạn tối đa ${cap} ngày.`,
+  myOffices: "Văn phòng của bạn", perDay: (v: number) => `${v.toFixed(2)} TIDE/ngày`, pending: (v: number) => `${n(v)} sẵn sàng`,
+  earned: (v: number) => `Văn phòng đã kiếm: ${n(v)} TIDE`, collect: "Nhận", seats: (k: number, max: number) => `${k}/${max} chỗ`,
+  open: (p: number) => `Mở văn phòng · ${n(p)}`, yours: "Văn phòng của bạn", full: "Đã đầy", signIn: "Đăng nhập để đầu tư",
+  toast: { bought: "Đã mua trái phiếu. Quận cảm ơn bạn.", redeemed: (k: number, v: number) => `${k} trái phiếu đã hoàn trả: ${n(v)} TIDE`, opened: "Văn phòng đã mở. Chào mừng tới quận!", collected: (v: number) => `Đã nhận ${n(v)} TIDE` },
+  errors: { session: "Vui lòng đăng nhập lại.", not_found: "Không tìm thấy.", term: "Chọn 7, 14 hoặc 28 ngày.", units: "Dùng bội số của 100 TIDE.", limit: "Vượt quá mức trái phiếu bạn được giữ.", insufficient: "Không đủ TIDE khả dụng.", not_ready: "Chưa có gì sẵn sàng.", owned: "Bạn đã có văn phòng ở đó.", full: "Mọi chỗ trong quận đó đã có người.", treasury_empty: "Quỹ Dự trữ hiện đang trống.", action: "Không thực hiện được.", network: "Không kết nối được với thành phố. Vui lòng thử lại." },
+};
+const zh: BondStrings = {
+  n, span, title: "辦公室與債券", short: "辦公室與債券",
+  intro: "支持你看好的區域。用債券借 TIDE 給一個區，到期連本帶息拿回；或在那裡開設辦公室，每天從區域的活力中賺錢。你的辦公室覆蓋的區越多，網絡就越強。",
+  tabs: { bonds: "區域債券", offices: "辦公室" }, total: (v: number) => `${n(v)} TIDE 正在支持各區`,
+  bondsIntro: (unit: number, max: number) => `債券以 ${n(unit)} TIDE 為單位，每次最多 ${n(max)} TIDE。資金進入儲備並建設區域；到期時連同利息歸還給你。不可提前贖回。`,
+  district: "區域", amount: "金額（TIDE）", term: "期限", termOpt: (d: number, r: number) => `${d} 天 · ${r}%`, coupon: (v: number) => `利息 ${n(v)} TIDE`,
+  buy: "購買債券", mine: "你的債券", outstanding: (v: number, max: number) => `債券 ${n(v)} / ${n(max)} TIDE`,
+  matures: (s: string) => `${s} 後到期`, matured: "已到期", repaid: "已償還", redeem: "贖回到期債券",
+  coupons: (v: number) => `已賺利息：${n(v)} TIDE`, backed: "最受支持的區域",
+  officesIntro: (price: number, seats: number, base: number, pct: number, max: number, net: number, netMax: number, cap: number) =>
+    `辦公室價格 ${n(price)} TIDE，每區限一間，每區 ${seats} 個席位。每天賺 ${n(base)} TIDE，再加上該區債券每天 ${pct}% 的分成（每天最多 ${n(max)}）。網絡中每多一個區，你所有辦公室收入 +${net}%（最多 +${netMax}%）。收入最多為你保留 ${cap} 天。`,
+  myOffices: "你的辦公室", perDay: (v: number) => `每天 ${v.toFixed(2)} TIDE`, pending: (v: number) => `${n(v)} 可領取`,
+  earned: (v: number) => `辦公室收入：${n(v)} TIDE`, collect: "領取", seats: (k: number, max: number) => `${k}/${max} 席`,
+  open: (p: number) => `開設辦公室 · ${n(p)}`, yours: "你的辦公室", full: "已滿", signIn: "登入後投資",
+  toast: { bought: "已購買債券。區域感謝你。", redeemed: (k: number, v: number) => `${k} 張債券已償還：${n(v)} TIDE`, opened: "辦公室開張了。歡迎來到這個區！", collected: (v: number) => `已領取 ${n(v)} TIDE` },
+  errors: { session: "請重新登入。", not_found: "找不到。", term: "請選擇 7、14 或 28 天。", units: "請以 100 TIDE 為單位。", limit: "超過你可持有的債券上限。", insufficient: "可用 TIDE 不足。", not_ready: "還沒有可領取的。", owned: "你在那裡已有辦公室。", full: "該區的席位已全部被占。", treasury_empty: "儲備目前是空的。", action: "操作沒有成功。", network: "無法連線到城市，請再試一次。" },
+};
+const id: BondStrings = {
+  n, span, title: "Kantor & Obligasi", short: "Kantor & Obligasi",
+  intro: "Dukung distrik yang kamu yakini. Pinjamkan TIDE ke distrik lewat obligasi dan dapatkan kembali beserta kupon, atau buka kantor di sana dan dapatkan penghasilan setiap hari dari kehidupan distrik. Semakin banyak distrik yang dicakup kantormu, semakin kuat jaringanmu.",
+  tabs: { bonds: "Obligasi distrik", offices: "Kantor" }, total: (v: number) => `${n(v)} TIDE mendukung distrik`,
+  bondsIntro: (unit: number, max: number) => `Obligasi dalam kelipatan ${n(unit)} TIDE, hingga ${n(max)} TIDE sekaligus. Uangnya masuk ke Cadangan dan membangun distrik; saat jatuh tempo kamu mendapatkannya kembali beserta kupon. Tidak bisa dicairkan lebih awal.`,
+  district: "Distrik", amount: "Jumlah, TIDE", term: "Tenor", termOpt: (d: number, r: number) => `${d} hari · ${r}%`, coupon: (v: number) => `kupon ${n(v)} TIDE`,
+  buy: "Beli obligasi", mine: "Obligasimu", outstanding: (v: number, max: number) => `${n(v)} / ${n(max)} TIDE dalam obligasi`,
+  matures: (s: string) => `jatuh tempo dalam ${s}`, matured: "jatuh tempo", repaid: "dilunasi", redeem: "Cairkan yang jatuh tempo",
+  coupons: (v: number) => `Kupon diperoleh: ${n(v)} TIDE`, backed: "Distrik paling didukung",
+  officesIntro: (price: number, seats: number, base: number, pct: number, max: number, net: number, netMax: number, cap: number) =>
+    `Kantor seharga ${n(price)} TIDE, satu per distrik, ${seats} kursi per distrik. Kantor menghasilkan ${n(base)} TIDE per hari ditambah bagian ${pct}% per hari dari obligasi di distrik itu (hingga ${n(max)} per hari). Setiap distrik tambahan di jaringanmu menambah +${net}% ke semua kantormu (hingga +${netMax}%). Pendapatan menunggumu hingga ${cap} hari.`,
+  myOffices: "Kantormu", perDay: (v: number) => `${v.toFixed(2)} TIDE/hari`, pending: (v: number) => `${n(v)} siap`,
+  earned: (v: number) => `Pendapatan kantor: ${n(v)} TIDE`, collect: "Ambil", seats: (k: number, max: number) => `${k}/${max} kursi`,
+  open: (p: number) => `Buka kantor · ${n(p)}`, yours: "Kantormu", full: "Penuh", signIn: "Masuk untuk berinvestasi",
+  toast: { bought: "Obligasi dibeli. Distrik berterima kasih.", redeemed: (k: number, v: number) => `${k} obligasi dilunasi: ${n(v)} TIDE`, opened: "Kantor dibuka. Selamat datang di distrik!", collected: (v: number) => `Mengambil ${n(v)} TIDE` },
+  errors: { session: "Silakan masuk lagi.", not_found: "Tidak ditemukan.", term: "Pilih 7, 14, atau 28 hari.", units: "Gunakan kelipatan 100 TIDE.", limit: "Itu melebihi batas obligasi yang boleh kamu miliki.", insufficient: "TIDE yang tersedia tidak cukup.", not_ready: "Belum ada yang siap.", owned: "Kamu sudah punya kantor di sana.", full: "Semua kursi di distrik itu sudah terisi.", treasury_empty: "Cadangan sedang kosong.", action: "Tidak berhasil.", network: "Tidak ada koneksi ke kota. Silakan coba lagi." },
+};
+
+const registry: Partial<Record<Language, BondStrings>> = { en, vi, zh, id };
 export const bondStrings = (lang: Language): BondStrings => registry[lang] ?? en;

@@ -22,7 +22,7 @@ const en = {
   endsIn: (s: string) => `Ends in ${s}`,
   ended: "The season has ended. Winners are announced within 3 days.",
   prize: (tide: number, plots: number) => `${n(tide)} TIDE + ${plots} plot${plots === 1 ? "" : "s"}`,
-  place: (p: number) => (p === 1 ? "1st place" : p === 2 ? "2nd place" : "3rd place"),
+  place: (p: number): string => (p === 1 ? "1st place" : p === 2 ? "2nd place" : "3rd place"),
   plotNote: (max: number) => `Prize plots: the winner picks any free land plot priced up to ${n(max)} TIDE.`,
   howTitle: "How to take part",
   how: [
@@ -55,5 +55,93 @@ const en = {
 
 export type ContestStrings = typeof en;
 /** English only for now (decision 2026-11-22). */
-const registry: Partial<Record<Language, ContestStrings>> = { en };
+const vi: ContestStrings = {
+  n, title: "Cúp Mùa", short: "Cúp Mùa", kicker: "Tham gia miễn phí · top 3 nhận giải", headline: "Cúp Mùa Thủy Triều",
+  intro: "Cuộc thi đầu tiên của AquaTerra. Hãy chơi mùa giải: trồng trọt, đánh cá, đào kho báu, du lịch, mua và xây dựng trên đất. Mỗi nhiệm vụ mùa hoàn thành và mỗi lần điểm danh hằng ngày đều là XP. Khi mùa kết thúc, ba cư dân có nhiều XP nhất nhận TIDE và lô đất.",
+  endsIn: (s: string) => `Kết thúc sau ${s}`, ended: "Mùa giải đã kết thúc. Người thắng được công bố trong vòng 3 ngày.",
+  prize: (tide: number, plots: number) => `${n(tide)} TIDE + ${plots} lô đất`,
+  place: (p: number) => `Hạng ${p}`,
+  plotNote: (max: number) => `Lô đất giải thưởng: người thắng chọn bất kỳ lô đất trống nào có giá tới ${n(max)} TIDE.`,
+  howTitle: "Cách tham gia",
+  how: [
+    "Đăng nhập và mở Thẻ Mùa. Điểm danh hằng ngày một lần: bạn đã tham gia.",
+    "Hoàn thành nhiệm vụ mùa: thu hoạch, đánh cá, dạo bờ biển, đào bới, chuyến đi, mua lô đất, bán hàng, bộ sưu tập bảo tàng, kho báu.",
+    "Điểm danh mỗi ngày: mỗi lần điểm danh cộng XP.",
+    "Theo dõi bảng xếp hạng bên dưới. Đây là cùng danh sách trực tiếp như trên trang Thẻ Mùa.",
+  ],
+  rulesTitle: "Thể lệ",
+  rules: [
+    "Tham gia miễn phí. Không cần mua gì để tham gia hay để thắng.",
+    "Điểm = chỉ XP mùa. Thẻ Vàng và TIDE mua không cộng XP; mọi nhiệm vụ đều làm được với 1.000 TIDE mà mỗi cư dân mới nhận.",
+    "Bằng điểm: người có cấp Sự nghiệp cao hơn thắng, sau đó là người tham gia sớm hơn.",
+    "Mỗi người một tài khoản. Tài khoản của đội AquaTerra được chơi nhưng không nhận giải: giải chuyển cho cư dân kế tiếp. Bot và nhiều tài khoản bị loại.",
+    "Giải thưởng từ Quỹ Dự trữ AquaTerra trong vòng 3 ngày sau khi mùa kết thúc. Giải là TIDE và lô đất trong game; không quy đổi thành tiền mặt.",
+    "Người thắng được công bố trên kênh tin tức AquaTerra và Threads.",
+    "Google, Apple và Microsoft không tài trợ và không liên quan tới cuộc thi này.",
+  ],
+  leadersTitle: "Bảng xếp hạng trực tiếp", noLeaders: "Chưa ai điểm danh. Hãy là người đầu tiên.",
+  xp: (x: number) => `${n(x)} XP`, you: (x: number) => `Điểm của bạn: ${n(x)} XP`,
+  toSeason: "Mở Thẻ Mùa", toMap: "Tìm đất trên bản đồ", toWallet: "Nhận TIDE", plotsTitle: "Vì sao đất quan trọng",
+  plots: "Lô đất là trái tim của trò chơi. Mua hai lô hoàn thành một nhiệm vụ mùa, mỗi lô sinh lời 1% giá mỗi ngày, và nhà cửa, nông trại trên đó nâng hạng quận của bạn trong Xếp hạng Quận hằng tuần.",
+};
+const zh: ContestStrings = {
+  n, title: "賽季盃", short: "賽季盃", kicker: "免費參加 · 前三名得獎", headline: "潮汐賽季盃",
+  intro: "AquaTerra 的第一場比賽。玩這個賽季：種田、捕魚、挖寶、旅行、買地和建設。每完成一項賽季任務、每次每日簽到都是 XP。賽季結束時，XP 最多的三位居民贏得 TIDE 和土地。",
+  endsIn: (s: string) => `${s} 後結束`, ended: "賽季已結束。得獎者將在 3 天內公布。",
+  prize: (tide: number, plots: number) => `${n(tide)} TIDE + ${plots} 塊地`,
+  place: (p: number) => `第 ${p} 名`,
+  plotNote: (max: number) => `獎品地塊：得獎者可挑選任何價格不超過 ${n(max)} TIDE 的空地。`,
+  howTitle: "如何參加",
+  how: [
+    "登入並打開賽季通行證。完成一次每日簽到：你就參加了。",
+    "完成賽季任務：收成、捕魚、海岸散步、挖掘、旅行、買地、出售、博物館套組、寶藏。",
+    "每天簽到：每次簽到都加 XP。",
+    "關注下方排行榜。它和賽季通行證頁面上的即時名單相同。",
+  ],
+  rulesTitle: "規則",
+  rules: [
+    "免費參加。參加或得獎都不需要購買任何東西。",
+    "分數只計賽季 XP。黃金通行證和購買的 TIDE 不加 XP；每項任務都能用每位新居民獲得的 1,000 TIDE 完成。",
+    "同分時：職涯等級較高者勝，其次是較早加入的居民。",
+    "每人一個帳號。AquaTerra 團隊的帳號可以玩但不領獎：獎項順延給下一位居民。機器人和多帳號將被取消資格。",
+    "獎品在賽季結束後 3 天內由 AquaTerra 儲備發放。獎品為遊戲內的 TIDE 和土地；不可兌換現金。",
+    "得獎者將在 AquaTerra 新聞頻道和 Threads 上公布。",
+    "Google、Apple 和 Microsoft 不是本比賽的贊助商，也不參與本比賽。",
+  ],
+  leadersTitle: "即時排行榜", noLeaders: "還沒有人簽到。成為第一個吧。",
+  xp: (x: number) => `${n(x)} XP`, you: (x: number) => `你的分數：${n(x)} XP`,
+  toSeason: "打開賽季通行證", toMap: "在地圖上找地", toWallet: "取得 TIDE", plotsTitle: "為什麼土地重要",
+  plots: "地塊是遊戲的核心。買兩塊地就能完成一項賽季任務，每塊地每天賺取其價格的 1%，地上的住宅和農場還能在每週區域排名中提升你的區域。",
+};
+const id: ContestStrings = {
+  n, title: "Piala Musim", short: "Piala Musim", kicker: "Gratis ikut · 3 teratas menang", headline: "Piala Musim Pasang",
+  intro: "Kontes pertama AquaTerra. Mainkan musim ini: bertani, memancing, menggali harta, bepergian, membeli dan membangun tanah. Setiap misi musim yang selesai dan setiap absen harian adalah XP. Saat musim berakhir, tiga warga dengan XP terbanyak memenangkan TIDE dan petak tanah.",
+  endsIn: (s: string) => `Berakhir dalam ${s}`, ended: "Musim telah berakhir. Pemenang diumumkan dalam 3 hari.",
+  prize: (tide: number, plots: number) => `${n(tide)} TIDE + ${plots} petak`,
+  place: (p: number) => `Peringkat ${p}`,
+  plotNote: (max: number) => `Petak hadiah: pemenang memilih petak darat kosong mana pun dengan harga hingga ${n(max)} TIDE.`,
+  howTitle: "Cara ikut",
+  how: [
+    "Masuk dan buka Pass Musim. Lakukan absen harian sekali: kamu sudah ikut.",
+    "Selesaikan misi musim: panen, tangkapan, jalan di pantai, penggalian, perjalanan, petak dibeli, penjualan, set museum, harta karun.",
+    "Absen setiap hari: setiap absen menambah XP.",
+    "Pantau papan peringkat di bawah. Ini daftar langsung yang sama dengan di halaman Pass Musim.",
+  ],
+  rulesTitle: "Aturan",
+  rules: [
+    "Gratis ikut. Tidak perlu membeli apa pun untuk ikut atau menang.",
+    "Skor = hanya XP musim. Gold Pass dan TIDE yang dibeli tidak menambah XP; setiap misi bisa diselesaikan dengan 1.000 TIDE yang didapat setiap warga baru.",
+    "Jika seri: peringkat Karier yang lebih tinggi menang, lalu warga yang bergabung lebih dulu.",
+    "Satu akun per orang. Akun tim AquaTerra boleh bermain tetapi tidak mendapat hadiah: hadiah jatuh ke warga berikutnya. Bot dan multi-akun didiskualifikasi.",
+    "Hadiah dari Cadangan AquaTerra dalam 3 hari setelah musim berakhir. Hadiah berupa TIDE dan petak dalam game; tidak ada pengganti uang tunai.",
+    "Pemenang diumumkan di kanal berita AquaTerra dan di Threads.",
+    "Google, Apple, dan Microsoft bukan sponsor kontes ini dan tidak terlibat di dalamnya.",
+  ],
+  leadersTitle: "Papan peringkat langsung", noLeaders: "Belum ada yang absen. Jadilah yang pertama.",
+  xp: (x: number) => `${n(x)} XP`, you: (x: number) => `Skormu: ${n(x)} XP`,
+  toSeason: "Buka Pass Musim", toMap: "Cari tanah di peta", toWallet: "Dapatkan TIDE", plotsTitle: "Mengapa tanah penting",
+  plots: "Petak adalah jantung permainan. Dua petak yang dibeli menyelesaikan satu misi musim, setiap petak menghasilkan 1% harganya per hari, dan rumah serta pertanian di atasnya menaikkan distrikmu di Peringkat Distrik mingguan.",
+};
+
+const registry: Partial<Record<Language, ContestStrings>> = { en, vi, zh, id };
 export const contestStrings = (lang: Language): ContestStrings => registry[lang] ?? en;
