@@ -846,6 +846,7 @@ const City = () => {
         setMe(res.data.me);
         placeDrop(res.data.me);
         if (legs.length) toast.success(tt.arrived(res.data.me.district ?? city.districts[res.data.me.districtId]?.name ?? "", res.data.fare));
+        for (const e of res.data.explorer ?? []) if (e.prize > 0) toast.success(tt.explorer(e.name, e.prize));
         void economy.refresh();
         void loadNetwork();
       };

@@ -73,6 +73,8 @@ const en = {
     market_return: "Back from the market",
     market_buy: "Bought on the market",
     token_withdraw: "Withdrawn to Cronos",
+    streak_prize: "Week streak prize",
+    explore_prize: "Explorer prize",
   } satisfies Record<LedgerKind, string>,
   // plot card
   price: "Price",

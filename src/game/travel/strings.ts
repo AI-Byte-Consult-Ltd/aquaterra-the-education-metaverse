@@ -18,6 +18,7 @@ const en = {
   goShort: "Go",
   ownHubFare: (tax: number) => `yours: ${tide(tax)} tax`,
   going: "On the way…",
+  explorer: (district: string, prize: number) => `First visit to ${district}: +${tide(prize)} explorer prize`,
   arrived: (district: string, fare: number) => (fare > 0 ? `Arrived in ${district}. Fare ${tide(fare)}.` : `Arrived in ${district}.`),
   walkHere: "Walk here (free)",
   boatHere: (fare: number) => `Call a boat · ${tide(fare)}`,
