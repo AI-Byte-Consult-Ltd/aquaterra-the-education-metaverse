@@ -51,7 +51,7 @@ INSERT INTO aquaterra_explorer_visits (email, district_id, prize)
   SELECT DISTINCT email, d, 0 FROM (
     SELECT email, from_district AS d FROM aquaterra_trips
     UNION SELECT email, to_district FROM aquaterra_trips
-    UNION SELECT t.email, (l->>'to')::int FROM aquaterra_trips t, jsonb_array_elements(t.legs) l WHERE (l->>'to') ~ '^[0-9]+$'
+    UNION SELECT t.email, (l->>'to')::int FROM aquaterra_trips t, jsonb_array_elements(t.legs) l WHERE jsonb_typeof(l->'to') = 'number'
     UNION SELECT email, district_id FROM aquaterra_locations
   ) x WHERE d IS NOT NULL
 ON CONFLICT DO NOTHING;
@@ -116,7 +116,7 @@ BEGIN
   BEGIN
     INSERT INTO aquaterra_explorer_visits (email, district_id, prize) VALUES (NEW.email, NEW.from_district, 0) ON CONFLICT DO NOTHING;
     FOR d IN SELECT DISTINCT x FROM (
-        SELECT (l->>'to')::int AS x, ord FROM jsonb_array_elements(NEW.legs) WITH ORDINALITY AS t(l, ord) WHERE (l->>'to') ~ '^[0-9]+$'
+        SELECT (l->>'to')::int AS x, ord FROM jsonb_array_elements(NEW.legs) WITH ORDINALITY AS t(l, ord) WHERE jsonb_typeof(l->'to') = 'number'
         UNION ALL SELECT NEW.to_district, 1000000) y
       WHERE EXISTS (SELECT 1 FROM aquaterra_districts WHERE id = y.x) LOOP
       ins := NULL;
