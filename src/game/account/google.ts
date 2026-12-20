@@ -8,7 +8,7 @@
  */
 import { SocialLogin } from "@capgo/capacitor-social-login";
 
-export const GOOGLE_WEB_CLIENT_ID = "";
+export const GOOGLE_WEB_CLIENT_ID = "492889379270-rsar7p2ng914var98bq8hqe47ikvb202.apps.googleusercontent.com";
 export const googleAvailable = () => GOOGLE_WEB_CLIENT_ID.length > 0;
 
 let ready: Promise<void> | null = null;
