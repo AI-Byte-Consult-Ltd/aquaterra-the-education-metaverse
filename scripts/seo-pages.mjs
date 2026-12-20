@@ -40,15 +40,38 @@ const GAME = "AquaTerra World is a free browser game: a life simulation and city
   "which learns from how residents play. Plays on desktop and phone, no download needed.";
 const NAV = [["/world/", "Play now"], ["/start/", "Start"], ["/map/", "World map"], ["/state/", "Commonwealth"],
   ["/tech/", "Technology tree"], ["/career/", "Career"], ["/arcade/", "Arcade"], ["/mind/", "NICS AI"]];
-const body = (title, desc) =>
+// The world is drawn on a canvas, so without these the HTML had no pictures at all for
+// crawlers and AI browsers. Real game screenshots (public/screens, 540 × 960 copies of
+// public/play-assets/screenshots) with what each one shows.
+const SHOTS = [
+  ["/screens/1.webp", "A living city on the ocean: towers, roads and districts of AquaTerra World"],
+  ["/screens/2.webp", "Owning a plot with a real address: plot card with district, area and price in Tide"],
+  ["/screens/3.webp", "Residents' avatars, homes and the Council of First Light in the city"],
+  ["/screens/4.webp", "NICS AI answering residents about laws, taxes and travel"],
+  ["/screens/5.webp", "Terra Incognita: the fogged frontier that residents chart together"],
+  ["/screens/6.webp", "Industry: companies, mines and workshops on residents' land"],
+  ["/screens/7.webp", "Islands, sea and harbours: more than 6,500 land and water plots"],
+];
+const SHOTS_FOR = { "/": [0, 1, 2, 3, 4, 5, 6], "/world": [0, 1, 2, 3, 4, 5, 6], "/start": [1, 0], "/map": [6, 4],
+  "/state": [3, 2], "/state/laws": [3], "/state/charter": [3], "/tech": [5, 0], "/career": [5, 1], "/quests": [3, 2],
+  "/arcade": [2, 1], "/mind": [3], "/rich": [1, 2], "/rainbowland": [6, 0], "/prism-hills": [6, 0] };
+const shots = (route) =>
+  (SHOTS_FOR[route] ?? []).length
+    ? `<div style="display:flex;flex-wrap:wrap;gap:12px;margin:20px 0">` +
+      SHOTS_FOR[route].map((i) => `<figure style="margin:0;width:200px"><img src="${SHOTS[i][0]}" alt="${SHOTS[i][1]}" ` +
+        `width="540" height="960" loading="lazy" style="width:200px;height:auto;border-radius:12px">` +
+        `<figcaption style="font-size:13px">${SHOTS[i][1]}</figcaption></figure>`).join("") + `</div>`
+    : "";
+const body = (route, title, desc) =>
   `<main style="max-width:720px;margin:0 auto;padding:48px 20px;font:16px/1.55 system-ui,sans-serif;color:#cfd8ea;background:#070b16">` +
-  `<h1 style="font-size:28px;color:#fff">${title}</h1><p>${desc}</p><p>${GAME}</p>` +
+  `<h1 style="font-size:28px;color:#fff">${title}</h1><p>${desc}</p><p>${GAME}</p>${shots(route)}` +
   `<nav>${NAV.map(([h, t]) => `<a href="${h}" style="color:#7fd4ff;margin-right:14px">${t}</a>`).join("")}</nav></main>`;
 const LD = JSON.stringify({
   "@context": "https://schema.org", "@type": "VideoGame", name: "AquaTerra World", url: SITE + "/",
   description: "Free browser life simulation and city-building game with NICS AI.",
   genre: ["Life simulation", "City builder", "Sandbox"], gamePlatform: ["Web browser", "Android", "iOS"],
   applicationCategory: "Game", operatingSystem: "Any", playMode: "MultiPlayer", image: SITE + "/og-image.png",
+  screenshot: SHOTS.map(([src]) => SITE + src),
   offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
   publisher: { "@type": "Organization", name: "AI Byte Consult Ltd" },
 });
@@ -68,7 +91,7 @@ for (const [route, title, desc] of pages) {
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${d}`)
     .replace(/(<meta name="twitter:title" content=")[^"]*/, `$1${t}`)
     .replace(/(<meta name="twitter:description" content=")[^"]*/, `$1${d}`)
-    .replace('<div id="root"></div>', `<div id="root">${body(t, d)}</div>`)
+    .replace('<div id="root"></div>', `<div id="root">${body(route, t, d)}</div>`)
     .replace("</head>", `<script type="application/ld+json">${LD}</script>\n  </head>`);
   const dir = route === "/" ? dist : path.join(dist, route);
   fs.mkdirSync(dir, { recursive: true });
