@@ -1,6 +1,7 @@
 import { useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, ChevronUp, LayoutGrid } from "lucide-react";
+import { ChevronDown, ChevronUp, Globe, LayoutGrid } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 /** Colour family of a tile; matches the chips the top bar used before. */
@@ -65,6 +66,7 @@ const WorldMenu = ({
   starter?: { title: string; items: MenuItem[]; more: (k: number) => string; less: string; note: string };
 }) => {
   const [open, setOpen] = useState(false);
+  const { language, setLanguage, languages } = useLanguage();
   const [all, setAll] = useState(() => {
     try {
       return localStorage.getItem(ALL_KEY) === "1";
@@ -169,6 +171,30 @@ const WorldMenu = ({
                 {!all && <p className="text-center text-[11px] text-muted-foreground">{starter.note}</p>}
               </div>
             )}
+            {/* The app opens straight on the world, without the site's top bar, so the language lives here too. */}
+            <section aria-label="Language">
+              <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <Globe className="h-3.5 w-3.5" />
+                <span>Language</span>
+              </h3>
+              <div className="flex flex-wrap gap-1.5">
+                {languages.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    lang={l.code}
+                    aria-pressed={language === l.code}
+                    onClick={() => setLanguage(l.code)}
+                    className={`flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium ${
+                      language === l.code ? "border-primary bg-primary/15 text-primary" : "border-border bg-background/60 text-foreground/90 hover:border-primary/60"
+                    }`}
+                  >
+                    <span>{l.flag}</span>
+                    {l.name}
+                  </button>
+                ))}
+              </div>
+            </section>
           </nav>
         </SheetContent>
       </Sheet>
