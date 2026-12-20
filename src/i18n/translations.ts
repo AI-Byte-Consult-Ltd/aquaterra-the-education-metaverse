@@ -41,6 +41,17 @@ export const browserLanguage = (prefs: readonly string[] | undefined): Language 
   return "en";
 };
 
+/** The language the game shows now: the one chosen in the menu, else the browser's (same rule as LanguageProvider). */
+export const currentLanguage = (): Language => {
+  try {
+    const saved = localStorage.getItem("aquaterra-lang");
+    if (saved) return visibleLanguage(saved);
+  } catch {
+    /* storage blocked */
+  }
+  return typeof navigator === "undefined" ? "en" : browserLanguage(navigator.languages ?? [navigator.language]);
+};
+
 type TranslationKeys = typeof en;
 
 const en = {

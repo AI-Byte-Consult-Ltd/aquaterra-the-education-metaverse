@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Bell, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { enableWebPush, syncWebPush, webPushPermission } from "./webPush";
 
 const DISMISSED = "aq-webpush-dismissed";
@@ -13,6 +14,7 @@ const DISMISSED = "aq-webpush-dismissed";
  */
 const WebPushPrompt = () => {
   const { session } = useAccount();
+  const { language } = useLanguage();
   const { pathname } = useLocation();
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,7 +35,7 @@ const WebPushPrompt = () => {
     }
     const id = window.setTimeout(() => setShow(true), 9000);
     return () => window.clearTimeout(id);
-  }, [session, inGame]);
+  }, [session, inGame, language]); // a new language re-links the browser, so pushes come in it
 
   if (!show || !session) return null;
   const close = () => {

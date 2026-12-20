@@ -5,6 +5,7 @@
  * The native app uses Firebase Cloud Messaging instead (src/native/push.ts).
  */
 import { isNativeApp } from "@/native/native";
+import { currentLanguage } from "@/i18n/translations";
 
 export const PUSH_ENDPOINT = "https://n8n.aibyteconsult.com/webhook/aquaterra-push";
 /** Public half of the VAPID key; the private half lives only on the server (app_secrets). */
@@ -20,13 +21,8 @@ const key = (b64: string) => {
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 };
 
-const lang = () => {
-  try {
-    return localStorage.getItem("aquaterra-lang") || "en";
-  } catch {
-    return "en";
-  }
-};
+/** Pushes come in the language the player sees (chosen, or the phone's own on first run). */
+const lang = () => currentLanguage();
 
 const registration = async () => {
   const have = await navigator.serviceWorker.getRegistration("/");
