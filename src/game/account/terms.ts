@@ -12,7 +12,7 @@ const en = {
       id: "account",
       title: "Your account",
       body: [
-        "You sign in with your email and a one-time code. Your email is used to sign you in and is never shown to other citizens; they see only your citizen name.",
+        "You sign in with your Google account or with your email and a one-time code. Your email is used to sign you in and is never shown to other citizens; they see only your citizen name.",
         "Tide (TIDE) is the coin of the game. It exists only inside AquaTerra World and has no value outside it.",
       ],
     },
