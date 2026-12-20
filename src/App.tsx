@@ -141,7 +141,7 @@ const App = () => (
             <Route path="/contest" element={<Contest />} />
             <Route path="/founders" element={<Founders />} />
             <Route path="/decor" element={<Decor />} />
-            <Route path="/nft" element={<Nft />} />
+            <Route path="/nft" element={isPlayBuild ? <Navigate to="/world" replace /> : <Nft />} />
             <Route path="/garage" element={<Garage />} />
             <Route path="/freight" element={<Freight />} />
             <Route path="/news" element={<News />} />

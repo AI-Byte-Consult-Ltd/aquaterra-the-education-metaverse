@@ -15,6 +15,7 @@ import { thingIcon, thingName } from "./names";
 import type { HomeData } from "./useHome";
 import type { Thing } from "./things";
 import { homeStrings } from "./strings";
+import { isPlayBuild } from "@/lib/storeBuild";
 
 const tg = garageStrings("en");
 const ts = seaStrings("en");
@@ -67,8 +68,9 @@ export default function ThingCard({
             <div className="text-xs leading-snug text-muted-foreground">{t.nftCopy(n.index, n.copies)}</div>
           </div>
         </div>
-        <div className={`grid gap-1.5 ${onArrange && thing.mine ? "grid-cols-2" : "grid-cols-1"}`}>
-          <Link to="/nft" className={`${btn} bg-amber-400 text-amber-950 hover:bg-amber-300`}>✨ {t.nftOpen}</Link>
+        <div className={`grid gap-1.5 ${onArrange && thing.mine && !isPlayBuild ? "grid-cols-2" : "grid-cols-1"}`}>
+          {/* Google Play app: no link to the Crypto.com NFT page (decision of 2026-12-13) */}
+          {!isPlayBuild && <Link to="/nft" className={`${btn} bg-amber-400 text-amber-950 hover:bg-amber-300`}>✨ {t.nftOpen}</Link>}
           {onArrange && thing.mine && (
             <button onClick={onArrange} className={`${btn} border border-border hover:border-primary`}>
               <Move className="h-4 w-4" />

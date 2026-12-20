@@ -8,6 +8,7 @@ import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import type { Plot } from "@/game/world/generator";
 import { BUILDING_KINDS, placeNft, removeNft, type Nft, type NftResult } from "./api";
+import { isPlayBuild } from "@/lib/storeBuild";
 import { nftStrings } from "./strings";
 
 const t = nftStrings("en");
@@ -22,7 +23,8 @@ export default function NftPlotPanel({ plot, nft, session, yours, hasBuilding, o
   onChanged: () => Promise<void> | void;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
-  if (!nft) return null;
+  // Google Play app: no Crypto.com NFT features (decision of 2026-12-13, see storeBuild.ts)
+  if (!nft || isPlayBuild) return null;
   const here = nft.map.filter((m) => m.plotId === plot.id);
   const standing = here.find((m) => BUILDING_KINDS.includes(m.kind));
   const decor = here.filter((m) => m.kind === "decor");
