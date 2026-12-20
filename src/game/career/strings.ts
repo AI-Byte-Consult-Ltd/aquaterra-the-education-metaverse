@@ -97,7 +97,7 @@ const en = {
   cardName: (k: string) => en.cards[k]?.[0] ?? k,
   invLevel: (l: number, max: number) => `Level ${l} / ${max}`,
   invRate: (rate: number, level: number) => (level > 0 ? `+${n(rate * level)} Renown/h · next +${n(rate)}` : `+${n(rate)} Renown/h`),
-  invent: (l: number) => (l === 0 ? "Invent" : "Improve"),
+  invent: (l: number): string => (l === 0 ? "Invent" : "Improve"),
   invNeedRank: (name: string) => `Needs rank ${name}`,
   invNeedCard: (name: string, lvl: number) => `Needs ${name} level ${lvl}`,
   invented: (name: string, l: number) => `${name} reached level ${l}`,
@@ -185,5 +185,107 @@ export const riddles: Record<string, string> = {
 
 export type CareerStrings = typeof en;
 /** English only for now (decision 2026-11-22). Add a language by registering another object. */
-const registry: Partial<Record<Language, CareerStrings>> = { en };
+const mkRanks = (names: string[]) => Object.fromEntries(Object.keys(en.ranks).map((k, i) => [k, names[i]])) as Record<string, string>;
+const mkCards = (rows: [string, string][]) => Object.fromEntries(Object.keys(en.cards).map((k, i) => [k, rows[i]])) as Record<string, [string, string]>;
+const viRanks = mkRanks(["Người định cư", "Lữ khách", "Học việc", "Lao động", "Thợ xây", "Thợ thủ công", "Nghệ nhân", "Đốc công", "Kỹ sư", "Nhà phát minh", "Kiến trúc sư", "Nhà quy hoạch", "Quản gia", "Giám sát", "Ông trùm", "Nhà bảo trợ", "Người tiên phong", "Hoa tiêu", "Nhà tầm nhìn", "Ngôi sao sáng", "Hiền nhân", "Nhà tiên tri", "Chấp chính", "Titan", "Người giữ Ánh sáng"]);
+const zhRanks = mkRanks(["定居者", "流浪者", "學徒", "勞工", "建築工", "工匠", "藝匠", "工頭", "工程師", "發明家", "建築師", "規劃師", "管家", "總監", "大亨", "贊助人", "先驅", "領航員", "遠見者", "明燈", "賢者", "神諭者", "執政官", "泰坦", "守光人"]);
+const idRanks = mkRanks(["Pemukim", "Pengembara", "Murid", "Buruh", "Tukang", "Perajin", "Seniman", "Mandor", "Insinyur", "Penemu", "Arsitek", "Perencana", "Pengurus", "Pengawas", "Raja Bisnis", "Pelindung", "Perintis", "Navigator", "Visioner", "Tokoh Bersinar", "Orang Bijak", "Peramal", "Arkon", "Titan", "Penjaga Cahaya"]);
+const viCards = mkCards([["Gạch bùn", "Khối phơi nắng cho những ngôi nhà đầu tiên."], ["Khung gỗ", "Dầm sồi chống được tầng hai."], ["Vòm đá", "Cầu và sảnh đứng vững qua bao thế hệ."], ["Dầm thép", "Bộ xương của những tòa tháp đầu tiên."], ["Mặt kính", "Những tòa tháp lấp lánh trên vịnh."], ["Thang trời", "Thang máy lên mây của Ánh Sáng Đầu Tiên."], ["Thủy lợi", "Kênh dẫn nước sông tới mọi cánh đồng."], ["Luân canh", "Đồng ruộng nghỉ ngơi rồi cho nhiều hơn."], ["Nhà kính", "Mùa hè quanh năm dưới mái kính."], ["Trại cá", "Lưới và lồng dọc bờ biển."], ["Rừng tảo bẹ", "Vườn dưới nước nuôi sống thành phố."], ["Khử mặn", "Nước ngọt từ biển khơi."], ["Guồng nước", "Dòng sông quay chiếc cối xay đầu tiên."], ["Động cơ hơi nước", "Than và lửa vận hành nhà máy."], ["Dây chuyền lắp ráp", "Mỗi công nhân, một bước hoàn hảo."], ["Lò hồ quang", "Tia sét nung chảy thép."], ["Rô-bốt học", "Máy móc chế tạo máy móc."], ["Pin nhiệt hạch", "Một ngôi sao nhỏ trong hộp thép."], ["Sổ trao đổi", "Ai nợ ai, cuối cùng đã được ghi lại."], ["Đúc tiền", "Những đồng xu đầu tiên của vương quốc."], ["Nhà hải quan", "Tàu thuyền trả phí để vào cảng."], ["Hội chợ thương mại", "Thương nhân từ mọi hòn đảo, một quảng trường."], ["Tiền giấy", "Giấy được Ngân hàng Ánh Sáng Đầu Tiên bảo đảm."], ["Tuyến Đoàn Lữ Hành Sao", "Giao thương với thương nhân từ thế giới khác."], ["Đường lát đá", "Phố đá không bao giờ lầy lội."], ["Buồm và dây chằng", "Tàu vượt tới những hòn đảo xa."], ["Khổ đường ray", "Một khổ ray cho cả lục địa."], ["Cuộn dây đệm từ", "Tàu lơ lửng trên đường ray."], ["Thủy phi cơ", "Đôi cánh cho mọi đầm phá."], ["Tàu con thoi quỹ đạo", "Chuyến đi từ bến cảng tới các vì sao."], ["Bàn tính", "Hạt gỗ đếm mùa màng."], ["Máy in", "Tri thức cho mọi nhà."], ["Điện báo", "Tin tức vượt biển trong nháy mắt."], ["Vi mạch", "Một thành phố công tắc trên đầu ngón tay."], ["Mạng nơ-ron", "Máy móc học hỏi từ cư dân."], ["Lõi NICS", "Bộ óc giúp vận hành thành phố."]]);
+const zhCards = mkCards([["泥磚", "為第一批房屋曬乾的磚塊。"], ["木構架", "撐起二樓的橡木樑。"], ["石拱", "屹立千年的橋樑與殿堂。"], ["鋼樑", "第一批高塔的骨架。"], ["玻璃帷幕", "在海灣上閃耀的高塔。"], ["天梯", "直達初光雲端的電梯。"], ["灌溉", "把河水引到每塊田的水道。"], ["輪作", "休耕的田地會給得更多。"], ["溫室", "玻璃下四季如夏。"], ["養魚場", "沿岸的漁網與網箱。"], ["海帶森林", "養活城市的海底花園。"], ["海水淡化", "來自大海的淡水。"], ["水車", "河流轉動第一座磨坊。"], ["蒸汽機", "煤與火推動工廠。"], ["生產線", "每位工人，一個完美步驟。"], ["電弧爐", "熔化鋼鐵的閃電。"], ["機器人學", "製造機器的機器。"], ["核融合電池", "鋼盒裡的一顆小太陽。"], ["易貨帳簿", "誰欠誰，終於記下來了。"], ["鑄幣", "王國第一批鑄造的錢幣。"], ["海關", "船隻付費才能進港。"], ["貿易博覽會", "各島商人齊聚一堂。"], ["紙鈔", "由初光銀行擔保的紙幣。"], ["星辰商路", "與異世界商人貿易。"], ["鋪石道路", "永不泥濘的石板路。"], ["帆具", "能駛向遠方島嶼的船。"], ["軌距", "全大陸統一的軌道寬度。"], ["磁浮線圈", "懸浮在軌道上的列車。"], ["水上飛機", "每座潟湖的翅膀。"], ["軌道穿梭機", "從港口直達星空。"], ["算盤", "清點收成的珠子。"], ["印刷機", "讓每個家庭都有知識。"], ["電報", "一瞬間跨海傳訊。"], ["微晶片", "指尖上的開關之城。"], ["神經網路", "向居民學習的機器。"], ["NICS 核心", "協助運轉城市的大腦。"]]);
+const idCards = mkCards([["Bata lumpur", "Balok jemur matahari untuk rumah pertama."], ["Rangka kayu", "Balok ek yang menopang lantai dua."], ["Lengkung batu", "Jembatan dan aula yang berdiri berabad-abad."], ["Balok baja", "Tulang menara pertama."], ["Fasad kaca", "Menara yang berkilau di atas teluk."], ["Lift langit", "Lift ke awan Cahaya Pertama."], ["Irigasi", "Saluran yang membawa sungai ke setiap ladang."], ["Rotasi tanaman", "Ladang yang beristirahat, lalu memberi lebih."], ["Rumah kaca", "Musim panas sepanjang tahun di bawah kaca."], ["Tambak ikan", "Jaring dan keramba di sepanjang pantai."], ["Hutan kelp", "Taman bawah air yang memberi makan kota."], ["Desalinasi", "Air tawar dari laut lepas."], ["Kincir air", "Sungai memutar penggilingan pertama."], ["Mesin uap", "Batu bara dan api menggerakkan pabrik."], ["Lini perakitan", "Setiap pekerja, satu langkah sempurna."], ["Tanur busur", "Petir yang melelehkan baja."], ["Robotika", "Mesin yang membuat mesin."], ["Sel fusi", "Bintang kecil dalam kotak baja."], ["Buku barter", "Siapa berutang pada siapa, akhirnya tercatat."], ["Mata uang logam", "Koin cetak pertama kerajaan."], ["Kantor bea cukai", "Kapal membayar untuk masuk pelabuhan."], ["Pameran dagang", "Saudagar dari setiap pulau, satu alun-alun."], ["Uang kertas", "Kertas yang dijamin Bank Cahaya Pertama."], ["Rute Karavan Bintang", "Berdagang dengan saudagar dari dunia lain."], ["Jalan berbatu", "Jalan batu yang tak pernah berlumpur."], ["Tali-temali layar", "Kapal yang menyeberang ke pulau jauh."], ["Lebar rel", "Satu lebar rel untuk seluruh benua."], ["Kumparan maglev", "Kereta yang melayang di atas rel."], ["Pesawat amfibi", "Sayap untuk setiap laguna."], ["Pesawat ulang-alik orbit", "Perjalanan dari pelabuhan ke bintang."], ["Sempoa", "Manik-manik penghitung panen."], ["Mesin cetak", "Pengetahuan untuk setiap rumah."], ["Telegraf", "Berita menyeberangi laut dalam sekejap."], ["Mikrocip", "Kota sakelar di ujung jari."], ["Jaringan saraf", "Mesin yang belajar dari warga."], ["Inti NICS", "Pikiran yang membantu menjalankan kota."]]);
+const vi: CareerStrings = {
+  n, title: "Sự nghiệp", short: "Sự nghiệp", backToWorld: "Quay về thế giới",
+  intro: "Ai cũng bắt đầu là Người định cư và leo 25 cấp bậc tới Người giữ Ánh sáng. Danh vọng đến từ những gì bạn làm trong thế giới từ giờ trở đi: nhà bạn xây và nâng cấp, mùa màng, chế tạo, nhiệm vụ NICS, đơn hàng thành phố, đóng góp cho nghiên cứu và dự án thành phố, chuyến đi, công ty và lô đất mới. Phát minh công nghệ để nhận Danh vọng mỗi giờ, kể cả khi bạn vắng mặt. Mức Danh vọng cao nhất được giữ mãi, nên cấp bậc không bao giờ mất.",
+  signIn: "Đăng nhập để bắt đầu sự nghiệp", ranks: viRanks, rankName: (key: string) => viRanks[key] ?? key,
+  rankOf: (r: number, total: number) => `Cấp ${r} / ${total}`, toNext: (have: number, need: number, name: string) => `${n(have)} / ${n(need)} Danh vọng để lên ${name}`,
+  top: "Cấp bậc cao nhất. Cảm ơn bạn đã giữ ánh sáng.",
+  perk: (venture: number, lines: number, cards: string[]) => [`Doanh nghiệp tới cấp ${venture}`, lines > 0 ? `+${lines} dây chuyền tự động` : "", cards.length ? `mở ${cards.join(", ")}` : ""].filter(Boolean).join(" · "),
+  lookTitle: "Diện mạo của bạn", lookIntro: "Hình đại diện mặc những gì bạn đã đạt được. Mọi người đều thấy trên bản đồ.", lookChange: "Đổi hình đại diện",
+  lookNext: (what: string, rank: string) => `Tiếp theo: ${what} ở cấp ${rank}`, lookAll: "Bạn đã có tất cả: tia sáng hải đăng là của bạn.",
+  regalia: { badge: "huy hiệu ngôi sao", epaulettes: "cầu vai", cape: "áo choàng", aura: "hào quang", halo: "vầng sáng", crown: "vương miện ánh sáng", beam: "tia sáng hải đăng" },
+  perHourShort: (v: number) => `+${n(v)} Danh vọng/giờ`, bankedNow: (v: number) => `+${n(v)} Danh vọng từ phát minh khi bạn vắng mặt`, inventions: "Phát minh",
+  inventionsIntro: (cap: number, prev: number) => `Cây công nghệ của riêng bạn: 36 phát minh trong 6 nhánh, mỗi phát minh 20 cấp. Mỗi cấp thêm Danh vọng mỗi giờ, tích lũy tới ${cap} giờ khi bạn vắng mặt, nên hãy quay lại thường xuyên. Một phát minh cần cấp bậc và cấp ${prev} của phát minh trước đó. TIDE vào Ngân khố Nhà nước.`,
+  branches: { building: "Xây dựng", landsea: "Đất & Biển", industry: "Công nghiệp", trade: "Thương mại", travel: "Di chuyển", lab: "Phòng thí nghiệm NICS" },
+  cards: viCards, cardName: (k: string) => viCards[k]?.[0] ?? k,
+  invLevel: (l: number, max: number) => `Cấp ${l} / ${max}`, invRate: (rate: number, level: number) => (level > 0 ? `+${n(rate * level)} Danh vọng/giờ · tiếp +${n(rate)}` : `+${n(rate)} Danh vọng/giờ`),
+  invent: (l: number) => (l === 0 ? "Phát minh" : "Cải tiến"), invNeedRank: (name: string) => `Cần cấp bậc ${name}`, invNeedCard: (name: string, lvl: number) => `Cần ${name} cấp ${lvl}`,
+  invented: (name: string, l: number) => `${name} đạt cấp ${l}`, invMaxed: "Đã thành thạo hoàn toàn", unlocks: "Mở khóa", worth: "Công ty của bạn làm ra", perDay: (perHour: number) => `≈ ${n(perHour * 24)} TIDE/ngày`,
+  worthNote: "giá trị sản lượng thực theo giá thị trường", where: "Danh vọng của bạn đến từ đâu",
+  parts: { build: "Nhà đã xây và nâng cấp", farm: "Thu hoạch", craft: "Chế tạo", quests: "Nhiệm vụ NICS", city: "Đơn hàng thành phố", projects: "Dự án thành phố", research: "Đóng góp nghiên cứu", travel: "Chuyến đi", companies: "Công ty đã lập", plots: "Lô đất đã mua", inventions: "Phát minh", ventures: "Nâng cấp doanh nghiệp", cipher: "Mật mã hằng ngày" },
+  ventures: "Doanh nghiệp", venturesIntro: (pct: number) => `Nâng cấp công ty: mỗi cấp làm ra thêm ${pct}% sản phẩm thực. TIDE vào Ngân khố Nhà nước, hàng hóa được dùng hết.`,
+  noVentures: "Bạn chưa vận hành công ty nào. Hãy lập một công ty trong Công nghiệp, rồi phát triển nó ở đây.", toIndustry: "Mở Công nghiệp", level: (l: number) => `Cấp ${l} / 10`,
+  output: (now: number, next: number | null, good: string) => (next === null ? `${now.toFixed(1)} ${good}/ngày` : `${now.toFixed(1)} → ${next.toFixed(1)} ${good}/ngày`),
+  upgrade: "Nâng cấp", maxed: "Cấp cao nhất", needRank: (name: string) => `Cấp tiếp theo cần cấp bậc ${name}`, today: "Hôm nay cùng NICS", resets: "ngày mới lúc 00:00 UTC",
+  quests: (d: number, t: number) => `Nhiệm vụ NICS: xong ${d} / ${t}`, openQuests: "Mở nhiệm vụ", streak: (d: number) => `Chuỗi ngày: ${d} ngày`, streakBest: (b: number) => `kỷ lục ${b}`,
+  streakHint: "Mở bản tin NICS trên bản đồ thế giới mỗi ngày để giữ chuỗi.", cipher: "Mật mã hằng ngày của NICS",
+  cipherIntro: (hit: number, all: number) => `Hôm nay NICS AI chọn ba loại công ty. Đọc câu đố, chọn ba. ${hit} Danh vọng cho mỗi câu đúng, thêm ${all} nếu đúng cả ba. Mỗi ngày một lần thử.`,
+  riddles: "Câu đố hôm nay mô tả:", pick: (k: number) => `Đã chọn ${k} / 3`, guess: "Chốt đáp án", hits: (h: number) => (h === 3 ? "Đúng cả ba! Thành phố chào bạn." : `Đúng ${h} / 3.`),
+  answer: "NICS đã chọn", comeBack: "Ngày mai quay lại để giải mật mã mới.", leaders: "Cư dân dẫn đầu", noLeaders: "Chưa có sự nghiệp nào: hãy là người đầu tiên.",
+  lines: (have: number, max: number) => `Dây chuyền tự động trong Xưởng: ${have} / ${max}`, upgraded: (l: number) => `Doanh nghiệp đã lên cấp ${l}`,
+  errors: { session: "Vui lòng đăng nhập lại.", not_found: "Lô này không có công ty của bạn.", max: "Doanh nghiệp này đã ở cấp cao nhất.", rank: "Cấp bậc của bạn chưa cho phép.", locked: "Hãy cải tiến phát minh trước đó trước.", insufficient: "Không đủ TIDE khả dụng (TIDE chào mừng không dùng được ở đây).", goods: "Kho không đủ hàng.", picks: "Chọn ba công ty khác nhau.", done: "Bạn đã thử mật mã hôm nay rồi.", action: "Đã có lỗi. Vui lòng thử lại.", network: "Không kết nối được với thành phố. Vui lòng thử lại." },
+};
+const zh: CareerStrings = {
+  n, title: "職涯", short: "職涯", backToWorld: "返回世界",
+  intro: "每個人都從定居者起步，爬升 25 個階級直到守光人。聲望來自你從現在起在世界中做的事：建造和加高的住宅、收成、製作、NICS 任務、城市訂單、對研究和城市專案的捐獻、旅行、新公司和地塊。發明科技可以每小時賺取聲望，你不在時也一樣。你的最高聲望會永久保留，所以階級永遠不會掉。",
+  signIn: "登入後開始你的職涯", ranks: zhRanks, rankName: (key: string) => zhRanks[key] ?? key,
+  rankOf: (r: number, total: number) => `第 ${r} / ${total} 階`, toNext: (have: number, need: number, name: string) => `${n(have)} / ${n(need)} 聲望升為${name}`,
+  top: "最高階級。謝謝你守護光芒。",
+  perk: (venture: number, lines: number, cards: string[]) => [`事業最高 ${venture} 級`, lines > 0 ? `+${lines} 條自動產線` : "", cards.length ? `開啟 ${cards.join("、")}` : ""].filter(Boolean).join(" · "),
+  lookTitle: "你的造型", lookIntro: "你的頭像穿戴你贏得的東西。所有人都能在地圖上看到。", lookChange: "更換頭像",
+  lookNext: (what: string, rank: string) => `下一個：${rank}時獲得${what}`, lookAll: "你已擁有全部：燈塔光束是你的。",
+  regalia: { badge: "星章", epaulettes: "肩章", cape: "披風", aura: "光環", halo: "頭頂光圈", crown: "光之冠", beam: "燈塔光束" },
+  perHourShort: (v: number) => `+${n(v)} 聲望/小時`, bankedNow: (v: number) => `你不在時發明帶來 +${n(v)} 聲望`, inventions: "發明",
+  inventionsIntro: (cap: number, prev: number) => `你自己的科技樹：6 個分支共 36 項發明，每項 20 級。每升一級每小時增加聲望，你不在時最多累積 ${cap} 小時，所以常回來看看。發明需要一定階級，以及前一項發明達到 ${prev} 級。TIDE 歸國庫。`,
+  branches: { building: "建設", landsea: "陸地與海洋", industry: "產業", trade: "貿易", travel: "旅行", lab: "NICS 實驗室" },
+  cards: zhCards, cardName: (k: string) => zhCards[k]?.[0] ?? k,
+  invLevel: (l: number, max: number) => `${l} / ${max} 級`, invRate: (rate: number, level: number) => (level > 0 ? `+${n(rate * level)} 聲望/小時 · 下一級 +${n(rate)}` : `+${n(rate)} 聲望/小時`),
+  invent: (l: number) => (l === 0 ? "發明" : "改良"), invNeedRank: (name: string) => `需要階級：${name}`, invNeedCard: (name: string, lvl: number) => `需要${name} ${lvl} 級`,
+  invented: (name: string, l: number) => `${name}達到 ${l} 級`, invMaxed: "完全精通", unlocks: "解鎖", worth: "你的公司產出", perDay: (perHour: number) => `≈ 每天 ${n(perHour * 24)} TIDE`,
+  worthNote: "按市價計算的實際產出價值", where: "你的聲望來源",
+  parts: { build: "建造和加高的住宅", farm: "收成", craft: "製作", quests: "NICS 任務", city: "城市訂單", projects: "城市專案", research: "研究捐獻", travel: "旅行", companies: "成立的公司", plots: "購買的地塊", inventions: "發明", ventures: "事業升級", cipher: "每日密碼" },
+  ventures: "事業", venturesIntro: (pct: number) => `升級你的公司：每一級讓實際產品多 ${pct}%。TIDE 歸國庫，貨物會被消耗。`,
+  noVentures: "你還沒有經營公司。先在產業中成立一間，再到這裡發展。", toIndustry: "打開產業", level: (l: number) => `${l} / 10 級`,
+  output: (now: number, next: number | null, good: string) => (next === null ? `每天 ${now.toFixed(1)} ${good}` : `每天 ${now.toFixed(1)} → ${next.toFixed(1)} ${good}`),
+  upgrade: "升級", maxed: "最高等級", needRank: (name: string) => `下一級需要階級：${name}`, today: "今天與 NICS", resets: "00:00 UTC 換日",
+  quests: (d: number, t: number) => `NICS 任務：完成 ${d} / ${t}`, openQuests: "打開任務", streak: (d: number) => `連續天數：${d} 天`, streakBest: (b: number) => `最佳 ${b}`,
+  streakHint: "每天打開世界地圖上的 NICS 簡報來保持連續。", cipher: "NICS 每日密碼",
+  cipherIntro: (hit: number, all: number) => `NICS AI 今天選了三種公司。讀謎語，選三個。每答對一個得 ${hit} 聲望，全對再加 ${all}。每天一次機會。`,
+  riddles: "今天的謎語描述：", pick: (k: number) => `已選 ${k} / 3`, guess: "確定答案", hits: (h: number) => (h === 3 ? "全對！全城向你致敬。" : `答對 ${h} / 3。`),
+  answer: "NICS 選的是", comeBack: "明天再來解新的密碼。", leaders: "領先的居民", noLeaders: "還沒有人開始職涯：成為第一個吧。",
+  lines: (have: number, max: number) => `工坊自動產線：${have} / ${max}`, upgraded: (l: number) => `事業升到 ${l} 級`,
+  errors: { session: "請重新登入。", not_found: "這塊地上沒有你的公司。", max: "這項事業已是最高等級。", rank: "你的階級還不允許。", locked: "請先改良前一項發明。", insufficient: "可用 TIDE 不足（迎新 TIDE 不能在這裡使用）。", goods: "倉庫裡的貨物不夠。", picks: "請選三種不同的公司。", done: "你今天已經試過密碼了。", action: "出了點問題。請再試一次。", network: "無法連線到城市，請再試一次。" },
+};
+const id: CareerStrings = {
+  n, title: "Karier", short: "Karier", backToWorld: "Kembali ke dunia",
+  intro: "Semua orang mulai sebagai Pemukim dan naik 25 pangkat hingga Penjaga Cahaya. Reputasi datang dari apa yang kamu lakukan di dunia mulai sekarang: rumah yang kamu bangun dan tingkatkan, panen, kerajinan, misi NICS, order kota, sumbangan untuk riset dan proyek kota, perjalanan, perusahaan dan petak baru. Temukan teknologi untuk mendapat Reputasi setiap jam, bahkan saat kamu pergi. Reputasi terbaikmu disimpan selamanya, jadi pangkat tidak pernah hilang.",
+  signIn: "Masuk untuk memulai kariermu", ranks: idRanks, rankName: (key: string) => idRanks[key] ?? key,
+  rankOf: (r: number, total: number) => `Pangkat ${r} dari ${total}`, toNext: (have: number, need: number, name: string) => `${n(have)} / ${n(need)} Reputasi menuju ${name}`,
+  top: "Pangkat tertinggi. Terima kasih telah menjaga cahaya.",
+  perk: (venture: number, lines: number, cards: string[]) => [`Usaha hingga level ${venture}`, lines > 0 ? `+${lines} lini otomatis` : "", cards.length ? `membuka ${cards.join(", ")}` : ""].filter(Boolean).join(" · "),
+  lookTitle: "Penampilanmu", lookIntro: "Avatarmu memakai apa yang sudah kamu raih. Semua orang melihatnya di peta.", lookChange: "Ganti avatar",
+  lookNext: (what: string, rank: string) => `Berikutnya: ${what} di pangkat ${rank}`, lookAll: "Kamu memakai semuanya: sinar mercusuar milikmu.",
+  regalia: { badge: "lencana bintang", epaulettes: "tanda bahu", cape: "jubah", aura: "aura cahaya", halo: "lingkaran cahaya", crown: "mahkota cahaya", beam: "sinar mercusuar" },
+  perHourShort: (v: number) => `+${n(v)} Reputasi/jam`, bankedNow: (v: number) => `+${n(v)} Reputasi dari penemuanmu selama kamu pergi`, inventions: "Penemuan",
+  inventionsIntro: (cap: number, prev: number) => `Pohon teknologimu sendiri: 36 penemuan di 6 cabang, masing-masing 20 level. Setiap level menambah Reputasi per jam, yang menumpuk hingga ${cap} jam saat kamu pergi, jadi sering-seringlah kembali. Penemuan butuh pangkat dan level ${prev} dari penemuan sebelumnya. TIDE masuk ke Kas Negara.`,
+  branches: { building: "Bangunan", landsea: "Darat & Laut", industry: "Industri", trade: "Perdagangan", travel: "Perjalanan", lab: "Lab NICS" },
+  cards: idCards, cardName: (k: string) => idCards[k]?.[0] ?? k,
+  invLevel: (l: number, max: number) => `Level ${l} / ${max}`, invRate: (rate: number, level: number) => (level > 0 ? `+${n(rate * level)} Reputasi/jam · berikutnya +${n(rate)}` : `+${n(rate)} Reputasi/jam`),
+  invent: (l: number) => (l === 0 ? "Temukan" : "Tingkatkan"), invNeedRank: (name: string) => `Butuh pangkat ${name}`, invNeedCard: (name: string, lvl: number) => `Butuh ${name} level ${lvl}`,
+  invented: (name: string, l: number) => `${name} mencapai level ${l}`, invMaxed: "Dikuasai penuh", unlocks: "Membuka", worth: "Perusahaanmu menghasilkan", perDay: (perHour: number) => `≈ ${n(perHour * 24)} TIDE/hari`,
+  worthNote: "nilai hasil nyata dengan harga pasar", where: "Asal Reputasimu",
+  parts: { build: "Rumah dibangun dan ditingkatkan", farm: "Panen", craft: "Kerajinan", quests: "Misi NICS", city: "Order kota", projects: "Proyek kota", research: "Sumbangan riset", travel: "Perjalanan", companies: "Perusahaan didirikan", plots: "Petak dibeli", inventions: "Penemuan", ventures: "Peningkatan usaha", cipher: "Sandi Harian" },
+  ventures: "Usaha", venturesIntro: (pct: number) => `Tingkatkan perusahaanmu: setiap level membuat ${pct}% lebih banyak produk nyata. TIDE masuk ke Kas Negara, barang habis terpakai.`,
+  noVentures: "Kamu belum menjalankan perusahaan. Dirikan satu di Industri, lalu kembangkan di sini.", toIndustry: "Buka Industri", level: (l: number) => `Level ${l} / 10`,
+  output: (now: number, next: number | null, good: string) => (next === null ? `${now.toFixed(1)} ${good}/hari` : `${now.toFixed(1)} → ${next.toFixed(1)} ${good}/hari`),
+  upgrade: "Tingkatkan", maxed: "Level tertinggi", needRank: (name: string) => `Level berikutnya butuh pangkat ${name}`, today: "Hari ini bersama NICS", resets: "hari baru pukul 00:00 UTC",
+  quests: (d: number, t: number) => `Misi NICS: ${d} dari ${t} selesai`, openQuests: "Buka misi", streak: (d: number) => `Hari beruntun: ${d} hari`, streakBest: (b: number) => `terbaik ${b}`,
+  streakHint: "Buka laporan NICS di peta dunia setiap hari untuk menjaganya.", cipher: "Sandi Harian NICS",
+  cipherIntro: (hit: number, all: number) => `NICS AI memilih tiga jenis perusahaan hari ini. Baca teka-tekinya, pilih tiga. ${hit} Reputasi untuk setiap yang benar, ${all} lagi jika ketiganya benar. Satu kesempatan per hari.`,
+  riddles: "Teka-teki hari ini menggambarkan:", pick: (k: number) => `Dipilih ${k} dari 3`, guess: "Kunci tebakanku", hits: (h: number) => (h === 3 ? "Ketiganya benar! Kota memberi hormat." : `${h} dari 3 benar.`),
+  answer: "NICS memilih", comeBack: "Kembali besok untuk sandi baru.", leaders: "Warga teratas", noLeaders: "Belum ada karier: jadilah yang pertama.",
+  lines: (have: number, max: number) => `Lini otomatis di Bengkel: ${have} dari ${max}`, upgraded: (l: number) => `Usaha naik ke level ${l}`,
+  errors: { session: "Silakan masuk lagi.", not_found: "Tidak ada perusahaanmu di petak ini.", max: "Usaha ini sudah di level tertinggi.", rank: "Pangkatmu belum mengizinkan ini.", locked: "Tingkatkan penemuan sebelumnya dulu.", insufficient: "TIDE yang tersedia tidak cukup (TIDE sambutan tidak bisa dipakai di sini).", goods: "Barang di gudang tidak cukup.", picks: "Pilih tiga perusahaan berbeda.", done: "Kamu sudah mencoba sandi hari ini.", action: "Terjadi kesalahan. Silakan coba lagi.", network: "Tidak ada koneksi ke kota. Silakan coba lagi." },
+};
+
+const registry: Partial<Record<Language, CareerStrings>> = { en, vi, zh, id };
 export const careerStrings = (lang: Language): CareerStrings => registry[lang] ?? en;
