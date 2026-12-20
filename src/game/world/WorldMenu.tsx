@@ -2,6 +2,7 @@ import { useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ChevronUp, Globe, LayoutGrid } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { worldStrings } from "./strings";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 /** Colour family of a tile; matches the chips the top bar used before. */
@@ -172,10 +173,10 @@ const WorldMenu = ({
               </div>
             )}
             {/* The app opens straight on the world, without the site's top bar, so the language lives here too. */}
-            <section aria-label="Language">
+            <section aria-label={worldStrings(language).languageTitle}>
               <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 <Globe className="h-3.5 w-3.5" />
-                <span>Language</span>
+                <span>{worldStrings(language).languageTitle}</span>
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {languages.map((l) => (

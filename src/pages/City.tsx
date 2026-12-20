@@ -46,6 +46,8 @@ import { fetchArcadeMap, type MapAttraction } from "@/game/arcade/api";
 import { arcadeStrings } from "@/game/arcade/strings";
 import { DEFAULT_LAWS, dealDuty, useLaws } from "@/game/bank/api";
 import { bankStrings } from "@/game/bank/strings";
+import { rainbowStrings } from "@/game/rainbowland/strings";
+import { nftStrings } from "@/game/nft/strings";
 import { roadsStrings } from "@/game/roads/strings";
 import { questsStrings } from "@/game/quests/strings";
 import { orbitStrings } from "@/game/orbit/strings";
@@ -1109,8 +1111,8 @@ const City = () => {
               title: t.menuHeritageGroup,
               items: [
                 ...(isPlayBuild ? [] : [{ to: "/heritage", label: t.menuHeritage, icon: Anchor, tone: "cyan" as const }]),
-                ...(isPlayBuild ? [] : [{ to: "/nft", label: "NFT Homes", icon: Sparkles, tone: "amber" as const }]),
-                { to: "/rainbowland", label: "Rainbowland", icon: Rainbow, tone: "pink" },
+                ...(isPlayBuild ? [] : [{ to: "/nft", label: nftStrings(language).short, icon: Sparkles, tone: "amber" as const }]),
+                { to: "/rainbowland", label: rainbowStrings(language).title, icon: Rainbow, tone: "pink" },
                 { to: "/orbit", label: to.short, icon: OrbitIcon, tone: "indigo" },
               ],
             },
@@ -1169,10 +1171,10 @@ const City = () => {
           {[
             { icon: ZoomIn, label: "+", on: () => zoom(1.4) },
             { icon: ZoomOut, label: "−", on: () => zoom(1 / 1.4) },
-            { icon: Maximize2, label: "fit", on: () => rendererRef.current?.fit() },
+            { icon: Maximize2, label: t.fitMap, on: () => rendererRef.current?.fit() },
             { icon: RotateCcw, label: t.rotateLeft, on: () => rotate(-1) },
             { icon: RotateCw, label: t.rotateRight, on: () => rotate(1) },
-            { icon: Landmark, label: "Second Light Tower", on: () => select({ kind: "tower", id: "second-light" }, true) },
+            { icon: Landmark, label: t.secondTower, on: () => select({ kind: "tower", id: "second-light" }, true) },
             { icon: Building2, label: t.tower, on: () => select({ kind: "tower" }, true) },
             ...(player ? [{ icon: HelpCircle, label: tTour.label, on: () => { select(null); setTourOpen(true); } }] : []),
           ].map(({ icon: Icon, label, on }) => (
