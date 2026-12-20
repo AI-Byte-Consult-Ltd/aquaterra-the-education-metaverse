@@ -91,6 +91,7 @@ import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import NextGoal from "@/game/home/NextGoal";
 import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
+import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
 import VisitPanel from "@/game/home/VisitPanel";
 import { nextGoal, visitedToday, type GoalKey } from "@/game/home/goals";
 import { homeStrings } from "@/game/home/strings";
@@ -899,6 +900,7 @@ const City = () => {
   });
   // first steps with NICS: the server checks each step and pays its bonus once; synced whenever the goal moves on
   const [firstSteps, setFirstSteps] = useState<FirstSteps | null>(null);
+  const [offerOpen, setOfferOpen] = useState(false);
   const myBoats = things.filter((x) => x.mine && x.group === "boat").length;
   useEffect(() => {
     if (!session || !player || status === "guest") return;
@@ -906,6 +908,8 @@ const City = () => {
     void syncFirstSteps(session).then((r) => {
       if (!live || !r) return;
       setFirstSteps(r);
+      // the Starter Pack offer comes once, right after the first home (the house step is paid)
+      if (r.paidNow.some((x) => x.step === "house") && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
       const paid = r.paidNow.reduce((a, x) => a + x.amount, 0);
       if (paid > 0) {
         toast.success(r.finished ? th.stepsDone(r.steps.reduce((a, x) => a + x.amount, 0)) : th.stepPaid(paid));
@@ -1227,6 +1231,9 @@ const City = () => {
         )}
 
         {briefingOpen && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} onClose={closeBriefing} />}
+        {offerOpen && session && player?.email && !briefingOpen && !tourOpen && (
+          <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)} />
+        )}
 
         {tourOpen && player && !selection && !plotOpen && (
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />
