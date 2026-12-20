@@ -266,6 +266,66 @@ const id: QuestsStrings = {
   },
 };
 
-const registry: Partial<Record<Language, QuestsStrings>> = { en, vi, zh, id };
+const fr: QuestsStrings = {
+  tide,
+  title: "Quêtes de NICS AI",
+  short: "Quêtes",
+  backToWorld: "Retour au monde",
+  intro: "Chaque jour à minuit UTC, NICS AI, l'esprit de la ville, regarde ce qui s'est passé dans AquaTerra et écrit de nouvelles quêtes : des lieux peu visités, des jeux peu joués, des décisions qui attendent les citoyens. Les récompenses viennent du fonds de NICS AI.",
+  signIn: "Connectez-vous pour prendre des quêtes et récupérer les récompenses.",
+  quest: (q: Quest): { title: string; how: string } => {
+    switch (q.id) {
+      case "visit":
+        return { title: `Visiter ${q.districtName}`, how: "Allez-y en voiture, en train, en ferry ou en avion. Être déjà dans le quartier compte aussi." };
+      case "play":
+        return { title: `Jouer à ${q.title}`, how: `Une attraction éphémère de NICS AI au ${q.address}, ${q.districtName}. Rendez-vous sur la parcelle et jouez une fois (victoire ou défaite).` };
+      case "civic":
+        return { title: "Donnez votre avis", how: `${n(q.open)} ${q.open === 1 ? "proposition attend" : "propositions attendent"} dans le Commonwealth. Signez une pétition ou votez aujourd'hui.` };
+      case "ride":
+        return { title: `Prendre le ${q.mode}`, how: `Faites au moins un trajet en ${q.mode} aujourd'hui.` };
+      case "ask":
+        return {
+          title: {
+            citizens: "Combien de citoyens compte AquaTerra ?",
+            districts: "Combien de quartiers compte le Commonwealth ?",
+            council: "Combien de sièges du Conseil de la Première Lumière sont pourvus ?",
+            treasury: "Combien de TIDE y a-t-il dans le Trésor public ?",
+          }[q.topic],
+          how: "Un seul essai. La réponse est sur la page du Commonwealth.",
+        };
+    }
+  },
+  reward: (v) => (v > 0 ? `+${tide(v)}` : "Pas de récompense aujourd'hui"),
+  claim: "Récupérer",
+  claimed: "Récupéré",
+  done: "Fait",
+  todo: "À faire",
+  go: "Y aller",
+  rightAnswer: "Exact !",
+  wrongAnswer: "Pas cette fois. Revenez demain.",
+  paid: (v, tax) => `+${tide(v - tax)} sur votre portefeuille (${tide(tax)} d'impôt sur le revenu au Trésor public)`,
+  fundEmpty: "Fait ! Le fonds du jour de NICS AI est épuisé, celle-ci ne rapporte donc rien. Nouvelles quêtes et récompenses demain.",
+  fund: "Fonds de NICS AI",
+  fundNote: "Alimenté chaque jour par la part de NICS AI dans la masse salariale de l'État. Il paie les quêtes et les mini-jeux.",
+  potLeft: "Reste pour aujourd'hui",
+  people: "Citoyens récompensés aujourd'hui",
+  resets: (iso) => `Nouvelles quêtes dans ${hoursTo(iso)}`,
+  tax: (p) => `Les récompenses sont un revenu : ${p} % d'impôt sur le revenu vont au Trésor public.`,
+  why: "Pourquoi NICS AI les a choisies",
+  journal: "Journal de NICS AI",
+  journalLine: (pot, paid, people) => `${tide(pot)} mis de côté, ${tide(paid)} versés à ${n(people)} ${people === 1 ? "citoyen" : "citoyens"}`,
+  errors: {
+    session: "Veuillez vous reconnecter.",
+    quest: "Cette quête n'est pas dans la liste du jour.",
+    not_ready: "Pas encore fait.",
+    claimed: "Déjà récupéré.",
+    answered: "Vous avez déjà répondu aujourd'hui.",
+    choice: "Choisissez l'une des réponses.",
+    action: "Une erreur s'est produite.",
+    network: "Problème de connexion. Vérifiez votre internet et réessayez.",
+  },
+};
+
+const registry: Partial<Record<Language, QuestsStrings>> = { en, vi, zh, id, fr };
 
 export const questsStrings = (lang: Language): QuestsStrings => registry[lang] ?? en;
