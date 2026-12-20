@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
-import { type Language, type LanguageInfo, visibleLanguages as languages, visibleLanguage, translations } from "./translations";
+import { type Language, type LanguageInfo, visibleLanguages as languages, visibleLanguage, browserLanguage, translations } from "./translations";
 
 interface LanguageContextType {
   language: Language;
@@ -13,7 +13,9 @@ const LanguageContext = createContext<LanguageContextType | null>(null);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>(() => {
-    return visibleLanguage(localStorage.getItem("aquaterra-lang"));
+    const saved = localStorage.getItem("aquaterra-lang");
+    if (saved) return visibleLanguage(saved);
+    return typeof navigator === "undefined" ? "en" : browserLanguage(navigator.languages ?? [navigator.language]);
   });
 
   const languageInfo = languages.find((l) => l.code === language) || languages[0];

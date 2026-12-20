@@ -11,6 +11,10 @@ const en = {
 
 export type SoundStrings = typeof en;
 
-const registry: Partial<Record<Language, SoundStrings>> = { en };
+const vi: SoundStrings = { sound: "Âm thanh", on: "Bật âm thanh", off: "Tắt âm thanh", music: "Nhạc & biển", effects: "Hiệu ứng", hint: "Nhạc của thế giới được trình duyệt tạo trực tiếp: tươi sáng ban ngày, êm dịu ban đêm." };
+const zh: SoundStrings = { sound: "聲音", on: "開啟聲音", off: "關閉聲音", music: "音樂與海浪", effects: "音效", hint: "世界的音樂由你的瀏覽器即時生成：白天明亮，夜晚平靜。" };
+const id: SoundStrings = { sound: "Suara", on: "Suara aktif", off: "Suara mati", music: "Musik & laut", effects: "Efek", hint: "Musik dunia dibuat langsung oleh browsermu: lebih cerah di siang hari, lebih tenang di malam hari." };
+
+const registry: Partial<Record<Language, SoundStrings>> = { en, vi, zh, id };
 
 export const soundStrings = (lang: Language): SoundStrings => registry[lang] ?? en;

@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { ExchangeError, OrderStatus } from "./api";
+import type { StoreError } from "./storeBilling";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -96,6 +97,30 @@ const en = {
     starter_used: "You already have the Starter Pack.",
     founder_closed: "You already have a Founding Citizen seat or an open order for one, or all seats are taken.",
   } satisfies Record<ExchangeError, string>,
+  // packs paid through the app store (Google Play / Microsoft Store): StoreTide
+  store: {
+    title: "Get Tide",
+    intro: (store: string) =>
+      `Tide packs are paid securely through ${store}. Tide from packs is spent inside the world on land, building, travel and more; it cannot be sent to other residents or sold.`,
+    starter: "Starter Pack · one per resident",
+    bonus: (b: string) => `+${b} bonus`,
+    arrived: "Your Tide purchase has arrived.",
+    added: (tide: string) => `${tide} TIDE added to your wallet.`,
+    noPrices: (note: string) => `Prices are not available yet (${note}).`,
+    locked: (tide: string) => `${tide} TIDE from packs are still to be spent in the world.`,
+    errors: {
+      unavailable: "Purchases are not available on this device.",
+      store_off: "Tide packs are not on sale yet.",
+      cancelled: "Purchase cancelled.",
+      daily_limit: "Daily limit reached. Try again tomorrow.",
+      session: "Please sign in again.",
+      network: "Connection problem. If you were charged, your Tide arrives the next time you open the wallet.",
+      token: "This purchase could not be confirmed. Please contact support.",
+      pack: "This pack is not available.",
+      pending: "Your payment is still being processed. Your Tide arrives as soon as it is confirmed.",
+      starter_used: "You already have the Starter Pack. It is one per resident; Google refunds this payment within 3 days.",
+    } satisfies Record<StoreError, string>,
+  },
   // admin
   admin: {
     title: "Tide sales",
@@ -117,7 +142,163 @@ const en = {
 
 export type ExchangeStrings = typeof en;
 
-/** English only for now (decision 2026-11-22). Add a language by registering another object. */
-const registry: Partial<Record<Language, ExchangeStrings>> = { en };
+const vi: ExchangeStrings = {
+  ...en,
+  title: "Nạp Tide",
+  intro: "Nạp thêm vào ví. Tide đến ngay khi thanh toán được xác nhận; mọi giao dịch đều có trong lịch sử.",
+  tabs: { ...en.tabs, card: "Thẻ", crypto: "Crypto", market: "Chợ" },
+  bestValue: "Lợi nhất",
+  starterTitle: "Gói khởi đầu",
+  starterNote: "Mỗi cư dân một gói · giá tốt nhất ở AquaTerra",
+  starterBadge: "Cư dân mới",
+  save: (pct: number) => `Tiết kiệm ${pct}%`,
+  cardNote: "Thẻ, Apple Pay, Google Pay hoặc Revolut Pay. Thanh toán do Revolut xử lý; chúng tôi không thấy thông tin thẻ của bạn.",
+  cardOff: "Thanh toán bằng thẻ sắp mở.",
+  pay: (price: string) => `Thanh toán ${price}`,
+  redirecting: "Đang mở Revolut…",
+  waitingPayment: "Đang chờ xác nhận thanh toán…",
+  credited: (tide: number) => `Đã thêm ${n(tide)} TIDE vào ví`,
+  orderFailed: "Thanh toán không thành công. Không có tiền nào bị trừ cho đơn này.",
+  myOrders: "Giao dịch của tôi",
+  statuses: { pending: "Đang chờ", credited: "Hoàn tất", expired: "Hết hạn", cancelled: "Đã hủy", failed: "Thất bại" },
+  errors: {
+    ...en.errors,
+    session: "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
+    pack: "Hãy chọn một gói.",
+    insufficient: "Không đủ Tide.",
+    provider: "Revolut chưa phản hồi. Vui lòng thử lại.",
+    network: "Lỗi kết nối. Kiểm tra mạng và thử lại.",
+    starter_used: "Bạn đã có Gói khởi đầu.",
+  },
+  store: {
+    title: "Nạp Tide",
+    intro: (store: string) => `Gói Tide được thanh toán an toàn qua ${store}. Tide từ gói dùng trong thế giới để mua đất, xây dựng, du lịch và nhiều thứ khác; không thể chuyển cho cư dân khác hoặc bán.`,
+    starter: "Gói khởi đầu · mỗi cư dân một gói",
+    bonus: (b: string) => `+${b} thưởng`,
+    arrived: "Tide bạn mua đã về.",
+    added: (tide: string) => `Đã thêm ${tide} TIDE vào ví.`,
+    noPrices: (note: string) => `Chưa có giá (${note}).`,
+    locked: (tide: string) => `Còn ${tide} TIDE từ gói cần được dùng trong thế giới.`,
+    errors: {
+      unavailable: "Thiết bị này không hỗ trợ mua hàng.",
+      store_off: "Gói Tide chưa mở bán.",
+      cancelled: "Đã hủy giao dịch.",
+      daily_limit: "Đã đạt giới hạn trong ngày. Hãy thử lại vào ngày mai.",
+      session: "Vui lòng đăng nhập lại.",
+      network: "Lỗi kết nối. Nếu bạn đã bị trừ tiền, Tide sẽ về khi bạn mở ví lần tới.",
+      token: "Không xác nhận được giao dịch này. Vui lòng liên hệ hỗ trợ.",
+      pack: "Gói này hiện không có.",
+      pending: "Thanh toán đang được xử lý. Tide sẽ về ngay khi được xác nhận.",
+      starter_used: "Bạn đã có Gói khởi đầu. Mỗi cư dân chỉ một gói; Google sẽ hoàn tiền trong 3 ngày.",
+    },
+  },
+};
+
+const zh: ExchangeStrings = {
+  ...en,
+  title: "取得 Tide",
+  intro: "為錢包儲值。付款確認後 Tide 立即到帳；每筆購買都記錄在歷史中。",
+  tabs: { ...en.tabs, card: "信用卡", crypto: "加密貨幣", market: "市場" },
+  bestValue: "最划算",
+  starterTitle: "新手禮包",
+  starterNote: "每位居民限購一次 · AquaTerra 最優惠價格",
+  starterBadge: "新居民",
+  save: (pct: number) => `省 ${pct}%`,
+  cardNote: "信用卡、Apple Pay、Google Pay 或 Revolut Pay。付款由 Revolut 處理，我們看不到你的卡片資料。",
+  cardOff: "信用卡付款即將開放。",
+  pay: (price: string) => `支付 ${price}`,
+  redirecting: "正在打開 Revolut…",
+  waitingPayment: "正在等待付款確認…",
+  credited: (tide: number) => `已將 ${n(tide)} TIDE 存入錢包`,
+  orderFailed: "付款未成功，此訂單沒有扣款。",
+  myOrders: "我的購買",
+  statuses: { pending: "等待中", credited: "完成", expired: "已過期", cancelled: "已取消", failed: "失敗" },
+  errors: {
+    ...en.errors,
+    session: "登入已過期，請重新登入。",
+    pack: "請選擇一個方案。",
+    insufficient: "Tide 不足。",
+    provider: "Revolut 沒有回應，請再試一次。",
+    network: "連線有問題，請檢查網路後再試。",
+    starter_used: "你已經擁有新手禮包。",
+  },
+  store: {
+    title: "取得 Tide",
+    intro: (store: string) => `Tide 方案透過 ${store} 安全付款。方案中的 Tide 可在世界中用於土地、建造、旅行等；不能轉給其他居民或出售。`,
+    starter: "新手禮包 · 每位居民限購一次",
+    bonus: (b: string) => `額外 +${b}`,
+    arrived: "你購買的 Tide 已到帳。",
+    added: (tide: string) => `已將 ${tide} TIDE 存入錢包。`,
+    noPrices: (note: string) => `價格暫時無法顯示（${note}）。`,
+    locked: (tide: string) => `方案中還有 ${tide} TIDE 需在世界中使用。`,
+    errors: {
+      unavailable: "此裝置無法購買。",
+      store_off: "Tide 方案尚未開賣。",
+      cancelled: "已取消購買。",
+      daily_limit: "已達每日上限，請明天再試。",
+      session: "請重新登入。",
+      network: "連線有問題。如果已扣款，下次打開錢包時 Tide 會到帳。",
+      token: "無法確認這筆購買，請聯絡客服。",
+      pack: "此方案目前無法購買。",
+      pending: "付款仍在處理中，確認後 Tide 立即到帳。",
+      starter_used: "你已經擁有新手禮包。每位居民限購一次；Google 會在 3 天內退款。",
+    },
+  },
+};
+
+const id: ExchangeStrings = {
+  ...en,
+  title: "Dapatkan Tide",
+  intro: "Isi ulang dompetmu. Tide masuk begitu pembayaran dikonfirmasi; setiap pembelian tercatat di riwayat.",
+  tabs: { ...en.tabs, card: "Kartu", crypto: "Kripto", market: "Pasar" },
+  bestValue: "Paling hemat",
+  starterTitle: "Paket Pemula",
+  starterNote: "Satu per penghuni · harga terbaik di AquaTerra",
+  starterBadge: "Penghuni baru",
+  save: (pct: number) => `Hemat ${pct}%`,
+  cardNote: "Kartu, Apple Pay, Google Pay, atau Revolut Pay. Pembayaran diproses Revolut; kami tidak pernah melihat kartumu.",
+  cardOff: "Pembayaran kartu segera dibuka.",
+  pay: (price: string) => `Bayar ${price}`,
+  redirecting: "Membuka Revolut…",
+  waitingPayment: "Menunggu konfirmasi pembayaran…",
+  credited: (tide: number) => `${n(tide)} TIDE masuk ke dompetmu`,
+  orderFailed: "Pembayaran tidak berhasil. Tidak ada uang yang terpotong untuk pesanan ini.",
+  myOrders: "Pembelianku",
+  statuses: { pending: "Menunggu", credited: "Selesai", expired: "Kedaluwarsa", cancelled: "Dibatalkan", failed: "Gagal" },
+  errors: {
+    ...en.errors,
+    session: "Sesimu sudah berakhir. Silakan masuk lagi.",
+    pack: "Pilih paket.",
+    insufficient: "Tide tidak cukup.",
+    provider: "Revolut tidak menjawab. Silakan coba lagi.",
+    network: "Masalah koneksi. Periksa internet lalu coba lagi.",
+    starter_used: "Kamu sudah punya Paket Pemula.",
+  },
+  store: {
+    title: "Dapatkan Tide",
+    intro: (store: string) => `Paket Tide dibayar dengan aman lewat ${store}. Tide dari paket dipakai di dalam dunia untuk tanah, bangunan, perjalanan, dan lainnya; tidak bisa dikirim ke penghuni lain atau dijual.`,
+    starter: "Paket Pemula · satu per penghuni",
+    bonus: (b: string) => `+${b} bonus`,
+    arrived: "Pembelian Tide-mu sudah masuk.",
+    added: (tide: string) => `${tide} TIDE masuk ke dompetmu.`,
+    noPrices: (note: string) => `Harga belum tersedia (${note}).`,
+    locked: (tide: string) => `${tide} TIDE dari paket masih harus dipakai di dunia.`,
+    errors: {
+      unavailable: "Pembelian tidak tersedia di perangkat ini.",
+      store_off: "Paket Tide belum dijual.",
+      cancelled: "Pembelian dibatalkan.",
+      daily_limit: "Batas harian tercapai. Coba lagi besok.",
+      session: "Silakan masuk lagi.",
+      network: "Masalah koneksi. Jika kamu sudah ditagih, Tide masuk saat kamu membuka dompet berikutnya.",
+      token: "Pembelian ini tidak bisa dikonfirmasi. Silakan hubungi dukungan.",
+      pack: "Paket ini tidak tersedia.",
+      pending: "Pembayaranmu masih diproses. Tide masuk begitu dikonfirmasi.",
+      starter_used: "Kamu sudah punya Paket Pemula. Hanya satu per penghuni; Google mengembalikan pembayaran ini dalam 3 hari.",
+    },
+  },
+};
+
+/** English plus Vietnamese, Traditional Chinese and Indonesian (2026-12-20); untranslated keys fall back to English. */
+const registry: Partial<Record<Language, ExchangeStrings>> = { en, vi, zh, id };
 
 export const exchangeStrings = (lang: Language): ExchangeStrings => registry[lang] ?? en;

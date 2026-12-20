@@ -29,6 +29,87 @@ const en = {
 
 export type StartStrings = typeof en;
 
-const registry: Partial<Record<Language, StartStrings>> = { en };
+const vi: StartStrings = {
+  brand: "AQUATERRA",
+  world: "WORLD",
+  tagline: "Thế giới mô phỏng sống động của đại dương và hải đảo, cùng điều hành bởi NICS AI",
+  loading: ["Nâng các hòn đảo", "Đổ đầy đại dương", "Thắp sáng thành phố", "Đánh thức NICS AI"],
+  ready: "Thế giới đã sẵn sàng",
+  tipLabel: "Mẹo từ NICS",
+  tips: [
+    "Đất ven biển có thể xây cầu tàu, và thuyền cần cầu tàu để cập bến.",
+    "Đoàn lữ hành Sao đi qua Cổng Sao ba lần mỗi ngày và ở lại hai giờ.",
+    "Mỗi cư dân mới bắt đầu với 1.000 Tide.",
+    "Trang trại chiếm trọn mảnh đất. Bán nông sản ở Chợ Thành phố.",
+    "Terra Incognita chờ dưới làn sương ở phía tây. Cây cầu sẽ mở lối.",
+    "Mỗi vùng đất có cây công nghệ riêng, từ Thời kỳ Đồ đá đến NICS.",
+    "Luật do cư dân đề xuất và bỏ phiếu trong Khối Thịnh vượng chung.",
+  ],
+  continueAs: (name: string) => `Tiếp tục với ${name}`,
+  continueHint: "Quay lại đất của bạn",
+  enter: "Vào thế giới",
+  start: "Bắt đầu chơi",
+  startHint: "Miễn phí, không cần đăng ký · xem trước đã",
+  signIn: "Tôi đã sống ở đây",
+  signInHint: "Đăng nhập bằng mã gửi qua email",
+  switchAccount: "Đổi tài khoản",
+  site: "Về AquaTerra",
+};
+
+const zh: StartStrings = {
+  brand: "AQUATERRA",
+  world: "WORLD",
+  tagline: "由 NICS AI 共同治理、充滿海洋與島嶼的模擬世界",
+  loading: ["升起島嶼", "注滿海洋", "點亮城市", "喚醒 NICS AI"],
+  ready: "世界已就緒",
+  tipLabel: "NICS 小提示",
+  tips: [
+    "沿海土地可以蓋碼頭，船隻需要碼頭才能停靠。",
+    "星之商隊每天三次經過星門，停留兩小時。",
+    "每位新居民一開始都有 1,000 Tide。",
+    "農場占用整塊土地。收成可以在城市市場出售。",
+    "Terra Incognita 在西方的迷霧下等待，大橋會把它打開。",
+    "每片土地都有自己的科技樹，從石器時代一路到 NICS。",
+    "法律由居民在聯邦中提出並投票。",
+  ],
+  continueAs: (name: string) => `以 ${name} 繼續`,
+  continueHint: "回到你的土地",
+  enter: "進入世界",
+  start: "開始遊玩",
+  startHint: "免費、免註冊 · 先四處看看",
+  signIn: "我已經住在這裡",
+  signInHint: "用電子郵件驗證碼登入",
+  switchAccount: "切換帳號",
+  site: "關於 AquaTerra",
+};
+
+const id: StartStrings = {
+  brand: "AQUATERRA",
+  world: "WORLD",
+  tagline: "Dunia simulasi hidup berisi samudra dan pulau, dikelola bersama NICS AI",
+  loading: ["Menaikkan pulau-pulau", "Mengisi samudra", "Menyalakan kota", "Membangunkan NICS AI"],
+  ready: "Dunia siap",
+  tipLabel: "Tips NICS",
+  tips: [
+    "Lahan pesisir bisa punya dermaga, dan kapal butuh dermaga untuk bersandar.",
+    "Karavan Bintang lewat Gerbang Bintang tiga kali sehari dan singgah dua jam.",
+    "Setiap penghuni baru mulai dengan 1.000 Tide.",
+    "Kebun memakai seluruh lahan. Jual panennya di Pasar Kota.",
+    "Terra Incognita menunggu di balik kabut di barat. Jembatan akan membukanya.",
+    "Setiap negeri punya pohon teknologi sendiri, dari Zaman Batu sampai NICS.",
+    "Undang-undang diusulkan dan dipilih oleh penghuni di Persemakmuran.",
+  ],
+  continueAs: (name: string) => `Lanjut sebagai ${name}`,
+  continueHint: "Kembali ke lahanmu",
+  enter: "Masuk dunia",
+  start: "Mulai bermain",
+  startHint: "Gratis, tanpa daftar · lihat-lihat dulu",
+  signIn: "Saya sudah tinggal di sini",
+  signInHint: "Masuk dengan kode dari email",
+  switchAccount: "Ganti akun",
+  site: "Tentang AquaTerra",
+};
+
+const registry: Partial<Record<Language, StartStrings>> = { en, vi, zh, id };
 
 export const startStrings = (lang: Language): StartStrings => registry[lang] ?? en;
