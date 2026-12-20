@@ -31,5 +31,69 @@ const en = {
 };
 
 export type FoundersStrings = typeof en;
-const registry: Partial<Record<Language, FoundersStrings>> = { en };
+const vi: FoundersStrings = {
+  title: "Công dân Sáng lập", short: "Công dân Sáng lập", kicker: "100 suất · không bao giờ phát hành lại",
+  headline: "Trở thành Công dân Sáng lập của AquaTerra World",
+  intro: "AquaTerra World là một thế giới mô phỏng sống động do một nhóm nhỏ độc lập xây dựng, với AI riêng là NICS đang lớn lên bên trong. Chỉ 100 người sẽ là Công dân Sáng lập. Số của bạn là của bạn mãi mãi và không bao giờ được bán lại.",
+  gets: (tide: number) => [
+    "Một suất có đánh số, từ #1 đến #100, theo thứ tự thanh toán",
+    "Tên bạn trên bia tưởng niệm cạnh Tháp Ánh Sáng Đầu Tiên",
+    "Huy hiệu Công dân Sáng lập vĩnh viễn trên hồ sơ",
+    `${n(tide)} TIDE để bắt đầu xây dựng, được cộng ngay`,
+  ],
+  honest: "Bia tưởng niệm và huy hiệu đang được làm và sẽ sớm có trong game. Suất và số của bạn được giữ ngay khi thanh toán đến.",
+  left: (l: number, s: number) => `Còn ${l} / ${s} suất`,
+  soldOut: "Cả 100 suất đã có chủ. Cảm ơn các nhà sáng lập.",
+  mine: (k: number) => `Bạn là Công dân Sáng lập #${k}. Cảm ơn bạn đã cùng chúng tôi xây dựng thế giới này.`,
+  payCard: (p: string) => `Thanh toán ${p} bằng thẻ`, payCrypto: (p: string, c: string) => `Thanh toán ${p} ${c}`,
+  signIn: "Đăng nhập để nhận suất",
+  waitingCrypto: "Đơn crypto của bạn đang mở trong ví: gửi đúng số tiền tới đó và suất là của bạn.",
+  toWallet: "Mở ví",
+  storeNote: "Suất được bán trên trang web: mở aquaterra.aibyteconsult.com/founders trong trình duyệt.",
+  seatsTitle: "Bia tưởng niệm", free: "trống", failed: "Không kết nối được với thành phố. Vui lòng thử lại.",
+};
+const zh: FoundersStrings = {
+  title: "創始市民", short: "創始市民", kicker: "100 個席位 · 永不重發",
+  headline: "成為 AquaTerra World 的創始市民",
+  intro: "AquaTerra World 是一個由獨立小團隊打造的鮮活模擬世界，它自己的 AI「NICS」正在其中成長。永遠只有 100 人能成為創始市民。你的編號永遠屬於你，絕不再出售。",
+  gets: (tide: number) => [
+    "依付款到達順序取得 #1 到 #100 的編號席位",
+    "你的名字刻在初光塔旁的紀念碑上",
+    "個人資料上永久的創始市民徽章",
+    `${n(tide)} TIDE 開始建設，立即入帳`,
+  ],
+  honest: "紀念碑和徽章正在製作中，很快會出現在遊戲裡。從你的付款到達起，席位和編號就為你保留。",
+  left: (l: number, s: number) => `剩餘 ${l} / ${s} 個席位`,
+  soldOut: "100 個席位已全部售出。謝謝各位創始人。",
+  mine: (k: number) => `你是第 #${k} 號創始市民。謝謝你和我們一起建設這個世界。`,
+  payCard: (p: string) => `以信用卡支付 ${p}`, payCrypto: (p: string, c: string) => `支付 ${p} ${c}`,
+  signIn: "登入後取得席位",
+  waitingCrypto: "你的加密貨幣訂單已在錢包中開啟：把確切金額匯到那裡，席位就是你的。",
+  toWallet: "打開錢包",
+  storeNote: "席位在網站上出售：請在瀏覽器中打開 aquaterra.aibyteconsult.com/founders。",
+  seatsTitle: "紀念碑", free: "空位", failed: "無法連線到城市，請再試一次。",
+};
+const id: FoundersStrings = {
+  title: "Warga Pendiri", short: "Warga Pendiri", kicker: "100 kursi · tidak pernah diterbitkan ulang",
+  headline: "Jadilah Warga Pendiri AquaTerra World",
+  intro: "AquaTerra World adalah dunia simulasi hidup yang dibangun tim kecil independen, dengan AI-nya sendiri, NICS, yang tumbuh di dalamnya. Hanya 100 orang yang akan menjadi Warga Pendiri. Nomormu milikmu selamanya dan tidak pernah dijual lagi.",
+  gets: (tide: number) => [
+    "Kursi bernomor, #1 sampai #100, sesuai urutan pembayaran masuk",
+    "Namamu di prasasti peringatan dekat Menara Cahaya Pertama",
+    "Lencana Warga Pendiri permanen di profilmu",
+    `${n(tide)} TIDE untuk mulai membangun, langsung dikreditkan`,
+  ],
+  honest: "Prasasti dan lencana sedang dibuat dan segera hadir di game. Kursi dan nomormu disimpan sejak pembayaranmu masuk.",
+  left: (l: number, s: number) => `Tersisa ${l} dari ${s} kursi`,
+  soldOut: "Semua 100 kursi sudah terisi. Terima kasih, para pendiri.",
+  mine: (k: number) => `Kamu Warga Pendiri #${k}. Terima kasih telah membangun dunia ini bersama kami.`,
+  payCard: (p: string) => `Bayar ${p} dengan kartu`, payCrypto: (p: string, c: string) => `Bayar ${p} ${c}`,
+  signIn: "Masuk untuk mengambil kursi",
+  waitingCrypto: "Order kriptomu terbuka di dompet: kirim jumlah yang tepat ke sana dan kursimu milikmu.",
+  toWallet: "Buka dompet",
+  storeNote: "Kursi dijual di situs web: buka aquaterra.aibyteconsult.com/founders di browser.",
+  seatsTitle: "Prasasti", free: "kosong", failed: "Tidak ada koneksi ke kota. Silakan coba lagi.",
+};
+
+const registry: Partial<Record<Language, FoundersStrings>> = { en, vi, zh, id };
 export const foundersStrings = (lang: Language): FoundersStrings => registry[lang] ?? en;

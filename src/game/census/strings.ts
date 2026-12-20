@@ -35,5 +35,48 @@ const en = {
 
 export type CensusStrings = typeof en;
 /** English only for now (decision 2026-11-22). Add a language by registering another object. */
-const registry: Partial<Record<Language, CensusStrings>> = { en };
+const vi: CensusStrings = {
+  n, span, title: "Xếp hạng Quận", short: "Xếp hạng Quận",
+  intro: "Quận nào sôi động nhất? Mỗi ngôi nhà trên lô có chủ mang cư dân đến thành phố, mỗi nông trại và xưởng mang lại việc làm. Mỗi tuần cuộc điều tra ghi lại bảng xếp hạng: chủ đất của quận đứng đầu và quận tăng hạng nhiều nhất chia nhau giải thưởng từ Quỹ Dự trữ.",
+  census: (k: number) => `Điều tra #${k}`, nextIn: (s: string) => `Lần điều tra tiếp theo sau ${s}`,
+  prizes: (top: number, rising: number) => `🥇 ${n(top)} TIDE cho quận đứng đầu · 🚀 ${n(rising)} TIDE cho quận tăng hạng nhiều nhất`,
+  lastAwards: "Lần điều tra trước", award: { top: "Hạng nhất", rising: "Tăng hạng nhiều nhất" },
+  awardLine: (tide: number, owners: number) => `${n(tide)} TIDE cho ${owners} chủ đất`,
+  youWon: (all: number, last: number) => `Bạn đã nhận ${n(all)} TIDE từ các cuộc điều tra${last ? ` (lần trước ${n(last)})` : ""}`,
+  people: "cư dân", jobs: "việc làm", owners: "chủ đất",
+  owned: (p: number, t: number) => `${n(p)} / ${n(t)} lô có chủ`, mine: (k: number) => `Bạn sở hữu ${k}`,
+  levels: ["Biên cương", "Khu định cư", "Thị trấn", "Thành phố", "Đô thị lớn"],
+  onlyMine: "Quận của tôi", all: "Tất cả quận",
+  empty: "Giúp quận của bạn tăng hạng: xây nhà, mở nông trại và xưởng.", toMap: "Tìm đất trên bản đồ",
+};
+const zh: CensusStrings = {
+  n, span, title: "區域排名", short: "區域排名",
+  intro: "哪個區最有活力？有主地塊上的每棟房子帶來城市居民，每座農場和工廠帶來工作機會。每週普查記錄排名：第一名區域和排名上升最多區域的地主，分享儲備發放的獎金。",
+  census: (k: number) => `第 ${k} 次普查`, nextIn: (s: string) => `${s} 後下次普查`,
+  prizes: (top: number, rising: number) => `🥇 第一名區域 ${n(top)} TIDE · 🚀 上升最多 ${n(rising)} TIDE`,
+  lastAwards: "上次普查", award: { top: "第一名", rising: "上升最多" },
+  awardLine: (tide: number, owners: number) => `${n(tide)} TIDE 發給 ${owners} 位地主`,
+  youWon: (all: number, last: number) => `你從普查中獲得 ${n(all)} TIDE${last ? `（上次 ${n(last)}）` : ""}`,
+  people: "居民", jobs: "工作", owners: "地主",
+  owned: (p: number, t: number) => `${n(p)} / ${n(t)} 塊地有主`, mine: (k: number) => `你擁有 ${k} 塊`,
+  levels: ["邊疆", "聚落", "城鎮", "城市", "大都會"],
+  onlyMine: "我的區域", all: "所有區域",
+  empty: "幫你的區域提升排名：蓋房子、開農場和工廠。", toMap: "在地圖上找地",
+};
+const id: CensusStrings = {
+  n, span, title: "Peringkat Distrik", short: "Peringkat Distrik",
+  intro: "Distrik mana yang paling hidup? Setiap rumah di petak bertuan membawa penduduk kota, setiap pertanian dan pabrik membawa lapangan kerja. Setiap minggu sensus mencatat peringkatnya: pemilik tanah di distrik teratas dan distrik yang naik paling tinggi berbagi hadiah dari Cadangan.",
+  census: (k: number) => `Sensus #${k}`, nextIn: (s: string) => `Sensus berikutnya dalam ${s}`,
+  prizes: (top: number, rising: number) => `🥇 ${n(top)} TIDE untuk distrik teratas · 🚀 ${n(rising)} TIDE untuk kenaikan terbesar`,
+  lastAwards: "Sensus terakhir", award: { top: "Peringkat pertama", rising: "Kenaikan terbesar" },
+  awardLine: (tide: number, owners: number) => `${n(tide)} TIDE untuk ${owners} pemilik tanah`,
+  youWon: (all: number, last: number) => `Kamu mendapat ${n(all)} TIDE dari sensus${last ? ` (${n(last)} terakhir kali)` : ""}`,
+  people: "penduduk", jobs: "pekerjaan", owners: "pemilik",
+  owned: (p: number, t: number) => `${n(p)} / ${n(t)} petak bertuan`, mine: (k: number) => `Kamu memiliki ${k}`,
+  levels: ["Perbatasan", "Permukiman", "Kota kecil", "Kota", "Metropolis"],
+  onlyMine: "Distrikku", all: "Semua distrik",
+  empty: "Bantu distrikmu naik peringkat: bangun rumah, buka pertanian dan pabrik.", toMap: "Cari tanah di peta",
+};
+
+const registry: Partial<Record<Language, CensusStrings>> = { en, vi, zh, id };
 export const censusStrings = (lang: Language): CensusStrings => registry[lang] ?? en;
