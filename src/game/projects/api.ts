@@ -46,7 +46,20 @@ export interface ProjectsView {
 }
 export interface Briefing {
   day: string;
-  streak: { days: number; best: number };
+  streak: {
+    days: number;
+    best: number;
+    /** 1..7: day of the current week of the streak (prizes since 2026-12-20) */
+    weekDay?: number;
+    /** TIDE the next full week pays */
+    nextPrize?: number;
+    /** TIDE paid today for a full week, or null */
+    prize?: number | null;
+    /** districts visited at least once, of all districts, and the TIDE a new one pays */
+    explored?: number;
+    districts?: number;
+    explorePrize?: number;
+  };
   rank: Rank;
   steps: { plot: boolean; grow: boolean; city: boolean };
   order: { id: number; good: string; left: number; have: number } | null;

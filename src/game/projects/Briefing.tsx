@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Bot, Check, Circle, ClipboardList, Flame, Hammer, Sparkles, Sprout, X } from "lucide-react";
+import { Bot, Check, Circle, ClipboardList, Compass, Flame, Gift, Hammer, Sparkles, Sprout, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import type { Briefing as BriefingData } from "./api";
@@ -57,6 +57,34 @@ const Briefing = ({ data, onClose }: { data: BriefingData; onClose: () => void }
         </span>
       </div>
       <p className="font-display text-base font-bold">{tb.hello(t.ranks[data.rank].name)}</p>
+      {data.streak.weekDay != null && (
+        <div className="mt-2 rounded-lg border border-orange-300/30 bg-orange-400/10 px-2.5 py-2 text-xs">
+          {data.streak.prize != null ? (
+            <p className="flex items-center gap-1.5 font-semibold text-amber-200">
+              <Gift className="h-4 w-4 shrink-0" />
+              {data.streak.prize > 0 ? tb.weekPaid(data.streak.prize) : tb.weekEmpty}
+            </p>
+          ) : (
+            <>
+              <div className="flex gap-1" aria-hidden>
+                {Array.from({ length: 7 }, (_, i) => (
+                  <span key={i} className={`h-1.5 flex-1 rounded-full ${i < (data.streak.weekDay ?? 0) ? "bg-orange-300" : "bg-white/15"}`} />
+                ))}
+              </div>
+              <p className="mt-1.5 flex items-center gap-1.5 text-orange-100">
+                <Gift className="h-3.5 w-3.5 shrink-0" />
+                {tb.week(data.streak.weekDay, data.streak.nextPrize ?? 0)}
+              </p>
+            </>
+          )}
+          {data.streak.districts != null && data.streak.districts > 0 && (
+            <p className="mt-1 flex items-center gap-1.5 text-cyan-100">
+              <Compass className="h-3.5 w-3.5 shrink-0" />
+              {tb.explorer(data.streak.explored ?? 0, data.streak.districts, data.streak.explorePrize ?? 0)}
+            </p>
+          )}
+        </div>
+      )}
       {newcomer ? (
         <>
           <p className="mt-1 text-sm text-muted-foreground">{tb.goal}</p>

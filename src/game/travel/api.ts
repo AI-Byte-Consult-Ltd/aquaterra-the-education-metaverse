@@ -67,6 +67,8 @@ export interface TripResult {
   fare: number;
   tax: number;
   balance: number;
+  /** districts reached for the first time on this trip, with the explorer prize paid */
+  explorer?: { district: number; name: string; prize: number }[];
 }
 
 export interface TravelAdmin {

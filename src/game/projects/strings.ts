@@ -72,6 +72,10 @@ const en = {
     label: "NICS AI · Morning briefing",
     hello: (rank: string) => `Good to see you, ${rank}.`,
     streak: (d: number, best: number) => (d > 1 ? `${d} days in a row` : "Day 1") + (best > d ? ` · best ${best}` : ""),
+    week: (day: number, prize: number) => `Day ${day} of 7 · ${prize.toLocaleString("en")} TIDE for a full week`,
+    weekPaid: (prize: number) => `7 days in a row: ${prize.toLocaleString("en")} TIDE weekly prize is in your wallet!`,
+    weekEmpty: "7 days in a row! The Reserve could not pay the prize today.",
+    explorer: (seen: number, all: number, prize: number) => `Explorer: ${seen} of ${all} districts · ${prize} TIDE for each new one`,
     firstSteps: "Your first steps",
     step: {
       plot: "Buy your first plot",

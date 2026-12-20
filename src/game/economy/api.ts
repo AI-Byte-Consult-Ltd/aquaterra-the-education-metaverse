@@ -45,7 +45,8 @@ export type LedgerKind =
   | "salary" | "income_tax" | "duty" | "land_tax" | "fine" | "civic_bonus" | "deposit" | "withdraw" | "interest" | "loan" | "loan_repay"
   | "bank_capital" | "auction_bid" | "auction_refund" | "auction_proceeds"
   | "build" | "permit" | "building_income" | "building_sale"
-  | "tide_purchase" | "market_escrow" | "market_return" | "market_buy" | "token_withdraw";
+  | "tide_purchase" | "market_escrow" | "market_return" | "market_buy" | "token_withdraw"
+  | "streak_prize" | "explore_prize";
 
 export interface HistoryEntry {
   id: number;
