@@ -78,5 +78,38 @@ const id: VisitsStrings = {
   errors: { session: "Silakan masuk lagi.", forbidden: "Hanya Pendiri dan admin yang bisa melihat pengunjung.", network: "Penghitung tidak menjawab." },
 };
 
-const registry: Partial<Record<Language, VisitsStrings>> = { en, vi, zh, id };
+const fr: VisitsStrings = {
+  title: "Visiteurs",
+  intro: "Notre propre compteur, sans cookies : un visiteur est compté une fois par jour et l'adresse IP n'est jamais enregistrée. Le pays est déduit du fuseau horaire du navigateur. Les vues du Fondateur, des admins et du Conseil sont exclues.",
+  today: "Aujourd'hui",
+  week: "7 jours",
+  month: "30 jours",
+  visitors: "visiteurs",
+  views: "vues",
+  residents: "connectés",
+  own: (n) => `Nos propres vues cette semaine, non comptées : ${n.toLocaleString("en")}`,
+  since: (d) => `Comptage depuis le ${d}`,
+  none: "Aucune visite comptée pour l'instant.",
+  days: "14 derniers jours, visiteurs",
+  pages: "Pages",
+  sources: "D'où ils viennent",
+  zones: "Fuseau horaire (pays)",
+  devices: "Appareils",
+  languages: "Langue du navigateur",
+  recent: "Dernières vues",
+  direct: "direct / lien",
+  unknown: "inconnu",
+  device: { mobile: "téléphone", tablet: "tablette", desktop: "ordinateur" },
+  colWhen: "Quand",
+  colPage: "Page",
+  colFrom: "Origine",
+  colZone: "Fuseau horaire",
+  colDevice: "Appareil",
+  resident: "résident",
+  loading: "Chargement…",
+  retry: "Réessayer",
+  errors: { session: "Veuillez vous reconnecter.", forbidden: "Seuls le Fondateur et les admins voient les visiteurs.", network: "Le compteur n'a pas répondu." },
+};
+
+const registry: Partial<Record<Language, VisitsStrings>> = { en, vi, zh, id, fr };
 export const visitsStrings = (lang: Language): VisitsStrings => registry[lang] ?? en;

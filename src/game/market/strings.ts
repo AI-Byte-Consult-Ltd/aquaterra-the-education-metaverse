@@ -155,5 +155,42 @@ const id: MarketStrings = {
   heritageNote: "Tukar NFT lama",
 };
 
-const registry: Partial<Record<Language, MarketStrings>> = { en, vi, zh, id };
+const fr: MarketStrings = {
+  title: "Marché de la ville",
+  backToWorld: "Retour au monde",
+  intro: "Toutes les marchandises d'AquaTerra au même endroit : récoltes, produits de la mer, ressources, matériaux de construction et objets fabriqués. Les résidents fixent leurs prix ; le prix de Réserve est le plancher que la ville paie toujours.",
+  stats: (goods, live, traded) => `${n(goods)} marchandises · ${n(live)} avec des ordres ouverts · ${n(traded)} unités échangées en 24 h`,
+  all: "Tout",
+  search: "Trouver une marchandise",
+  nothing: "Aucun résultat.",
+  reserve: "Réserve",
+  bid: "Achat à",
+  ask: "Vente à",
+  last: "Dernier",
+  noOffers: "Pas encore d'offres",
+  youHave: (u) => `Vous avez ${n(u)}`,
+  spread: (pct) => `écart ${pct.toFixed(0)} %`,
+  pick: "Choisissez une marchandise pour voir son carnet d'ordres et l'échanger.",
+  book: "Carnet d'ordres",
+  emptyBook: (price) => `Personne n'échange encore cette marchandise. Soyez le premier : une offre proche du prix de Réserve (${price} TIDE) est équitable pour les deux parties.`,
+  bestAsk: "Acheter à la meilleure offre",
+  bestBid: "Vendre à la meilleure demande",
+  atReserve: "Utiliser le prix de Réserve",
+  receive: (v, tax) => `Vous recevez environ ${p2(v)} TIDE après ${tax} % de taxe`,
+  signIn: "Connectez-vous pour échanger",
+  sellAll: (u) => `Tout (${n(u)})`,
+  more: "Autres marchés",
+  tide: "Bourse Tide",
+  tideNote: "Acheter ou vendre des TIDE",
+  realty: "Immobilier",
+  realtyNote: "Terrains et maisons",
+  caravan: "Caravane des Étoiles",
+  caravanNote: "Marchandises rares",
+  farm: "Fermes",
+  farmNote: "Cultivez vous-même",
+  heritage: "Heritage Port",
+  heritageNote: "Échanger d'anciens NFT",
+};
+
+const registry: Partial<Record<Language, MarketStrings>> = { en, vi, zh, id, fr };
 export const marketStrings = (lang: Language): MarketStrings => registry[lang] ?? en;

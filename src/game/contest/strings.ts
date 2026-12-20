@@ -143,5 +143,45 @@ const id: ContestStrings = {
   plots: "Petak adalah jantung permainan. Dua petak yang dibeli menyelesaikan satu misi musim, setiap petak menghasilkan 1% harganya per hari, dan rumah serta pertanian di atasnya menaikkan distrikmu di Peringkat Distrik mingguan.",
 };
 
-const registry: Partial<Record<Language, ContestStrings>> = { en, vi, zh, id };
+const fr: ContestStrings = {
+  n,
+  title: "Coupe de la Saison",
+  short: "Coupe de la Saison",
+  kicker: "Participation gratuite · le top 3 gagne",
+  headline: "La Coupe de la Saison des Marées",
+  intro: "Le premier concours d'AquaTerra. Jouez la saison : cultivez, pêchez, cherchez des trésors, voyagez, achetez et construisez. Chaque mission de saison terminée et chaque pointage quotidien rapporte de l'XP. À la fin de la saison, les trois résidents avec le plus d'XP gagnent des TIDE et des parcelles.",
+  endsIn: (s) => `Se termine dans ${s}`,
+  ended: "La saison est terminée. Les gagnants sont annoncés sous 3 jours.",
+  prize: (tide, plots) => `${n(tide)} TIDE + ${plots} parcelle${plots === 1 ? "" : "s"}`,
+  place: (p) => (p === 1 ? "1re place" : p === 2 ? "2e place" : "3e place"),
+  plotNote: (max) => `Parcelles en prix : le gagnant choisit n'importe quelle parcelle libre jusqu'à ${n(max)} TIDE.`,
+  howTitle: "Comment participer",
+  how: [
+    "Connectez-vous et ouvrez le Pass de saison. Faites le pointage quotidien une fois : vous êtes inscrit.",
+    "Terminez des missions de saison : récoltes, prises, promenades sur la plage, fouilles, voyages, parcelles achetées, ventes, collections du musée, trésors.",
+    "Pointez chaque jour : chaque pointage ajoute de l'XP.",
+    "Suivez le classement ci-dessous. C'est la même liste en direct que sur la page du Pass de saison.",
+  ],
+  rulesTitle: "Règlement",
+  rules: [
+    "La participation est gratuite. Aucun achat n'est nécessaire pour participer ou gagner.",
+    "Score = XP de saison uniquement. Le Pass Or et les TIDE achetés n'ajoutent pas d'XP ; chaque mission peut être faite avec les 1 000 TIDE que reçoit chaque nouveau résident.",
+    "Égalité : le rang de Carrière le plus élevé l'emporte, puis le résident inscrit le plus tôt.",
+    "Un compte par personne. Les comptes de l'équipe AquaTerra jouent mais ne reçoivent aucun prix : il revient au résident suivant. Les bots et comptes multiples sont disqualifiés.",
+    "Les prix viennent de la Réserve d'AquaTerra dans les 3 jours suivant la fin de la saison. Ce sont des TIDE et des parcelles en jeu ; il n'y a pas d'équivalent en argent.",
+    "Les gagnants sont annoncés sur le canal d'actualités d'AquaTerra et sur Threads.",
+    "Google, Apple et Microsoft ne sponsorisent pas ce concours et n'y sont pas associés.",
+  ],
+  leadersTitle: "Classement en direct",
+  noLeaders: "Personne n'a encore pointé. Soyez le premier.",
+  xp: (x) => `${n(x)} XP`,
+  you: (x) => `Votre score : ${n(x)} XP`,
+  toSeason: "Ouvrir le Pass de saison",
+  toMap: "Trouver un terrain sur la carte",
+  toWallet: "Obtenir des TIDE",
+  plotsTitle: "Pourquoi les terrains comptent",
+  plots: "Les parcelles sont le cœur du jeu. Deux parcelles achetées terminent une mission de saison, chaque parcelle rapporte 1 % de son prix par jour, et les maisons et fermes qui s'y trouvent font monter votre quartier dans le Classement hebdomadaire des quartiers.",
+};
+
+const registry: Partial<Record<Language, ContestStrings>> = { en, vi, zh, id, fr };
 export const contestStrings = (lang: Language): ContestStrings => registry[lang] ?? en;

@@ -95,5 +95,32 @@ const id: FoundersStrings = {
   seatsTitle: "Prasasti", free: "kosong", failed: "Tidak ada koneksi ke kota. Silakan coba lagi.",
 };
 
-const registry: Partial<Record<Language, FoundersStrings>> = { en, vi, zh, id };
+const fr: FoundersStrings = {
+  title: "Citoyens fondateurs",
+  short: "Citoyens fondateurs",
+  kicker: "100 places · jamais réémises",
+  headline: "Devenez Citoyen fondateur d'AquaTerra World",
+  intro: "AquaTerra World est un monde de simulation vivant construit par une petite équipe indépendante, avec sa propre IA, NICS, qui grandit à l'intérieur. Seules 100 personnes en seront les Citoyens fondateurs. Votre numéro vous appartient pour toujours et n'est jamais revendu.",
+  gets: (tide) => [
+    "Une place numérotée, de n° 1 à n° 100, dans l'ordre d'arrivée des paiements",
+    "Votre nom sur la stèle commémorative près de la Tour de la Première Lumière",
+    "Un badge permanent de Citoyen fondateur sur votre profil",
+    `${n(tide)} TIDE pour commencer à construire, crédités immédiatement`,
+  ],
+  honest: "La stèle et le badge sont en cours de création et arriveront bientôt dans le jeu. Votre place et son numéro sont réservés dès l'arrivée de votre paiement.",
+  left: (l, s) => `${l} places sur ${s} restantes`,
+  soldOut: "Les 100 places sont prises. Merci, fondateurs.",
+  mine: (k) => `Vous êtes le Citoyen fondateur n° ${k}. Merci de construire ce monde avec nous.`,
+  payCard: (p) => `Payer ${p} par carte`,
+  payCrypto: (p, c) => `Payer ${p} ${c}`,
+  signIn: "Connectez-vous pour prendre une place",
+  waitingCrypto: "Votre commande crypto est ouverte dans le portefeuille : envoyez-y le montant exact et la place est à vous.",
+  toWallet: "Ouvrir le portefeuille",
+  storeNote: "Les places sont vendues sur le site : ouvrez aquaterra.aibyteconsult.com/founders dans votre navigateur.",
+  seatsTitle: "La stèle",
+  free: "libre",
+  failed: "Pas de connexion à la ville. Veuillez réessayer.",
+};
+
+const registry: Partial<Record<Language, FoundersStrings>> = { en, vi, zh, id, fr };
 export const foundersStrings = (lang: Language): FoundersStrings => registry[lang] ?? en;

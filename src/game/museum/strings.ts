@@ -91,5 +91,31 @@ const id: MuseumStrings = {
   you: "Kamu",
 };
 
-const registry: Partial<Record<Language, MuseumStrings>> = { en, vi, zh, id };
+const fr: MuseumStrings = {
+  title: "Musée d'Art Numérique",
+  short: "Musée",
+  sign: "AQUATERRA · MUSÉE D'ART NUMÉRIQUE",
+  intro: "Une salle de lumière au cœur de First Light City. Promenez-vous parmi les œuvres NFT des collections AquaTerra et retrouvez vos propres pièces aux murs.",
+  enter: "Entrer dans le musée",
+  back: "Retour à la ville",
+  loading: "Ouverture des salles…",
+  loadingArt: (k, n) => `Accrochage des œuvres · ${k} / ${n}`,
+  works: (n) => `${n} œuvres aux murs`,
+  yours: (n) => (n ? `dont ${n} à vous` : "Liez un portefeuille dans Heritage pour exposer vos propres NFT ici"),
+  yourPiece: "De votre collection",
+  help: {
+    desktop: "WASD ou flèches pour marcher · Maj pour courir · glisser pour regarder · molette pour zoomer · cliquez sur une œuvre pour la voir",
+    touch: "Stick gauche pour marcher · glisser pour regarder · touchez une œuvre pour la voir",
+  },
+  vr: "Entrer en VR",
+  vrNone: "La VR nécessite le navigateur d'un casque (Meta Quest et similaires)",
+  quality: { high: "Lueur activée", low: "Lueur désactivée" },
+  view: "Voir dans la salle",
+  close: "Fermer",
+  noWebgl: "Cet appareil ne peut pas afficher de scènes 3D. Essayez un navigateur plus récent ou un autre appareil.",
+  card: { collection: "Collection", chain: "Chaîne", token: "Jeton" },
+  you: "Vous",
+};
+
+const registry: Partial<Record<Language, MuseumStrings>> = { en, vi, zh, id, fr };
 export const museumStrings = (lang: Language): MuseumStrings => registry[lang] ?? en;

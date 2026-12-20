@@ -101,5 +101,42 @@ const id: EstateStrings = {
   errors: { session: "Silakan masuk lagi.", not_owner: "Itu bukan petakmu.", no_building: "Tidak ada bangunan di sana.", building: "Tunggu sampai selesai.", max_level: "Sudah level tertinggi.", insufficient: "TIDE yang tersedia tidak cukup.", treasury_empty: "Cadangan sedang kosong.", action: "Tidak berhasil.", network: "Tidak ada koneksi ke kota. Silakan coba lagi." },
 };
 
-const registry: Partial<Record<Language, EstateStrings>> = { en, vi, zh, id };
+const fr: EstateStrings = {
+  n,
+  title: "Propriétés & niveaux",
+  short: "Propriétés",
+  intro: (pct, max) => `Faites monter vos bâtiments, niveau par niveau. Chaque niveau ajoute +${pct} % au revenu quotidien d'une maison ou d'un gratte-ciel, jusqu'au niveau ${max}. Les quartiers qui grandissent rapportent aussi : les bâtiments d'un Bourg, d'une Ville ou d'une Métropole gagnent plus. Remplissez votre quartier de maisons et d'entreprises, et tout le monde y gagne.`,
+  levelName: ["Standard", "Rénové", "Confort", "Premium", "Luxe", "Iconique"],
+  districtName: ["Frontière", "Colonie", "Bourg", "Ville", "Métropole"],
+  kind: { cottage: "Maison", tower: "Gratte-ciel" },
+  floors: (f) => `${f} étages`,
+  perDay: (v) => `${v.toFixed(1)} TIDE par jour`,
+  base: (v) => `base ${n(v)}`,
+  districtBonus: (name, b) => (b > 0 ? `${name} +${b} %` : name),
+  pending: (v) => `${n(v)} TIDE en attente`,
+  up: (p) => `Monter de niveau · ${n(p)} TIDE`,
+  mats: (need, have, depot) => `+ ${n(need)} matériaux de construction${have > 0 ? ` (vous en avez ${n(have)})` : ""}${depot && need > have ? `, le reste au Dépôt à ${depot.toFixed(2)} l'unité` : ""}`,
+  max: "Niveau maximal",
+  notReady: "Encore en construction",
+  none: "Vous n'avez pas encore de bâtiment terminé. Construisez d'abord une maison ou un gratte-ciel sur votre parcelle.",
+  districts: "Quartiers qui donnent un bonus",
+  noDistricts: "Aucun quartier n'est encore un Bourg. Les maisons et les entreprises font grandir un quartier.",
+  bonusTable: (t, c, m) => `Bourg +${t} % · Ville +${c} % · Métropole +${m} %`,
+  score: (s) => `score ${n(s)}`,
+  signIn: "Connectez-vous pour voir vos propriétés",
+  toast: { up: (l) => `Désormais ${l} !` },
+  errors: {
+    session: "Veuillez vous reconnecter.",
+    not_owner: "Ce n'est pas votre parcelle.",
+    no_building: "Il n'y a pas de bâtiment ici.",
+    building: "Attendez la fin des travaux.",
+    max_level: "Déjà au niveau maximal.",
+    insufficient: "Pas assez de TIDE libres.",
+    treasury_empty: "La Réserve est vide pour le moment.",
+    action: "Cela n'a pas marché.",
+    network: "Pas de connexion à la ville. Veuillez réessayer.",
+  },
+};
+
+const registry: Partial<Record<Language, EstateStrings>> = { en, vi, zh, id, fr };
 export const estateStrings = (lang: Language): EstateStrings => registry[lang] ?? en;

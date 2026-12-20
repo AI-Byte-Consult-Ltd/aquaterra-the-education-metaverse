@@ -98,5 +98,31 @@ const id: HandleStrings = {
   },
 };
 
-const registry: Partial<Record<Language, HandleStrings>> = { en, vi, zh, id };
+const fr: HandleStrings = {
+  label: "Votre @pseudo",
+  hint: "Unique : lettres latines, chiffres et _ (3 à 20). Les résidents vous envoient des Tide grâce à lui.",
+  pickTitle: "Choisissez votre @pseudo",
+  pickIntro: "Votre nom peut se répéter, votre @pseudo non. Les autres résidents vous trouvent et vous envoient des Tide grâce à lui.",
+  suggested: "Nous l'avons créé à partir de votre nom. Gardez-le ou tapez le vôtre.",
+  autoNote: "Créé à partir de votre nom. Vous pouvez le changer une fois gratuitement.",
+  nextChange: (date) => `Vous pourrez le changer à nouveau le ${date}.`,
+  checking: "Vérification…",
+  free: (h) => `@${h} est libre`,
+  save: "Enregistrer",
+  saved: "Enregistré",
+  keep: "Garder et continuer",
+  changed: (h) => `Votre pseudo est maintenant @${h}`,
+  searchHint: "Tapez un @pseudo ou un nom",
+  noMatches: "Aucun résident trouvé",
+  errors: {
+    session: "Votre session a expiré. Veuillez vous reconnecter.",
+    format: "Utilisez 3 à 20 lettres latines, chiffres ou _ (pas de _ aux extrémités).",
+    reserved: "Ce pseudo est réservé.",
+    taken: "Ce pseudo est déjà pris. Essayez-en un autre.",
+    too_soon: "Vous avez changé de pseudo récemment. Veuillez patienter.",
+    network: "Problème de connexion. Vérifiez votre internet et réessayez.",
+  },
+};
+
+const registry: Partial<Record<Language, HandleStrings>> = { en, vi, zh, id, fr };
 export const handleStrings = (lang: Language): HandleStrings => registry[lang] ?? en;

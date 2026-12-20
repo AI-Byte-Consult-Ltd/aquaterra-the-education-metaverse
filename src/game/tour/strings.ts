@@ -97,6 +97,45 @@ const id: TourStrings = {
 };
 
 /** Languages without a translation fall back to English. */
-const registry: Partial<Record<Language, TourStrings>> = { en, vi, zh, id };
+const fr: TourStrings = {
+  label: "Visite",
+  stepOf: (i, n) => `${i} sur ${n}`,
+  next: "Suivant",
+  back: "Retour",
+  skip: "Passer la visite",
+  done: "Commencer à explorer",
+  close: "Fermer la visite",
+  steps: {
+    drop: {
+      title: "Cette goutte lumineuse, c'est vous",
+      body: "Vous êtes dans votre quartier. Où que vous alliez, la goutte vous suit. Touchez la puce en bas à gauche à tout moment pour vous retrouver.",
+      action: "Montre-moi",
+    },
+    plot: {
+      title: "Chaque morceau de terre est une parcelle",
+      body: "La terre et l'eau sont divisées en parcelles, chacune avec sa propre adresse. Touchez une parcelle pour voir sa taille, son climat, sa vue et son prix. Cherchez une adresse en haut.",
+    },
+    buy: {
+      title: "Achetez des terrains avec des Tide",
+      body: (balance) => `${balance ? `Vous avez ${balance} TIDE. ` : ""}Vous pouvez acheter une parcelle libre dans le quartier où vous êtes : touchez-la, puis Acheter. Votre terrain rapporte des Tide chaque jour ; récupérez-les dans votre portefeuille.`,
+      action: "Ouvrir le portefeuille",
+    },
+    build: {
+      title: "Construisez sur votre parcelle",
+      body: "Touchez une parcelle qui vous appartient et appuyez sur Ouvrir la parcelle. Commencez par des fondations, puis montez à 10, 30 et 60 étages. Un permis est payé au Trésor ; les bâtiments plus hauts rapportent plus.",
+    },
+    travel: {
+      title: "Parcourez le monde",
+      body: "Pour acheter un terrain ailleurs, il faut y aller. Touchez une gare, un port ou un aéroport et choisissez voiture, train, ferry ou avion. Les billets se paient en Tide, et une taxe de voyage va au Trésor.",
+    },
+    goal: {
+      title: "Votre but : atteindre Terra Incognita",
+      body: "Loin à l'ouest, au-delà du détroit, s'étend une terre inexplorée sous la brume. Passez de Colon à Bâtisseur : achetez des terrains, construisez et aidez toute la ville à franchir le détroit. Les premiers explorateurs nommeront ses côtes.",
+      action: "Voir le pont",
+    },
+  },
+};
+
+const registry: Partial<Record<Language, TourStrings>> = { en, vi, zh, id, fr };
 
 export const tourStrings = (lang: Language): TourStrings => registry[lang] ?? en;

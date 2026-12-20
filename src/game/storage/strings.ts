@@ -72,5 +72,29 @@ const id: StorageStrings = {
   errors: { session: "Silakan masuk lagi.", limit: "Jumlah gudangmu sudah maksimal.", insufficient: "TIDE yang tersedia tidak cukup.", action: "Tidak berhasil.", network: "Tidak ada koneksi ke kota. Silakan coba lagi." },
 };
 
-const registry: Partial<Record<Language, StorageStrings>> = { en, vi, zh, id };
+const fr: StorageStrings = {
+  n,
+  tab: "Entrepôt",
+  intro: (free, fee, wh) => `Votre magasin garde ${n(free)} unités gratuitement. Au-delà, la ville facture un loyer : ${fee} TIDE par jour pour chaque tranche de 1 000 unités en trop. Chaque entrepôt ajoute ${n(wh)} unités. Vendez, expédiez ou construisez avec ce dont vous n'avez pas besoin.`,
+  used: (u, s) => `${n(u)} / ${n(s)} unités`,
+  rent: (r) => (r > 0 ? `Loyer actuel : ${n(r)} TIDE par jour` : "Pas de loyer : tout tient"),
+  over: (u) => `${n(u)} unités au-delà de votre espace`,
+  warehouses: (k, max) => `Entrepôts : ${k} / ${max}`,
+  build: (p) => `Construire un entrepôt · ${n(p)} TIDE`,
+  paid: (t, g) => `Loyer payé jusqu'ici : ${n(t)} TIDE${g > 0 ? ` + marchandises pour ${g.toFixed(1)} TIDE` : ""}`,
+  shortNote: "Quand les TIDE libres ne couvrent pas le loyer, les marchandises de votre plus gros stock paient le reste (elles vont au magasin de l'État).",
+  goods: "Dans votre magasin",
+  empty: "Votre magasin est vide.",
+  signIn: "Connectez-vous pour voir votre magasin",
+  built: "Entrepôt construit : plus d'espace.",
+  errors: {
+    session: "Veuillez vous reconnecter.",
+    limit: "Vous avez le nombre maximal d'entrepôts.",
+    insufficient: "Pas assez de TIDE libres.",
+    action: "Cela n'a pas marché.",
+    network: "Pas de connexion à la ville. Veuillez réessayer.",
+  },
+};
+
+const registry: Partial<Record<Language, StorageStrings>> = { en, vi, zh, id, fr };
 export const storageStrings = (lang: Language): StorageStrings => registry[lang] ?? en;

@@ -82,6 +82,37 @@ const id: ResidentsStrings = {
   errors: { session: "Sesimu telah berakhir. Silakan masuk lagi.", style: "Pilih salah satu avatar.", hue: "Pilih salah satu warna.", action: "Tidak bisa.", network: "Masalah koneksi. Periksa internet dan coba lagi." },
 };
 
-const registry: Partial<Record<Language, ResidentsStrings>> = { en, vi, zh, id };
+const fr: ResidentsStrings = {
+  avatarTitle: "Votre avatar",
+  chooseAvatar: "Choisissez votre avatar",
+  avatarIntro: "C'est ainsi que les autres résidents vous voient sur la carte. Vous pouvez le changer à tout moment dans votre profil.",
+  styles: {
+    drop: "Goutte", explorer: "Explorateur", builder: "Bâtisseur", sailor: "Marin", scholar: "Savant",
+    pilot: "Pilote", diver: "Plongeur", robot: "Robot", astronaut: "Astronaute", wisp: "Feu follet",
+  },
+  colour: "Couleur",
+  visible: "Me montrer sur la carte aux autres résidents",
+  visibleHint: "Désactivé, personne d'autre ne vous voit sur la carte. Vous, vous vous voyez toujours.",
+  save: "Enregistrer l'avatar",
+  saving: "Enregistrement…",
+  saved: "Enregistré",
+  next: "Suivant",
+  skip: "Plus tard",
+  online: (n) => (n === 1 ? "1 résident en ligne" : `${n.toLocaleString("en")} résidents en ligne`),
+  recent: (n) => (n === 1 ? "1 résident ces 3 derniers jours" : `${n.toLocaleString("en")} résidents ces 3 derniers jours`),
+  aloneNow: "Aucun autre résident en ligne pour le moment",
+  showResidents: "Afficher les résidents",
+  hideResidents: "Masquer les résidents",
+  residentAway: "absent",
+  errors: {
+    session: "Votre session a expiré. Veuillez vous reconnecter.",
+    style: "Choisissez l'un des avatars.",
+    hue: "Choisissez l'une des couleurs.",
+    action: "Impossible.",
+    network: "Problème de connexion. Vérifiez votre internet et réessayez.",
+  },
+};
+
+const registry: Partial<Record<Language, ResidentsStrings>> = { en, vi, zh, id, fr };
 
 export const residentsStrings = (lang: Language): ResidentsStrings => registry[lang] ?? en;

@@ -77,6 +77,36 @@ const id: RichStrings = {
   join: "Jadi warga", join2: "Daftar dengan email, dapatkan 1.000 TIDE, dan beli petak pertamamu.", world: "Buka dunia", back: "Kembali ke dunia",
 };
 
-const registry: Partial<Record<Language, RichStrings>> = { en, vi, zh, id };
+const fr: RichStrings = {
+  tide,
+  title: "Résidents les plus riches",
+  intro: "Tous les résidents d'AquaTerra World, classés par patrimoine net en Tide. En direct du registre de la ville : rien n'est estimé.",
+  formula: "Patrimoine net = TIDE du portefeuille + terrains au prix payé + argent investi dans les bâtiments + transports achetés (gares, ports, aéroports, routes) + dépôt bancaire − dette bancaire en cours.",
+  rank: "#",
+  resident: "Résident",
+  worth: "Patrimoine net",
+  tide_: "TIDE",
+  land: "Terrains",
+  buildings: "Bâtiments",
+  bank: "Banque",
+  unnamed: "Résident sans nom",
+  founder: "Fondateur",
+  plots: (k) => `${n(k)} ${k === 1 ? "parcelle" : "parcelles"}`,
+  houses: (k) => `${n(k)} construites`,
+  debt: (v) => `dette ${tide(v)}`,
+  transport: (v, n) => `transports ${tide(v)} · ${n} ${n === 1 ? "ligne" : "lignes"}`,
+  deposit: (v) => `dépôt ${tide(v)}`,
+  total: (k) => `${n(k)} ${k === 1 ? "résident" : "résidents"} avec des biens`,
+  updated: (at) => `Mis à jour le ${new Date(at).toLocaleString("fr", { dateStyle: "medium", timeStyle: "short" })}`,
+  empty: "Personne ne possède encore rien. Soyez le premier.",
+  error: "Le registre ne répond pas pour le moment. Réessayez dans une minute.",
+  retry: "Réessayer",
+  join: "Devenir résident",
+  join2: "Inscrivez-vous avec votre e-mail, recevez 1 000 TIDE et achetez votre première parcelle.",
+  world: "Ouvrir le monde",
+  back: "Retour au monde",
+};
+
+const registry: Partial<Record<Language, RichStrings>> = { en, vi, zh, id, fr };
 
 export const richStrings = (lang: Language): RichStrings => registry[lang] ?? en;

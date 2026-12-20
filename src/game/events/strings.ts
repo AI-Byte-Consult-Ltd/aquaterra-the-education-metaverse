@@ -103,5 +103,34 @@ const id: NewsStrings = {
   }),
 };
 
-const registry: Partial<Record<Language, NewsStrings>> = { en, vi, zh, id };
+const fr: NewsStrings = {
+  span,
+  title: "Actualités du marché",
+  short: "Actualités du marché",
+  intro: "Le monde est vivant, et ses prix aussi. Sécheresses, tempêtes, découvertes de minerai et booms de la construction font bouger le prix de Réserve des marchandises concernées pendant un à trois jours. Tout suit : ventes à la Réserve, routes commerciales, contrats de fret, Dépôt des bâtisseurs. Vendez pendant un pic, tenez bon pendant une baisse.",
+  now: "En ce moment",
+  quiet: "Journée calme sur les marchés. Un nouvel événement peut commencer au changement de jour.",
+  past: "Récemment",
+  ends: (s) => `se termine dans ${s}`,
+  nextDay: (s) => `Prochaines nouvelles dans ${s}`,
+  pct: (p) => `${p > 0 ? "+" : ""}${p} %`,
+  goods: "Prix actuels",
+  failed: "Pas de connexion à la ville. Veuillez réessayer.",
+  kind: {
+    drought: { emoji: "🌵", title: "Sécheresse", text: "Champs secs dans tout le sud : fruits, légumes et céréales se font rares." },
+    bumper: { emoji: "🌾", title: "Récolte record", text: "Les granges débordent : fruits, légumes et céréales sont bon marché." },
+    stormsea: { emoji: "🌊", title: "La tempête bloque les bateaux au port", text: "Mer agitée : poisson, moules et crevettes sont rares sur les quais." },
+    calmsea: { emoji: "🐟", title: "Mer calme, filets pleins", text: "Un long calme et de grosses prises : les fruits de mer sont bon marché." },
+    boom: { emoji: "🏗️", title: "Boom de la construction", text: "Des grues partout : briques, béton, acier, verre et matériaux sont très demandés." },
+    orestrike: { emoji: "⛏️", title: "Filon découvert", text: "Un riche nouveau filon dans les collines : fer, cuivre et pierre abondent." },
+    goldrush: { emoji: "🪙", title: "Ruée vers l'or", text: "Tout le monde veut de l'or aujourd'hui." },
+    oilglut: { emoji: "🛢️", title: "Surplus de pétrole", text: "Les cuves sont pleines : le pétrole est bon marché." },
+    festival: { emoji: "🌷", title: "Fête des fleurs", text: "La ville décore chaque rue : les fleurs se vendent cher." },
+    frost: { emoji: "❄️", title: "Gel sur les plantations", text: "Une nuit froide a frappé le thé et le café." },
+    techfair: { emoji: "🤖", title: "Salon de la tech", text: "Les objets fabriqués font parler toute la ville." },
+    timber: { emoji: "🪵", title: "Surplus de bois", text: "Trop de bois, d'argile et de sable sur le marché." },
+  },
+};
+
+const registry: Partial<Record<Language, NewsStrings>> = { en, vi, zh, id, fr };
 export const newsStrings = (lang: Language): NewsStrings => registry[lang] ?? en;

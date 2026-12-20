@@ -207,5 +207,52 @@ const id: SocialStrings = {
   },
 };
 
-const registry: Partial<Record<Language, SocialStrings>> = { en, vi, zh, id };
+const fr: SocialStrings = {
+  n,
+  ago,
+  title: "Place de la ville",
+  short: "Place de la ville",
+  intro: "Rencontrez vos voisins. Discutez dans le chat de la ville ou le salon de votre quartier, visitez des parcelles et signez leurs livres d'or, et aimez les lieux que vous adorez.",
+  tabs: { chat: "Chat", visit: "Visiter & signer", mine: "Mon livre d'or" },
+  city: "Toute la ville",
+  district: (d) => d,
+  placeholder: "Dites quelque chose de gentil…",
+  send: "Envoyer",
+  noMessages: "Pas encore de messages. Lancez la conversation.",
+  report: "Signaler",
+  reported: "Signalé",
+  remove: "Supprimer",
+  chatRules: (max) => `Texte simple, jusqu'à ${max} caractères, sans liens. Trois signalements masquent un message.`,
+  visitIntro: (tide, per) => `Visitez les parcelles de votre quartier et signez leurs livres d'or : le propriétaire reçoit ${n(tide)} TIDE de la Réserve pour chaque signature. Jusqu'à ${per} signatures par jour.`,
+  signsToday: (k, max) => `${k}/${max} signés aujourd'hui`,
+  notePh: "Laissez un mot",
+  sign: "Signer",
+  signed: "Signé aujourd'hui",
+  likes: (k) => `${n(k)}`,
+  visits: (k) => `${n(k)} visites`,
+  owner: (o) => `par ${o}`,
+  popular: "Parcelles les plus aimées",
+  noPopular: "Pas encore de j'aime.",
+  nothingToVisit: "Pas encore de parcelles de voisins à visiter ici.",
+  mineIntro: (v, l) => `${n(v)} visiteurs · ${n(l)} j'aime sur vos parcelles`,
+  noGuests: "Personne n'a encore signé vos livres d'or.",
+  myPlots: "Vos parcelles",
+  signIn: "Connectez-vous pour participer",
+  toast: { signed: "Signé. Le propriétaire le verra.", liked: "Aimé", unliked: "J'aime retiré", reported: "Merci, c'est signalé." },
+  errors: {
+    session: "Veuillez vous reconnecter.",
+    not_found: "Introuvable.",
+    own: "C'est votre propre parcelle.",
+    limit: "Plus de signatures pour aujourd'hui.",
+    link: "Les liens ne sont pas autorisés.",
+    empty: "Écrivez d'abord quelque chose.",
+    slow: "Doucement, un peu de patience.",
+    signed: "Vous l'avez déjà signé aujourd'hui.",
+    treasury_empty: "La Réserve est vide pour le moment.",
+    action: "Cela n'a pas marché.",
+    network: "Pas de connexion à la ville. Veuillez réessayer.",
+  },
+};
+
+const registry: Partial<Record<Language, SocialStrings>> = { en, vi, zh, id, fr };
 export const socialStrings = (lang: Language): SocialStrings => registry[lang] ?? en;

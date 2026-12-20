@@ -78,5 +78,30 @@ const id: CensusStrings = {
   empty: "Bantu distrikmu naik peringkat: bangun rumah, buka pertanian dan pabrik.", toMap: "Cari tanah di peta",
 };
 
-const registry: Partial<Record<Language, CensusStrings>> = { en, vi, zh, id };
+const fr: CensusStrings = {
+  n,
+  span,
+  title: "Classement des quartiers",
+  short: "Classement des quartiers",
+  intro: "Quel quartier est le plus vivant ? Chaque maison sur une parcelle possédée attire des habitants, chaque ferme et usine crée des emplois. Chaque semaine, le recensement inscrit le classement : les propriétaires du premier quartier et du quartier qui a le plus progressé se partagent un prix de la Réserve.",
+  census: (k) => `Recensement n° ${k}`,
+  nextIn: (s) => `Prochain recensement dans ${s}`,
+  prizes: (top, rising) => `🥇 ${n(top)} TIDE pour le premier quartier · 🚀 ${n(rising)} TIDE pour la plus forte progression`,
+  lastAwards: "Dernier recensement",
+  award: { top: "Première place", rising: "Plus forte progression" },
+  awardLine: (tide, owners) => `${n(tide)} TIDE pour ${owners} propriétaire${owners === 1 ? "" : "s"}`,
+  youWon: (all, last) => `Vous avez gagné ${n(all)} TIDE aux recensements${last ? ` (${n(last)} la dernière fois)` : ""}`,
+  people: "habitants",
+  jobs: "emplois",
+  owners: "propriétaires",
+  owned: (p, t) => `${n(p)} / ${n(t)} parcelles possédées`,
+  mine: (k) => `Vous en possédez ${k}`,
+  levels: ["Frontière", "Colonie", "Bourg", "Ville", "Métropole"],
+  onlyMine: "Mes quartiers",
+  all: "Tous les quartiers",
+  empty: "Aidez votre quartier à progresser : construisez des maisons, lancez des fermes et des usines.",
+  toMap: "Trouver un terrain sur la carte",
+};
+
+const registry: Partial<Record<Language, CensusStrings>> = { en, vi, zh, id, fr };
 export const censusStrings = (lang: Language): CensusStrings => registry[lang] ?? en;

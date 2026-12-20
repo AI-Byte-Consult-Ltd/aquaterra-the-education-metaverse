@@ -122,6 +122,60 @@ const id: NicsStrings = {
   signedOut: "Masuk untuk jawaban tentang dompet, tanah, suara, dan rumahmu sendiri.", signIn: "Masuk", error: "Masalah koneksi. Coba lagi.",
 };
 
-const registry: Partial<Record<Language, NicsStrings>> = { en, vi, zh, id };
+const fr: NicsStrings = {
+  open: "Parler à NICS AI",
+  openShort: "NICS AI",
+  title: "NICS AI",
+  subtitle: "Esprit de la ville d'AquaTerra · siège 2, Conseil de la Première Lumière",
+  intro: "Posez vos questions sur vos Tide, vos terrains, les lois ou le Commonwealth. Les réponses viennent des registres de la ville en direct.",
+  placeholder: "Demandez à NICS AI…",
+  send: "Demander",
+  thinking: "NICS AI réfléchit…",
+  you: "Vous",
+  sourcePhrase: "Réponse préparée à partir des registres en direct",
+  sourceModel: "Réponse de NICS Language",
+  topics: {
+    greeting: "Bonjour", about_nics: "Qui es-tu ?", wallet: "Mon portefeuille", my_plots: "Mes parcelles", buy_land: "Acheter un terrain",
+    earn: "Gagner des Tide", treasury: "Trésor", laws: "Lois", council: "Conseil", elections: "Élections", vote: "Mes votes",
+    home: "Ma maison", tower: "Tour de la Première Lumière", travel: "Voyager", help: "Que sais-tu faire ?", unknown: "Autre",
+  },
+  topicQuestion: {
+    greeting: "Bonjour !",
+    about_nics: "Qui es-tu ?",
+    wallet: "Combien de Tide ai-je ?",
+    my_plots: "Quels terrains je possède ?",
+    buy_land: "Comment acheter un terrain ?",
+    earn: "Comment gagner des Tide ?",
+    treasury: "Combien y a-t-il dans le Trésor public ?",
+    laws: "Quelles lois sont en vigueur ?",
+    council: "Qui siège au Conseil ?",
+    elections: "Y a-t-il des élections en ce moment ?",
+    vote: "Quelque chose attend-il mon vote ?",
+    home: "Où est-ce que j'habite ?",
+    tower: "Qu'est-ce que la Tour de la Première Lumière ?",
+    travel: "Comment voyager ?",
+    help: "Que sais-tu faire ?",
+    unknown: "",
+  },
+  helpful: "Utile",
+  notHelpful: "Pas utile",
+  thanks: "Merci, NICS AI va en tirer des leçons.",
+  consentTitle: "Aidez NICS AI à apprendre",
+  consentText: "NICS AI peut-il garder cette conversation pour en apprendre ? Nous enregistrons vos questions et ses réponses sous un numéro anonyme, sans votre e-mail ni votre nom de citoyen, et retirons du texte les e-mails, liens et numéros de téléphone. Vous pouvez changer d'avis à tout moment et supprimer ce que vous avez donné.",
+  consentYes: "Oui, l'aider à apprendre",
+  consentNo: "Pas maintenant",
+  terms: "Conditions de jeu",
+  shareIdea: "Proposer une idée",
+  learningOn: "Vos conversations aident NICS AI à apprendre.",
+  learningOff: "Les conversations ne sont pas enregistrées.",
+  turnOn: "Activer",
+  turnOff: "Arrêter et supprimer mes lignes",
+  deleted: (n) => (n === 1 ? "1 ligne supprimée." : `${n} lignes supprimées.`),
+  signedOut: "Connectez-vous pour des réponses sur votre portefeuille, vos terrains, vos votes et votre maison.",
+  signIn: "Se connecter",
+  error: "Problème de connexion. Réessayez.",
+};
+
+const registry: Partial<Record<Language, NicsStrings>> = { en, vi, zh, id, fr };
 export const nicsStrings = (lang: Language): NicsStrings => registry[lang] ?? en;
 export const nicsLanguage = (lang: Language): Language => (registry[lang] ? lang : "en");
