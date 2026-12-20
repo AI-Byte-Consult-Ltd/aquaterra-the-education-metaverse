@@ -1,0 +1,30 @@
+/*
+ * Sign in with Google (1.5.0). One code path for the site and the Android app: the Capacitor plugin
+ * @capgo/capacitor-social-login uses Credential Manager on Android and Google Identity Services on the web.
+ * The app only gets a Google ID token; the server (n8n "[62 PUBLIC] AquaTerra Account", action google)
+ * checks it with Google and signs the player in by the verified email, so an account made with an email
+ * code and the same address is the same account.
+ * GOOGLE_WEB_CLIENT_ID is the public OAuth web client of the AquaTerra Play project (not a secret).
+ */
+import { SocialLogin } from "@capgo/capacitor-social-login";
+
+export const GOOGLE_WEB_CLIENT_ID = "";
+export const googleAvailable = () => GOOGLE_WEB_CLIENT_ID.length > 0;
+
+let ready: Promise<void> | null = null;
+const init = () => (ready ??= SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_CLIENT_ID, mode: "online" } }));
+
+/** The Google ID token of the account the player picked, or null when they closed the window or it failed. */
+export async function googleIdToken(): Promise<string | null> {
+  if (!googleAvailable()) return null;
+  try {
+    await init();
+    // no scopes: email and profile come by default (a scopes array needs a modified MainActivity on Android)
+    const r = await SocialLogin.login({ provider: "google", options: {} });
+    const res = r.result as { idToken?: string | null };
+    return typeof res.idToken === "string" && res.idToken.length > 20 ? res.idToken : null;
+  } catch {
+    ready = null;
+    return null;
+  }
+}

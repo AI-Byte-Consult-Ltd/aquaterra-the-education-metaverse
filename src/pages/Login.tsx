@@ -5,12 +5,23 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail, Wallet } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
-import { fetchMe, requestCode, safeNext, validEmail, verifyCode, type AccountError } from "@/game/account/api";
+import { fetchMe, googleSignIn, requestCode, safeNext, validEmail, verifyCode, type AccountError } from "@/game/account/api";
+import { googleAvailable, googleIdToken } from "@/game/account/google";
 import { loginChallenge, walletLogin } from "@/game/heritage/api";
 import { connectWallet, hasWalletApp, signText } from "@/game/heritage/wallet";
 import { heritageStrings } from "@/game/heritage/strings";
 import { accountStrings } from "@/game/account/strings";
 import { termsStrings } from "@/game/account/terms";
+
+/** The Google "G" (brand colours, as Google asks for its sign-in button). */
+const GoogleMark = () => (
+  <svg viewBox="0 0 48 48" className="h-4.5 w-4.5" aria-hidden>
+    <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z" />
+    <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
+    <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
+  </svg>
+);
 
 const Login = () => {
   const { language } = useLanguage();
@@ -70,6 +81,22 @@ const Login = () => {
     }
   };
 
+  // Google: one tap, no password and no code; the same email means the same account
+  const withGoogle = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const token = await googleIdToken();
+      if (!token) return setError("google");
+      const r = await googleSignIn(token);
+      if (!r.ok) return setError(r.error === "network" ? "network" : "google");
+      signIn({ session: r.data.session, player: r.data.player });
+      navigate(r.data.player.displayName ? next : `/profile?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const verify = async (e: FormEvent) => {
     e.preventDefault();
     const digits = code.replace(/\D/g, "");
@@ -105,13 +132,31 @@ const Login = () => {
                 <h1 className="font-display text-2xl font-bold">{t.loginTitle}</h1>
                 <p className="text-sm text-muted-foreground">{t.loginIntro}</p>
               </div>
+              {googleAvailable() && (
+                <>
+                  <button
+                    type="button"
+                    onClick={withGoogle}
+                    disabled={busy}
+                    className="flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-border bg-white text-sm font-semibold text-[#1f1f1f] hover:bg-white/90 disabled:opacity-60"
+                  >
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleMark />}
+                    {t.google}
+                  </button>
+                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <span className="h-px flex-1 bg-border" />
+                    {t.orEmail}
+                    <span className="h-px flex-1 bg-border" />
+                  </div>
+                </>
+              )}
               <label className="block space-y-1.5">
                 <span className="text-sm font-medium">{t.emailLabel}</span>
                 <input
                   type="email"
                   inputMode="email"
                   autoComplete="email"
-                  autoFocus
+                  autoFocus={!googleAvailable()}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t.emailPlaceholder}

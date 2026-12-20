@@ -60,11 +60,12 @@ export type AccountError =
   | "forbidden"
   | "founder"
   | "confirm"
+  | "google"
   | "network";
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: AccountError };
 
-const KNOWN: AccountError[] = ["email", "code", "wrong_code", "too_many", "mail_unavailable", "session", "name", "forbidden", "founder", "confirm"];
+const KNOWN: AccountError[] = ["email", "code", "wrong_code", "too_many", "mail_unavailable", "session", "name", "forbidden", "founder", "confirm", "google"];
 
 const call = async <T>(body: Record<string, string>): Promise<Result<T>> => {
   try {
@@ -95,6 +96,9 @@ export const requestCode = (email: string) => call<{ ok: true }>({ action: "send
 
 export const verifyCode = (email: string, code: string) =>
   call<{ session: string; player: Player }>({ action: "verify", email: normalize(email), code: code.replace(/\D/g, "") });
+
+/** Sign in with a Google ID token (src/game/account/google.ts); the server checks it with Google. */
+export const googleSignIn = (idToken: string) => call<{ session: string; player: Player }>({ action: "google", idToken });
 
 export const fetchMe = (session: string) => call<{ player: Player }>({ action: "me", session });
 
