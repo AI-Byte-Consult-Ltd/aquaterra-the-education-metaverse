@@ -7,6 +7,7 @@ import { Shell } from "@/game/state/ui";
 import { fetchSeason, type Season } from "@/game/season/api";
 import { seasonStrings } from "@/game/season/strings";
 import { CONTEST_PRIZES, PRIZE_PLOT_MAX, contestStrings } from "@/game/contest/strings";
+import { uiStrings } from "@/game/ui/strings";
 
 /** Season Cup: a free contest on top of the season leaderboard (no new backend). */
 export default function Contest() {
@@ -59,7 +60,7 @@ export default function Contest() {
         <section className="rounded-xl border border-border/60 bg-card/60 p-4">
           <h2 className="mb-2 flex items-center gap-2 font-semibold"><Trophy className="h-4 w-4 text-amber-300" />{t.leadersTitle}</h2>
           {!data ? (
-            failed ? <p className="text-xs text-muted-foreground">No connection to the city. Please try again.</p> : <Loader2 className="h-4 w-4 animate-spin" />
+            failed ? <p className="text-xs text-muted-foreground">{uiStrings(language).network}</p> : <Loader2 className="h-4 w-4 animate-spin" />
           ) : data.leaders.length === 0 ? <p className="text-xs text-muted-foreground">{t.noLeaders}</p> : (
             <ol className="space-y-1 text-sm">
               {data.leaders.map((l, i) => (

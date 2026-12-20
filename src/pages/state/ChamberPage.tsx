@@ -4,11 +4,14 @@ import { Cpu, Lightbulb, Plus, UserRound } from "lucide-react";
 import { useAccount } from "@/game/account/AccountContext";
 import { CHAMBERS, fetchProposals, fetchState, isChamber, type Proposal, type StateInfo } from "@/game/state/api";
 import { ErrorLine, Loading, ProposalCard, Shell, chamberIcon, useLoad, useStateT } from "@/game/state/ui";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { uiStrings } from "@/game/ui/strings";
 
 /** One chamber: who sits there and what is before it now. Opened from the plaza on the map. */
 const ChamberPage = () => {
   const { chamber } = useParams();
   const { t } = useStateT();
+  const tu = uiStrings(useLanguage().language).state;
   const { session } = useAccount();
   const petitions = chamber === "petitions";
   const valid = petitions || isChamber(chamber);
@@ -33,7 +36,7 @@ const ChamberPage = () => {
       {chamber === "council" && (
         <Link to="/ideas" className="mt-4 flex items-start gap-2 rounded-xl border border-cyan-400/50 bg-cyan-400/10 p-3 text-sm hover:border-cyan-300">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-          <span><b>Ideas from residents.</b> NICS AI collects the residents' ideas for the world and passes them to the Council. Council members take them into development or decline them.</span>
+          <span><b>{tu.ideasTitle}</b> {tu.ideasBody}</span>
         </Link>
       )}
 

@@ -7,11 +7,14 @@ import { NicsChatButton } from "@/game/nics/NicsChat";
 import { CHAMBERS, fetchCivic, fetchDistricts, fetchLog, fetchProposals, fetchState, setResidence, type Chamber, type CivicStatus, type DistrictInfo } from "@/game/state/api";
 import { ErrorLine, Loading, Shell, chamberIcon, chamberOf, useLoad, useStateT } from "@/game/state/ui";
 import { useBankT } from "@/game/bank/ui";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { uiStrings } from "@/game/ui/strings";
 
 /** The Commonwealth: your citizenship, the chambers, the treasury and the journal. */
 const StateHome = () => {
   const { t, date, when } = useStateT();
   const tb = useBankT().t;
+  const tu = uiStrings(useLanguage().language).state;
   const { session, player } = useAccount();
   const state = useLoad(fetchState, []);
   const open = useLoad(() => fetchProposals(session, "open"), [session]);
@@ -88,8 +91,8 @@ const StateHome = () => {
         <Link to="/state/journal" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-border px-4 text-sm hover:border-primary"><ScrollText className="h-4 w-4" />{t.journal}</Link>
         <Link to="/state/charter" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-amber-400/60 px-4 text-sm hover:border-amber-300"><ScrollText className="h-4 w-4" />{tb.charterTitle}</Link>
         <Link to="/bank" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-amber-400/60 px-4 text-sm hover:border-amber-300"><Landmark className="h-4 w-4" />{tb.bankTitle}</Link>
-        <Link to="/ideas" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-cyan-400/60 px-4 text-sm hover:border-cyan-300"><Lightbulb className="h-4 w-4" />Ideas for NICS</Link>
-        <Link to="/rich" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-amber-400/60 px-4 text-sm hover:border-amber-300"><Trophy className="h-4 w-4" />Richest residents</Link>
+        <Link to="/ideas" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-cyan-400/60 px-4 text-sm hover:border-cyan-300"><Lightbulb className="h-4 w-4" />{tu.ideas}</Link>
+        <Link to="/rich" className="inline-flex h-10 items-center gap-1.5 rounded-md border border-amber-400/60 px-4 text-sm hover:border-amber-300"><Trophy className="h-4 w-4" />{tu.rich}</Link>
       </div>
 
       {s && (

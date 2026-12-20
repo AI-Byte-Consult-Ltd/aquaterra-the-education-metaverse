@@ -29,7 +29,9 @@ import type { BuildStrings } from "./strings";
 import { fetchCatalog, materialsSaving, recipeFor, type MyIndustry } from "@/game/industry/api";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { loadStaff, staffPlan, type PlotStaff } from "@/game/orders/workers";
-import PierPanel from "./PierPanel";
+import PierPanel, { pierStrings } from "./PierPanel";
+import { uiStrings } from "@/game/ui/strings";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { ERAS, ERA_CHOICES, eraDesign, type Era } from "@/game/world/eras";
 import { fetchTech, openEras, type TechTree } from "@/game/tech/api";
 import { techStrings } from "@/game/tech/strings";
@@ -49,17 +51,19 @@ export interface Arranging {
   onPlace: (id: string, x: number, y: number) => void;
 }
 
-const tfarm = farmStrings("en");
 
 /** What a construction takes in materials, and how much of the price the storehouse covers. */
 function Materials({ cat, kind, cost }: { cat: MyIndustry | null; kind: "cottage" | "tower"; cost: number }) {
+  const { language } = useLanguage();
   if (!cat?.recipes) return null;
+  const tfarm = farmStrings(language);
+  const t = uiStrings(language).plot;
   const saved = materialsSaving(cat, cat.store ?? {}, kind, cost);
   return (
     <p className="text-xs text-amber-200/90">
-      Materials: {recipeFor(cat, kind, cost).map((x) => `${x.qty} ${goodName(tfarm, x.key)}`).join(", ")}.{" "}
-      {saved > 0 ? `Your storehouse covers ${saved.toLocaleString("en")} TIDE of it.` : "Missing ones come from the Builder Depot, inside the price."}{" "}
-      <Link to="/industry" className="underline">Industry</Link>
+      {t.materials}: {recipeFor(cat, kind, cost).map((x) => `${x.qty} ${goodName(tfarm, x.key)}`).join(", ")}.{" "}
+      {saved > 0 ? t.storeCovers(saved) : t.depot}{" "}
+      <Link to="/industry" className="underline">{t.industry}</Link>
     </p>
   );
 }
@@ -95,6 +99,8 @@ type Choice = { kind: "cottage" | "tower"; design: number } | null;
 /** Workers of this plot: people living in a home, or workers at a company or field (server/city). */
 function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
   const [st, setSt] = useState<PlotStaff | null>(null);
+  const { language } = useLanguage();
+  const t = uiStrings(language).plot;
   useEffect(() => {
     let stop = false;
     void loadStaff().then((g) => !stop && setSt(staffPlan(world, g).perPlot.get(plot.id) ?? null));
@@ -105,15 +111,15 @@ function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
   if (!st) return null;
   return (
     <section className="space-y-1 rounded-xl border border-orange-400/40 bg-orange-400/5 p-3 text-sm">
-      <h3 className="flex items-center gap-1.5 font-semibold text-orange-200"><Users className="h-4 w-4" />Workers</h3>
-      {st.people !== undefined && <p>{st.people} {st.people === 1 ? "person lives" : "people live"} here and work at the owner's companies and farms.</p>}
+      <h3 className="flex items-center gap-1.5 font-semibold text-orange-200"><Users className="h-4 w-4" />{t.workers}</h3>
+      {st.people !== undefined && <p>{t.lives(st.people)}</p>}
       {st.jobs !== undefined && (
         <p>
-          {st.workers} of {st.jobs} jobs filled · output {Math.round((st.output ?? 1) * 100)}%
-          {st.workers !== undefined && st.workers < st.jobs ? ". More homes bring more workers." : "."}
+          {t.jobs(st.workers ?? 0, st.jobs, Math.round((st.output ?? 1) * 100))}
+          {st.workers !== undefined && st.workers < st.jobs ? t.moreHomes : "."}
         </p>
       )}
-      <Link to="/orders" className="text-xs underline">Workforce and city orders</Link>
+      <Link to="/orders" className="text-xs underline">{t.workforce}</Link>
     </section>
   );
 }
@@ -121,6 +127,8 @@ function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
 /** The plot opened on (almost) the whole screen: the main place where residents build. */
 export default function PlotView({ world, plot, built, rules, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, things = [], home, arrangeStart, onArrange, onHomeChanged, hue = 200 }: Props) {
   const [pierPreview, setPierPreview] = useState<number | null>(null);
+  const { language } = useLanguage();
+  const ui = uiStrings(language);
   const [arranging, setArranging] = useState(!!arrangeStart);
   const [moving, setMoving] = useState<string | null>(null);
   const here = useMemo(() => things.filter((x) => x.plotId === plot.id), [things, plot.id]);
@@ -269,12 +277,12 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
               </Link>
               <Link to={`/industry?plot=${plot.id}`} className="flex h-9 items-center justify-center gap-1.5 rounded-md border border-orange-400/50 text-orange-200 hover:bg-orange-400/10">
                 <Factory className="h-4 w-4" />
-                Company
+                {ui.plot.company}
               </Link>
               {coastal && (
                 <button onClick={() => document.getElementById("plot-pier")?.scrollIntoView({ behavior: "smooth" })} className="flex h-9 items-center justify-center gap-1.5 rounded-md border border-sky-400/50 text-sky-200 hover:bg-sky-400/10">
                   <Anchor className="h-4 w-4" />
-                  {pier ? "Pier" : "Build a pier"}
+                  {pier ? pierStrings(language).levels[pier.level] : ui.plot.buildPier}
                 </button>
               )}
             </div>
@@ -574,7 +582,7 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
                     <Trash2 className="h-4 w-4" />
                     {arm === "demolish" ? t.confirm : t.demolish(p.demolish_cost)}
                   </button>
-                  {cat?.laws && <p className="text-xs text-muted-foreground">Demolishing returns {cat.laws.salvagePct}% of the materials to your storehouse.</p>}
+                  {cat?.laws && <p className="text-xs text-muted-foreground">{ui.plot.demolish(cat.laws.salvagePct)}</p>}
                 </div>
               )}
             </section>

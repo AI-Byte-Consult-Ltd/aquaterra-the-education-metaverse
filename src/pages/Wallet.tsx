@@ -13,6 +13,7 @@ import { TaxesCard } from "@/game/bank/ui";
 import BuyTide from "@/game/exchange/BuyTide";
 import InviteCard from "@/game/referral/InviteCard";
 import RecipientInput from "@/game/handles/RecipientInput";
+import { uiStrings } from "@/game/ui/strings";
 
 /** Default rules, shown until the server sends its own. */
 const DEFAULT_RULES = { income_bp_per_day: 100, income_cap_days: 7, transfer_fee_bp: 100 };
@@ -148,7 +149,7 @@ const Wallet = () => {
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Link to="/plots" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
               <MapPin className="h-4 w-4" />
-              My plots
+              {uiStrings(language).myPlots.title}
             </Link>
             <Link to="/world" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline">
               <Globe2 className="h-4 w-4" />

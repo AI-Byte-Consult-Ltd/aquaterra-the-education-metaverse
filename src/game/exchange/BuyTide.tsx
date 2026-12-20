@@ -16,6 +16,7 @@ import { isStoreBuild } from "@/lib/storeBuild";
 import StoreTide from "./StoreTide";
 import TidePromoBanner, { promoBonus, readPromo } from "./TidePromo";
 import { isFirstResident } from "@/game/account/FirstResidentBadge";
+import { uiStrings } from "@/game/ui/strings";
 
 const eur = (cents: number) => `€${(cents / 100).toFixed(2)}`;
 const usdt = (m: number) => (m / 1e6).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -279,7 +280,7 @@ const BuyTidePanel = () => {
       <TidePromoBanner promo={promo} />
       {isFirstResident(player) && (
         <p className="mb-3 rounded-lg border border-cyan-300/40 bg-cyan-400/5 px-3 py-2 text-xs text-cyan-100">
-          First Resident gift: your first Tide purchase also brings a NICS Beacon for your plot (once per resident).
+          {uiStrings(language).firstResident.buyNote}
         </p>
       )}
       {!info ? (
