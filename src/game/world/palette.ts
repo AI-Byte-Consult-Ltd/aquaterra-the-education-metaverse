@@ -72,3 +72,6 @@ export function shade(c: RGB, day: number, k = 1): string {
 }
 
 export const skyColor = (day: number) => shade([150, 200, 232], day);
+
+/** Open space around the world disk: deep blue-black by day, black at night. */
+export const spaceColor = (day: number) => shade([16, 24, 52], 0.4 + 0.6 * day);
