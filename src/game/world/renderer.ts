@@ -2,7 +2,7 @@ import { KINDS, type Kind, type Plot, type World } from "./generator";
 import { landmarkFor, SECOND_TOWER } from "./landmarks";
 import { builtBuilding, buildingsFor, type Building, type BuildingStyle, type Built, type Tower } from "./buildings";
 import { cottagePalette, drawCottage, type CottagePalette } from "./cottages";
-import { LAGOON, baseColor, daylight, shade, skyColor, treeColor, type RGB } from "./palette";
+import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } from "./palette";
 import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./view";
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
@@ -22,6 +22,17 @@ const TOWER_HEIGHT = 300;
 const MIN_SCALE = 0.05;
 /** Tiles of uncharted sea under mist around the known world on each side, reserved for future lands. */
 export const FRONTIER_MARGIN = 50;
+/**
+ * The world is a round disk floating in space: open sea, in tiles, between each edge of the charted
+ * square and the ice wall at the rim. New lands rise in it; the disk's radius is size / 2 + RIM_SEA.
+ */
+export const RIM_SEA = 110;
+/** Height of the ice wall at the rim, its tallest peaks, in world pixels at scale 1. */
+const WALL_PX = 340;
+/** Thickness of the disk's edge, over which the sea pours into space. */
+const RIM_PX = 260;
+/** Depth of the rock the disk rests on, hanging into space. */
+const ROOT_PX = 8200;
 const MAX_SCALE = 4;
 /** Below this zoom the whole world is drawn from one pre-rendered image. */
 const OVERVIEW_SCALE = 0.3;
@@ -215,22 +226,19 @@ export class WorldRenderer {
           if (room >= 1.5) this.fog.puffs.push({ x: jx, y: jy, r: Math.min(want, room - 0.5), ph: r() * Math.PI * 2 });
         }
     }
-    // the edge of the known world: a wall of mist where the sea ends on all four sides,
-    // so nobody can see where the world grows next
+    // the edge of the known world is the ice wall of the disk (drawDisk); only a thin haze lies along its foot
     const re = rngOf(11);
     const S = world.size;
-    for (let k = -FRONTIER_MARGIN; k <= S + FRONTIER_MARGIN; k += 6)
-      // only outside the known world: the mist never covers a tile of it (owned water plots run up to the edge)
-      for (const off of [-Math.round(FRONTIER_MARGIN * 0.55), -16, -8]) {
-        const big = off < -20 ? 2.2 : off < -10 ? 1.5 : 1;
-        const j = () => Math.floor(re() * 3) - 1;
-        // never wider than the distance to the world edge, so no puff reaches a charted tile
-        const rr = () => Math.min((5 + re() * 4) * big, (-off - 3) * 0.75);
-        this.fog.puffs.push({ x: k + j(), y: off + j(), r: rr(), ph: re() * Math.PI * 2 });
-        this.fog.puffs.push({ x: k + j(), y: S - 1 - off + j(), r: rr(), ph: re() * Math.PI * 2 });
-        this.fog.puffs.push({ x: off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
-        this.fog.puffs.push({ x: S - 1 - off + j(), y: k + j(), r: rr(), ph: re() * Math.PI * 2 });
-      }
+    // the haze of the far sea along the ice wall, where the world grows next
+    const R = S / 2 + RIM_SEA;
+    for (let t = 0; t < Math.PI * 2; t += 0.06) {
+      const d = R - 8 - re() * 10;
+      const x = S / 2 + Math.cos(t) * d, y = S / 2 + Math.sin(t) * d;
+      // outside the charted square only, never over a charted tile
+      const out = Math.max(-x, -y, x - (S - 1), y - (S - 1));
+      const rad = Math.min(3 + re() * 4, out - 3);
+      if (rad > 2) this.fog.puffs.push({ x, y, r: rad, ph: re() * Math.PI * 2 });
+    }
   }
 
   /**
@@ -287,7 +295,7 @@ export class WorldRenderer {
 
   refreshDaylight(date = new Date()) {
     this.day = daylight(date);
-    this.sky = skyColor(this.day);
+    this.sky = spaceColor(this.day);
     const w = this.world;
     const n = w.size * w.size;
     this.top = new Array(n);
@@ -637,8 +645,9 @@ export class WorldRenderer {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.fillStyle = this.sky;
       g.fillRect(0, 0, this.ground.width, this.ground.height);
+      this.drawStars(g);
       g.setTransform(...world);
-      this.drawFrontier(g);
+      this.drawDisk(g);
       if (s <= OVERVIEW_SCALE) {
         const ov = this.getOverview();
         g.setTransform(...world);
@@ -654,6 +663,7 @@ export class WorldRenderer {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(this.ground, 0, 0);
     ctx.setTransform(...world);
+    this.drawFalls(time);
     if (s > 0.55 && this.pierAt.size) this.drawMoored();
     // a plot is open: only that one is marked, not every plot of its owner
     if (!(this.focusSelected && this.selectedPlot !== null))
@@ -2216,39 +2226,202 @@ export class WorldRenderer {
     ctx.restore();
   }
 
+  /** The rim of the disk in world pixels: an ellipse on screen, the same for every turn of the map. */
+  private rim() {
+    const c = this.world.size / 2;
+    const R = c + RIM_SEA;
+    return { a: (R * Math.SQRT2 * TW) / 2, b: (R * Math.SQRT2 * TH) / 2, cy: c * TH };
+  }
+
+  /** Height of the ice wall at an angle of the rim: ragged peaks and saddles, never the same twice. */
+  private static wallAt(t: number): number {
+    const v = 0.62 + 0.2 * Math.sin(5 * t + 1.3) + 0.12 * Math.sin(17 * t + 0.4) + 0.1 * Math.abs(Math.sin(53 * t + 2.1)) - 0.06 * Math.abs(Math.sin(131 * t));
+    return WALL_PX * Math.max(0.32, Math.min(1, v));
+  }
+
+  /** Streams of sea pouring off the front edge of the disk into space (drawn once, sparkles every frame). */
+  private get falls() {
+    if (this.fallList) return this.fallList;
+    const r = rngOf(29);
+    const list: { t: number; w: number; len: number; a: number; sp: number; ph: number }[] = [];
+    for (let k = 0; k < 150; k++)
+      list.push({ t: 0.02 * Math.PI + r() * 0.96 * Math.PI, w: 24 + r() * 90, len: 400 + r() * r() * 4200, a: 0.18 + r() * 0.42, sp: 2600 + r() * 2600, ph: r() });
+    list.sort((p, q) => q.len - p.len);
+    this.fallList = list;
+    return list;
+  }
+  private fallList: { t: number; w: number; len: number; a: number; sp: number; ph: number }[] | null = null;
+
+  /** Stars of open space behind the disk, in screen space, drifting a little as the camera moves. */
+  private drawStars(g: CanvasRenderingContext2D) {
+    if (!this.stars) {
+      const r = rngOf(41);
+      this.stars = Array.from({ length: 420 }, () => ({ x: r(), y: r(), s: r() < 0.08 ? 1.6 + r() : 0.5 + r() * 0.9, a: 0.35 + r() * 0.65 }));
+    }
+    const W = this.ground.width, H = this.ground.height;
+    const ox = this.camera.cx * this.camera.scale * 0.03 * this.dpr, oy = this.camera.cy * this.camera.scale * 0.03 * this.dpr;
+    const k = this.isNight ? 1 : 0.8;
+    for (const st of this.stars) {
+      const x = (((st.x * W - ox) % W) + W) % W;
+      const y = (((st.y * H - oy) % H) + H) % H;
+      g.fillStyle = `rgba(230,238,255,${st.a * k})`;
+      g.fillRect(x, y, st.s * this.dpr, st.s * this.dpr);
+    }
+  }
+  private stars: { x: number; y: number; s: number; a: number }[] | null = null;
+
   /**
-   * The frontier: FRONTIER_MARGIN tiles of uncharted sea around the known world on all four sides, under a
-   * thickening mist, kept for the lands to come. Drawn only: no tiles, plots or ids exist there.
+   * The world as a round disk floating in space: the rock it rests on hanging below, its edge with the sea
+   * pouring over it into space, the open sea around the charted square (RIM_SEA tiles, kept for the lands to
+   * come, under a mist near the rim) and the ice wall along the rim. Drawn only: no tiles, plots or ids exist
+   * outside the charted square, and the disk is the same for every turn of the map.
    */
-  private drawFrontier(g: CanvasRenderingContext2D) {
-    const n = this.world.size;
-    const M = FRONTIER_MARGIN;
+  private drawDisk(g: CanvasRenderingContext2D) {
+    const { a, b, cy } = this.rim();
     const night = this.isNight;
+    const K = 540;
+    const at = (t: number, dy = 0): [number, number] => [a * Math.cos(t), cy + b * Math.sin(t) + dy];
+    // what part of the world is on the screen: the underside is skipped when only the top is in view
+    const sc = this.camera.scale;
+    const v = { x0: this.camera.cx - this.width / 2 / sc, x1: this.camera.cx + this.width / 2 / sc, y0: this.camera.cy - this.height / 2 / sc, y1: this.camera.cy + this.height / 2 / sc };
+    if (v.y1 > cy) this.drawUnderside(g, v);
+    // the sea of the disk: deep blue to the charted square, paler and misty towards the ice
+    const deep: RGB = [14, 52, 104];
     g.save();
-    // draw in tile units of the view: the ring is the same for every turn of the map
-    g.transform(TW / 2, TH / 2, -TW / 2, TH / 2, 0, 0);
-    // [inner edge x0,y0 -> x1,y1, outward direction]
-    const sides: [number, number, number, number, number, number][] = [
-      [0, 0, n, 0, 0, -1], [n, 0, n, n, 1, 0], [n, n, 0, n, 0, 1], [0, n, 0, 0, -1, 0],
-    ];
-    for (const [x0, y0, x1, y1, dx, dy] of sides) {
-      const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-      const gr = g.createLinearGradient(mx, my, mx + dx * M, my + dy * M);
-      gr.addColorStop(0, night ? "rgb(18,36,74)" : "rgb(30,66,128)");
-      gr.addColorStop(0.35, night ? "rgb(60,74,104)" : "rgb(120,150,190)");
-      gr.addColorStop(1, night ? "rgb(120,128,146)" : "rgb(228,233,242)");
-      g.fillStyle = gr;
-      // a trapezoid: the inner edge and the outer edge, joined along the corner diagonals
-      const ox = (x: number) => (x === 0 ? -M : n + M);
+    g.translate(0, cy);
+    g.scale(1, b / a);
+    const sea = g.createRadialGradient(0, 0, 0, 0, 0, a);
+    sea.addColorStop(0, shade(deep, this.day));
+    sea.addColorStop(0.9, shade(deep, this.day));
+    sea.addColorStop(0.955, shade([60, 110, 160], this.day));
+    sea.addColorStop(1, shade([190, 214, 234], this.day));
+    g.fillStyle = sea;
+    g.beginPath();
+    g.arc(0, 0, a, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    // the ice wall along the rim: the far side shows its inner face, the near side its outer face
+    const face = (from: number, to: number, light: [string, string]) => {
       g.beginPath();
-      g.moveTo(x0, y0);
-      g.lineTo(x1, y1);
-      g.lineTo(dx ? x1 + dx * M : ox(x1), dy ? y1 + dy * M : ox(y1));
-      g.lineTo(dx ? x0 + dx * M : ox(x0), dy ? y0 + dy * M : ox(y0));
+      for (let i = 0; i <= K / 2; i++) {
+        const t = from + ((to - from) * i) / (K / 2);
+        const [x, y] = at(t);
+        g.lineTo(x, y - WorldRenderer.wallAt(t));
+      }
+      for (let i = K / 2; i >= 0; i--) g.lineTo(...at(from + ((to - from) * i) / (K / 2)));
+      g.closePath();
+      const gr = g.createLinearGradient(0, cy - b - WALL_PX, 0, cy + b);
+      gr.addColorStop(0, light[0]);
+      gr.addColorStop(1, light[1]);
+      g.fillStyle = gr;
+      g.fill();
+      // the crest of the ice catches the light
+      g.beginPath();
+      for (let i = 0; i <= K / 2; i++) {
+        const t = from + ((to - from) * i) / (K / 2);
+        const [x, y] = at(t);
+        g.lineTo(x, y - WorldRenderer.wallAt(t));
+      }
+      g.strokeStyle = night ? "rgba(200,220,245,0.7)" : "rgba(255,255,255,0.95)";
+      g.lineWidth = 9;
+      g.stroke();
+    };
+    face(Math.PI, 2 * Math.PI, night ? ["rgb(150,176,206)", "rgb(96,130,170)"] : ["rgb(244,250,255)", "rgb(176,214,240)"]);
+    face(0, Math.PI, night ? ["rgb(120,150,186)", "rgb(70,104,146)"] : ["rgb(214,236,252)", "rgb(132,184,222)"]);
+  }
+
+  /** Under the rim: the rock the disk rests on, its edge, and the sea pouring off it into space. */
+  private drawUnderside(g: CanvasRenderingContext2D, v: { x0: number; x1: number; y0: number; y1: number }) {
+    const { a, b, cy } = this.rim();
+    const night = this.isNight;
+    const K = 540;
+    const at = (t: number, dy = 0): [number, number] => [a * Math.cos(t), cy + b * Math.sin(t) + dy];
+    // the rock beneath: a ragged cone from the edge down into space
+    const r = rngOf(53);
+    g.save();
+    g.beginPath();
+    const steps = 90;
+    g.moveTo(-a, cy + RIM_PX);
+    for (let i = 1; i < steps; i++) {
+      const u = i / steps;
+      const depth = ROOT_PX * Math.pow(1 - Math.pow(Math.abs(2 * u - 1), 1.5), 0.85);
+      g.lineTo(-a + 2 * a * u + (r() - 0.5) * a * 0.03, cy + RIM_PX + depth * (0.82 + r() * 0.3));
+    }
+    g.lineTo(a, cy + RIM_PX);
+    for (let i = 0; i <= K / 2; i++) g.lineTo(...at((i / (K / 2)) * Math.PI, RIM_PX));
+    g.closePath();
+    const rock = g.createLinearGradient(0, cy, 0, cy + RIM_PX + ROOT_PX);
+    rock.addColorStop(0, night ? "rgb(96,78,60)" : "rgb(170,136,98)");
+    rock.addColorStop(0.3, night ? "rgb(70,56,44)" : "rgb(134,104,74)");
+    rock.addColorStop(0.75, night ? "rgb(36,30,26)" : "rgb(72,56,42)");
+    rock.addColorStop(1, "rgb(16,14,14)");
+    g.fillStyle = rock;
+    g.fill();
+    // strata and cracks across the rock
+    g.clip();
+    g.lineCap = "round";
+    for (let k = 0; k < 70; k++) {
+      const x = -a + r() * 2 * a;
+      const y = cy + RIM_PX + r() * ROOT_PX * 0.8;
+      const len = 300 + r() * 1600;
+      g.strokeStyle = r() < 0.5 ? "rgba(20,14,10,0.35)" : "rgba(190,160,120,0.14)";
+      g.lineWidth = 10 + r() * 40;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + len * 0.5, y + (r() - 0.5) * 300, x + len, y + (r() - 0.3) * 260);
+      g.stroke();
+    }
+    g.restore();
+    // the edge of the disk: sea and spray over the brim
+    g.beginPath();
+    for (let i = 0; i <= K / 2; i++) g.lineTo(...at((i / (K / 2)) * Math.PI));
+    for (let i = K / 2; i >= 0; i--) g.lineTo(...at((i / (K / 2)) * Math.PI, RIM_PX));
+    g.closePath();
+    const edge = g.createLinearGradient(0, cy + b - 10, 0, cy + b + RIM_PX);
+    edge.addColorStop(0, night ? "rgb(70,110,150)" : "rgb(150,200,236)");
+    edge.addColorStop(1, night ? "rgb(36,60,90)" : "rgb(90,140,190)");
+    g.fillStyle = edge;
+    g.fill();
+    // the falls: streams of sea pouring into space, longest first
+    for (const f of this.falls) {
+      const [x, y] = at(f.t);
+      if (x + f.w < v.x0 || x - f.w > v.x1 || y > v.y1 || y + RIM_PX + f.len < v.y0) continue;
+      const gr = g.createLinearGradient(0, y, 0, y + RIM_PX + f.len);
+      gr.addColorStop(0, `rgba(236,246,255,${f.a})`);
+      gr.addColorStop(0.25, `rgba(206,228,250,${f.a * 0.75})`);
+      gr.addColorStop(1, "rgba(190,215,245,0)");
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(x - f.w / 2, y);
+      g.lineTo(x + f.w / 2, y);
+      g.lineTo(x + f.w * 0.7, y + RIM_PX + f.len);
+      g.lineTo(x - f.w * 0.7, y + RIM_PX + f.len);
       g.closePath();
       g.fill();
     }
-    g.restore();
+  }
+
+  /** Sparkles running down the falls at the front edge of the disk, every frame. */
+  private drawFalls(time: number) {
+    const { ctx } = this;
+    const { a, b, cy } = this.rim();
+    const k = 1 / this.camera.scale;
+    ctx.save();
+    for (const f of this.falls) {
+      if (f.len < 900) continue;
+      const x = a * Math.cos(f.t);
+      const y0 = cy + b * Math.sin(f.t);
+      const p = (time / f.sp + f.ph) % 1;
+      const y = y0 + (RIM_PX + f.len) * p * p;
+      if (!this.onScreen(x, y, 200)) continue;
+      const len = 120 + 260 * p;
+      const gr = ctx.createLinearGradient(0, y - len, 0, y);
+      gr.addColorStop(0, "rgba(255,255,255,0)");
+      gr.addColorStop(1, `rgba(255,255,255,${0.55 * (1 - p)})`);
+      ctx.fillStyle = gr;
+      ctx.fillRect(x - Math.max(f.w * 0.25, 2 * k), y - len, Math.max(f.w * 0.5, 4 * k), len);
+    }
+    ctx.restore();
   }
 
   /** Is a circle in world pixels at least partly on the canvas? */
