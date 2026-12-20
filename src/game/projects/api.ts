@@ -59,6 +59,10 @@ export interface Briefing {
     explored?: number;
     districts?: number;
     explorePrize?: number;
+    /** daily chest (since 1.5.0): TIDE paid today, day 1..7 of the week, and what tomorrow pays */
+    chest?: number;
+    chestDay?: number;
+    chestTomorrow?: number;
   };
   rank: Rank;
   steps: { plot: boolean; grow: boolean; city: boolean };

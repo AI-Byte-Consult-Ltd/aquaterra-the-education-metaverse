@@ -20,7 +20,7 @@ import { caravanSpot, fetchCaravan } from "@/game/caravan/api";
 import { caravanStrings } from "@/game/caravan/strings";
 import { loadStaff, staffPlan, type Walker } from "@/game/orders/workers";
 import type { MapField } from "@/game/farm/map";
-import { fetchBuildMap, fetchMyBuildings, toBuilt, type BuildRules, type MyBuilding } from "@/game/build/api";
+import { buildOn, fetchBuildMap, fetchMyBuildings, toBuilt, type BuildRules, type MyBuilding } from "@/game/build/api";
 import { buildStrings } from "@/game/build/strings";
 import { WorldRenderer } from "@/game/world/renderer";
 import { worldLocale, worldStrings } from "@/game/world/strings";
@@ -46,6 +46,8 @@ import { fetchArcadeMap, type MapAttraction } from "@/game/arcade/api";
 import { arcadeStrings } from "@/game/arcade/strings";
 import { DEFAULT_LAWS, dealDuty, useLaws } from "@/game/bank/api";
 import { bankStrings } from "@/game/bank/strings";
+import { rainbowStrings } from "@/game/rainbowland/strings";
+import { nftStrings } from "@/game/nft/strings";
 import { roadsStrings } from "@/game/roads/strings";
 import { questsStrings } from "@/game/quests/strings";
 import { orbitStrings } from "@/game/orbit/strings";
@@ -88,6 +90,8 @@ import { layoutThings, loadArrangement, saveArrangement, homePlot, type Arrangem
 import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import NextGoal from "@/game/home/NextGoal";
+import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
+import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
 import VisitPanel from "@/game/home/VisitPanel";
 import { nextGoal, visitedToday, type GoalKey } from "@/game/home/goals";
 import { homeStrings } from "@/game/home/strings";
@@ -894,12 +898,44 @@ const City = () => {
     storeUnits: (home.garage?.me?.store ?? []).reduce((a, x) => a + x.units, 0),
     visitedToday: visitedToday(),
   });
+  // first steps with NICS: the server checks each step and pays its bonus once; synced whenever the goal moves on
+  const [firstSteps, setFirstSteps] = useState<FirstSteps | null>(null);
+  const [offerOpen, setOfferOpen] = useState(false);
+  const myBoats = things.filter((x) => x.mine && x.group === "boat").length;
+  useEffect(() => {
+    if (!session || !player || status === "guest") return;
+    let live = true;
+    void syncFirstSteps(session).then((r) => {
+      if (!live || !r) return;
+      setFirstSteps(r);
+      // the Starter Pack offer comes once, right after the first home (the house step is paid)
+      if (r.paidNow.some((x) => x.step === "house") && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
+      const paid = r.paidNow.reduce((a, x) => a + x.amount, 0);
+      if (paid > 0) {
+        toast.success(r.finished ? th.stepsDone(r.steps.reduce((a, x) => a + x.amount, 0)) : th.stepPaid(paid));
+        void economy.refresh();
+      }
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, player?.email, status, goal, myPlotIds.length, myBuildings.length, myBoats]);
   const onGoal = (g: GoalKey) => {
     const openHome = () => {
       if (!myHome) return;
       select({ kind: "plot", plot: myHome });
       setPlotOpen(myHome);
     };
+    // a home in one tap: a cottage on my plot; if that is not possible here (era, money, site), the plot opens
+    if (g === "house" && session && myHome) {
+      void buildOn(session, myHome.id, "cottage", 0, false).then(async (r) => {
+        if (!r.ok) return openHome();
+        await Promise.all([loadBuilt(), economy.refresh()]);
+        select({ kind: "plot", plot: myHome });
+      });
+      return;
+    }
     if (g === "settle") settleIn();
     else if (g === "plot") {
       findMe();
@@ -1109,8 +1145,8 @@ const City = () => {
               title: t.menuHeritageGroup,
               items: [
                 ...(isPlayBuild ? [] : [{ to: "/heritage", label: t.menuHeritage, icon: Anchor, tone: "cyan" as const }]),
-                ...(isPlayBuild ? [] : [{ to: "/nft", label: "NFT Homes", icon: Sparkles, tone: "amber" as const }]),
-                { to: "/rainbowland", label: "Rainbowland", icon: Rainbow, tone: "pink" },
+                ...(isPlayBuild ? [] : [{ to: "/nft", label: nftStrings(language).short, icon: Sparkles, tone: "amber" as const }]),
+                { to: "/rainbowland", label: rainbowStrings(language).title, icon: Rainbow, tone: "pink" },
                 { to: "/orbit", label: to.short, icon: OrbitIcon, tone: "indigo" },
               ],
             },
@@ -1169,10 +1205,10 @@ const City = () => {
           {[
             { icon: ZoomIn, label: "+", on: () => zoom(1.4) },
             { icon: ZoomOut, label: "−", on: () => zoom(1 / 1.4) },
-            { icon: Maximize2, label: "fit", on: () => rendererRef.current?.fit() },
+            { icon: Maximize2, label: t.fitMap, on: () => rendererRef.current?.fit() },
             { icon: RotateCcw, label: t.rotateLeft, on: () => rotate(-1) },
             { icon: RotateCw, label: t.rotateRight, on: () => rotate(1) },
-            { icon: Landmark, label: "Second Light Tower", on: () => select({ kind: "tower", id: "second-light" }, true) },
+            { icon: Landmark, label: t.secondTower, on: () => select({ kind: "tower", id: "second-light" }, true) },
             { icon: Building2, label: t.tower, on: () => select({ kind: "tower" }, true) },
             ...(player ? [{ icon: HelpCircle, label: tTour.label, on: () => { select(null); setTourOpen(true); } }] : []),
           ].map(({ icon: Icon, label, on }) => (
@@ -1190,11 +1226,14 @@ const City = () => {
 
         {player && status !== "guest" && !briefingOpen && !tourOpen && !selection && !plotOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
-            <NextGoal key={goal} goal={goal} extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
+            <NextGoal key={goal} goal={goal} steps={firstSteps} extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
           </div>
         )}
 
         {briefingOpen && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} onClose={closeBriefing} />}
+        {offerOpen && session && player?.email && !briefingOpen && !tourOpen && (
+          <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)} />
+        )}
 
         {tourOpen && player && !selection && !plotOpen && (
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />

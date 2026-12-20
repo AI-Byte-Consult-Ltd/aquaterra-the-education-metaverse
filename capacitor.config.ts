@@ -20,6 +20,8 @@ const config: CapacitorConfig = {
     CapacitorHttp: { enabled: true },
     SplashScreen: { launchShowDuration: 0, launchAutoHide: true, backgroundColor: "#070b16", showSpinner: false },
     LocalNotifications: { smallIcon: "ic_stat_aquaterra", iconColor: "#22d3ee" },
+    // Sign in with Google only (src/game/account/google.ts); other providers are not bundled
+    SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false }, logLevel: 1 },
   },
 };
 

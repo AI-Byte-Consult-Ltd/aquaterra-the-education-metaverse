@@ -46,7 +46,7 @@ export type LedgerKind =
   | "bank_capital" | "auction_bid" | "auction_refund" | "auction_proceeds"
   | "build" | "permit" | "building_income" | "building_sale"
   | "tide_purchase" | "market_escrow" | "market_return" | "market_buy" | "token_withdraw"
-  | "streak_prize" | "explore_prize";
+  | "streak_prize" | "first_steps" | "daily_chest" | "explore_prize";
 
 export interface HistoryEntry {
   id: number;

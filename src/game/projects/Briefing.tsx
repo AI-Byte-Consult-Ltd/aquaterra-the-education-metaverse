@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Bot, Check, Circle, ClipboardList, Compass, Flame, Gift, Hammer, Sparkles, Sprout, X } from "lucide-react";
+import { Bot, Check, Circle, ClipboardList, Compass, Flame, Gift, Hammer, Package, Sparkles, Sprout, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import type { Briefing as BriefingData } from "./api";
@@ -76,6 +76,15 @@ const Briefing = ({ data, onClose }: { data: BriefingData; onClose: () => void }
                 {tb.week(data.streak.weekDay, data.streak.nextPrize ?? 0)}
               </p>
             </>
+          )}
+          {data.streak.chest != null && data.streak.chestDay != null && (
+            <div className="mt-1.5 flex items-start gap-2 rounded-md bg-amber-400/15 px-2 py-1.5">
+              <Package className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <div>
+                <p className="font-semibold text-amber-100">{tb.chest(data.streak.chest, data.streak.chestDay)}</p>
+                {data.streak.chestTomorrow != null && <p className="text-[11px] text-amber-100/80">{tb.chestTomorrow(data.streak.chestTomorrow)}</p>}
+              </div>
+            </div>
           )}
           {data.streak.districts != null && data.streak.districts > 0 && (
             <p className="mt-1 flex items-center gap-1.5 text-cyan-100">

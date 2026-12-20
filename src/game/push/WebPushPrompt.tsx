@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import { Bell, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { uiStrings } from "@/game/ui/strings";
 import { enableWebPush, syncWebPush, webPushPermission } from "./webPush";
 
 const DISMISSED = "aq-webpush-dismissed";
@@ -13,6 +15,8 @@ const DISMISSED = "aq-webpush-dismissed";
  */
 const WebPushPrompt = () => {
   const { session } = useAccount();
+  const { language } = useLanguage();
+  const t = uiStrings(language).webPush;
   const { pathname } = useLocation();
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -33,7 +37,7 @@ const WebPushPrompt = () => {
     }
     const id = window.setTimeout(() => setShow(true), 9000);
     return () => window.clearTimeout(id);
-  }, [session, inGame]);
+  }, [session, inGame, language]); // a new language re-links the browser, so pushes come in it
 
   if (!show || !session) return null;
   const close = () => {
@@ -49,25 +53,25 @@ const WebPushPrompt = () => {
     const ok = await enableWebPush(session);
     setBusy(false);
     close();
-    if (ok) toast.success("Notifications are on. We will tell you about Tide bonuses, the Star Caravan and storms.");
+    if (ok) toast.success(t.on);
   };
 
   return (
     <div className="fixed bottom-4 left-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-cyan-400/40 bg-slate-950/95 p-4 shadow-2xl backdrop-blur">
-      <button type="button" onClick={close} className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground" aria-label="Close">
+      <button type="button" onClick={close} className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground" aria-label={t.close}>
         <X className="h-4 w-4" />
       </button>
       <div className="flex items-start gap-3">
         <Bell className="mt-0.5 h-5 w-5 shrink-0 text-cyan-300" />
         <div className="space-y-2">
-          <div className="font-display font-bold">Stay in the loop</div>
-          <p className="text-sm text-muted-foreground">Get a notification when a Tide bonus starts, the Star Caravan arrives or a storm hits the coast.</p>
+          <div className="font-display font-bold">{t.title}</div>
+          <p className="text-sm text-muted-foreground">{t.body}</p>
           <div className="flex gap-2">
             <button type="button" disabled={busy} onClick={() => void turnOn()} className="rounded-lg bg-cyan-500 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50">
-              Turn on
+              {t.turnOn}
             </button>
             <button type="button" onClick={close} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted">
-              Not now
+              {t.notNow}
             </button>
           </div>
         </div>

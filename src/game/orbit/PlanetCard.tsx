@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ipfsUrl, nextIpfs } from "./api";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { uiStrings } from "@/game/ui/strings";
 
 const FOLDER = "QmU84ZgnJiDwJ2cBXhabJjRnbLkpRfJYGq3HLAdjKdcN4W";
 const GATEWAYS = ["https://ipfs.ebisusbay.com/ipfs/", "https://gateway.pinata.cloud/ipfs/"];
@@ -42,6 +44,7 @@ function planetMeta(tokenId: string): Promise<Meta | null> {
 
 export function PlanetPreview({ tokenId }: { tokenId: string }) {
   const [meta, setMeta] = useState<Meta | null | undefined>(undefined);
+  const t = uiStrings(useLanguage().language).planet;
   useEffect(() => {
     let live = true;
     setMeta(undefined);
@@ -50,8 +53,8 @@ export function PlanetPreview({ tokenId }: { tokenId: string }) {
       live = false;
     };
   }, [tokenId]);
-  if (meta === undefined) return <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />Loading the planet…</p>;
-  if (meta === null) return <p className="text-xs text-muted-foreground">No planet with this number.</p>;
+  if (meta === undefined) return <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.loading}</p>;
+  if (meta === null) return <p className="text-xs text-muted-foreground">{t.none}</p>;
   return (
     <figure className="overflow-hidden rounded-xl border border-indigo-300/60 bg-gradient-to-b from-indigo-950 to-slate-950">
       {meta.image && <img src={ipfsUrl(meta.image) ?? ""} alt={meta.name} loading="lazy" className="aspect-square w-full object-cover" onError={(e) => nextIpfs(e.currentTarget, meta.image)} />}

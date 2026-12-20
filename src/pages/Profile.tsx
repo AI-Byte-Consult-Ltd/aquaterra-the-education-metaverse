@@ -15,6 +15,7 @@ import { accountLocale, accountStrings } from "@/game/account/strings";
 import { useEconomy } from "@/game/economy/EconomyContext";
 import { economyStrings } from "@/game/economy/strings";
 import { heritageStrings } from "@/game/heritage/strings";
+import { uiStrings } from "@/game/ui/strings";
 
 const Profile = () => {
   const { language } = useLanguage();
@@ -179,7 +180,7 @@ const Profile = () => {
             to="/plots"
             className="flex items-center justify-between gap-3 rounded-xl border border-amber-400/40 bg-amber-400/5 px-4 py-3 text-sm hover:border-amber-300"
           >
-            <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-amber-300" />My plots</span>
+            <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-amber-300" />{uiStrings(language).myPlots.title}</span>
             <span className="text-xs text-muted-foreground">{wallet?.plots.length ?? 0} →</span>
           </Link>
 

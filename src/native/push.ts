@@ -6,6 +6,7 @@
  * shown as a local notification, since Android does not show pushes for an app in the foreground.
  */
 import { Capacitor } from "@capacitor/core";
+import { currentLanguage } from "@/i18n/translations";
 
 export const PUSH_ENDPOINT = "https://n8n.aibyteconsult.com/webhook/aquaterra-push";
 const ACCOUNT_KEY = "aquaterra-account";
@@ -19,13 +20,8 @@ const session = (): string | null => {
     return null;
   }
 };
-const lang = () => {
-  try {
-    return localStorage.getItem("aquaterra-lang") || "en";
-  } catch {
-    return "en";
-  }
-};
+/** Pushes come in the language the player sees (chosen, or the phone's own on first run). */
+const lang = () => currentLanguage();
 const post = (body: Record<string, unknown>) =>
   fetch(PUSH_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(body) }).catch(() => undefined);
 
@@ -33,12 +29,14 @@ let registeredFor: string | null = null;
 
 const register = async () => {
   const s = session();
-  if (!s || registeredFor === s) return;
+  // a new language re-registers too, so the server sends pushes in it
+  const key = s ? `${s}:${lang()}` : null;
+  if (!s || registeredFor === key) return;
   const { PushNotifications } = await import("@capacitor/push-notifications");
   let p = await PushNotifications.checkPermissions();
   if (p.receive === "prompt" || p.receive === "prompt-with-rationale") p = await PushNotifications.requestPermissions();
   if (p.receive !== "granted") return;
-  registeredFor = s;
+  registeredFor = key;
   await PushNotifications.register();
 };
 

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Gift } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { uiStrings } from "@/game/ui/strings";
 
 /** A Tide bonus event from the server (aquaterra_tide_promo_now(), server/promo/promo.sql). */
 export interface TidePromo {
@@ -28,6 +30,7 @@ const left = (ms: number) => {
 /** Banner above the Tide packs while a bonus event runs. */
 const TidePromoBanner = ({ promo }: { promo: TidePromo | null }) => {
   const [now, setNow] = useState(() => Date.now());
+  const { language } = useLanguage();
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 30000);
     return () => window.clearInterval(id);
@@ -40,10 +43,10 @@ const TidePromoBanner = ({ promo }: { promo: TidePromo | null }) => {
       <Gift className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
       <div className="min-w-0">
         <div className="font-display font-bold text-amber-200">
-          {promo.title}: +{promo.bonusPct}% Tide
+          {language === "en" ? `${promo.title}: +${promo.bonusPct}% Tide` : uiStrings(language).promoTitle(promo.bonusPct)}
         </div>
         <p className="text-sm text-muted-foreground">
-          Every Tide pack comes with {promo.bonusPct}% extra Tide, added to your wallet with the purchase. Ends in {left(ms)}.
+          {uiStrings(language).promo(promo.bonusPct, left(ms))}
         </p>
       </div>
     </div>

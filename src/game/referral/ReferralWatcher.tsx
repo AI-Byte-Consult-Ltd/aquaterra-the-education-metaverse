@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
+import { uiStrings } from "@/game/ui/strings";
+import { currentLanguage } from "@/i18n/translations";
 import { claimRef, forgetRef, rememberRef, storedRef } from "./api";
 
 /** Remembers an invite link and, once the newcomer has signed in, tells the server who invited them. */
@@ -15,7 +17,8 @@ const ReferralWatcher = () => {
     if (!ref) return;
     void claimRef(session, ref).then((r) => {
       if (r.ok) {
-        toast.success(`Welcome gift: +${r.data.tide.toLocaleString("en")} Tide`, { description: `Invited by ${r.data.invitedBy}` });
+        const t = uiStrings(currentLanguage()).invite;
+        toast.success(t.gift(r.data.tide), { description: t.invitedBy(r.data.invitedBy) });
         forgetRef();
         return;
       }

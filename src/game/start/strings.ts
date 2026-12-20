@@ -110,6 +110,33 @@ const id: StartStrings = {
   site: "Tentang AquaTerra",
 };
 
-const registry: Partial<Record<Language, StartStrings>> = { en, vi, zh, id };
+const fr: StartStrings = {
+  brand: "AQUATERRA",
+  world: "WORLD",
+  tagline: "Un monde de simulation vivant d'océans et d'îles, co-dirigé par NICS AI",
+  loading: ["Les îles émergent", "Les océans se remplissent", "La ville s'illumine", "NICS AI se réveille"],
+  ready: "Le monde est prêt",
+  tipLabel: "Astuce NICS",
+  tips: [
+    "Les parcelles côtières peuvent accueillir un ponton, et les bateaux en ont besoin pour accoster.",
+    "La Caravane des Étoiles passe par la Porte des Étoiles trois fois par jour et reste deux heures.",
+    "Chaque nouveau résident commence avec 1 000 Tide.",
+    "Les fermes occupent des parcelles entières. Vendez la récolte au Marché de la ville.",
+    "Terra Incognita attend sous le brouillard, à l'ouest. Le Pont l'ouvre.",
+    "Chaque terre gravit son propre arbre technologique, de l'âge de pierre à NICS.",
+    "Les lois sont proposées et votées par les résidents du Commonwealth.",
+  ],
+  continueAs: (name) => `Continuer en tant que ${name}`,
+  continueHint: "Retour à vos parcelles",
+  enter: "Entrer dans le monde",
+  start: "Commencer à jouer",
+  startHint: "Gratuit, sans inscription · explorez d'abord",
+  signIn: "J'habite déjà ici",
+  signInHint: "Connexion avec un code envoyé par e-mail",
+  switchAccount: "Changer de compte",
+  site: "À propos d'AquaTerra",
+};
+
+const registry: Partial<Record<Language, StartStrings>> = { en, vi, zh, id, fr };
 
 export const startStrings = (lang: Language): StartStrings => registry[lang] ?? en;

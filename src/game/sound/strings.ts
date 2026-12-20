@@ -15,6 +15,8 @@ const vi: SoundStrings = { sound: "Âm thanh", on: "Bật âm thanh", off: "Tắ
 const zh: SoundStrings = { sound: "聲音", on: "開啟聲音", off: "關閉聲音", music: "音樂與海浪", effects: "音效", hint: "世界的音樂由你的瀏覽器即時生成：白天明亮，夜晚平靜。" };
 const id: SoundStrings = { sound: "Suara", on: "Suara aktif", off: "Suara mati", music: "Musik & laut", effects: "Efek", hint: "Musik dunia dibuat langsung oleh browsermu: lebih cerah di siang hari, lebih tenang di malam hari." };
 
-const registry: Partial<Record<Language, SoundStrings>> = { en, vi, zh, id };
+const fr: SoundStrings = { sound: "Son", on: "Son activé", off: "Son coupé", music: "Musique & mer", effects: "Effets", hint: "La musique du monde est créée en direct par votre navigateur : plus lumineuse le jour, plus calme la nuit." };
+
+const registry: Partial<Record<Language, SoundStrings>> = { en, vi, zh, id, fr };
 
 export const soundStrings = (lang: Language): SoundStrings => registry[lang] ?? en;

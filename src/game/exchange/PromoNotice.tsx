@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { fetchExchange } from "./api";
 import { promoBonus, readPromo } from "./TidePromo";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { uiStrings } from "@/game/ui/strings";
 
 const SEEN = "aq-promo-seen";
 
@@ -13,6 +15,7 @@ const SEEN = "aq-promo-seen";
 const PromoNotice = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { language } = useLanguage();
   const inGame = pathname !== "/" && !pathname.startsWith("/start") && pathname !== "/wallet";
   useEffect(() => {
     if (!inGame) return;
@@ -27,17 +30,19 @@ const PromoNotice = () => {
       } catch {
         /* private mode: show it anyway */
       }
-      toast(`${promo.title}: +${promo.bonusPct}% Tide`, {
-        description: `Every Tide pack comes with ${promo.bonusPct}% extra Tide (5,000 → ${(5000 + promoBonus(promo, 5000)).toLocaleString("en")}). Limited time.`,
+      // the event title is written in English on the server: other languages get a translated one
+      const u = uiStrings(language);
+      toast(language === "en" ? `${promo.title}: +${promo.bonusPct}% Tide` : u.promoTitle(promo.bonusPct), {
+        description: u.promoToast(promo.bonusPct, (5000).toLocaleString("en"), (5000 + promoBonus(promo, 5000)).toLocaleString("en")),
         duration: 20000,
-        action: { label: "Get Tide", onClick: () => navigate("/wallet") },
+        action: { label: u.promoGet, onClick: () => navigate("/wallet") },
       });
     }, 4000);
     return () => {
       stop = true;
       window.clearTimeout(id);
     };
-  }, [inGame, navigate]);
+  }, [inGame, navigate, language]);
   return null;
 };
 

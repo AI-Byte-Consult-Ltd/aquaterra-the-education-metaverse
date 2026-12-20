@@ -9,6 +9,7 @@ import { GAMES, type Play } from "@/game/arcade/games";
 import { arcadeStrings } from "@/game/arcade/strings";
 import { mapLink, placeName, useRegistry } from "@/game/arcade/registry";
 import { Shell } from "@/game/state/ui";
+import { uiStrings } from "@/game/ui/strings";
 
 type Phase = { k: "intro" } | { k: "starting" } | { k: "playing"; run: Run } | { k: "checking"; run: Run } | { k: "result"; run: Run; res: RunResult };
 
@@ -120,7 +121,7 @@ const PlayPage = () => {
             <Gamepad2 className="h-5 w-5" />
             {a.entryFee > 0 && !info.me?.role ? t.playFor(t.tide(a.entryFee)) : t.go}
           </button>
-          {!session && <Link to={`/login?next=/arcade/play/${id}`} className="text-sm text-primary hover:underline">Sign in</Link>}
+          {!session && <Link to={`/login?next=/arcade/play/${id}`} className="text-sm text-primary hover:underline">{uiStrings(language).signIn}</Link>}
         </section>
       )}
 

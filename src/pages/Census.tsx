@@ -7,6 +7,8 @@ import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { fetchCensus, type Census as C } from "@/game/census/api";
 import { censusStrings } from "@/game/census/strings";
+import { currentLanguage } from "@/i18n/translations";
+import { uiStrings } from "@/game/ui/strings";
 
 const LEVEL_TONE = ["bg-slate-600/40 text-slate-200", "bg-emerald-600/30 text-emerald-200", "bg-sky-600/30 text-sky-200", "bg-violet-600/30 text-violet-200", "bg-amber-500/30 text-amber-200"];
 const MEDAL = ["🥇", "🥈", "🥉"];
@@ -25,7 +27,7 @@ export default function Census() {
   }, []);
 
   useEffect(() => {
-    void fetchCensus(session).then((r) => (r.ok ? setData(r.data) : toast.error("No connection to the city. Please try again.")));
+    void fetchCensus(session).then((r) => (r.ok ? setData(r.data) : toast.error(uiStrings(currentLanguage()).network)));
   }, [session]);
 
   const rows = useMemo(() => (data?.districts ?? []).filter((d) => !mineOnly || d.mine > 0), [data, mineOnly]);
