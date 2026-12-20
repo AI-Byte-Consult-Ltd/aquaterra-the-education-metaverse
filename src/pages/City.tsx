@@ -20,7 +20,7 @@ import { caravanSpot, fetchCaravan } from "@/game/caravan/api";
 import { caravanStrings } from "@/game/caravan/strings";
 import { loadStaff, staffPlan, type Walker } from "@/game/orders/workers";
 import type { MapField } from "@/game/farm/map";
-import { fetchBuildMap, fetchMyBuildings, toBuilt, type BuildRules, type MyBuilding } from "@/game/build/api";
+import { buildOn, fetchBuildMap, fetchMyBuildings, toBuilt, type BuildRules, type MyBuilding } from "@/game/build/api";
 import { buildStrings } from "@/game/build/strings";
 import { WorldRenderer } from "@/game/world/renderer";
 import { worldLocale, worldStrings } from "@/game/world/strings";
@@ -90,6 +90,7 @@ import { layoutThings, loadArrangement, saveArrangement, homePlot, type Arrangem
 import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import NextGoal from "@/game/home/NextGoal";
+import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
 import VisitPanel from "@/game/home/VisitPanel";
 import { nextGoal, visitedToday, type GoalKey } from "@/game/home/goals";
 import { homeStrings } from "@/game/home/strings";
@@ -896,12 +897,41 @@ const City = () => {
     storeUnits: (home.garage?.me?.store ?? []).reduce((a, x) => a + x.units, 0),
     visitedToday: visitedToday(),
   });
+  // first steps with NICS: the server checks each step and pays its bonus once; synced whenever the goal moves on
+  const [firstSteps, setFirstSteps] = useState<FirstSteps | null>(null);
+  const myBoats = things.filter((x) => x.mine && x.group === "boat").length;
+  useEffect(() => {
+    if (!session || !player || status === "guest") return;
+    let live = true;
+    void syncFirstSteps(session).then((r) => {
+      if (!live || !r) return;
+      setFirstSteps(r);
+      const paid = r.paidNow.reduce((a, x) => a + x.amount, 0);
+      if (paid > 0) {
+        toast.success(r.finished ? th.stepsDone(r.steps.reduce((a, x) => a + x.amount, 0)) : th.stepPaid(paid));
+        void economy.refresh();
+      }
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, player?.email, status, goal, myPlotIds.length, myBuildings.length, myBoats]);
   const onGoal = (g: GoalKey) => {
     const openHome = () => {
       if (!myHome) return;
       select({ kind: "plot", plot: myHome });
       setPlotOpen(myHome);
     };
+    // a home in one tap: a cottage on my plot; if that is not possible here (era, money, site), the plot opens
+    if (g === "house" && session && myHome) {
+      void buildOn(session, myHome.id, "cottage", 0, false).then(async (r) => {
+        if (!r.ok) return openHome();
+        await Promise.all([loadBuilt(), economy.refresh()]);
+        select({ kind: "plot", plot: myHome });
+      });
+      return;
+    }
     if (g === "settle") settleIn();
     else if (g === "plot") {
       findMe();
@@ -1192,7 +1222,7 @@ const City = () => {
 
         {player && status !== "guest" && !briefingOpen && !tourOpen && !selection && !plotOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
-            <NextGoal key={goal} goal={goal} extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
+            <NextGoal key={goal} goal={goal} steps={firstSteps} extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
           </div>
         )}
 
