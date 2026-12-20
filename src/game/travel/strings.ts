@@ -88,6 +88,77 @@ const en = {
 export type TravelStrings = typeof en;
 
 /** English only for now (decision 2026-11-22). Add a language by registering another object. */
-const registry: Partial<Record<Language, TravelStrings>> = { en };
+const tV = (v: number) => `${v.toLocaleString("en")} TIDE`, tZ = tV, tI = tV;
+const vi: TravelStrings = {
+  you: "Bạn", youAreIn: (district: string) => `Bạn đang ở ${district}`, findMe: "Cho tôi biết mình đang ở đâu",
+  modes: { walk: "Đi bộ", car: "Ô tô", train: "Tàu hỏa", ferry: "Phà", plane: "Máy bay", boat: "Thuyền" },
+  hubKinds: { station: "Ga tàu", port: "Bến cảng", airport: "Sân bay" },
+  travelTitle: "Di chuyển", travelHere: (district: string) => `Đi tới ${district}`, cheapest: "Rẻ nhất", fastest: "Nhanh nhất",
+  go: (fare: number) => (fare > 0 ? `Đi với ${tV(fare)}` : "Đi"), goShort: "Đi", ownHubFare: (tax: number) => `của bạn: thuế ${tV(tax)}`, going: "Đang trên đường…",
+  explorer: (district: string, prize: number) => `Lần đầu tới ${district}: +${tV(prize)} thưởng nhà thám hiểm`,
+  arrived: (district: string, fare: number) => (fare > 0 ? `Đã tới ${district}. Giá vé ${tV(fare)}.` : `Đã tới ${district}.`),
+  walkHere: "Đi bộ tới đây (miễn phí)", boatHere: (fare: number) => `Gọi thuyền · ${tV(fare)}`,
+  boatNote: "Có nước trên đường: không ai đi bộ trên mặt nước được. Thuyền sẽ đưa bạn qua. Giá vé thuộc về chủ những vùng nước thuyền đi qua, trừ thuế đi lại; vùng nước chưa ai sở hữu thuộc về nhà nước.",
+  boatRow: "Thuyền qua mặt nước", walked: "Bạn đã ở trên lô đất.", here: "Bạn đang ở đây", unreachable: "Hiện chưa có cách nào tới đó.",
+  taxNote: (pct: number) => `${pct}% mỗi giá vé là thuế đi lại, nộp vào Ngân khố Nhà nước. Phần còn lại thuộc về chủ ga, cảng hoặc sân bay nơi bạn xuất phát, hoặc nhà nước nếu nhà nước còn sở hữu. Con đường hoặc lô mặt nước đã có người mua mang lại cho chủ giá vé trừ thuế; đường và vùng nước chưa bán thuộc về nhà nước.`,
+  buyHereFirst: (district: string) => `Đất được mua tại nơi bạn đang đứng. Bạn đang ở ${district}: hãy đi tới đây trước rồi mua.`,
+  seconds: (s: number) => `${Math.round(s)} giây`, legs: (n: number) => `${n} chặng`, people: (n: number) => `${n.toLocaleString("en")} cư dân đang ở đây`,
+  owner: "Chủ sở hữu", stateOwned: "Thịnh vượng chung", yours: "Của bạn", trips: "Chuyến đi từ đây", earned: "Chủ đã thu được", price: "Giá",
+  buyHub: (price: number) => `Mua với ${tV(price)}`, buying: "Đang mua…",
+  bought: (name: string) => `${name} giờ là của bạn. Bạn nhận giá vé của mọi chuyến xuất phát từ đây, trừ thuế đi lại.`,
+  hubIncome: "Chủ sở hữu nhận mỗi giá vé từ đây, trừ thuế đi lại.",
+  hubBuyNote: "Trả bằng TIDE kiếm được (không phải xu chào mừng), vào Ngân khố Nhà nước. Bạn phải đang ở quận này.",
+  travelToBuy: "Hãy tới quận này để mua.", departures: "Chuyến khởi hành", noLeaving: "Chưa có tuyến nào từ đây.",
+  errors: { session: "Phiên đã hết hạn. Hãy đăng nhập lại.", route: "Tuyến này không tồn tại.", boat: "Có nước trên đường. Hãy gọi thuyền.", not_here: "Bạn cần ở trong quận này.", insufficient: "Không đủ TIDE.", taken: "Đã có chủ sở hữu.", not_found: "Không tìm thấy.", hub_limit: "Bạn đã sở hữu số ga, cảng và sân bay tối đa một cư dân được giữ.", forbidden: "Chỉ người sáng lập mới làm được.", param: "Quy tắc không xác định.", amount: "Nhập một số nguyên.", action: "Không thể thực hiện.", network: "Lỗi kết nối. Kiểm tra internet và thử lại." },
+  adminTitle: en.adminTitle, adminIntro: en.adminIntro, adminTrips: en.adminTrips, adminMoney: en.adminMoney, paramLabels: en.paramLabels,
+};
+const zh: TravelStrings = {
+  you: "你", youAreIn: (district: string) => `你在 ${district}`, findMe: "顯示我的位置",
+  modes: { walk: "步行", car: "汽車", train: "火車", ferry: "渡輪", plane: "飛機", boat: "小船" },
+  hubKinds: { station: "火車站", port: "港口", airport: "機場" },
+  travelTitle: "旅行", travelHere: (district: string) => `前往 ${district}`, cheapest: "最便宜", fastest: "最快",
+  go: (fare: number) => (fare > 0 ? `花 ${tZ(fare)} 出發` : "出發"), goShort: "出發", ownHubFare: (tax: number) => `你的：稅 ${tZ(tax)}`, going: "途中…",
+  explorer: (district: string, prize: number) => `首次造訪 ${district}：+${tZ(prize)} 探險家獎勵`,
+  arrived: (district: string, fare: number) => (fare > 0 ? `已抵達 ${district}。車資 ${tZ(fare)}。` : `已抵達 ${district}。`),
+  walkHere: "步行到這裡（免費）", boatHere: (fare: number) => `叫小船 · ${tZ(fare)}`,
+  boatNote: "途中有水：沒有人能在水上行走。小船會載你過去。船資扣除旅行稅後歸所經水域的主人；無主的水域屬於國家。",
+  boatRow: "乘船渡水", walked: "你已在地塊上。", here: "你在這裡", unreachable: "目前還沒有路可以到那裡。",
+  taxNote: (pct: number) => `每筆車資的 ${pct}% 是旅行稅，繳入國庫。其餘歸你出發的車站、港口或機場的主人；國家擁有時歸國家。有人買下的道路或水域地塊，主人可得扣稅後的車資；未售出的道路和水域屬於國家。`,
+  buyHereFirst: (district: string) => `土地要在你所在的地方購買。你在 ${district}：請先前往這裡再購買。`,
+  seconds: (s: number) => `${Math.round(s)} 秒`, legs: (n: number) => `${n} 段`, people: (n: number) => `現在有 ${n.toLocaleString("en")} 位居民在這裡`,
+  owner: "擁有者", stateOwned: "共和國", yours: "你的", trips: "從這裡出發的行程", earned: "擁有者已賺取", price: "價格",
+  buyHub: (price: number) => `以 ${tZ(price)} 購買`, buying: "購買中…",
+  bought: (name: string) => `${name} 是你的了。每趟從這裡出發的行程，你都能賺取扣除旅行稅後的車資。`,
+  hubIncome: "擁有者賺取從這裡出發的每筆車資，扣除旅行稅。",
+  hubBuyNote: "用賺到的 TIDE（不是迎新幣）支付給國庫。你必須在這個區。",
+  travelToBuy: "前往這個區才能購買。", departures: "出發班次", noLeaving: "這裡還沒有路線。",
+  errors: { session: "登入已過期。請重新登入。", route: "這條路線不存在。", boat: "途中有水。請叫小船。", not_here: "你必須在這個區。", insufficient: "TIDE 不足。", taken: "已經有擁有者了。", not_found: "找不到。", hub_limit: "你擁有的車站、港口和機場已達每位居民上限。", forbidden: "只有創始人可以這麼做。", param: "未知的規則。", amount: "請輸入整數。", action: "無法執行。", network: "連線有問題。請檢查網路後再試。" },
+  adminTitle: en.adminTitle, adminIntro: en.adminIntro, adminTrips: en.adminTrips, adminMoney: en.adminMoney, paramLabels: en.paramLabels,
+};
+const id: TravelStrings = {
+  you: "Kamu", youAreIn: (district: string) => `Kamu di ${district}`, findMe: "Tunjukkan posisiku",
+  modes: { walk: "Jalan kaki", car: "Mobil", train: "Kereta", ferry: "Feri", plane: "Pesawat", boat: "Perahu" },
+  hubKinds: { station: "Stasiun kereta", port: "Pelabuhan", airport: "Bandara" },
+  travelTitle: "Bepergian", travelHere: (district: string) => `Pergi ke ${district}`, cheapest: "Termurah", fastest: "Tercepat",
+  go: (fare: number) => (fare > 0 ? `Berangkat seharga ${tI(fare)}` : "Berangkat"), goShort: "Berangkat", ownHubFare: (tax: number) => `milikmu: pajak ${tI(tax)}`, going: "Dalam perjalanan…",
+  explorer: (district: string, prize: number) => `Kunjungan pertama ke ${district}: +${tI(prize)} hadiah penjelajah`,
+  arrived: (district: string, fare: number) => (fare > 0 ? `Tiba di ${district}. Ongkos ${tI(fare)}.` : `Tiba di ${district}.`),
+  walkHere: "Jalan ke sini (gratis)", boatHere: (fare: number) => `Panggil perahu · ${tI(fare)}`,
+  boatNote: "Ada air di jalan: tidak ada yang bisa berjalan di atas air. Perahu membawamu menyeberang. Ongkosnya untuk pemilik perairan yang dilewati, dikurangi pajak perjalanan; perairan tanpa pemilik milik negara.",
+  boatRow: "Perahu menyeberangi air", walked: "Kamu sudah di petak itu.", here: "Kamu di sini", unreachable: "Belum ada jalan ke sana.",
+  taxNote: (pct: number) => `${pct}% dari setiap ongkos adalah pajak perjalanan, dibayar ke Kas Negara. Sisanya untuk pemilik stasiun, pelabuhan, atau bandara tempat kamu berangkat, atau negara selama negara memilikinya. Jalan atau petak perairan yang dibeli seseorang memberi pemiliknya ongkos dikurangi pajak; jalan dan perairan yang belum terjual milik negara.`,
+  buyHereFirst: (district: string) => `Tanah dibeli di tempat kamu berada. Kamu di ${district}: pergi ke sini dulu, lalu beli.`,
+  seconds: (s: number) => `${Math.round(s)} dtk`, legs: (n: number) => `${n} rute`, people: (n: number) => `${n.toLocaleString("en")} warga ada di sini sekarang`,
+  owner: "Pemilik", stateOwned: "Persemakmuran", yours: "Milikmu", trips: "Perjalanan dari sini", earned: "Diperoleh pemiliknya", price: "Harga",
+  buyHub: (price: number) => `Beli seharga ${tI(price)}`, buying: "Membeli…",
+  bought: (name: string) => `${name} milikmu. Kamu mendapat ongkos setiap perjalanan yang berangkat dari sini, dikurangi pajak perjalanan.`,
+  hubIncome: "Pemilik mendapat setiap ongkos dari sini, dikurangi pajak perjalanan.",
+  hubBuyNote: "Dibayar dengan TIDE hasil usaha (bukan koin sambutan), ke Kas Negara. Kamu harus berada di distrik ini.",
+  travelToBuy: "Pergi ke distrik ini untuk membelinya.", departures: "Keberangkatan", noLeaving: "Belum ada jalur dari sini.",
+  errors: { session: "Sesimu telah berakhir. Masuk lagi.", route: "Rute itu tidak ada.", boat: "Ada air di jalan. Panggil perahu.", not_here: "Kamu harus berada di distrik ini.", insufficient: "TIDE tidak cukup.", taken: "Sudah ada pemiliknya.", not_found: "Tidak ditemukan.", hub_limit: "Kamu sudah memiliki jumlah maksimal stasiun, pelabuhan, dan bandara per warga.", forbidden: "Hanya pendiri yang bisa melakukannya.", param: "Aturan tidak dikenal.", amount: "Masukkan bilangan bulat.", action: "Tidak bisa.", network: "Masalah koneksi. Periksa internet dan coba lagi." },
+  adminTitle: en.adminTitle, adminIntro: en.adminIntro, adminTrips: en.adminTrips, adminMoney: en.adminMoney, paramLabels: en.paramLabels,
+};
+
+const registry: Partial<Record<Language, TravelStrings>> = { en, vi, zh, id };
 
 export const travelStrings = (lang: Language): TravelStrings => registry[lang] ?? en;
