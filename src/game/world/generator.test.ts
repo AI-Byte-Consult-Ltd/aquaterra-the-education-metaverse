@@ -55,8 +55,8 @@ describe("world generator", () => {
         queue.push(j);
       }
     }
-    // an island airport is reached by air and by sea, not by road
-    const offRoad = new Set(world.expansions.filter((e) => EXPANSIONS.find((x) => x.name === e.name)?.shape === "airport").flatMap((e) => e.districts));
+    // an island airport is reached by air and by sea, not by road; late wild lands (harbours, frontier) have no towns
+    const offRoad = new Set(world.expansions.filter((e) => ["airport", "harbours", "frontier"].includes(EXPANSIONS.find((x) => x.name === e.name)?.shape ?? "")).flatMap((e) => e.districts));
     for (const d of world.districts) if (!region(d.biome).wild && !offRoad.has(d.id)) expect(seen[d.y * n + d.x], d.name).toBe(1);
   });
 
@@ -235,6 +235,18 @@ describe("world generator", () => {
   it("adds Greenhaven meadows, Mistmarsh wetlands and a northern archipelago", () => {
     const names = world.districts.map((d) => d.name);
     for (const name of ["Greenhaven", "Mistmarsh", "Stormcrest Isles"]) expect(names).toContain(name);
-    for (const e of world.expansions) expect(world.plots.filter((p) => e.districts.includes(p.district)).length, e.name).toBeGreaterThan(e.name === "Aeroheights Isles" ? 30 : 50);
+    for (const e of world.expansions) expect(world.plots.filter((p) => e.districts.includes(p.district)).length, e.name).toBeGreaterThan(e.name === "Aeroheights Isles" ? 30 : e.name.startsWith("Rimland") ? 10 : 50);
+  });
+
+  it("raises the Rimlands at the edges without moving any older plot", () => {
+    const before = generateWorld({ ...DEFAULT_WORLD, lands: 5 });
+    for (const p of before.plots) {
+      const q = world.plots[p.id];
+      expect(q.address).toBe(p.address);
+      if (!p.water) expect(q.tiles).toEqual(p.tiles);
+      else expect(q.tiles.length).toBeGreaterThanOrEqual(4);
+    }
+    const rim = world.plots.length - before.plots.length;
+    expect(rim).toBeGreaterThanOrEqual(100);
   });
 });

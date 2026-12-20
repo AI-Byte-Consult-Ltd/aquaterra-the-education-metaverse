@@ -89,4 +89,62 @@ export const EXPANSIONS: Expansion[] = [
     districts: ["incognita", "incognita", "incognita", "incognita", "incognita", "incognita"],
     seed: 1005,
   },
+  // The Rimlands (2026-12-20): wild isles in the last open sea along the edges of the charted square, out
+  // towards the ice wall of the world disk. Each area keeps clear of the owned water plots near it.
+  {
+    // south-west, between the west coast and Greenhaven
+    name: "Rimland West",
+    shape: "harbours",
+    area: [0, 282, 126, 330],
+    districts: ["tundra", "woodland"],
+    seed: 1006,
+  },
+  {
+    // the south-west corner of the map
+    name: "Rimland Southwest",
+    shape: "harbours",
+    area: [0, 388, 66, 439],
+    districts: ["wetland"],
+    seed: 1007,
+  },
+  {
+    // the long south edge, below Greenhaven and Oceania
+    name: "Rimland South",
+    shape: "harbours",
+    area: [100, 410, 370, 439],
+    districts: ["palms", "palms", "palms"],
+    seed: 1008,
+    lagoon: true,
+  },
+  {
+    // the east edge, south of the sea farms
+    name: "Rimland East",
+    shape: "frontier",
+    area: [413, 294, 439, 340],
+    districts: ["tundra"],
+    seed: 1009,
+  },
+  {
+    name: "Rimland Southeast",
+    shape: "frontier",
+    area: [413, 354, 439, 422],
+    districts: ["tundra", "tundra"],
+    seed: 1010,
+  },
+  {
+    // the north-east corner, beyond the Northern Archipelago
+    name: "Rimland Northeast",
+    shape: "frontier",
+    area: [409, 0, 439, 78],
+    districts: ["tundra", "tundra"],
+    seed: 1011,
+  },
+  {
+    // the north edge, off the north-west coast
+    name: "Rimland North",
+    shape: "harbours",
+    area: [68, 0, 134, 26],
+    districts: ["tundra"],
+    seed: 1012,
+  },
 ];
