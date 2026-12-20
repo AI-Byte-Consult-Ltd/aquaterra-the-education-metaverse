@@ -30,7 +30,7 @@ const en = {
   waiting: (v: number, good: string) => `${n(v)} ${good} ready`,
   starved: (good: string, have: number) => `Waiting for ${good}: ${n(have)} in your storehouse. Set up a company that mines it, or buy it on the market.`,
   needs: (q: number, good: string) => `takes ${q} ${good} each`,
-  rich: (f: number) => (f >= 1.3 ? "rich deposit" : f >= 1 ? "good deposit" : f >= 0.7 ? "fair deposit" : "poor deposit"),
+  rich: (f: number): string => (f >= 1.3 ? "rich deposit" : f >= 1 ? "good deposit" : f >= 0.7 ? "fair deposit" : "poor deposit"),
   capNote: (h: number) => `A company keeps up to ${h} hours of output, then waits for you to collect.`,
   workersNote: "Companies need workers: the people in your homes. Short of workers, every company runs slower (rates here already count it).",
   workersLink: "Workforce and city orders",

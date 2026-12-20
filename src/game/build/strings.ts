@@ -117,6 +117,64 @@ const en = {
 export type BuildStrings = typeof en;
 
 /** English only for now (decision 2026-11-22). Add a language by registering another object. */
-const registry: Partial<Record<Language, BuildStrings>> = { en };
+const tb = (v: number) => `${v.toLocaleString("en")} TIDE`;
+const ready = (hu: string, mu: string) => (ms: number) => { const m = Math.max(1, Math.ceil(ms / 60000)); return m < 60 ? `${m} ${mu}` : `${Math.floor(m / 60)} ${hu} ${m % 60} ${mu}`; };
+const adm = { adminTitle: en.adminTitle, adminNote: en.adminNote, adminCounts: en.adminCounts, adminMoney: en.adminMoney, params: en.params };
+const vi: BuildStrings = {
+  openPlot: "Mở lô đất", close: "Đóng", view3d: "Nhìn ngang", viewTop: "Nhìn từ trên", rotate: "Xoay", onPlot: "Trên lô này", nothingYet: "Đất trống. Chưa có gì được xây ở đây.",
+  starterHome: "Nhà khởi đầu", works: "Công trình xưởng", cottage: "Nhà nhỏ", tower: "Tòa cao tầng", foundation: "Móng", floors: (n: number) => `${n} tầng`,
+  underConstruction: (left: string) => `Đang xây, xong sau ${left}`, readyIn: ready("giờ", "phút"), finishNow: (fee: number) => `Hoàn thành ngay · ${tb(fee)}`,
+  finishNote: "Trả một khoản phí cho Ngân khố Nhà nước và thợ xây hoàn thành ngay. Thời gian còn lại càng ít, phí càng rẻ.",
+  finished: (fee: number) => `Đã hoàn thành. Đã trả ${tb(fee)} cho Ngân khố Nhà nước.`, income: (n: number, tax: number) => `Kiếm ${tb(n)} mỗi ngày, ${tax}% thuế thu nhập vào Ngân khố Nhà nước`,
+  noIncome: "Chưa có thu nhập cho tới khi xong 10 tầng đầu.", pending: (n: number) => `Thu nhập chưa nhận: ${tb(n)}`, collect: "Nhận thu nhập công trình",
+  collected: (n: number, tax: number) => `Đã nhận ${tb(n)}, đã nộp thuế ${tb(tax)}`, assets: "Tài sản và xe", assetsSoon: "Nội thất, tài sản và xe cho lô đất sẽ có cùng cửa hàng tài sản. Chúng sẽ được đặt ở đây.",
+  build: "Xây", buildCottage: "Xây nhà nhỏ", buildTower: "Đổ móng tòa cao tầng", chooseDesign: "Chọn thiết kế", design: (n: number) => `Mẫu ${n}`, raise: (floors: number) => `Nâng lên ${floors} tầng`,
+  cost: (cost: number, permit: number, h: number) => `${tb(cost)} + giấy phép ${tb(permit)} · ${h} giờ`, pay: (n: number) => `Trả ${tb(n)}`, replaceNote: "Việc này thay thế công trình hiện có trên lô.",
+  demolish: (fee: number) => `Phá dỡ (${tb(fee)})`, farm: "Canh tác lô này", sell: (refund: number) => `Bán cho Quỹ Dự trữ với ${tb(refund)}`, confirm: "Chạm lần nữa để xác nhận", done: "Xong",
+  towerNeedsLand: "Tòa cao tầng cần từ 2.000 m² đất trở lên. Ở đây vừa một nhà nhỏ.", noBuild: "Không xây được gì trên mặt nước hay đỉnh núi.",
+  centreLimit: (n: number) => `Trung tâm thành phố: công trình tối đa ${n} tầng, theo luật của Hội đồng.`, centreLaw: "Thay đổi luật", notYours: "Chỉ chủ sở hữu mới xây được ở đây.",
+  buyFirst: "Mua lô này để xây trên đó.", signIn: "Đăng nhập để xây.", ladder: "Các cấp tòa cao tầng",
+  ladderNote: "Mỗi cấp trả bằng TIDE, kèm giấy phép xây dựng nộp Ngân khố Nhà nước. Càng cao càng kiếm nhiều và nộp thuế nhiều hơn.", serverDown: "Xây dựng sắp mở: văn phòng xây dựng chưa hoạt động.",
+  errors: { session: "Phiên đã hết hạn. Hãy đăng nhập lại.", not_found: "Lô này chưa có trong sổ địa chính.", not_owner: "Chỉ chủ sở hữu mới xây được ở đây.", not_buildable: "Không xây được gì trên lô này.", tower_site: "Tòa cao tầng cần từ 2.000 m² đất trở lên.", kind: "Không xây được thứ đó ở đây.", occupied: "Ở đây đã có công trình. Xác nhận để thay thế.", nothing_here: "Không có gì để dỡ bỏ.", building: "Hãy chờ việc đang làm hoàn thành.", max_level: "Tòa cao tầng này đã ở cấp cao nhất.", height_limit: "Luật của Hội đồng không cho phép chiều cao này ở trung tâm thành phố.", tower_limit: "Bạn đã sở hữu số tòa cao tầng tối đa luật cho phép.", insufficient: "Không đủ TIDE. Xu chào mừng chỉ dùng để mua đất.", nothing_to_claim: "Chưa có gì để nhận.", treasury_empty: "Quỹ Dự trữ hiện không thể chi trả.", forbidden: "Không được phép.", param: "Giá trị sai.", amount: "Số tiền sai.", not_building: "Công trình này đã hoàn thành.", price_changed: "Giá đã thay đổi. Kiểm tra rồi chạm lại.", era_locked: "Thiết kế này thuộc một thời đại thành phố chưa nghiên cứu. Xem Công nghệ Thành phố.", network: "Văn phòng xây dựng không phản hồi. Thử lại." },
+  save: "Lưu", saved: "Đã lưu", ...adm,
+};
+const zh: BuildStrings = {
+  openPlot: "打開地塊", close: "關閉", view3d: "側視", viewTop: "俯視", rotate: "旋轉", onPlot: "這塊地上", nothingYet: "空地。這裡還沒有建任何東西。",
+  starterHome: "新手小屋", works: "工廠建物", cottage: "小屋", tower: "摩天樓", foundation: "地基", floors: (n: number) => `${n} 層`,
+  underConstruction: (left: string) => `建造中，${left} 後完工`, readyIn: ready("小時", "分鐘"), finishNow: (fee: number) => `立即完工 · ${tb(fee)}`,
+  finishNote: "向國庫支付一筆費用，工人立刻完工。剩餘時間越短，費用越低。",
+  finished: (fee: number) => `已完工。已向國庫支付 ${tb(fee)}。`, income: (n: number, tax: number) => `每天賺 ${tb(n)}，${tax}% 所得稅歸國庫`,
+  noIncome: "前 10 層完工前沒有收入。", pending: (n: number) => `未領取收入：${tb(n)}`, collect: "領取建物收入",
+  collected: (n: number, tax: number) => `已領取 ${tb(n)}，已繳稅 ${tb(tax)}`, assets: "資產與汽車", assetsSoon: "地塊的家具、資產和汽車將隨資產商店推出。它們會放在這裡。",
+  build: "建造", buildCottage: "蓋一棟小屋", buildTower: "打摩天樓地基", chooseDesign: "選擇設計", design: (n: number) => `設計 ${n}`, raise: (floors: number) => `加高到 ${floors} 層`,
+  cost: (cost: number, permit: number, h: number) => `${tb(cost)} + 許可費 ${tb(permit)} · ${h} 小時`, pay: (n: number) => `支付 ${tb(n)}`, replaceNote: "這會取代地塊上現有的建物。",
+  demolish: (fee: number) => `拆除（${tb(fee)}）`, farm: "耕種這塊地", sell: (refund: number) => `以 ${tb(refund)} 賣給儲備`, confirm: "再點一次確認", done: "完成",
+  towerNeedsLand: "摩天樓需要 2,000 m² 以上的土地。這裡適合蓋小屋。", noBuild: "水面和山頂上不能建造。",
+  centreLimit: (n: number) => `市中心：依議會法律，建物最高 ${n} 層。`, centreLaw: "修改法律", notYours: "只有地主可以在這裡建造。",
+  buyFirst: "買下這塊地才能建造。", signIn: "登入後建造。", ladder: "摩天樓等級",
+  ladderNote: "每一級都用 TIDE 支付，並向國庫繳交建築許可費。越高賺得越多，稅也越多。", serverDown: "建造即將開放：建設辦公室尚未營業。",
+  errors: { session: "登入已過期。請重新登入。", not_found: "這塊地尚未登記在地籍中。", not_owner: "只有地主可以在這裡建造。", not_buildable: "這塊地上不能建造。", tower_site: "摩天樓需要 2,000 m² 以上的土地。", kind: "這裡不能建造那個。", occupied: "這裡已有建物。確認後將取代它。", nothing_here: "沒有可拆除的東西。", building: "請等目前的工程完工。", max_level: "這棟摩天樓已是最高等級。", height_limit: "議會法律不允許市中心有這個高度。", tower_limit: "你擁有的摩天樓已達法律上限。", insufficient: "TIDE 不足。迎新幣只能用來買地。", nothing_to_claim: "目前沒有可領取的。", treasury_empty: "儲備目前無法支付。", forbidden: "不允許。", param: "數值錯誤。", amount: "金額錯誤。", not_building: "這棟建物已經完工。", price_changed: "價格已變動。請確認後再點一次。", era_locked: "這個設計屬於城市尚未研究的時代。請查看城市科技。", network: "建設辦公室沒有回應。請再試一次。" },
+  save: "儲存", saved: "已儲存", ...adm,
+};
+const id: BuildStrings = {
+  openPlot: "Buka petak", close: "Tutup", view3d: "Tampak samping", viewTop: "Dari atas", rotate: "Putar", onPlot: "Di petak ini", nothingYet: "Tanah terbuka. Belum ada yang dibangun di sini.",
+  starterHome: "Rumah pemula", works: "Bangunan pabrik", cottage: "Pondok", tower: "Pencakar langit", foundation: "Fondasi", floors: (n: number) => `${n} lantai`,
+  underConstruction: (left: string) => `Sedang dibangun, siap dalam ${left}`, readyIn: ready("jam", "menit"), finishNow: (fee: number) => `Selesaikan sekarang · ${tb(fee)}`,
+  finishNote: "Bayar biaya ke Kas Negara dan tukang langsung menyelesaikannya. Semakin sedikit waktu tersisa, semakin murah biayanya.",
+  finished: (fee: number) => `Selesai. ${tb(fee)} dibayar ke Kas Negara.`, income: (n: number, tax: number) => `Menghasilkan ${tb(n)} per hari, pajak penghasilan ${tax}% ke Kas Negara`,
+  noIncome: "Belum ada pendapatan sampai 10 lantai pertama selesai.", pending: (n: number) => `Pendapatan belum diambil: ${tb(n)}`, collect: "Ambil pendapatan bangunan",
+  collected: (n: number, tax: number) => `${tb(n)} diambil, pajak ${tb(tax)} dibayar`, assets: "Aset dan mobil", assetsSoon: "Furnitur, aset, dan mobil untuk petak hadir bersama toko aset. Di sinilah tempatnya nanti.",
+  build: "Bangun", buildCottage: "Bangun pondok", buildTower: "Pasang fondasi pencakar langit", chooseDesign: "Pilih desain", design: (n: number) => `Desain ${n}`, raise: (floors: number) => `Tinggikan ke ${floors} lantai`,
+  cost: (cost: number, permit: number, h: number) => `${tb(cost)} + izin ${tb(permit)} · ${h} jam`, pay: (n: number) => `Bayar ${tb(n)}`, replaceNote: "Ini menggantikan apa yang ada di petak sekarang.",
+  demolish: (fee: number) => `Robohkan (${tb(fee)})`, farm: "Garap petak ini", sell: (refund: number) => `Jual ke Cadangan seharga ${tb(refund)}`, confirm: "Ketuk lagi untuk konfirmasi", done: "Selesai",
+  towerNeedsLand: "Pencakar langit butuh tanah 2.000 m² atau lebih. Pondok muat di sini.", noBuild: "Tidak ada yang bisa dibangun di atas air atau puncak gunung.",
+  centreLimit: (n: number) => `Pusat kota: bangunan maksimal ${n} lantai, menurut hukum Dewan.`, centreLaw: "Ubah hukum", notYours: "Hanya pemilik yang bisa membangun di sini.",
+  buyFirst: "Beli petak ini untuk membangun di atasnya.", signIn: "Masuk untuk membangun.", ladder: "Level pencakar langit",
+  ladderNote: "Setiap level dibayar dengan TIDE, dengan izin bangunan ke Kas Negara. Semakin tinggi semakin besar pendapatan dan pajaknya.", serverDown: "Pembangunan segera dibuka: kantor konstruksi belum buka.",
+  errors: { session: "Sesimu telah berakhir. Masuk lagi.", not_found: "Petak ini belum ada di daftar tanah.", not_owner: "Hanya pemilik yang bisa membangun di sini.", not_buildable: "Tidak ada yang bisa dibangun di petak ini.", tower_site: "Pencakar langit butuh tanah 2.000 m² atau lebih.", kind: "Itu tidak bisa dibangun di sini.", occupied: "Ada sesuatu di sini. Konfirmasi untuk menggantinya.", nothing_here: "Tidak ada yang bisa dihapus.", building: "Tunggu sampai pekerjaan saat ini selesai.", max_level: "Pencakar langit ini sudah di level tertinggi.", height_limit: "Hukum Dewan tidak mengizinkan ketinggian ini di pusat kota.", tower_limit: "Kamu memiliki pencakar langit sebanyak yang diizinkan hukum.", insufficient: "TIDE tidak cukup. Koin sambutan hanya untuk membeli tanah.", nothing_to_claim: "Belum ada yang bisa diambil.", treasury_empty: "Cadangan tidak bisa membayar saat ini.", forbidden: "Tidak diizinkan.", param: "Nilai salah.", amount: "Jumlah salah.", not_building: "Bangunan ini sudah selesai.", price_changed: "Harga berubah. Periksa dan ketuk lagi.", era_locked: "Desain ini milik era yang belum diteliti kota. Lihat Teknologi Kota.", network: "Kantor konstruksi tidak menjawab. Coba lagi." },
+  save: "Simpan", saved: "Tersimpan", ...adm,
+};
+
+const registry: Partial<Record<Language, BuildStrings>> = { en, vi, zh, id };
 
 export const buildStrings = (lang: Language): BuildStrings => registry[lang] ?? en;
