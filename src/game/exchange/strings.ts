@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { ExchangeError, OrderStatus } from "./api";
 import type { StoreError } from "./storeBilling";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -411,6 +412,6 @@ const fr: ExchangeStrings = {
   },
 };
 
-const registry: Partial<Record<Language, ExchangeStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, ExchangeStrings>> = { en, vi, zh, id, fr, bg };
 
 export const exchangeStrings = (lang: Language): ExchangeStrings => registry[lang] ?? en;
