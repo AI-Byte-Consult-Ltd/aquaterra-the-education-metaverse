@@ -2,6 +2,7 @@ import type { Language } from "@/i18n/translations";
 import type { HandleError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
+import { de } from "./strings.de";
 
 const en = {
   label: "Your @handle",
@@ -126,5 +127,5 @@ const fr: HandleStrings = {
   },
 };
 
-const registry: Partial<Record<Language, HandleStrings>> = { en, vi, zh, id, fr, bg, it };
+const registry: Partial<Record<Language, HandleStrings>> = { en, vi, zh, id, fr, bg, it, de };
 export const handleStrings = (lang: Language): HandleStrings => registry[lang] ?? en;
