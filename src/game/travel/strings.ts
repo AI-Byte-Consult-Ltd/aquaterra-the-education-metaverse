@@ -3,6 +3,7 @@ import type { TravelError } from "./api";
 import type { HubKind, Mode } from "./network";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
+import { de } from "./strings.de";
 
 const tide = (n: number) => `${n.toLocaleString("en")} TIDE`;
 
@@ -240,6 +241,6 @@ const fr: TravelStrings = {
   },
 };
 
-const registry: Partial<Record<Language, TravelStrings>> = { en, vi, zh, id, fr, bg, it };
+const registry: Partial<Record<Language, TravelStrings>> = { en, vi, zh, id, fr, bg, it, de };
 
 export const travelStrings = (lang: Language): TravelStrings => registry[lang] ?? en;
