@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { OrderError } from "./api";
 import { bg } from "./strings.bg";
+import { it } from "./strings.it";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -208,5 +209,5 @@ const fr: OrderStrings = {
   },
 };
 
-const registry: Partial<Record<Language, OrderStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, OrderStrings>> = { en, vi, zh, id, fr, bg, it };
 export const orderStrings = (lang: Language): OrderStrings => registry[lang] ?? en;
