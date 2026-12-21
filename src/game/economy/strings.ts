@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { EconomyError, LedgerKind } from "./api";
 import { bg } from "./strings.bg";
+import { it } from "./strings.it";
 
 const en = {
   coin: "Tide",
@@ -301,6 +302,6 @@ const fr: EconomyStrings = {
   },
 };
 
-const registry: Partial<Record<Language, EconomyStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, EconomyStrings>> = { en, vi, zh, id, fr, bg, it };
 
 export const economyStrings = (lang: Language): EconomyStrings => registry[lang] ?? en;
