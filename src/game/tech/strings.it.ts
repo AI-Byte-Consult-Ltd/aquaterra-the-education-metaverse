@@ -10,7 +10,7 @@ export const it: TechStrings = {
   short: "Tecnologia",
   backToWorld: "Torna al mondo",
   intro:
-    "Ogni terra del mondo sale le epoche per conto suo: le terre fondatrici sono nell'Era Elettrica, le terre appena aperte partono dall'Età della Pietra. Dona TIDE e merci dal tuo deposito all'epoca in ricerca; quando l'obiettivo è raggiunto, NICS AI svolge la ricerca nel suo laboratorio alla First Light Tower e l'epoca si apre in quella terra. Ogni epoca porta le sue case e i suoi grattacieli. Niente di ciò che già esiste viene mai tolto.",
+    "Ogni terra del mondo sale le epoche per conto suo: le terre fondatrici sono nell'Era Elettrica, le terre appena aperte partono dall'Età della Pietra. Dona TIDE e merci dal tuo deposito all'epoca in ricerca; quando l'obiettivo è raggiunto, NICS AI svolge la ricerca nel suo laboratorio alla Torre della Prima Luce e l'epoca si apre in quella terra. Ogni epoca porta le sue case e i suoi grattacieli. Niente di ciò che già esiste viene mai tolto.",
   eras: {
     stone: { name: "Età della Pietra", tag: "Primi coloni", unlocks: "Capanne di fango, legno e paglia attorno a un falò. Da qui comincia ogni nuova terra." },
     medieval: { name: "Medioevo", tag: "Borghi e mestieri", unlocks: "Case a graticcio con tetti di tegole rosse e stendardi. Solo case, ancora niente grattacieli." },

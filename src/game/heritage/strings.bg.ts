@@ -36,7 +36,7 @@ export const bg: HeritageStrings = {
   collections: "Как работи",
   noCollections: "Колекциите се добавят. Елате скоро.",
   kinds: { land: "Земя", house: "Къща", car: "Кола", asset: "Имущество", tower: "Апартамент в кулата", planet: "Парцел в Орбитата" } as Record<Kind, string>,
-  towerNote: "NFT от Radiant Residences се разменят 1:1: токен N става същият апартамент (етаж, номер, изглед) в First Light Tower или Second Light Tower и носи Tide всеки ден.",
+  towerNote: "NFT от Radiant Residences се разменят 1:1: токен N става същият апартамент (етаж, номер, изглед) в Кулата на Първата светлина или Кулата на Втората светлина и носи Tide всеки ден.",
   getPlanet: "Получавате същия парцел в Орбитата: един NFT, един парцел. Той добива ресурса си всеки ден.",
   listedNote: "Разменят се само токените от този списък. Изберете своя:",
   gives: (g: "island" | "house" | "tide" | "companion", tide: number, tiles: number) =>

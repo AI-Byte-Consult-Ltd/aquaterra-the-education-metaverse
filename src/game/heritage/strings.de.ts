@@ -36,7 +36,7 @@ export const de: HeritageStrings = {
   collections: "So funktioniert es",
   noCollections: "Die Sammlungen werden gerade eingetragen. Komm bald wieder.",
   kinds: { land: "Land", house: "Haus", car: "Auto", asset: "Besitz", tower: "Turmwohnung", planet: "Orbit-Schürfrecht" } as Record<Kind, string>,
-  towerNote: "Radiant-Residences-NFTs tauschen 1:1: Token N wird dieselbe Wohnung (Etage, Nummer, Aussicht) im First Light Tower oder im Zweiten Lichtturm und bringt jeden Tag Tide.",
+  towerNote: "Radiant-Residences-NFTs tauschen 1:1: Token N wird dieselbe Wohnung (Etage, Nummer, Aussicht) im Turm des Ersten Lichts oder im Turm des Zweiten Lichts und bringt jeden Tag Tide.",
   getPlanet: "Du bekommst dasselbe Schürfrecht im Orbit: ein NFT, ein Schürfrecht. Es baut jeden Tag seinen Rohstoff ab.",
   listedNote: "Nur die hier gelisteten Token tauschen. Wähle deinen:",
   gives: (g: "island" | "house" | "tide" | "companion", tide: number, tiles: number) =>

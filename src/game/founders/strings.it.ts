@@ -11,7 +11,7 @@ export const it: FoundersStrings = {
     "AquaTerra World è un mondo di simulazione vivo creato da un piccolo team indipendente, con una propria IA, NICS, che cresce al suo interno. Solo 100 persone saranno mai i suoi Cittadini Fondatori. Il tuo numero è tuo per sempre e non viene mai rivenduto.",
   gets: (tide: number) => [
     "Un posto numerato, dal n. 1 al n. 100, nell'ordine di arrivo dei pagamenti",
-    "Il tuo nome sulla stele commemorativa accanto alla First Light Tower",
+    "Il tuo nome sulla stele commemorativa accanto alla Torre della Prima Luce",
     "Un distintivo permanente di Cittadino Fondatore sul tuo profilo",
     `${n(tide)} TIDE per iniziare a costruire, accreditati subito`,
   ],
