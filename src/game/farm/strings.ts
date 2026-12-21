@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { CropGroup, FarmError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 const cents = (v: number) => (Math.floor(v * 100 + 1e-6) / 100).toFixed(2);
@@ -652,6 +653,6 @@ const fr: FarmStrings = {
   },
 };
 
-const registry: Partial<Record<Language, FarmStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, FarmStrings>> = { en, vi, zh, id, fr, bg };
 
 export const farmStrings = (lang: Language): FarmStrings => registry[lang] ?? en;
