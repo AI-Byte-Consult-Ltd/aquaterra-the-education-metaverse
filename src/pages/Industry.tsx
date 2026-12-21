@@ -13,6 +13,7 @@ import {
   type IndustryError, type IndustryPlot, type MyIndustry, type Result, type WorksType,
 } from "@/game/industry/api";
 import { industryStrings, type IndustryStrings } from "@/game/industry/strings";
+import { Choice } from "@/components/Choice";
 
 const cap = (s: string | null) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 
@@ -32,8 +33,8 @@ function shortOf(wt: WorksType | undefined, store: Record<string, number>) {
   return null;
 }
 
-function WorksCard({ p, types, store, t, good, busy, highlight, onSetup, onCollect, onDismantle }: {
-  p: IndustryPlot; types: WorksType[]; store: Record<string, number>; t: IndustryStrings; good: (k: string) => string; busy: string | null; highlight: boolean;
+function WorksCard({ p, types, store, t, icons, good, busy, highlight, onSetup, onCollect, onDismantle }: {
+  p: IndustryPlot; types: WorksType[]; store: Record<string, number>; t: IndustryStrings; icons: Record<string, string>; good: (k: string) => string; busy: string | null; highlight: boolean;
   onSetup: (id: number, k: string) => void; onCollect: (id: number) => void; onDismantle: (id: number) => void;
 }) {
   const fits = types.filter((x) => p.options && p.options[x.key] !== undefined);
@@ -72,13 +73,16 @@ function WorksCard({ p, types, store, t, good, busy, highlight, onSetup, onColle
         <p className="mt-1 text-sm text-muted-foreground">{t.nothingFits}</p>
       ) : (
         <div className="mt-2 space-y-2">
-          <select aria-label={t.choose} className={`${inputBase} w-full`} value={wt.key} onChange={(e) => setPick(e.target.value)}>
+          <Choice aria-label={t.choose} className={`${inputBase} w-full`} value={wt.key} onChange={(e) => setPick(e.target.value)}>
             {fits.map((x) => (
-              <option key={x.key} value={x.key}>
-                {t.works[x.key] ?? x.key} → {good(x.product)} · {t.n(Math.round(x.rate * p.tiles * (p.options?.[x.key] ?? 1) * 10) / 10)}/day{x.in1 ? "" : ` · ${t.rich(p.options?.[x.key] ?? 1)}`}
+              <option
+                key={x.key} value={x.key} data-icon={icons[x.product] ?? "🏭"}
+                data-note={`${t.n(Math.round(x.rate * p.tiles * (p.options?.[x.key] ?? 1) * 10) / 10)}/day${x.in1 ? "" : ` · ${t.rich(p.options?.[x.key] ?? 1)}`}`}
+              >
+                {t.works[x.key] ?? x.key}
               </option>
             ))}
-          </select>
+          </Choice>
           {wt.in1 && <p className="text-xs text-muted-foreground">{t.needs(wt.in1Qty, good(wt.in1))}{wt.in2 ? ` + ${t.needs(wt.in2Qty, good(wt.in2))}` : ""}</p>}
           <button type="button" className={`${btnMain} w-full`} disabled={busy !== null} onClick={() => onSetup(p.plotId, wt.key)}>
             {busy === "setup:" + p.plotId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Factory className="h-4 w-4" />}{t.setupFor(wt.cost, wt.permit)}
@@ -150,7 +154,7 @@ const Industry = () => {
                     )}
                     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {plots.map((p) => (
-                        <WorksCard key={p.plotId} p={p} types={data.types} store={data.store} t={t} good={good} busy={busy} highlight={p.plotId === focus}
+                        <WorksCard key={p.plotId} p={p} types={data.types} store={data.store} t={t} icons={tf.icons} good={good} busy={busy} highlight={p.plotId === focus}
                           onSetup={(id, k) => void act("setup:" + id, () => setupWorks(session, id, k), (d) => t.set(d.cost ?? 0, d.permit ?? 0))}
                           onCollect={(id) => void act("collect:" + id, () => produce(session, id), collectMsg)}
                           onDismantle={(id) => void act("dismantle:" + id, () => dismantle(session, id), () => t.dismantled)} />

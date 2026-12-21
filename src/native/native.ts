@@ -178,6 +178,11 @@ export async function initNative() {
   if (Capacitor.getPlatform() === "android") StatusBar.setBackgroundColor({ color: "#070b16" }).catch(() => undefined);
 
   App.addListener("backButton", ({ canGoBack }) => {
+    // an open list closes first, the page stays
+    if (document.querySelector("[data-choice-sheet][data-state=open]")) {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      return;
+    }
     const first = location.pathname === nativeStartPath || location.pathname === "/world";
     if (canGoBack && !first) history.back();
     else App.minimizeApp().catch(() => App.exitApp());

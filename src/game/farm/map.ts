@@ -43,6 +43,10 @@ const RIPE: Record<string, string> = {
   mussel: "#3a3f66",
   shrimp: "#ff8a7a",
   fish: "#c8d8e6",
+  saffron: "#9a5be0",
+  truffle: "#4a3428",
+  vanilla: "#f3e3a2",
+  pearl: "#f4f0ff",
 };
 
 /** Crops that grow as bushes or small trees rather than low rows. */

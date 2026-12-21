@@ -7,7 +7,7 @@ export const FARM_ENDPOINT = (import.meta.env.VITE_FARM_ENDPOINT as string | und
 
 export const FARM_ERRORS = [
   "session", "not_found", "not_owner", "crop", "land", "building", "planted", "not_ripe", "insufficient",
-  "nothing", "units", "too_little", "cap", "side", "price", "too_many", "place", "works", "action",
+  "nothing", "units", "too_little", "cap", "side", "price", "too_many", "place", "works", "action", "no_free", "expired", "rare_limit",
 ] as const;
 export type FarmError = (typeof FARM_ERRORS)[number] | "network";
 const KNOWN = new Set<string>(FARM_ERRORS);
@@ -22,6 +22,8 @@ export interface Crop {
   water: boolean;
   /** farm: can be planted; industry: made by companies; orbit: shipped down from Orbit */
   source?: "farm" | "industry" | "orbit";
+  /** dear seeds, a harvest worth more, only a few fields at a time */
+  rare?: boolean;
   hours: number;
   seedPerTile: number;
   yieldPerTile: number;
@@ -47,6 +49,8 @@ export interface Market {
 export interface Field {
   crop: string;
   units: number;
+  /** extra harvest (already in units) from my fields next door, percent */
+  bonusPct?: number;
   plantedAt: string;
   readyAt: string;
   wiltsAt: string;
@@ -69,7 +73,32 @@ export interface Order {
   left: number;
   at: string;
 }
+/** An order of NICS customers for one farmer: the Reserve pays more than its price. */
+export interface HarvestOrder {
+  id: number;
+  crop: string;
+  qty: number;
+  reward: number;
+  expiresAt: string;
+  have: number;
+}
+/** server/farm/growth.sql: missing while the server is older than the page. */
+export interface Growth {
+  groupPct: number;
+  groupMaxPct: number;
+  rareMax: number;
+  rareNow: number;
+  staff: { people: number; jobs: number; output: number } | null;
+  orders: HarvestOrder[];
+  /** free land that borders my farmland */
+  nextDoor: { plotId: number; address: string; tiles: number; touches: number }[];
+}
 export interface MyFarm extends Market {
+  growth?: Growth;
+  plantedAll?: number;
+  skipped?: number;
+  orderPaid?: number;
+  good?: string;
   plots: FarmPlot[];
   barn: { crop: string; units: number; price: number; value: number }[];
   orders: Order[];
@@ -121,6 +150,9 @@ export const fetchFields = () => call<{ fields: [number, string, number, number]
 export const fetchBook = (crop: string) => call<{ book: Book }>({ action: "book", crop });
 export const fetchMyFarm = (session: string) => call<MyFarm>({ action: "me", session });
 export const plant = (session: string, plotId: number, crop: string) => call<MyFarm>({ action: "plant", session, plotId, crop });
+/** One crop on every free plot it fits, as far as the free Tide goes. */
+export const plantAll = (session: string, crop: string) => call<MyFarm>({ action: "plantall", session, crop });
+export const deliverOrder = (session: string, orderId: number) => call<MyFarm>({ action: "farmorder", session, orderId });
 export const harvest = (session: string, plotId?: number) => call<MyFarm>({ action: "harvest", session, ...(plotId !== undefined ? { plotId } : {}) });
 export const clearField = (session: string, plotId: number) => call<MyFarm>({ action: "clear", session, plotId });
 export const sellToReserve = (session: string, crop: string, units?: number) => call<MyFarm>({ action: "reserve", session, crop, ...(units ? { units } : {}) });
@@ -131,3 +163,17 @@ export const cancelOrder = (session: string, orderId: number) => call<MyFarm>({ 
 /** What the server will charge and give for a crop on a plot (same rounding as farm.sql). */
 export const seedCost = (c: Crop, tiles: number) => Math.max(1, Math.ceil(c.seedPerTile * tiles - 1e-9));
 export const cropYield = (c: Crop, tiles: number) => Math.max(1, Math.floor(c.yieldPerTile * tiles + 1e-9));
+
+/** What "plant all" will plant and cost: the server's rule (largest plots first, until the money or the rare limit ends). */
+export function plantAllPlan(c: Crop, plots: FarmPlot[], free: number, rareLeft: number) {
+  const fit = plots.filter((p) => !p.field && !p.block && !!p.water === !!c.water).sort((a, b) => b.tiles - a.tiles || a.plotId - b.plotId);
+  let cost = 0;
+  let fields = 0;
+  for (const p of fit) {
+    const seed = seedCost(c, p.tiles);
+    if (cost + seed > free || (c.rare && fields >= rareLeft)) continue;
+    cost += seed;
+    fields++;
+  }
+  return { fields, cost, fit: fit.length };
+}

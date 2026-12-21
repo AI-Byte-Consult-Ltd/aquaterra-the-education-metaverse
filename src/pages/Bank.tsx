@@ -7,6 +7,7 @@ import { Shell } from "@/game/state/ui";
 import { borrow, deposit, fetchMe, fetchOverview, repay, withdraw, type Me, type Overview } from "@/game/bank/api";
 import BuyTide from "@/game/exchange/BuyTide";
 import { AuctionList, Panel, Stat, btnMain, btnSoft, input, useBankAction, useBankLoad, useBankT } from "@/game/bank/ui";
+import { Choice } from "@/components/Choice";
 
 /** /bank: the Bank of First Light. Public numbers for all; deposits and loans for citizens. */
 const Bank = () => {
@@ -98,11 +99,11 @@ const Bank = () => {
                     void run("borrow", () => borrow(session, chosen.id, v, Math.trunc(Number(days))), (d) => { toast.success(t.borrowed(v)); setLoanAmt(""); done(d); });
                   }}
                 >
-                  <select className={`${input} col-span-3`} value={chosen?.id} onChange={(e) => setPlotId(Number(e.target.value))} aria-label={t.plot}>
+                  <Choice className={`${input} col-span-3`} value={chosen?.id} onChange={(e) => setPlotId(Number(e.target.value))} aria-label={t.plot}>
                     {freePlots.map((p) => (
-                      <option key={p.id} value={p.id}>{p.address} ({t.maxLoan(p.maxLoan)})</option>
+                      <option key={p.id} value={p.id} data-note={t.maxLoan(p.maxLoan)}>{p.address}</option>
                     ))}
-                  </select>
+                  </Choice>
                   <input className={input} inputMode="numeric" placeholder={t.amount} value={loanAmt} onChange={(e) => setLoanAmt(e.target.value)} />
                   <label className="flex items-center gap-1 text-xs text-muted-foreground"><input className={input} inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />{t.days.toLowerCase()}</label>
                   <button className={btnMain} disabled={busy === "borrow"}>{t.borrow}</button>

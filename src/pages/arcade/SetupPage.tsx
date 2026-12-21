@@ -12,6 +12,7 @@ import {
 import { arcadeStrings } from "@/game/arcade/strings";
 import { mapLink, placeName, useRegistry } from "@/game/arcade/registry";
 import { Shell } from "@/game/state/ui";
+import { Choice } from "@/components/Choice";
 
 const TOPICS: QuizTopic[] = ["mixed", "elements", "science", "commonwealth", "world", "custom"];
 const DIFFS: Difficulty[] = ["easy", "normal", "hard"];
@@ -205,11 +206,11 @@ const SetupPage = () => {
             <div className="space-y-3">
               <div>
                 <label className={label} htmlFor="topic">{t.topic}</label>
-                <select id="topic" className={input} value={topic} onChange={(e) => setTopic(e.target.value as QuizTopic)}>
+                <Choice id="topic" className={input} value={topic} onChange={(e) => setTopic(e.target.value as QuizTopic)}>
                   {TOPICS.map((k) => (
                     <option key={k} value={k}>{t.topics[k]}</option>
                   ))}
-                </select>
+                </Choice>
               </div>
               {topic === "custom" && (
                 <div className="space-y-3">

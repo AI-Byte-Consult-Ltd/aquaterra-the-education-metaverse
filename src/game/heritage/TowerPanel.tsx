@@ -13,6 +13,7 @@ import ApartmentPreview, { floorLabel, TOWER_META_BY_ID } from "./ApartmentPrevi
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { lastScan } from "./towerScan";
 import type { Language } from "@/i18n/translations";
+import { Choice } from "@/components/Choice";
 
 const en = {
   names: { "first-light": "First Light Tower", "second-light": "Second Light Tower" } as Record<TowerId, string>,
@@ -139,7 +140,7 @@ export default function TowerPanel({ tower, session, language, children }: { tow
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">{t.floor}</span>
-            <select
+            <Choice
               className="h-9 flex-1 rounded-md border border-border bg-background px-2 text-base md:text-sm"
               value={shown ?? ""}
               onChange={(e) => {
@@ -148,11 +149,11 @@ export default function TowerPanel({ tower, session, language, children }: { tow
               }}
             >
               {floors.map((f) => (
-                <option key={f} value={f}>
-                  {myFloors.has(f) ? "★ " : ""}{floorLabel(f)} · {rows.filter((a) => a[1] === f).length}
+                <option key={f} value={f} data-note={String(rows.filter((a) => a[1] === f).length)}>
+                  {myFloors.has(f) ? "★ " : ""}{floorLabel(f)}
                 </option>
               ))}
-            </select>
+            </Choice>
           </label>
           <ul className="max-h-44 space-y-1 overflow-y-auto text-xs">
             {onFloor.map((a) => (

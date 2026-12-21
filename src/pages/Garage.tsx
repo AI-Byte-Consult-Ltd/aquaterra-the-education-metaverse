@@ -7,6 +7,8 @@ import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { buyVehicle, enterRace, fetchGarage, finishRoutes, startRoute, type Garage as G, type GarageError, type GarageResult } from "@/game/garage/api";
 import { garageStrings } from "@/game/garage/strings";
+import { farmStrings } from "@/game/farm/strings";
+import { Choice } from "@/components/Choice";
 
 const TABS = ["garage", "routes", "race"] as const;
 type Tab = (typeof TABS)[number];
@@ -15,6 +17,7 @@ const MEDAL = ["🥇", "🥈", "🥉"];
 export default function Garage() {
   const { language } = useLanguage();
   const t = garageStrings(language);
+  const goods = farmStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<G | null>(null);
   const [tab, setTab] = useState<Tab>(() => {
@@ -124,16 +127,16 @@ export default function Garage() {
                   <>
                     <div className="grid gap-3 sm:grid-cols-4">
                       <label className="text-xs text-muted-foreground">{t.pickVehicle}
-                        <select value={vehicle?.key ?? ""} onChange={(e) => setPlan({ ...plan, vehicle: e.target.value, units: 0 })}
+                        <Choice value={vehicle?.key ?? ""} onChange={(e) => setPlan({ ...plan, vehicle: e.target.value, units: 0 })}
                           className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-                          {me.garage.map((k) => <option key={k} value={k} disabled={busyVehicles.has(k)}>{t.emoji[k]} {t.vehicle[k]}</option>)}
-                        </select>
+                          {me.garage.map((k) => <option key={k} value={k} disabled={busyVehicles.has(k)} data-icon={t.emoji[k]}>{t.vehicle[k]}</option>)}
+                        </Choice>
                       </label>
                       <label className="text-xs text-muted-foreground">{t.pickGood}
-                        <select value={good?.good ?? ""} onChange={(e) => setPlan({ ...plan, good: e.target.value, units: 0 })}
+                        <Choice value={good?.good ?? ""} onChange={(e) => setPlan({ ...plan, good: e.target.value, units: 0 })}
                           className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-                          {me.store.map((s) => <option key={s.good} value={s.good}>{s.good} ({t.n(s.units)})</option>)}
-                        </select>
+                          {me.store.map((s) => <option key={s.good} value={s.good} data-icon={goods.icons[s.good] ?? "📦"} data-note={t.n(s.units)}>{goods.crops[s.good] ?? s.good}</option>)}
+                        </Choice>
                       </label>
                       <label className="text-xs text-muted-foreground">{t.pickUnits}
                         <input type="number" min={1} max={Math.min(good?.units ?? 0, vehicle?.hold ?? 0)} value={units || ""}
@@ -141,12 +144,12 @@ export default function Garage() {
                           className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground" />
                       </label>
                       <label className="text-xs text-muted-foreground">{t.pickTo}
-                        <select value={dest?.id ?? 0} onChange={(e) => setPlan({ ...plan, to: Number(e.target.value) })}
+                        <Choice value={dest?.id ?? 0} onChange={(e) => setPlan({ ...plan, to: Number(e.target.value) })}
                           className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
                           {me.destinations.map((d) => (
-                            <option key={d.id} value={d.id}>{d.name} · {t.premium(d.premium + (good && d.wanted.includes(good.good) ? data.rules.wantedPct : 0))}{good && d.wanted.includes(good.good) ? " ★" : ""}</option>
+                            <option key={d.id} value={d.id} data-note={`${t.premium(d.premium + (good && d.wanted.includes(good.good) ? data.rules.wantedPct : 0))}${good && d.wanted.includes(good.good) ? " ★" : ""}`}>{d.name}</option>
                           ))}
-                        </select>
+                        </Choice>
                       </label>
                     </div>
                     {dest && <p className="mt-2 text-xs text-orange-200">★ {t.wanted}: {dest.wanted.join(", ")}</p>}
@@ -175,7 +178,7 @@ export default function Garage() {
                           <div className="flex flex-wrap items-center gap-2 text-sm">
                             <span className="text-xl">{t.emoji[r.vehicle]}</span>
                             <span className="font-semibold">{r.from} → {r.to}</span>
-                            <span className="text-xs text-muted-foreground">{t.n(r.units)} {r.good} · {t.premium(r.premium)}</span>
+                            <span className="text-xs text-muted-foreground">{t.n(r.units)} {goods.crops[r.good] ?? r.good} · {t.premium(r.premium)}</span>
                             <span className="ml-auto text-xs text-orange-200">
                               {r.done ? t.sold(r.tide ?? 0) : r.ends * 1000 <= now ? t.arrived : t.arrives(t.span(r.ends - now / 1000))}
                             </span>

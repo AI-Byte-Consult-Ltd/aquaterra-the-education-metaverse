@@ -5,13 +5,13 @@ import { farmStrings } from "./strings";
 import { fieldTint } from "./map";
 
 /** Crops the server plants, read from the migration itself. */
-const sql = readFileSync("server/farm/farm.sql", "utf8");
+const sql = readFileSync("server/farm/farm.sql", "utf8") + readFileSync("server/farm/growth.sql", "utf8");
 const crops = [...sql.matchAll(/^ {2}\('([a-z]+)', '(?:flowers|fruit|vegetables|grain|plantation|sea)', \d+/gm)].map((m) => m[1]);
 
 describe("crops", () => {
   it("rice is a crop, and every crop has a name and an icon in every language", () => {
     expect(crops).toContain("rice");
-    expect(crops).toHaveLength(19);
+    expect(crops).toHaveLength(23);
     for (const { code } of visibleLanguages) {
       const t = farmStrings(code);
       for (const c of crops) {

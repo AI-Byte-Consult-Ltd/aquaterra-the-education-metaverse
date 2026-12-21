@@ -7,6 +7,8 @@ import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { fetchStorm, stormFund, stormGive, stormShift, type Storm as S, type StormError, type StormResult } from "@/game/storm/api";
 import { stormStrings } from "@/game/storm/strings";
+import { farmStrings } from "@/game/farm/strings";
+import { Choice } from "@/components/Choice";
 
 const MEDAL = ["🥇", "🥈", "🥉"];
 const DROPS = Array.from({ length: 36 }, (_, i) => ({ left: (i * 37) % 100, delay: ((i * 13) % 20) / 10, dur: 0.7 + ((i * 7) % 6) / 10 }));
@@ -14,6 +16,7 @@ const DROPS = Array.from({ length: 36 }, (_, i) => ({ left: (i * 37) % 100, dela
 export default function Storm() {
   const { language } = useLanguage();
   const t = stormStrings(language);
+  const goods = farmStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<S | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -110,10 +113,10 @@ export default function Storm() {
                     <p className="mt-1 text-xs text-muted-foreground">{t.giveNote}</p>
                     {me.store.length === 0 ? <p className="mt-3 flex-1 text-xs text-muted-foreground">{t.emptyStore}</p> : (
                       <div className="mt-3 flex flex-1 flex-col gap-2">
-                        <select value={item?.good ?? ""} onChange={(e) => { setGood(e.target.value); setUnits(0); }}
+                        <Choice value={item?.good ?? ""} onChange={(e) => { setGood(e.target.value); setUnits(0); }}
                           className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm">
-                          {me.store.map((s) => <option key={s.good} value={s.good}>{s.good} ({t.n(s.units)})</option>)}
-                        </select>
+                          {me.store.map((s) => <option key={s.good} value={s.good} data-icon={goods.icons[s.good] ?? "📦"} data-note={t.n(s.units)}>{goods.crops[s.good] ?? s.good}</option>)}
+                        </Choice>
                         <input type="number" min={1} max={item?.units ?? 0} value={u || ""} aria-label={t.units}
                           onChange={(e) => setUnits(Math.max(0, Math.trunc(Number(e.target.value) || 0)))}
                           className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm" />

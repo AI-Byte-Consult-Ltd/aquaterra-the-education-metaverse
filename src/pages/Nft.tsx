@@ -15,6 +15,7 @@ import {
   type Nft as N, type NftKind, type NftOwned, type NftResult,
 } from "@/game/nft/api";
 import { nftStrings } from "@/game/nft/strings";
+import { Choice } from "@/components/Choice";
 
 const short = (name: string) => name.replace(/^\s*into the metaverse:\s*/i, "");
 
@@ -170,15 +171,15 @@ export default function Nft() {
                     )}
                     {session && o.plotId === null && (BUILDING_KINDS.includes(o.kind) || o.kind === "decor") && (
                       targets.length ? (
-                        <select
+                        <Choice
                           disabled={!!busy}
                           value=""
                           onChange={(e) => { const id = Number(e.target.value); if (id) void act("pl" + o.edition, () => placeNft(session, o.edition, id), t.toast.placed); }}
                           className="h-8 w-full rounded-md border border-amber-400/60 bg-background px-2 text-xs"
                         >
                           <option value="">{t.placeOn}</option>
-                          {targets.map((p) => <option key={p.id} value={p.id}>{p.address} · {p.district}</option>)}
-                        </select>
+                          {targets.map((p) => <option key={p.id} value={p.id} data-note={p.district}>{p.address}</option>)}
+                        </Choice>
                       ) : (
                         <p className="text-xs text-muted-foreground">{t.noPlots}</p>
                       )
@@ -215,14 +216,14 @@ export default function Nft() {
                   <div className="text-muted-foreground">{t.copies(a.copies)}{a.inWorld ? ` · ${t.inWorld(a.inWorld)}` : ""}</div>
                   <a href={cdcUrl(a.id)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline"><ExternalLink className="h-3 w-3" />{t.onCdc}</a>
                   {data?.admin && session && (
-                    <select
+                    <Choice
                       value={a.kind}
                       onChange={(e) => void act("k" + a.id, () => setNftKind(session, a.id, e.target.value as NftKind), t.toast.kind)}
                       title={t.founder}
                       className="mt-1 h-7 w-full rounded border border-border bg-background text-[11px]"
                     >
                       {NFT_KINDS.map((k) => <option key={k} value={k}>{t.kinds[k]}{k === a.guess ? " ·" : ""}</option>)}
-                    </select>
+                    </Choice>
                   )}
                 </div>
               </div>
