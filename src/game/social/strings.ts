@@ -3,6 +3,7 @@ import type { SocialError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const ago = (sec: number) => {
@@ -257,5 +258,5 @@ const fr: SocialStrings = {
   },
 };
 
-const registry: Partial<Record<Language, SocialStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, SocialStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const socialStrings = (lang: Language): SocialStrings => registry[lang] ?? en;
