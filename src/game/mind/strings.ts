@@ -1,4 +1,5 @@
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 const millions = (p: number) => `${(p / 1e6).toFixed(1)} M`;
@@ -204,5 +205,5 @@ const fr: MindStrings = {
   offline: "Les registres de l'Esprit de la ville sont hors ligne pour le moment.",
 };
 
-const registry: Partial<Record<Language, MindStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, MindStrings>> = { en, vi, zh, id, fr, bg };
 export const mindStrings = (lang: Language): MindStrings => registry[lang] ?? en;

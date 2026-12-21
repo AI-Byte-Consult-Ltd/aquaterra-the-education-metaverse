@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { AccountError } from "./api";
+import { bg } from "./strings.bg";
 
 const en = {
   brand: "AquaTerra World",
@@ -355,7 +356,7 @@ const fr: AccountStrings = {
   },
 };
 
-const registry: Partial<Record<Language, AccountStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, AccountStrings>> = { en, vi, zh, id, fr, bg };
 
 export const accountStrings = (lang: Language): AccountStrings => registry[lang] ?? en;
 export const accountLocale = (lang: Language): string => (registry[lang] ? lang : "en");

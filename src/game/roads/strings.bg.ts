@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const bg: RoadsStrings = {
+  tide,
+  pct,
+  title: "Пътища",
+  backToWorld: "Обратно към света",
+  intro:
+    "Всеки път между два квартала може да има собственик. Собственикът получава таксата от всяко пътуване с кола по него след данъка за пътуване. Пътищата се износват с времето и движението: поддържайте своя в ремонт, иначе First Light Transit ще го ремонтира за ваша сметка.",
+  company: "First Light Transit",
+  companyIntro: "Държавната транспортна компания. Притежава пътищата, които никой не е купил, събира таксите им и прави всички ремонти.",
+  companyBalance: "Сметка на компанията",
+  companyRoads: (k: number, sold: number) => `${n(k)} ${k === 1 ? "собствен път" : "собствени пътя"}, ${n(sold)} продадени`,
+  tolls: "Получени такси",
+  repairsPaid: "Платено за ремонти",
+  sales: "Продажби на пътища",
+  rulesTitle: "Как работят пътищата",
+  rules: (l: Required<Record<string, number>>) => [
+    `Цена: ${tide(l.road_price_base)} плюс ${tide(l.road_price_per_tile)} за всяко поле дължина. Купува се със спечелени TIDE, докато стоите в един от двата му квартала, най-много ${n(l.road_max_per_citizen)} на жител.`,
+    `Всяко пътуване с кола: ${pct(l.travel_tax_pct)} данък за пътуване за Държавната хазна, останалото за собственика. По собствения си път плащате само данъка.`,
+    `Износване: ${pct(l.road_decay_day_pct)} на ден и ${pct(l.road_wear_trip_pct)} на пътуване. Пълен ремонт от 0 до 100% струва ${pct(l.road_repair_full_pct)} от цената, по-малък ремонт пропорционално по-малко.`,
+    `Под ${pct(l.road_full_income_pct)} собственикът получава по-малък дял от всяка такса, останалото отива при First Light Transit.`,
+    `Под ${pct(l.road_auto_repair_pct)} First Light Transit ремонтира пътя за сметка на собственика. Ако собственикът не може да плати, пътят се връща на държавата, а собственикът получава ${pct(l.road_takeover_refund_pct)} от цената минус ремонта.`,
+    "Тези числа са закони на Съвета.",
+  ],
+  roadsHere: "Пътища на този квартал",
+  yoursShort: "вие",
+  allRoads: "Всички пътища и правилата →",
+  mine: "Моите пътища",
+  all: "Всички пътища",
+  noMine: "Още нямате път.",
+  filterForSale: "Само за продан",
+  length: (d: number) => `${n(d)} полета`,
+  condition: "Състояние",
+  owner: "Собственик",
+  stateOwned: "First Light Transit",
+  price: "Цена",
+  tripsRevenue: (trips: number, rev: number) => `${n(trips)} пътувания · спечелени ${tide(rev)}`,
+  buy: (p: number) => `Купи за ${tide(p)}`,
+  buyHere: "Застанете в един от кварталите му, за да го купите",
+  priceAway: (p: number) => `За продан: ${tide(p)}. Отидете в един от кварталите му, за да го купите.`,
+  bought: (name: string) => `${name} е ваш`,
+  repair: (c: number) => `Ремонт до 100% за ${tide(c)}`,
+  repaired: (c: number) => `Ремонтиран за ${tide(c)}`,
+  fullRepair: "В пълна изправност",
+  worn: "Износен: получавате по-малък дял от всяка такса",
+  critical: "Близо до границата за ремонт",
+  spendable: (v: number) => `Можете да похарчите ${tide(v)} за пътища.`,
+  signIn: "Влезте, за да купите път.",
+  errors: {
+    session: "Сесията ви приключи. Моля, влезте отново.",
+    not_found: "Този път не съществува.",
+    taken: "Някой вече притежава този път.",
+    not_here: "Отидете в един от двата квартала на пътя, за да го купите.",
+    road_limit: "Имате максималния брой пътища за един жител.",
+    insufficient: "Няма достатъчно спечелен Tide за това.",
+    not_owner: "Това не е вашият път.",
+    repaired: "Този път не се нуждае от ремонт.",
+    amount: "Въведете валидно число.",
+    action: "Непозната заявка.",
+    network: "Проблем с връзката. Проверете интернета и опитайте отново.",
+  } satisfies Record<RoadsError, string>,
+};

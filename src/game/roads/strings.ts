@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { RoadsError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -202,6 +203,6 @@ const fr: RoadsStrings = {
   },
 };
 
-const registry: Partial<Record<Language, RoadsStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, RoadsStrings>> = { en, vi, zh, id, fr, bg };
 
 export const roadsStrings = (lang: Language): RoadsStrings => registry[lang] ?? en;

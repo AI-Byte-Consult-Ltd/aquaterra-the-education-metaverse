@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { IdeaError, IdeaFilter, IdeaStatus, IdeaTopic } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -194,5 +195,5 @@ const fr: IdeaStrings = {
   },
 };
 
-const registry: Partial<Record<Language, IdeaStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, IdeaStrings>> = { en, vi, zh, id, fr, bg };
 export const ideaStrings = (lang: Language): IdeaStrings => registry[lang] ?? en;

@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { GuildError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -215,5 +216,5 @@ const fr: GuildStrings = {
   },
 };
 
-const registry: Partial<Record<Language, GuildStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, GuildStrings>> = { en, vi, zh, id, fr, bg };
 export const guildStrings = (lang: Language): GuildStrings => registry[lang] ?? en;
