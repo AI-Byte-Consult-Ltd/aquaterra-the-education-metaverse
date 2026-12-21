@@ -3,6 +3,7 @@ import type { DecorError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -485,5 +486,5 @@ const fr: DecorStrings = {
   },
 };
 
-const registry: Partial<Record<Language, DecorStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, DecorStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const decorStrings = (lang: Language): DecorStrings => registry[lang] ?? en;
