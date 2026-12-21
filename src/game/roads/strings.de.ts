@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const de: RoadsStrings = {
+  tide,
+  pct,
+  title: "Straßen",
+  backToWorld: "Zurück zur Welt",
+  intro:
+    "Jede Straße zwischen zwei Bezirken kann man besitzen. Der Besitzer verdient den Fahrpreis jeder Autofahrt darauf, nach der Reisesteuer. Straßen nutzen sich mit Zeit und Verkehr ab: Halte deine in Schuss, sonst repariert First Light Transit sie auf deine Kosten.",
+  company: "First Light Transit",
+  companyIntro: "Das staatliche Verkehrsunternehmen. Ihm gehören die Straßen, die niemand gekauft hat, es kassiert deren Maut und übernimmt alle Reparaturen.",
+  companyBalance: "Unternehmenskonto",
+  companyRoads: (k: number, sold: number) => `${n(k)} ${k === 1 ? "eigene Straße" : "eigene Straßen"}, ${n(sold)} verkauft`,
+  tolls: "Erhaltene Maut",
+  repairsPaid: "Für Reparaturen gezahlt",
+  sales: "Straßenverkäufe",
+  rulesTitle: "So funktionieren Straßen",
+  rules: (l: Required<Record<string, number>>) => [
+    `Preis: ${tide(l.road_price_base)} plus ${tide(l.road_price_per_tile)} pro Feld Länge. Gekauft mit verdienten TIDE, während du in einem ihrer zwei Bezirke stehst, höchstens ${n(l.road_max_per_citizen)} pro Bewohner.`,
+    `Jede Autofahrt: ${pct(l.travel_tax_pct)} Reisesteuer an die Staatskasse, der Rest an den Besitzer. Auf deiner eigenen Straße zahlst du nur die Steuer.`,
+    `Abnutzung: ${pct(l.road_decay_day_pct)} am Tag und ${pct(l.road_wear_trip_pct)} pro Fahrt. Eine volle Reparatur von 0 auf 100% kostet ${pct(l.road_repair_full_pct)} des Preises, anteilig weniger.`,
+    `Unter ${pct(l.road_full_income_pct)} bekommt der Besitzer einen kleineren Anteil jedes Fahrpreises, der Rest geht an First Light Transit.`,
+    `Unter ${pct(l.road_auto_repair_pct)} repariert First Light Transit die Straße auf Kosten des Besitzers. Kann der Besitzer nicht zahlen, fällt die Straße an den Staat zurück und der Besitzer bekommt ${pct(l.road_takeover_refund_pct)} des Preises abzüglich der Reparatur.`,
+    "Diese Zahlen sind Gesetze des Rats.",
+  ],
+  roadsHere: "Straßen dieses Bezirks",
+  yoursShort: "du",
+  allRoads: "Alle Straßen und die Regeln →",
+  mine: "Meine Straßen",
+  all: "Alle Straßen",
+  noMine: "Dir gehört noch keine Straße.",
+  filterForSale: "Nur zum Verkauf",
+  length: (d: number) => `${n(d)} Felder`,
+  condition: "Zustand",
+  owner: "Besitzer",
+  stateOwned: "First Light Transit",
+  price: "Preis",
+  tripsRevenue: (trips: number, rev: number) => `${n(trips)} Fahrten · ${tide(rev)} verdient`,
+  buy: (p: number) => `Für ${tide(p)} kaufen`,
+  buyHere: "Stell dich in einen ihrer Bezirke, um sie zu kaufen",
+  priceAway: (p: number) => `Zu verkaufen: ${tide(p)}. Reise in einen ihrer Bezirke, um sie zu kaufen.`,
+  bought: (name: string) => `${name} gehört dir`,
+  repair: (c: number) => `Für ${tide(c)} auf 100% reparieren`,
+  repaired: (c: number) => `Für ${tide(c)} repariert`,
+  fullRepair: "Voll in Schuss",
+  worn: "Abgenutzt: Du bekommst einen kleineren Anteil jedes Fahrpreises",
+  critical: "Nahe der Reparaturgrenze",
+  spendable: (v: number) => `Du kannst ${tide(v)} für Straßen ausgeben.`,
+  signIn: "Melde dich an, um eine Straße zu kaufen.",
+  errors: {
+    session: "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    not_found: "Diese Straße gibt es nicht.",
+    taken: "Diese Straße gehört schon jemandem.",
+    not_here: "Geh in einen der zwei Bezirke der Straße, um sie zu kaufen.",
+    road_limit: "Dir gehören schon so viele Straßen, wie ein Bewohner haben darf.",
+    insufficient: "Nicht genug verdiente Tide dafür.",
+    not_owner: "Das ist nicht deine Straße.",
+    repaired: "Diese Straße braucht keine Reparatur.",
+    amount: "Gib eine gültige Zahl ein.",
+    action: "Unbekannte Anfrage.",
+    network: "Verbindungsproblem. Prüfe dein Internet und versuch es erneut.",
+  },
+};
