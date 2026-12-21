@@ -3,6 +3,7 @@ import type { IndustryError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -223,5 +224,5 @@ const fr: IndustryStrings = {
   },
 };
 
-const registry: Partial<Record<Language, IndustryStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, IndustryStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const industryStrings = (lang: Language): IndustryStrings => registry[lang] ?? en;
