@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { Topic } from "./topics";
 import { bg } from "./strings.bg";
+import { it } from "./strings.it";
 
 const en = {
   open: "Talk to NICS AI",
@@ -177,6 +178,6 @@ const fr: NicsStrings = {
   error: "Problème de connexion. Réessayez.",
 };
 
-const registry: Partial<Record<Language, NicsStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, NicsStrings>> = { en, vi, zh, id, fr, bg, it };
 export const nicsStrings = (lang: Language): NicsStrings => registry[lang] ?? en;
 export const nicsLanguage = (lang: Language): Language => (registry[lang] ? lang : "en");

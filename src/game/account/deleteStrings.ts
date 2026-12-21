@@ -1,6 +1,7 @@
 /* Texts of the Delete account page (src/pages/DeleteAccount.tsx). The confirm word stays DELETE in every language. */
 import type { Language } from "@/i18n/translations";
 import { bg } from "./deleteStrings.bg";
+import { it } from "./deleteStrings.it";
 
 const MAIL = "info@aibyteconsult.com";
 
@@ -165,5 +166,5 @@ const fr: DeleteStrings = {
   more: ["Plus d'informations dans notre", "politique de confidentialité", "."],
 };
 
-const registry: Partial<Record<Language, DeleteStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, DeleteStrings>> = { en, vi, zh, id, fr, bg, it };
 export const deleteStrings = (lang: Language): DeleteStrings => registry[lang] ?? en;

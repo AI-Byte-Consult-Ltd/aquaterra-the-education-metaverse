@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import { bg } from "./strings.bg";
+import { it } from "./strings.it";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -184,5 +185,5 @@ const fr: ContestStrings = {
   plots: "Les parcelles sont le cœur du jeu. Deux parcelles achetées terminent une mission de saison, chaque parcelle rapporte 1 % de son prix par jour, et les maisons et fermes qui s'y trouvent font monter votre quartier dans le Classement hebdomadaire des quartiers.",
 };
 
-const registry: Partial<Record<Language, ContestStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, ContestStrings>> = { en, vi, zh, id, fr, bg, it };
 export const contestStrings = (lang: Language): ContestStrings => registry[lang] ?? en;
