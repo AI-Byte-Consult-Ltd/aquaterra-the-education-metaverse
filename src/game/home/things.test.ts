@@ -98,12 +98,13 @@ describe("home: what stands on plots", () => {
 });
 
 describe("next goal from NICS", () => {
-  const s = (o: Partial<GoalState>): GoalState => ({ guest: false, plots: 1, buildings: 1, pending: 0, things: [], storeUnits: 0, visitedToday: false, ...o });
+  const s = (o: Partial<GoalState>): GoalState => ({ guest: false, plots: 1, buildings: 1, pending: 0, fields: 0, ripe: 0, things: [], storeUnits: 0, visitedToday: false, ...o });
   const thing = (o: object) => ({ id: "x", kind: "dinghy", group: "boat" as const, plotId: 1, x: 0, y: 0, mine: true, ...o });
   it("one step at a time, in the order a newcomer meets them", () => {
     expect(nextGoal(s({ guest: true }))).toBe("settle");
     expect(nextGoal(s({ plots: 0 }))).toBe("plot");
-    expect(nextGoal(s({ buildings: 0 }))).toBe("house");
+    expect(nextGoal(s({ buildings: 0 }))).toBe("farm");
+    expect(nextGoal(s({ buildings: 0, fields: 1 }))).toBe("house");
     expect(nextGoal(s({}))).toBe("decor");
     expect(nextGoal(s({ things: [thing({ group: "decor", kind: "flag" })] }))).toBe("vehicle");
     const decorCar = [thing({ id: "d", group: "decor", kind: "flag" }), thing({ id: "v", group: "vehicle", kind: "car" })];
@@ -117,6 +118,7 @@ describe("next goal from NICS", () => {
     const ready = thing({ ready: true, away: { kind: "fish", path: [], started: 0, ends: 1, to: "reef", mode: "boat" } });
     expect(nextGoal(s({ buildings: 0, things: [ready] }))).toBe("haul");
     expect(nextGoal(s({ pending: 5 }))).toBe("income");
+    expect(nextGoal(s({ buildings: 0, fields: 2, ripe: 1 }))).toBe("reap");
   });
 });
 

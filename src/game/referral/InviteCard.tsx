@@ -4,11 +4,8 @@ import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
 import { uiStrings } from "@/game/ui/strings";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { storeKind } from "@/lib/storeBuild";
-import { nativeShare } from "@/native/native";
-import { claimRef, fetchRefInfo, inviteLink, type RefInfo } from "./api";
-
-const PLAY_URL = "https://play.google.com/store/apps/details?id=com.aibyteconsult.aquaterra";
+import { claimRef, fetchRefInfo, type RefInfo } from "./api";
+import { shareInvite, shareUrl, viaPlay } from "./share";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -32,21 +29,11 @@ const InviteCard = () => {
   useEffect(load, [session]);
   if (!session || !info?.enabled || !info.handle) return null;
 
-  const viaPlay = storeKind === "play";
-  const link = viaPlay ? PLAY_URL : inviteLink(info.handle);
+  const link = shareUrl(info.handle);
   const text = viaPlay ? t.shareText(info.handle, info.inviteeTide) : t.shareLink(info.inviteeTide);
   const copy = () => void navigator.clipboard?.writeText(viaPlay ? `${text} ${link}` : link).then(() => toast.success(t.copied), () => undefined);
   const share = async () => {
-    if (await nativeShare({ title: "AquaTerra World", text, url: link })) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "AquaTerra World", text, url: link });
-        return;
-      } catch {
-        /* closed: fall back to copy */
-      }
-    }
-    copy();
+    if ((await shareInvite(text, link)) === "copied") toast.success(t.copied);
   };
   const claim = async (e: FormEvent) => {
     e.preventDefault();

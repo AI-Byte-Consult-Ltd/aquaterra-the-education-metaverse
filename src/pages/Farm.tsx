@@ -12,15 +12,21 @@ import {
   type Crop, type FarmError, type FarmPlot, type Market, type MyFarm, type Result,
 } from "@/game/farm/api";
 import { farmStrings, goodName, type FarmStrings } from "@/game/farm/strings";
+import { fetchRefInfo } from "@/game/referral/api";
+import { shareInvite, shareUrl } from "@/game/referral/share";
+import { uiStrings } from "@/game/ui/strings";
+
+/** Languages of the rice countries: rice is the first crop offered on a free field. */
+const RICE_FIRST = new Set(["vi", "zh", "id"]);
 
 const fmt = (v: number | null) => (v === null || v === undefined ? "–" : v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
 
-function FieldCard({ p, crops, t, busy, highlight, onPlant, onHarvest, onClear }: {
-  p: FarmPlot; crops: Crop[]; t: FarmStrings; busy: string | null; highlight: boolean;
+function FieldCard({ p, crops, t, first, busy, highlight, onPlant, onHarvest, onClear }: {
+  p: FarmPlot; crops: Crop[]; t: FarmStrings; first?: string; busy: string | null; highlight: boolean;
   onPlant: (plotId: number, crop: string) => void; onHarvest: (plotId: number) => void; onClear: (plotId: number) => void;
 }) {
   const fits = crops.filter((x) => (x.source ?? "farm") === "farm" && !!x.water === !!p.water);
-  const [pick, setPick] = useState(fits[0]?.key ?? "wheat");
+  const [pick, setPick] = useState((fits.find((x) => x.key === first) ?? fits[0])?.key ?? "wheat");
   const [arm, setArm] = useState(false);
   const c = fits.find((x) => x.key === pick) ?? fits[0];
   const f = p.field;
@@ -69,7 +75,7 @@ function FieldCard({ p, crops, t, busy, highlight, onPlant, onHarvest, onClear }
               </optgroup>
             ))}
           </select>
-          <button type="button" className={`${btnMain} w-full`} disabled={busy !== null} onClick={() => onPlant(p.plotId, c.key)}>
+          <button type="button" className={`${btnMain} h-auto min-h-10 w-full py-2`} disabled={busy !== null} onClick={() => onPlant(p.plotId, c.key)}>
             {busy === "plant:" + p.plotId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sprout className="h-4 w-4" />}
             {t.plantFor(seedCost(c, p.tiles), cropYield(c, p.tiles), t.crops[c.key] ?? c.key, t.hours(c.hours))}
           </button>
@@ -108,13 +114,22 @@ const Farm = () => {
     if (me && Number.isFinite(focus)) document.getElementById(`plot-${focus}`)?.scrollIntoView({ block: "center" });
   }, [me, focus]);
 
+  // the resident's @name for the invite link, read ahead: browsers open the share sheet only right after a tap
+  const [handle, setHandle] = useState<string | null>(null);
+  useEffect(() => {
+    if (session) void fetchRefInfo(session).then((r) => r.ok && setHandle(r.data.handle));
+  }, [session]);
+  const shareHarvest = () =>
+    void shareInvite(t.shareText, shareUrl(handle)).then((r) => r === "copied" && toast.success(uiStrings(language).invite.copied));
+
   const act = async (key: string, run: () => Promise<Result<MyFarm>>, done: (d: MyFarm) => string) => {
     setBusy(key);
     const r = await run();
     setBusy(null);
     if (!r.ok) return fail(r.error);
     setMe(r.data);
-    toast.success(done(r.data));
+    // a harvest is worth showing: the toast offers to share it with an invite
+    toast.success(done(r.data), r.data.harvested ? { duration: 9000, action: { label: t.share, onClick: shareHarvest } } : undefined);
     void refresh();
   };
 
@@ -147,7 +162,7 @@ const Farm = () => {
                     )}
                     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {plots.map((p) => (
-                        <FieldCard key={p.plotId} p={p} crops={crops} t={t} busy={busy} highlight={p.plotId === focus}
+                        <FieldCard key={p.plotId} p={p} crops={crops} t={t} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy} highlight={p.plotId === focus}
                           onPlant={(id, c) => void act("plant:" + id, () => plant(session, id, c), (d) => t.planted(d.seed ?? 0))}
                           onHarvest={(id) => void act("harvest:" + id, () => harvest(session, id), harvestMsg)}
                           onClear={(id) => void act("clear:" + id, () => clearField(session, id), () => t.dig)} />

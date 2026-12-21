@@ -1,5 +1,5 @@
 -- First steps with NICS: the first five minutes of a new resident, a small Reserve reward for each step.
--- Steps: district (chose a home district) -> plot (owns land) -> house (started a building of their own)
+-- Steps: district (chose a home district) -> plot (owns land) -> field (planted a crop) -> house (started a building of their own)
 -- -> income (first income reached the wallet) -> boat (owns a boat). Every condition is checked here,
 -- on the server, from the real tables; each step pays once (primary key + ledger ref). Rerun-safe.
 -- Same webhook as farms: n8n "[73 PUBLIC] AquaTerra Farm" -> aquaterra_farm(req) -> aquaterra_onboard(req).
@@ -10,8 +10,10 @@ CREATE TABLE IF NOT EXISTS aquaterra_onboard_steps (
   amount bigint NOT NULL CHECK (amount >= 0 AND amount <= 1000)
 );
 INSERT INTO aquaterra_onboard_steps (step, ord, amount) VALUES
-  ('district', 1, 50), ('plot', 2, 100), ('house', 3, 150), ('income', 4, 50), ('boat', 5, 200)
-ON CONFLICT (step) DO NOTHING;
+  ('district', 1, 50), ('plot', 2, 100), ('field', 3, 200), ('house', 4, 150), ('income', 5, 50), ('boat', 6, 200)
+-- 1.6.0 put the first field between the plot and the house: a cottage costs 440 Tide with its permit, and a
+-- newcomer has almost no free Tide (the welcome Tide buys land only)
+ON CONFLICT (step) DO UPDATE SET ord = EXCLUDED.ord;
 
 CREATE TABLE IF NOT EXISTS aquaterra_onboard (
   email text NOT NULL,
@@ -25,6 +27,7 @@ CREATE OR REPLACE FUNCTION aquaterra_onboard_done(me text, s text) RETURNS boole
   SELECT CASE s
     WHEN 'district' THEN EXISTS (SELECT 1 FROM aquaterra_residents WHERE email = me)
     WHEN 'plot' THEN EXISTS (SELECT 1 FROM aquaterra_plot_owners WHERE owner = me)
+    WHEN 'field' THEN EXISTS (SELECT 1 FROM aquaterra_farm_log WHERE email = me AND kind = 'plant')
     WHEN 'house' THEN EXISTS (SELECT 1 FROM aquaterra_buildings b JOIN aquaterra_plot_owners o ON o.plot_id = b.plot_id
                               WHERE o.owner = me AND b.built_by = me AND b.kind <> 'empty')
     WHEN 'income' THEN EXISTS (SELECT 1 FROM aquaterra_ledger WHERE to_account = me

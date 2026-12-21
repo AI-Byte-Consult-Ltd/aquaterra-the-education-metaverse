@@ -37,6 +37,7 @@ const RIPE: Record<string, string> = {
   tomato: "#f0412e",
   pumpkin: "#ff8f1a",
   wheat: "#e9c25a",
+  rice: "#e3b93c",
   tea: "#2f8f4a",
   coffee: "#b3262e",
   mussel: "#3a3f66",
@@ -77,6 +78,7 @@ export function drawFieldTile(
   ctx.save();
   ctx.globalAlpha = dim;
   if (water) drawPen(ctx, P, i, f, stage, time);
+  else if (f.crop === "rice") drawPaddy(ctx, P, i, stage, time);
   else drawRows(ctx, P, i, f, stage);
   ctx.restore();
 }
@@ -157,6 +159,74 @@ function drawRows(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { 
   }
 }
 
+/**
+ * A rice paddy: a flooded terrace inside an earth bund. Seedlings stand in open water that mirrors the
+ * sky, then the green closes over it, turns gold with drooping ears, and dries to stubble if left.
+ */
+function drawPaddy(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { x: number; y: number }, i: number, s: { grow: number; stage: FieldStage }, time: number) {
+  const quad = (m: number, fill: string) => {
+    const a = P(m, m), b = P(1 - m, m), c = P(1 - m, 1 - m), d = P(m, 1 - m);
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.lineTo(d.x, d.y);
+    ctx.closePath();
+    ctx.fill();
+  };
+  const jit = ((i * 2654435761) >>> 0) % 5;
+  const dry = s.stage === "wilted";
+  quad(0.02, "#7d6138"); // the bund
+  quad(0.05, "#8fae4c"); // grass on top of it
+  quad(0.11, dry ? "#8a7348" : "#5f9fb4"); // mud or water
+  if (!dry) {
+    quad(0.2, "rgba(176,218,226,0.45)"); // the sky in the water
+    // a glint that drifts slowly across
+    const g = ((time / 5200 + jit / 5) % 1) * 0.6 + 0.2;
+    const g0 = P(g - 0.08, 0.36), g1 = P(g + 0.1, 0.36);
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(g0.x, g0.y);
+    ctx.lineTo(g1.x, g1.y);
+    ctx.stroke();
+  }
+  // the crop closes over the water as it grows
+  if (s.stage === "growing") quad(0.13, `rgba(86,158,62,${(0.55 * s.grow).toFixed(2)})`);
+  if (s.stage === "ripe") quad(0.13, "rgba(206,164,52,0.7)");
+  const h = 1.8 + 4.6 * s.grow;
+  const sway = dry ? 0 : Math.sin(time / 900 + i) * 0.35 * s.grow;
+  for (const v of [0.24, 0.42, 0.6, 0.78]) {
+    for (const u of [0.2, 0.36, 0.52, 0.68, 0.84]) {
+      const q = P(u, v);
+      const col = dry ? DRY : s.stage === "ripe" ? (jit % 2 ? "#f0cc55" : RIPE.rice) : s.stage === "sprout" ? "#8fd14f" : LEAF[(jit + Math.round(u * 10)) % LEAF.length];
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      if (dry) {
+        ctx.moveTo(q.x, q.y);
+        ctx.lineTo(q.x + 0.5, q.y - 1.8);
+      } else {
+        for (const dx of [-1.1, 0, 1.1]) {
+          ctx.moveTo(q.x, q.y);
+          ctx.lineTo(q.x + dx + sway, q.y - h * (dx ? 0.85 : 1));
+        }
+      }
+      ctx.stroke();
+      if (s.stage === "ripe") {
+        // heavy ears bend over
+        ctx.strokeStyle = "#ffe08a";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(q.x + sway, q.y - h);
+        ctx.quadraticCurveTo(q.x + 1.6 + sway, q.y - h - 0.6, q.x + 2.3 + sway, q.y - h + 1.6);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
 function drawPen(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { x: number; y: number }, i: number, f: MapField, s: { grow: number; stage: FieldStage }, time: number) {
   const jit = ((i * 2654435761) >>> 0) % 7;
   // a round net pen in the middle of the tile, with a floating ring
@@ -210,6 +280,7 @@ function drawPen(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { x
 /** Flat colour of a field seen from afar. */
 export function fieldTint(crop: string, stage: FieldStage, water: boolean): string {
   if (water) return stage === "ripe" ? "rgba(62,224,122,0.35)" : "rgba(255,138,31,0.3)";
+  if (crop === "rice" && stage === "sprout") return "rgba(95,159,180,0.75)"; // open water
   if (stage === "sprout") return "rgba(108,72,44,0.6)";
   if (stage === "wilted") return "rgba(156,138,90,0.6)";
   if (stage === "ripe") return hexA(RIPE[crop] ?? "#e0c050", 0.6);

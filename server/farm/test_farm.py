@@ -99,7 +99,7 @@ plot(5, "cat@x", 4)
 plot(6, "ann@x", 40, buildable=False, water=True)
 
 m = farm(action="market")
-check(m["ok"] and len(m["crops"]) == 18 and m["laws"]["marketTaxPct"] == 10, f"market {m.get('laws')}")
+check(m["ok"] and len(m["crops"]) == 19 and m["laws"]["marketTaxPct"] == 10, f"market {m.get('laws')}")
 check(farm(action="me")["error"] == "session", "me needs a session")
 me = farm("ann", action="me")
 blocks = {p["plotId"]: p["block"] for p in me["plots"]}
@@ -134,6 +134,13 @@ psql("UPDATE aquaterra_farm_fields SET ready_at = now() - interval '1 minute' WH
 h = farm("ann", action="harvest")
 check(h["ok"] and h["units"] == 10 and h["barn"] == [{"crop": "rose", "units": 10, "price": 0.8, "value": 8}], f"harvest {h.get('barn')}")
 check(next(x for x in h["plots"] if x["plotId"] == 1)["field"] is None, "field free again")
+
+# Rice: 10 h, seed 0.25 x 10 = 3 TIDE (rounded up), 50 units, worth 5 TIDE at the Reserve.
+p = farm("ann", action="plant", plotId=1, crop="rice")
+check(p["ok"] and p["seed"] == 3 and farm("ann", action="plant", plotId=6, crop="rice")["error"] == "place", f"rice on land only {p}")
+psql("UPDATE aquaterra_farm_fields SET ready_at = now() - interval '1 minute' WHERE plot_id = 1")
+check(farm("ann", action="harvest", plotId=1)["units"] == 50, "50 rice")
+psql("DELETE FROM aquaterra_farm_barn WHERE crop = 'rice'")
 
 # Wilted: half.
 farm("ann", action="plant", plotId=1, crop="rose")

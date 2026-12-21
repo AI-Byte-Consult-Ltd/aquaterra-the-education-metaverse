@@ -41,7 +41,7 @@ export default function NextGoal({ goal, extra, steps, onAction, className = "" 
       </button>
     );
   const reward = extra ?? g.reward;
-  // the first-steps strip: five steps, the bonus NICS pays once for each (checked and paid by the server)
+  // the first-steps strip: the bonus NICS pays once for each (checked and paid by the server)
   const showSteps = !!steps && !steps.finished;
   const stepKey = STEP_OF_GOAL[goal];
   const step = stepKey && showSteps ? steps.steps.find((x) => x.step === stepKey && !x.paid) : undefined;
@@ -61,7 +61,7 @@ export default function NextGoal({ goal, extra, steps, onAction, className = "" 
         </button>
       </div>
       {showSteps && (
-        <ol className="mt-2 grid grid-cols-5 gap-1" aria-label={t.firstSteps}>
+        <ol className="mt-2 grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.steps.length}, minmax(0, 1fr))` }} aria-label={t.firstSteps}>
           {steps.steps.map((x) => {
             const now = x.step === stepKey && !x.paid;
             return (

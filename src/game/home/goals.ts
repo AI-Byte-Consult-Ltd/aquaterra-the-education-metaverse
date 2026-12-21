@@ -6,7 +6,7 @@
 import type { Thing } from "./things";
 
 export type GoalKey =
-  | "settle" | "plot" | "haul" | "delivery" | "income" | "house" | "decor" | "vehicle" | "boat" | "fish" | "route" | "visit" | "quests";
+  | "settle" | "plot" | "haul" | "delivery" | "income" | "farm" | "reap" | "house" | "decor" | "vehicle" | "boat" | "fish" | "route" | "visit" | "quests";
 
 export interface GoalState {
   guest: boolean;
@@ -14,6 +14,9 @@ export interface GoalState {
   /** Buildings of mine (built by me, not the starter preview), and income waiting in them. */
   buildings: number;
   pending: number;
+  /** Fields of mine growing now, and how many of them are ripe. */
+  fields: number;
+  ripe: number;
   things: Thing[];
   /** Goods in my storehouse (for a trade route). */
   storeUnits: number;
@@ -28,6 +31,9 @@ export function nextGoal(s: GoalState): GoalKey {
   if (mine.some((t) => t.ready && t.away?.kind === "fish")) return "haul";
   if (mine.some((t) => t.ready && t.away?.kind === "route")) return "delivery";
   if (s.pending > 0) return "income";
+  if (s.ripe > 0) return "reap";
+  // a home costs more than a newcomer has: the first field comes first and helps pay for it
+  if (s.buildings === 0 && s.fields === 0) return "farm";
   if (s.buildings === 0) return "house";
   if (!mine.some((t) => t.group === "decor")) return "decor";
   if (!mine.some((t) => t.group === "vehicle" || t.kind === "yacht")) return "vehicle";

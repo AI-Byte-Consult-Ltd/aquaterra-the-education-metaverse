@@ -201,6 +201,7 @@ const City = () => {
     if (rendererRef.current) rendererRef.current.busyCivic = new Set(civicOpen.keys());
   }, [civicOpen]);
   // farms: what grows on each plot, drawn on its tiles
+  const [fieldList, setFieldList] = useState<{ id: number; ready: number }[]>([]);
   const fieldsRef = useRef<{ map: Map<number, MapField>; wilt: number; skew: number }>({ map: new Map(), wilt: 48, skew: 0 });
   useEffect(() => {
     let stop = false;
@@ -214,6 +215,7 @@ const City = () => {
         skew: r.data.now - Date.now() / 1000,
       };
       const f = fieldsRef.current;
+      setFieldList(r.data.fields.map(([id, , , ready]) => ({ id, ready: ready - f.skew })));
       rendererRef.current?.setFields(f.map, f.wilt, Date.now() / 1000 + f.skew);
     };
     void load();
@@ -889,11 +891,14 @@ const City = () => {
   // a new resident sees a short menu; everything opens once they own land and have built or bought a few things
   const newcomer = !player || myPlotIds.length === 0 || (myBuildings.length === 0 && things.filter((x) => x.mine).length < 2);
   const pendingIncome = myBuildings.reduce((a, b) => a + (b.pending || 0), 0);
+  const myFields = fieldList.filter((x) => myPlotIds.includes(x.id));
   const goal: GoalKey = nextGoal({
     guest: status === "guest" || !player,
     plots: myPlotIds.length,
     buildings: myBuildings.length,
     pending: pendingIncome,
+    fields: myFields.length,
+    ripe: myFields.filter((x) => x.ready <= Date.now() / 1000).length,
     things,
     storeUnits: (home.garage?.me?.store ?? []).reduce((a, x) => a + x.units, 0),
     visitedToday: visitedToday(),
@@ -920,7 +925,7 @@ const City = () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, player?.email, status, goal, myPlotIds.length, myBuildings.length, myBoats]);
+  }, [session, player?.email, status, goal, myPlotIds.length, myFields.length, myBuildings.length, myBoats]);
   const onGoal = (g: GoalKey) => {
     const openHome = () => {
       if (!myHome) return;
@@ -941,6 +946,8 @@ const City = () => {
       findMe();
       toast(t.hint);
     } else if (g === "house" || g === "income") openHome();
+    else if (g === "farm") navigate(myHome ? `/farm?plot=${myHome.id}` : "/farm");
+    else if (g === "reap") navigate("/farm");
     else if (g === "decor") navigate("/decor");
     else if (g === "haul") showThing((x) => !!x.ready && x.away?.kind === "fish");
     else if (g === "delivery") showThing((x) => !!x.ready && x.away?.kind === "route");

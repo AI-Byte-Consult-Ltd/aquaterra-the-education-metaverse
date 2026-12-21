@@ -8,6 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { LanguageProvider } from "@/i18n/LanguageContext";
+import { visibleLanguages } from "@/i18n/translations";
 import { AccountProvider } from "@/game/account/AccountContext";
 import RequireAccount from "@/game/account/RequireAccount";
 import ReferralWatcher from "@/game/referral/ReferralWatcher";
@@ -107,6 +108,10 @@ const App = () => (
           {!isNativeApp && <WebPushPrompt />}
           <Routes>
             <Route path="/" element={isStoreBuild ? <Navigate to="/world" replace /> : <Index />} />
+            {/* the same page in one language: /vi/, /id/, ... for search engines and shared links */}
+            {visibleLanguages.map((l) => (
+              <Route key={l.code} path={`/${l.code}`} element={isStoreBuild ? <Navigate to="/world" replace /> : <Index />} />
+            ))}
             <Route path="/start" element={<Start />} />
             <Route path="/login" element={<Login />} />
             <Route path="/terms" element={<Terms />} />
