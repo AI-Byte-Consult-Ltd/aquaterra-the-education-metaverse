@@ -5,6 +5,7 @@ import type { Biome, Kind, Plot } from "./generator";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const en = {
   back: "AquaTerra",
@@ -465,7 +466,7 @@ const fr: WorldStrings = {
   menuHere: "ici maintenant",
 };
 
-const registry: Partial<Record<Language, WorldStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, WorldStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const worldStrings = (lang: Language): WorldStrings => registry[lang] ?? en;
 export const worldLocale = (lang: Language): string => (registry[lang] ? lang : "en");
