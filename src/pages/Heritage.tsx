@@ -23,6 +23,7 @@ import { connectWallet, hasWalletApp, metamaskLink, signText } from "@/game/heri
 import { heritageStrings, shortAddr } from "@/game/heritage/strings";
 import { RAINBOW_CONTRACT, TOTAL as RAINBOW_TOTAL, landName } from "@/game/rainbowland/grid";
 import { PRISM_CONTRACT, PRISM_TOTAL, parcelName } from "@/game/rainbowland/prism";
+import { Choice } from "@/components/Choice";
 
 const statusColour: Record<Swap["status"], string> = {
   open: "text-amber-300", done: "text-emerald-300", rejected: "text-red-300", cancelled: "text-muted-foreground",
@@ -286,13 +287,13 @@ const Heritage = () => {
               >
                 <label className="block space-y-1 text-sm">
                   <span className="font-medium">{t.collection}</span>
-                  <select className={input} value={col?.id ?? ""} onChange={(e) => setColId(Number(e.target.value))}>
+                  <Choice className={input} value={col?.id ?? ""} onChange={(e) => setColId(Number(e.target.value))}>
                     {cols.map((c) => (
                       <option key={c.id} value={c.id} disabled={!evmChains.has(c.chain)}>
                         {c.name} · {t.kinds[c.kind]} · {chainName(c.chain)}{evmChains.has(c.chain) ? "" : ` (${t.chainSoon})`}
                       </option>
                     ))}
-                  </select>
+                  </Choice>
                 </label>
                 <label className="block space-y-1 text-sm">
                   <span className="font-medium">{t.tokenId}</span>

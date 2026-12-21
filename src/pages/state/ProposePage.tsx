@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchDistricts, fetchLaws, fetchState, propose, type Kind, type Post } from "@/game/state/api";
 import { Shell, useLoad, useStateT } from "@/game/state/ui";
+import { Choice } from "@/components/Choice";
 
 const KINDS: Kind[] = ["resolution", "set_param", "budget", "building", "skyscraper", "new_district", "district_merge", "district_split", "strategy", "charter", "appoint_director", "dismiss", "repeal"];
 const POSTS: Post[] = ["president", "treasury", "works", "civic"];
@@ -61,10 +62,10 @@ const ProposePage = () => {
   const districtSelect = (k: string, label: string, only?: (d: (typeof ds)[number]) => boolean) => (
     <label className="block space-y-1 text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <select value={f[k] ?? ""} onChange={set(k)} className={input}>
+      <Choice value={f[k] ?? ""} onChange={set(k)} className={input}>
         <option value="">{t.chooseDistrict}</option>
-        {ds.filter(only ?? (() => true)).map((d) => <option key={d.id} value={d.id}>{d.name} · {d.land}</option>)}
-      </select>
+        {ds.filter(only ?? (() => true)).map((d) => <option key={d.id} value={d.id} data-note={String(d.land)}>{d.name}</option>)}
+      </Choice>
     </label>
   );
   const text = (k: string, label: string, type = "text", extra: Record<string, unknown> = {}) => (
@@ -80,9 +81,9 @@ const ProposePage = () => {
       <form onSubmit={submit} className="max-w-2xl space-y-4">
         <label className="block space-y-1 text-sm">
           <span className="text-muted-foreground">{t.kindLabel}</span>
-          <select value={kind} onChange={(e) => { setKind(e.target.value as Kind); setF({}); }} className={input}>
+          <Choice value={kind} onChange={(e) => { setKind(e.target.value as Kind); setF({}); }} className={input}>
             {KINDS.map((k) => <option key={k} value={k}>{t.kinds[k]}</option>)}
-          </select>
+          </Choice>
           <span className="block text-xs text-muted-foreground">{t.kindHelp[kind]}</span>
         </label>
         <label className="block space-y-1 text-sm">
@@ -94,10 +95,10 @@ const ProposePage = () => {
           <>
             <label className="block space-y-1 text-sm">
               <span className="text-muted-foreground">{t.paramLabel}</span>
-              <select value={f.key ?? ""} onChange={set("key")} className={input}>
+              <Choice value={f.key ?? ""} onChange={set("key")} className={input}>
                 <option value="">…</option>
                 {params.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
-              </select>
+              </Choice>
             </label>
             {param && text("value", `${t.valueLabel} (${t.current(param.value, param.min, param.max)})`, "number", { min: param.min, max: param.max, step: "any" })}
           </>
@@ -108,10 +109,10 @@ const ProposePage = () => {
             {inForce.length === 0 ? (
               <p className="text-muted-foreground">{t.noLawsInForce}</p>
             ) : (
-              <select value={f.law ?? ""} onChange={set("law")} className={input} required>
+              <Choice value={f.law ?? ""} onChange={set("law")} className={input} required>
                 <option value="">…</option>
                 {inForce.map((l) => <option key={l.id} value={l.id}>#{l.id} {l.title}</option>)}
-              </select>
+              </Choice>
             )}
           </label>
         )}
@@ -128,10 +129,10 @@ const ProposePage = () => {
           <>
             <label className="block space-y-1 text-sm">
               <span className="text-muted-foreground">{t.postLabel}</span>
-              <select value={f.post ?? ""} onChange={set("post")} className={input}>
+              <Choice value={f.post ?? ""} onChange={set("post")} className={input}>
                 <option value="">…</option>
                 {POSTS.map((p) => <option key={p} value={p}>{t.posts[p]}</option>)}
-              </select>
+              </Choice>
             </label>
             {text("name", t.citizenLabel)}
           </>
@@ -140,19 +141,19 @@ const ProposePage = () => {
           <>
             <label className="block space-y-1 text-sm">
               <span className="text-muted-foreground">{t.officeLabel}</span>
-              <select value={f.office ?? ""} onChange={set("office")} className={input}>
+              <Choice value={f.office ?? ""} onChange={set("office")} className={input}>
                 <option value="">…</option>
                 <option value="director">{t.chambers.directorate}</option>
                 <option value="mayor">{t.mayor}</option>
                 <option value="councillor">{t.chambers.council}</option>
                 <option value="deputy">{t.deputy}</option>
-              </select>
+              </Choice>
             </label>
             {f.office === "director" && (
-              <select value={f.post ?? ""} onChange={set("post")} className={input}>
+              <Choice value={f.post ?? ""} onChange={set("post")} className={input}>
                 <option value="">…</option>
                 {POSTS.map((p) => <option key={p} value={p}>{t.posts[p]}</option>)}
-              </select>
+              </Choice>
             )}
             {f.office === "mayor" && districtSelect("district", t.districtLabel, (d) => !!d.mayor)}
             {(f.office === "councillor" || f.office === "deputy") && text("seat", t.seatLabel, "number", { min: 1 })}

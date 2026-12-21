@@ -7,6 +7,7 @@ import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { buyBond, collectOffices, fetchBonds, openOffice, redeemBonds, type BondError, type BondResult, type Bonds as B } from "@/game/bonds/api";
 import { bondStrings } from "@/game/bonds/strings";
+import { Choice } from "@/components/Choice";
 
 const TABS = ["bonds", "offices"] as const;
 type Tab = (typeof TABS)[number];
@@ -91,10 +92,10 @@ export default function Bonds() {
               <div className="mb-5 rounded-2xl border border-indigo-400/30 bg-indigo-500/5 p-4">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <label className="text-xs text-muted-foreground">{t.district}
-                    <select value={district?.id ?? 0} onChange={(e) => setPlan({ ...plan, district: Number(e.target.value) })}
+                    <Choice value={district?.id ?? 0} onChange={(e) => setPlan({ ...plan, district: Number(e.target.value) })}
                       className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
                       {data.districts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                    </select>
+                    </Choice>
                   </label>
                   <label className="text-xs text-muted-foreground">{t.amount}
                     <input type="number" min={data.rules.unit} step={data.rules.unit} value={plan.amount || ""}
@@ -102,10 +103,10 @@ export default function Bonds() {
                       className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground" />
                   </label>
                   <label className="text-xs text-muted-foreground">{t.term}
-                    <select value={term?.days ?? 14} onChange={(e) => setPlan({ ...plan, days: Number(e.target.value) })}
+                    <Choice value={term?.days ?? 14} onChange={(e) => setPlan({ ...plan, days: Number(e.target.value) })}
                       className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
                       {data.rules.terms.map((x) => <option key={x.days} value={x.days}>{t.termOpt(x.days, x.rate)}</option>)}
-                    </select>
+                    </Choice>
                   </label>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-3">

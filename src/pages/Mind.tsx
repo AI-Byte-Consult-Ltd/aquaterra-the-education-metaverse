@@ -10,6 +10,7 @@ import { askMind, fetchMindStatus, type MindStatus } from "@/game/mind/api";
 import { mindStrings } from "@/game/mind/strings";
 import { EXAM, sampleFacts } from "@/game/mind/prompt";
 import type { Topic } from "@/game/nics/topics";
+import { Choice } from "@/components/Choice";
 
 const Num = ({ label, v }: { label: string; v: number }) => (
   <div className="rounded-xl border border-border bg-card/60 p-3">
@@ -47,9 +48,9 @@ function TryLive({ t, experimental }: { t: ReturnType<typeof mindStrings>; exper
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">{t.sample}</p>
           <div className="flex flex-wrap gap-2">
-            <select className="h-9 max-w-full rounded-md border border-border bg-background px-2 text-sm" value={pick} onChange={(e) => setPick(Number(e.target.value))}>
-              {EXAM.map(([topic, q], i) => <option key={i} value={i}>{q} ({topic})</option>)}
-            </select>
+            <Choice className="h-9 max-w-full rounded-md border border-border bg-background px-2 text-sm" value={pick} onChange={(e) => setPick(Number(e.target.value))}>
+              {EXAM.map(([topic, q], i) => <option key={i} value={i} data-note={topic}>{q}</option>)}
+            </Choice>
             <button type="button" className={btnSoft} disabled={busy} onClick={() => void ask()}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{busy ? t.thinking : t.ask}
             </button>

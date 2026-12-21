@@ -10,6 +10,7 @@ import {
   type Decor as D, type DecorError, type DecorResult,
 } from "@/game/decor/api";
 import { decorStrings } from "@/game/decor/strings";
+import { Choice } from "@/components/Choice";
 
 const TIER = ["", "border-slate-500/40", "border-emerald-400/40", "border-sky-400/50", "border-amber-400/60"];
 const TABS = ["shop", "atelier", "plots", "bundles"] as const;
@@ -144,10 +145,10 @@ export default function Decor() {
                 </div>
                 <div className="grid flex-1 gap-3 sm:grid-cols-2">
                   <label className="text-xs text-muted-foreground">{t.base}
-                    <select value={form.item} onChange={(e) => { const it = items[e.target.value]; setForm({ ...form, item: e.target.value, price: Math.max(form.price, it?.price ?? 0) }); }}
+                    <Choice value={form.item} onChange={(e) => { const it = items[e.target.value]; setForm({ ...form, item: e.target.value, price: Math.max(form.price, it?.price ?? 0) }); }}
                       className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-                      {data.items.map((i) => <option key={i.key} value={i.key}>{t.items[i.key]} ({t.n(i.price)} TIDE, +{i.bonusPct}%)</option>)}
-                    </select>
+                      {data.items.map((i) => <option key={i.key} value={i.key} data-note={`${t.n(i.price)} TIDE, +${i.bonusPct}%`}>{t.items[i.key]}</option>)}
+                    </Choice>
                   </label>
                   <label className="text-xs text-muted-foreground">{t.name}
                     <input value={form.name} maxLength={28} onChange={(e) => setForm({ ...form, name: e.target.value.replace(/[^A-Za-z0-9 '-]/g, "") })}
@@ -214,11 +215,11 @@ export default function Decor() {
                         <button type="button" disabled={busy !== null} onClick={() => void act("x" + o.id, () => removeDecor(session!, o.id))}
                           className="rounded-lg border border-border px-2 py-1 text-xs text-muted-foreground">{t.remove}</button>
                       ) : me.plots.length > 0 && (
-                        <select value="" disabled={busy !== null} onChange={(e) => e.target.value && void act("p" + o.id, () => placeDecor(session!, o.id, Number(e.target.value)))}
+                        <Choice value="" disabled={busy !== null} onChange={(e) => e.target.value && void act("p" + o.id, () => placeDecor(session!, o.id, Number(e.target.value)))}
                           className="max-w-[9rem] rounded-lg border border-border bg-background px-2 py-1 text-xs">
                           <option value="">{t.placeOn}</option>
                           {me.plots.filter((p) => p.decor < data.rules.slots).map((p) => <option key={p.id} value={p.id}>{p.address}</option>)}
-                        </select>
+                        </Choice>
                       )}
                     </li>
                   ))}

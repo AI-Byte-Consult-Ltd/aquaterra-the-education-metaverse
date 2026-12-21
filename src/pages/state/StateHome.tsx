@@ -9,6 +9,7 @@ import { ErrorLine, Loading, Shell, chamberIcon, chamberOf, useLoad, useStateT }
 import { useBankT } from "@/game/bank/ui";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { uiStrings } from "@/game/ui/strings";
+import { Choice } from "@/components/Choice";
 
 /** The Commonwealth: your citizenship, the chambers, the treasury and the journal. */
 const StateHome = () => {
@@ -157,12 +158,12 @@ function Citizenship({ civic, districts, onSaved, named }: { civic: CivicStatus;
       {civic.home && !civic.home.chosen && <p className="text-xs text-muted-foreground">{t.defaultHome}</p>}
       {canMove ? (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <select value={pick} onChange={(e) => setPick(e.target.value)} className="h-9 flex-1 rounded-md border border-input bg-background px-2 text-sm">
+          <Choice value={pick} onChange={(e) => setPick(e.target.value)} className="h-9 flex-1 rounded-md border border-input bg-background px-2 text-sm">
             <option value="">{t.chooseDistrict}</option>
             {districts.map((d) => (
-              <option key={d.id} value={d.id}>{d.name} · {d.land}</option>
+              <option key={d.id} value={d.id} data-note={String(d.land)}>{d.name}</option>
             ))}
-          </select>
+          </Choice>
           <button disabled={!pick || saving} onClick={save} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {saving ? t.moving : t.makeHome}

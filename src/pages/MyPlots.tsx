@@ -12,6 +12,7 @@ import { industryStrings } from "@/game/industry/strings";
 import { uiStrings } from "@/game/ui/strings";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { farmStrings, goodName } from "@/game/farm/strings";
+import { Choice } from "@/components/Choice";
 
 type Filter = "all" | "empty" | "built" | "farm" | "works" | "pier";
 
@@ -100,14 +101,14 @@ const MyPlots = () => {
               <Search className="h-4 w-4 text-muted-foreground" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.search} className="w-full bg-transparent text-base outline-none sm:text-sm" />
             </label>
-            <select value={district} onChange={(e) => setDistrict(e.target.value)} className="h-10 rounded-md border border-border bg-background px-2 text-base sm:text-sm">
+            <Choice value={district} onChange={(e) => setDistrict(e.target.value)} className="h-10 rounded-md border border-border bg-background px-2 text-base sm:text-sm">
               <option value="">{t.allDistricts}</option>
               {districts.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>
               ))}
-            </select>
+            </Choice>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {FILTERS.map((f) => (

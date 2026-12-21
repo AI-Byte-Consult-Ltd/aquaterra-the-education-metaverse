@@ -44,8 +44,8 @@ export const it: FarmStrings = {
   } as Record<string, string>,
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
-    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕", mussel: "🦪", shrimp: "🦐", fish: "🐟",
-    saffron: "🪻", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
+    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕️", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    saffron: "🌸", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",
     furniture: "🪑", tools: "🛠️", engine: "⚙️", appliances: "📺", car: "🚗", boat: "🚤", seapod: "🫧", satellite: "🛰️", nicscore: "💠",
@@ -61,7 +61,6 @@ export const it: FarmStrings = {
   blockBuilding: "Qui hai costruito una casa. Demoliscila nella finestra del lotto per coltivare questa terra.",
   empty: "Pronto da seminare",
   choose: "Scegli una coltura",
-  plantFor: (seed: number, units: number, crop: string, hours: string) => `Semina per ${tide(seed)} · ${n(units)} ${crop} in ${hours}`,
   growing: (crop: string, units: number, iso: string) => `${crop}: ${n(units)} maturi tra ${left(iso)}`,
   ripe: (crop: string, units: number, wilts: string) => `${crop}: ${n(units)} maturi! Raccogli entro ${left(wilts)} o metà appassisce.`,
   wilted: (crop: string) => `${crop}: appassito, ne resta metà`,

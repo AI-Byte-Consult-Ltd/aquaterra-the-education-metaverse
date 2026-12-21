@@ -5,6 +5,8 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { Panel, btnMain, btnSoft, inputBase } from "@/game/bank/ui";
 import { cancelBarter, fetchBarter, offerBarter, takeBarter, type AgencyError, type BarterView, type Result } from "./api";
 import { agencyStrings } from "./strings";
+import { farmStrings } from "@/game/farm/strings";
+import { Choice } from "@/components/Choice";
 
 /** Harvest barter on /farm: crop for crop between residents, taxed by the state. */
 export default function Barter({ session, crops, names, barn, onChange, onSession }: {
@@ -18,6 +20,7 @@ export default function Barter({ session, crops, names, barn, onChange, onSessio
   const { language } = useLanguage();
   const t = agencyStrings(language);
   const b = t.barter;
+  const farm = farmStrings(language);
   const [view, setView] = useState<BarterView | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [give, setGive] = useState("");
@@ -54,20 +57,20 @@ export default function Barter({ session, crops, names, barn, onChange, onSessio
         }}>
           <label className="flex flex-col gap-1 text-xs">{b.give}
             <span className="flex gap-2">
-              <select className={`${inputBase} flex-1`} value={give} onChange={(e) => setGive(e.target.value)}>
+              <Choice className={`${inputBase} flex-1`} value={give} onChange={(e) => setGive(e.target.value)}>
                 <option value="">—</option>
-                {barn.map((x) => <option key={x.crop} value={x.crop}>{name(x.crop)} ({x.units})</option>)}
-              </select>
+                {barn.map((x) => <option key={x.crop} value={x.crop} data-icon={farm.icons[x.crop]} data-note={String(x.units)}>{farm.crops[x.crop] ?? x.crop}</option>)}
+              </Choice>
               <input className={`${inputBase} w-20`} inputMode="numeric" aria-label={b.units} placeholder={b.units} value={gu}
                 onChange={(e) => setGu(e.target.value.replace(/[^0-9]/g, "").slice(0, 9))} />
             </span>
           </label>
           <label className="flex flex-col gap-1 text-xs">{b.want}
             <span className="flex gap-2">
-              <select className={`${inputBase} flex-1`} value={want} onChange={(e) => setWant(e.target.value)}>
+              <Choice className={`${inputBase} flex-1`} value={want} onChange={(e) => setWant(e.target.value)}>
                 <option value="">—</option>
-                {crops.filter((c) => c.key !== give).map((c) => <option key={c.key} value={c.key}>{name(c.key)}</option>)}
-              </select>
+                {crops.filter((c) => c.key !== give).map((c) => <option key={c.key} value={c.key} data-icon={farm.icons[c.key]}>{farm.crops[c.key] ?? c.key}</option>)}
+              </Choice>
               <input className={`${inputBase} w-20`} inputMode="numeric" aria-label={b.units} placeholder={b.units} value={wu}
                 onChange={(e) => setWu(e.target.value.replace(/[^0-9]/g, "").slice(0, 9))} />
             </span>

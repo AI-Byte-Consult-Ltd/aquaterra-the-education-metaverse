@@ -11,6 +11,7 @@ import {
   type Idea, type IdeaError, type IdeaFilter, type IdeaStatus, type IdeaTopic, type IdeasBoard,
 } from "@/game/ideas/api";
 import { ideaStrings, type IdeaStrings } from "@/game/ideas/strings";
+import { Choice } from "@/components/Choice";
 
 const errOf = (r: unknown) => (r as { error: IdeaError }).error;
 const FILTERS: IdeaFilter[] = ["open", "in_dev", "accepted", "done", "rejected", "all", "mine"];
@@ -95,10 +96,10 @@ const Ideas = () => {
               </label>
               <label className="block space-y-1 text-sm">
                 <span className="font-medium">{t.topic}</span>
-                <select className={input} value={topic} onChange={(e) => setTopic(e.target.value as IdeaTopic | "auto")}>
+                <Choice className={input} value={topic} onChange={(e) => setTopic(e.target.value as IdeaTopic | "auto")}>
                   <option value="auto">{t.auto}</option>
                   {IDEA_TOPICS.map((k) => <option key={k} value={k}>{t.topics[k]}</option>)}
-                </select>
+                </Choice>
               </label>
               <p className="text-[11px] text-muted-foreground">{t.dataNote}</p>
               <div className="flex flex-wrap items-center gap-3">

@@ -9,6 +9,7 @@ import { fetchFreight, freightFee, sendFreight, unloadFreight, type Freight as F
 import { freightStrings } from "@/game/freight/strings";
 import { buyWarehouse, fetchStorage, type Storage, type StorageResult } from "@/game/storage/api";
 import { storageStrings } from "@/game/storage/strings";
+import { Choice } from "@/components/Choice";
 
 const TABS = ["contracts", "shipments", "warehouse"] as const;
 type Tab = (typeof TABS)[number];
@@ -177,16 +178,16 @@ export default function Freight() {
                     <div className="mt-3 space-y-2 rounded-lg bg-black/20 p-2">
                       <div className="grid grid-cols-3 gap-2">
                         <label className="text-[11px] text-muted-foreground">{t.from}
-                          <select value={origin?.id ?? 0} onChange={(e) => setPlan({ ...plan, from: Number(e.target.value), mode: "" })}
+                          <Choice value={origin?.id ?? 0} onChange={(e) => setPlan({ ...plan, from: Number(e.target.value), mode: "" })}
                             className="mt-1 w-full rounded border border-border bg-background px-1 py-1 text-xs text-foreground">
-                            {me!.origins.map((o) => <option key={o.id} value={o.id}>{o.name} {t.hubs(o.station, o.port)}</option>)}
-                          </select>
+                            {me!.origins.map((o) => <option key={o.id} value={o.id} data-note={t.hubs(o.station, o.port)}>{o.name}</option>)}
+                          </Choice>
                         </label>
                         <label className="text-[11px] text-muted-foreground">{t.by}
-                          <select value={mode?.key ?? ""} onChange={(e) => setPlan({ ...plan, mode: e.target.value, units: 0 })}
+                          <Choice value={mode?.key ?? ""} onChange={(e) => setPlan({ ...plan, mode: e.target.value, units: 0 })}
                             className="mt-1 w-full rounded border border-border bg-background px-1 py-1 text-xs text-foreground">
-                            {(route?.modes ?? []).map((k) => <option key={k} value={k}>{t.emoji[k]} {t.mode[k]}</option>)}
-                          </select>
+                            {(route?.modes ?? []).map((k) => <option key={k} value={k} data-icon={t.emoji[k]}>{t.mode[k]}</option>)}
+                          </Choice>
                         </label>
                         <label className="text-[11px] text-muted-foreground">{t.units}
                           <input type="number" min={1} max={max} value={units || ""}

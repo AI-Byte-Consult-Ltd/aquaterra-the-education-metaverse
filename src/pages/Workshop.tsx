@@ -10,6 +10,7 @@ import { farmStrings, goodName } from "@/game/farm/strings";
 import { craft, fetchWorkshop, setLine, type CraftError, type CraftResult, type Recipe, type Workshop as WS } from "@/game/tech/craft";
 import { techStrings } from "@/game/tech/strings";
 import { eraTone } from "@/game/tech/EraArt";
+import { Choice } from "@/components/Choice";
 
 
 function RecipeCard({ r, good, w, busy, onCraft }: {
@@ -125,14 +126,14 @@ export default function Workshop() {
                   <p className="mt-3 text-sm text-muted-foreground">{t.noKnown}</p>
                 ) : (data.plots?.length ?? 0) > 0 && data.lines.length < data.rules.max ? (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <select aria-label={t.plot} className={`${inputBase} min-w-0 flex-1`} value={plot} onChange={(e) => setPlot(e.target.value)}>
+                    <Choice aria-label={t.plot} className={`${inputBase} min-w-0 flex-1`} value={plot} onChange={(e) => setPlot(e.target.value)}>
                       <option value="">{t.plot}</option>
                       {data.plots!.map((p) => <option key={p.plotId} value={p.plotId}>{p.address}</option>)}
-                    </select>
-                    <select aria-label={t.recipe} className={`${inputBase} min-w-0 flex-1`} value={recipe} onChange={(e) => setRecipe(e.target.value)}>
+                    </Choice>
+                    <Choice aria-label={t.recipe} className={`${inputBase} min-w-0 flex-1`} value={recipe} onChange={(e) => setRecipe(e.target.value)}>
                       <option value="">{t.recipe}</option>
-                      {known.map((r) => <option key={r.key} value={r.key}>{good(r.key)}</option>)}
-                    </select>
+                      {known.map((r) => <option key={r.key} value={r.key} data-icon={fs.icons[r.key] ?? "📦"}>{fs.crops[r.key] ?? r.key}</option>)}
+                    </Choice>
                     <button type="button" className={btnMain} disabled={busy !== null || !plot || !recipe} onClick={() => void act("line", () => setLine(session, Number(plot), recipe))}>
                       {busy === "line" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Cog className="h-4 w-4" />}{t.addLine}
                     </button>

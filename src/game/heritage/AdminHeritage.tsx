@@ -6,6 +6,7 @@ import { useAccount } from "@/game/account/AccountContext";
 import { btnMain, btnSoft, input } from "@/game/bank/ui";
 import { heritageAdmin, type HeritageAdmin, type Kind } from "./api";
 import { heritageStrings, shortAddr } from "./strings";
+import { Choice } from "@/components/Choice";
 
 const KINDS: Kind[] = ["land", "house", "car", "asset", "tower"];
 const blank = { chain: "cronos", contract: "", name: "", kind: "land" as Kind, swapTide: 500, allowPlot: true, enabled: false };
@@ -73,14 +74,14 @@ const AdminHeritage = ({ founder }: { founder: boolean }) => {
       {founder && (
         <form className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); void send({ action: "admin_collection", ...f }).then(() => setF(blank)); }}>
           <p className="text-sm font-semibold sm:col-span-3">{a.add}</p>
-          <select className={input} value={f.chain} onChange={(e) => setF({ ...f, chain: e.target.value })}>
+          <Choice className={input} value={f.chain} onChange={(e) => setF({ ...f, chain: e.target.value })}>
             {v.chains.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Choice>
           <input className={`${input} sm:col-span-2`} placeholder={a.contract} value={f.contract} onChange={(e) => setF({ ...f, contract: e.target.value.trim() })} />
           <input className={input} placeholder={a.name} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <select className={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as Kind })}>
+          <Choice className={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as Kind })}>
             {KINDS.map((k) => <option key={k} value={k}>{t.kinds[k]}</option>)}
-          </select>
+          </Choice>
           <label className="flex items-center gap-2 text-sm">{a.swapTide}
             <input className={`${input} w-24`} type="number" min={0} value={f.swapTide} onChange={(e) => setF({ ...f, swapTide: Number(e.target.value) })} />
           </label>

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ClipboardList, Loader2, Sprout, Users } from "lucide-react";
-import { Panel, btnMain, btnSoft, inputBase } from "@/game/bank/ui";
+import { Panel, btnMain, btnSoft } from "@/game/bank/ui";
 import { mapLink } from "@/game/arcade/registry";
+import { Choice } from "@/components/Choice";
+import { CropFooter, cropOptions } from "./CropPicker";
 import { plantAllPlan, type Crop, type FarmPlot, type Growth } from "./api";
 import { goodName, type FarmStrings } from "./strings";
 import type { GrowthStrings } from "./growthStrings";
@@ -17,23 +19,28 @@ export function PlantAll({ crops, plots, free, growth, t, g, first, busy, onPlan
   const c = fits.find((x) => x.key === pick) ?? fits[0];
   if (open.length < 2 || !c) return null;
   const plan = plantAllPlan(c, plots, free, growth.rareMax - growth.rareNow);
+  const button = (after?: () => void) => (
+    <button type="button" className={`${btnMain} h-auto min-h-[3.25rem] w-full min-w-0 flex-1 py-1 text-base leading-tight`} disabled={busy !== null || plan.fields < 1} onClick={() => { onPlant(c.key); after?.(); }}>
+      {busy === "plantall" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sprout className="h-4 w-4" />}{g.allButton(plan.fields, plan.cost)}
+    </button>
+  );
   return (
     <div className="space-y-2 rounded-xl border border-emerald-300/40 bg-emerald-400/10 p-3">
       <p className="font-semibold">{g.all}</p>
       <p className="text-xs text-muted-foreground">{g.allNote}</p>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <select aria-label={t.choose} className={`${inputBase} w-full sm:flex-1`} value={c.key} onChange={(e) => setPick(e.target.value)}>
-          {Object.entries(t.groups).filter(([k]) => fits.some((x) => x.group === k)).map(([k, label]) => (
-            <optgroup key={k} label={label}>
-              {fits.filter((x) => x.group === k).map((x) => (
-                <option key={x.key} value={x.key}>{goodName(t, x.key)} · {t.hours(x.hours)}{x.rare ? ` · ${g.rare}` : ""}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-        <button type="button" className={`${btnMain} h-auto min-h-10 py-2`} disabled={busy !== null || plan.fields < 1} onClick={() => onPlant(c.key)}>
-          {busy === "plantall" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sprout className="h-4 w-4" />}{g.allButton(plan.fields, plan.cost)}
-        </button>
+      <div className="flex items-stretch gap-2">
+        <Choice
+          iconOnly aria-label={t.choose} value={c.key} onChange={(e) => setPick(e.target.value)}
+          className="h-[3.25rem] w-16 shrink-0 rounded-xl border border-border bg-muted/50"
+          footer={(close) => (
+            <CropFooter c={c} t={t} note={t.hours(c.hours)}>
+              {button(close)}
+            </CropFooter>
+          )}
+        >
+          {cropOptions(fits, t)}
+        </Choice>
+        {button()}
       </div>
       {c.rare && <p className="text-xs text-muted-foreground">{g.rareNote(growth.rareNow, growth.rareMax)}</p>}
       {plan.fields < 1 && !(c.rare && growth.rareNow >= growth.rareMax) && <p className="text-xs text-amber-200">{g.noMoney}</p>}

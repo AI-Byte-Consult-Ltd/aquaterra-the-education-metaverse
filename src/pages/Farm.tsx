@@ -6,12 +6,14 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
 import { Shell } from "@/game/state/ui";
-import { Panel, btnMain, btnSoft, inputBase } from "@/game/bank/ui";
+import { Panel, btnMain, btnSoft } from "@/game/bank/ui";
 import {
   clearField, cropYield, deliverOrder, fetchMarket, fetchMyFarm, harvest, plant, plantAll, seedCost, sellToReserve,
   type Crop, type FarmError, type FarmPlot, type Market, type MyFarm, type Result,
 } from "@/game/farm/api";
 import { farmStrings, goodName, type FarmStrings } from "@/game/farm/strings";
+import { Choice } from "@/components/Choice";
+import { CropFooter, cropOptions } from "@/game/farm/CropPicker";
 import { FarmNotes, HarvestOrders, PlantAll } from "@/game/farm/GrowthPanels";
 import { growthStrings, type GrowthStrings } from "@/game/farm/growthStrings";
 import { fetchRefInfo, type RefInfo } from "@/game/referral/api";
@@ -37,6 +39,12 @@ function FieldCard({ p, crops, t, g, first, busy, highlight, onPlant, onHarvest,
   const ripe = f && new Date(f.readyAt).getTime() <= now;
   const wilted = f && new Date(f.wiltsAt).getTime() <= now;
   const pct = f ? Math.min(100, Math.max(0, ((now - new Date(f.plantedAt).getTime()) / (new Date(f.readyAt).getTime() - new Date(f.plantedAt).getTime())) * 100)) : 0;
+  const plantButton = (after?: () => void) => c && (
+    <button type="button" className={`${btnMain} h-auto min-h-[3.25rem] w-full min-w-0 flex-1 text-base`} disabled={busy !== null} onClick={() => { onPlant(p.plotId, c.key); after?.(); }}>
+      {busy === "plant:" + p.plotId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sprout className="h-4 w-4" />}
+      {g.plant(seedCost(c, p.tiles), cropYield(c, p.tiles))}
+    </button>
+  );
   return (
     <li id={`plot-${p.plotId}`} className={`rounded-xl border p-3 ${highlight ? "border-amber-300 bg-amber-400/10" : "border-border bg-background/40"}`}>
       <div className="flex items-baseline justify-between gap-2">
@@ -69,19 +77,20 @@ function FieldCard({ p, crops, t, g, first, busy, highlight, onPlant, onHarvest,
       {!f && !p.block && c && (
         <div className="mt-2 space-y-2">
           <p className="text-xs text-emerald-300">{t.empty}</p>
-          <select aria-label={t.choose} className={`${inputBase} w-full`} value={c.key} onChange={(e) => setPick(e.target.value)}>
-            {Object.entries(t.groups).filter(([k]) => fits.some((x) => x.group === k)).map(([k, label]) => (
-              <optgroup key={k} label={label}>
-                {fits.filter((x) => x.group === k).map((x) => (
-                  <option key={x.key} value={x.key}>{name(x.key)} · {t.hours(x.hours)} · {t.tide(seedCost(x, p.tiles))} → {t.n(cropYield(x, p.tiles))}{x.rare ? ` · ${g.rare}` : ""}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          <button type="button" className={`${btnMain} h-auto min-h-10 w-full py-2`} disabled={busy !== null} onClick={() => onPlant(p.plotId, c.key)}>
-            {busy === "plant:" + p.plotId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sprout className="h-4 w-4" />}
-            {t.plantFor(seedCost(c, p.tiles), cropYield(c, p.tiles), t.crops[c.key] ?? c.key, t.hours(c.hours))}
-          </button>
+          <div className="flex items-stretch gap-2">
+            <Choice
+              iconOnly aria-label={t.choose} value={c.key} onChange={(e) => setPick(e.target.value)}
+              className="h-[3.25rem] w-16 shrink-0 rounded-xl border border-border bg-muted/50"
+              footer={(close) => (
+                <CropFooter c={c} t={t} note={`${t.hours(c.hours)} · ${g.yields(cropYield(c, p.tiles))}`}>
+                  {plantButton(close)}
+                </CropFooter>
+              )}
+            >
+              {cropOptions(fits, t)}
+            </Choice>
+            {plantButton()}
+          </div>
         </div>
       )}
     </li>
