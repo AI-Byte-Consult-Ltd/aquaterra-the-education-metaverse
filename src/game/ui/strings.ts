@@ -3,6 +3,7 @@
  * notifications, plot view, Not found and a few buttons). Each language is one typed object.
  */
 import type { Language } from "@/i18n/translations";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -195,5 +196,5 @@ const fr: UiStrings = {
   state: { ideas: "Idées pour NICS", rich: "Résidents les plus riches", ideasTitle: "Idées des résidents.", ideasBody: "NICS AI recueille les idées des résidents pour le monde et les transmet au Conseil. Les membres du Conseil les mettent en développement ou les déclinent." },
 };
 
-const registry: Partial<Record<Language, UiStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, UiStrings>> = { en, vi, zh, id, fr, bg };
 export const uiStrings = (lang: Language): UiStrings => registry[lang] ?? en;
