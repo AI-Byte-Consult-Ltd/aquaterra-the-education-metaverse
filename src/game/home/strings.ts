@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import { bg } from "./strings.bg";
+import { it } from "./strings.it";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -392,5 +393,5 @@ const fr: HomeStrings = {
   noDecorThere: "Pas encore de déco sur cette parcelle.",
 };
 
-const registry: Partial<Record<Language, HomeStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, HomeStrings>> = { en, vi, zh, id, fr, bg, it };
 export const homeStrings = (lang: Language): HomeStrings => registry[lang] ?? en;
