@@ -3,6 +3,7 @@ import type { BuildError, BuildParamKey } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const tide = (n: number) => `${n.toLocaleString("en")} TIDE`;
 const hours = (h: number) => (h === 1 ? "1 hour" : `${h} hours`);
@@ -264,6 +265,6 @@ const fr: BuildStrings = {
   params: en.params,
 };
 
-const registry: Partial<Record<Language, BuildStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, BuildStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const buildStrings = (lang: Language): BuildStrings => registry[lang] ?? en;
