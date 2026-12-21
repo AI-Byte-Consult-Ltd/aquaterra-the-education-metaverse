@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { BuildError, BuildParamKey } from "./api";
+import { bg } from "./strings.bg";
 
 const tide = (n: number) => `${n.toLocaleString("en")} TIDE`;
 const hours = (h: number) => (h === 1 ? "1 hour" : `${h} hours`);
@@ -261,6 +262,6 @@ const fr: BuildStrings = {
   params: en.params,
 };
 
-const registry: Partial<Record<Language, BuildStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, BuildStrings>> = { en, vi, zh, id, fr, bg };
 
 export const buildStrings = (lang: Language): BuildStrings => registry[lang] ?? en;
