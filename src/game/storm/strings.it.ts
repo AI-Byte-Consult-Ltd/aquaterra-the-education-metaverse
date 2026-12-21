@@ -1,5 +1,4 @@
 import type { StormError } from "./api";
-import { bg } from "./strings.bg";
 import type { StormStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

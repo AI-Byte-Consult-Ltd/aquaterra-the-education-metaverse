@@ -1,6 +1,5 @@
 import type { TechError } from "./api";
 import type { CraftError } from "./craft";
-import { bg } from "./strings.bg";
 import type { TechStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

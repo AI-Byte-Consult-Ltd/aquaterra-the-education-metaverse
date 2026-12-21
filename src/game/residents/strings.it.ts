@@ -1,6 +1,5 @@
 import type { AvatarStyle } from "./avatars";
 import type { ResidentsError } from "./api";
-import { bg } from "./strings.bg";
 import type { ResidentsStrings } from "./strings";
 
 export const it: ResidentsStrings = {

@@ -1,5 +1,4 @@
 import type { HandleError } from "./api";
-import { bg } from "./strings.bg";
 import type { HandleStrings } from "./strings";
 
 export const it: HandleStrings = {

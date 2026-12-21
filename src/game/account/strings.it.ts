@@ -1,5 +1,4 @@
 import type { AccountError } from "./api";
-import { bg } from "./strings.bg";
 import type { AccountStrings } from "./strings";
 
 export const it: AccountStrings = {

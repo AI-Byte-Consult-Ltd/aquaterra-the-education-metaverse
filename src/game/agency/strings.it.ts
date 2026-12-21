@@ -1,5 +1,4 @@
 import type { AgencyError, AgencyLaws, AssetKind } from "./api";
-import { bg } from "./strings.bg";
 import type { AgencyStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

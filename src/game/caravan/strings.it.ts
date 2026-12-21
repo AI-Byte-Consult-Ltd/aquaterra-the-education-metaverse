@@ -1,5 +1,4 @@
 import type { CaravanError } from "./api";
-import { bg } from "./strings.bg";
 import type { CaravanStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

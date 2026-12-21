@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { SeaError } from "./api";
 import { bg } from "./strings.bg";
+import { it } from "./strings.it";
 
 const n = (v: number) => (Math.round(v * 100) / 100).toLocaleString("en");
 const dur = (sec: number) => {
@@ -637,5 +638,5 @@ const fr: SeaStrings = {
   },
 };
 
-const registry: Partial<Record<Language, SeaStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, SeaStrings>> = { en, vi, zh, id, fr, bg, it };
 export const seaStrings = (lang: Language): SeaStrings => registry[lang] ?? en;

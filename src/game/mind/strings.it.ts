@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { MindStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

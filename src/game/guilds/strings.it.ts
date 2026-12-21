@@ -1,5 +1,4 @@
 import type { GuildError } from "./api";
-import { bg } from "./strings.bg";
 import type { GuildStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

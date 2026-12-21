@@ -1,5 +1,4 @@
 import type { BuildError, BuildParamKey } from "./api";
-import { bg } from "./strings.bg";
 import type { BuildStrings } from "./strings";
 
 const tide = (n: number) => `${n.toLocaleString("en")} TIDE`;

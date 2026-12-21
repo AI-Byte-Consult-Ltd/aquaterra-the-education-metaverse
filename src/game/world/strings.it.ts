@@ -1,7 +1,6 @@
 import type { STYLES } from "./buildings";
 import type { CottageForm, MaterialId } from "./cottages";
 import type { Biome, Kind, Plot } from "./generator";
-import { bg } from "./strings.bg";
 import type { WorldStrings } from "./strings";
 
 export const it: WorldStrings = {

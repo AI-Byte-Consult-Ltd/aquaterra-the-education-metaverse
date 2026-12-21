@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { TourStrings } from "./strings";
 
 export const it: TourStrings = {

@@ -1,5 +1,4 @@
 import type { LotKind, NamingError } from "./api";
-import { bg } from "./strings.bg";
 import type { NamingStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

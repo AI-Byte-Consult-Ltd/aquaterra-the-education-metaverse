@@ -1,5 +1,4 @@
 import type { GarageError } from "./api";
-import { bg } from "./strings.bg";
 import type { GarageStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

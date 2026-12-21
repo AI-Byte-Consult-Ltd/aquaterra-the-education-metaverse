@@ -1,5 +1,4 @@
 import type { EstateError } from "./api";
-import { bg } from "./strings.bg";
 import type { EstateStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

@@ -1,5 +1,4 @@
 import type { BondError } from "./api";
-import { bg } from "./strings.bg";
 import type { BondStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

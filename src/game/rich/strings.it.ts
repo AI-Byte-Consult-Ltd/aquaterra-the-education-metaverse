@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { RichStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

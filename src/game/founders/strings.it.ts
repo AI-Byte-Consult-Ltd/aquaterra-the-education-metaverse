@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { FoundersStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

@@ -1,5 +1,4 @@
 import type { RoadsError } from "./api";
-import { bg } from "./strings.bg";
 import type { RoadsStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

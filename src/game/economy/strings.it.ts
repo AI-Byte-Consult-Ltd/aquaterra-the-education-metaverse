@@ -1,5 +1,4 @@
 import type { EconomyError, LedgerKind } from "./api";
-import { bg } from "./strings.bg";
 import type { EconomyStrings } from "./strings";
 
 export const it: EconomyStrings = {

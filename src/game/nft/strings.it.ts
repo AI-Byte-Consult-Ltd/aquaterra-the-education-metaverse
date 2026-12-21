@@ -1,5 +1,4 @@
 import type { NftError, NftKind } from "./api";
-import { bg } from "./strings.bg";
 import type { NftStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

@@ -1,5 +1,4 @@
 import type { Rank } from "./api";
-import { bg } from "./strings.bg";
 import type { ProjectStrings } from "./strings";
 
 export const it: ProjectStrings = {

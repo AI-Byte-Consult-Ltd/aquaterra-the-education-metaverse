@@ -1,4 +1,3 @@
-import { bg } from "./deleteStrings.bg";
 import type { DeleteStrings } from "./deleteStrings";
 
 /* Texts of the Delete account page (src/pages/DeleteAccount.tsx). The confirm word stays DELETE in every language. */

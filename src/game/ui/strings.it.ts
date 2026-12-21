@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { UiStrings } from "./strings";
 
 /*

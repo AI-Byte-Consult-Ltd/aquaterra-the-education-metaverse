@@ -1,5 +1,4 @@
 import type { SeasonError } from "./api";
-import { bg } from "./strings.bg";
 import type { SeasonStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

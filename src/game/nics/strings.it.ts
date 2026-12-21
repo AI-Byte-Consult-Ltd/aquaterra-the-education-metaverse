@@ -1,5 +1,4 @@
 import type { Topic } from "./topics";
-import { bg } from "./strings.bg";
 import type { NicsStrings } from "./strings";
 
 export const it: NicsStrings = {

@@ -1,5 +1,4 @@
 import type { IndustryError } from "./api";
-import { bg } from "./strings.bg";
 import type { IndustryStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

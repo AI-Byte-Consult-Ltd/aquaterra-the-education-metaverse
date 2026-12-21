@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { StartStrings } from "./strings";
 
 export const it: StartStrings = {

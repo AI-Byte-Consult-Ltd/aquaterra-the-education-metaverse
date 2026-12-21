@@ -1,6 +1,5 @@
 import type { TravelError } from "./api";
 import type { HubKind, Mode } from "./network";
-import { bg } from "./strings.bg";
 import type { TravelStrings } from "./strings";
 
 const tide = (n: number) => `${n.toLocaleString("en")} TIDE`;

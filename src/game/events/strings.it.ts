@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { NewsStrings } from "./strings";
 
 const span = (sec: number) => {

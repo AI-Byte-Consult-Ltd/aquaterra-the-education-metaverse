@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { MuseumStrings } from "./strings";
 
 export const it: MuseumStrings = {

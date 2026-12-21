@@ -6,7 +6,7 @@ base = os.path.basename(p)[:-3]
 T = re.search(r'Partial<Record<Language, (\w+)>>', s).group(1)
 head = s[:s.index('\nconst en = {')]
 lines = head.split('\n')
-imports = [l for l in lines if l.startswith('import ') and 'from "@/i18n/translations"' not in l]
+imports = [l for l in lines if l.startswith('import ') and 'from "@/i18n/translations"' not in l and not re.search(r'from "\./\w+\.(bg|it|de|ar)"', l)]
 # helper block: everything after imports (consts/functions), keep as is
 rest = '\n'.join(l for l in lines if not l.startswith('import ')).strip()
 out = '\n'.join(imports) + ('\n' if imports else '') + f'import type {{ {T} }} from "./{base}";\n\n'

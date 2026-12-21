@@ -1,4 +1,3 @@
-import { bg } from "./strings.bg";
 import type { SoundStrings } from "./strings";
 
 export const it: SoundStrings = {

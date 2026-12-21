@@ -1,5 +1,4 @@
 import type { SocialError } from "./api";
-import { bg } from "./strings.bg";
 import type { SocialStrings } from "./strings";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");

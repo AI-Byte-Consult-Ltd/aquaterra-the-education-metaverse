@@ -1,5 +1,4 @@
 import type { OrderError } from "./api";
-import { bg } from "./strings.bg";
 import type { OrderStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

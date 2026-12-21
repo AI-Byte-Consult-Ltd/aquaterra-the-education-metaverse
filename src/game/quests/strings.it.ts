@@ -1,5 +1,4 @@
 import type { Quest, QuestsError } from "./api";
-import { bg } from "./strings.bg";
 import type { QuestsStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

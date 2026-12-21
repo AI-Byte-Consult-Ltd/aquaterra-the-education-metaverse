@@ -1,5 +1,4 @@
 import type { IdeaError, IdeaFilter, IdeaStatus, IdeaTopic } from "./api";
-import { bg } from "./strings.bg";
 import type { IdeaStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");

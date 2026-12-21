@@ -1,5 +1,4 @@
 import type { OrbitError } from "./api";
-import { bg } from "./strings.bg";
 import type { OrbitStrings } from "./strings";
 
 const n = (v: number) => v.toLocaleString("en");
