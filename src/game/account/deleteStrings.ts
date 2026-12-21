@@ -2,6 +2,7 @@
 import type { Language } from "@/i18n/translations";
 import { bg } from "./deleteStrings.bg";
 import { it } from "./deleteStrings.it";
+import { de } from "./deleteStrings.de";
 
 const MAIL = "info@aibyteconsult.com";
 
@@ -166,5 +167,5 @@ const fr: DeleteStrings = {
   more: ["Plus d'informations dans notre", "politique de confidentialité", "."],
 };
 
-const registry: Partial<Record<Language, DeleteStrings>> = { en, vi, zh, id, fr, bg, it };
+const registry: Partial<Record<Language, DeleteStrings>> = { en, vi, zh, id, fr, bg, it, de };
 export const deleteStrings = (lang: Language): DeleteStrings => registry[lang] ?? en;

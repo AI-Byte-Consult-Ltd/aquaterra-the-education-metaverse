@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
+import { de } from "./strings.de";
 
 const span = (sec: number) => {
   const s = Math.max(0, Math.round(sec));
@@ -134,5 +135,5 @@ const fr: NewsStrings = {
   },
 };
 
-const registry: Partial<Record<Language, NewsStrings>> = { en, vi, zh, id, fr, bg, it };
+const registry: Partial<Record<Language, NewsStrings>> = { en, vi, zh, id, fr, bg, it, de };
 export const newsStrings = (lang: Language): NewsStrings => registry[lang] ?? en;
