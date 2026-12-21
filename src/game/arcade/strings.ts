@@ -3,6 +3,7 @@ import type { ArcadeError, Difficulty, QuestId, QuizTopic, Template } from "./ap
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (x: number) => x.toLocaleString("en");
 const tide = (x: number) => `${n(x)} TIDE`;
@@ -449,6 +450,6 @@ const fr: ArcadeStrings = {
   errors: { session: "Votre session a expiré. Veuillez vous reconnecter.", forbidden: "Vous ne pouvez pas faire cela ici.", not_found: "Cette attraction n'existe plus.", closed: "Cette attraction est fermée.", not_here: "Vous devez être sur cette parcelle pour jouer. Marchez jusqu'ici ou voyagez d'abord vers son quartier.", attempts: "Plus d'essais ici aujourd'hui.", insufficient: "Pas assez de Tide (les pièces de bienvenue servent seulement aux terrains).", amount: "Vérifiez les nombres.", title: "Donnez un nom de 3 à 40 lettres.", questions: "Écrivez 3 à 10 questions, chacune avec une bonne réponse et trois mauvaises réponses différentes.", exists: "Cette parcelle a déjà une attraction.", busy: "Cette parcelle est occupée pour le moment.", no_offer: "Cette parcelle n'est plus à louer.", days: "Choisissez un nombre de jours dans l'offre.", self: "Vous ne pouvez pas louer votre propre parcelle.", run: "Cette partie est introuvable.", done: "Cette partie est déjà terminée.", quest: "Quête inconnue.", not_ready: "Terminez d'abord la quête.", template: "Choisissez un jeu.", difficulty: "Choisissez une difficulté.", picked: "Vous avez déjà creusé ici.", action: "Une erreur s'est produite.", network: "Problème de connexion. Vérifiez internet et réessayez." },
 };
 
-const registry: Partial<Record<Language, ArcadeStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, ArcadeStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const arcadeStrings = (lang: Language): ArcadeStrings => registry[lang] ?? en;
