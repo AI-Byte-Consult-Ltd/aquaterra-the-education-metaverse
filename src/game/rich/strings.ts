@@ -2,6 +2,7 @@ import type { Language } from "@/i18n/translations";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -110,6 +111,6 @@ const fr: RichStrings = {
   back: "Retour au monde",
 };
 
-const registry: Partial<Record<Language, RichStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, RichStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const richStrings = (lang: Language): RichStrings => registry[lang] ?? en;
