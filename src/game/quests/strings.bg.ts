@@ -21,7 +21,7 @@ export const bg: QuestsStrings = {
       case "civic":
         return { title: "Кажете мнението си", how: `${n(q.open)} ${q.open === 1 ? "предложение чака" : "предложения чакат"} в Общността. Подпишете петиция или гласувайте днес.` };
       case "ride":
-        return { title: `Пътувайте с ${q.mode}`, how: `Направете поне едно пътуване с ${q.mode} днес.` };
+        return { title: `Пътувайте с ${({ train: "влак", ferry: "ферибот", plane: "самолет" })[q.mode]}`, how: `Направете поне едно пътуване с ${({ train: "влак", ferry: "ферибот", plane: "самолет" })[q.mode]} днес.` };
       case "ask":
         return { title: questionOf(q.topic), how: "Един опит. Отговорът е на страницата на Общността." };
     }

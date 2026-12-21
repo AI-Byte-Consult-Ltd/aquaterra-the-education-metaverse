@@ -21,7 +21,7 @@ export const it: QuestsStrings = {
       case "civic":
         return { title: "Di' la tua", how: `${n(q.open)} ${q.open === 1 ? "proposta attende" : "proposte attendono"} nella Comunità. Firma una petizione o vota oggi.` };
       case "ride":
-        return { title: `Viaggia in ${q.mode}`, how: `Fai almeno un viaggio in ${q.mode} oggi.` };
+        return { title: `Viaggia in ${({ train: "treno", ferry: "traghetto", plane: "aereo" })[q.mode]}`, how: `Fai almeno un viaggio in ${({ train: "treno", ferry: "traghetto", plane: "aereo" })[q.mode]} oggi.` };
       case "ask":
         return { title: questionOf(q.topic), how: "Un solo tentativo. La risposta è nella pagina della Comunità." };
     }
