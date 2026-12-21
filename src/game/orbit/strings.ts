@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { OrbitError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -190,6 +191,6 @@ const fr: OrbitStrings = {
   },
 };
 
-const registry: Partial<Record<Language, OrbitStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, OrbitStrings>> = { en, vi, zh, id, fr, bg };
 
 export const orbitStrings = (lang: Language): OrbitStrings => registry[lang] ?? en;

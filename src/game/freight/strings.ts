@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { FreightError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -186,5 +187,5 @@ const fr: FreightStrings = {
   },
 };
 
-const registry: Partial<Record<Language, FreightStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, FreightStrings>> = { en, vi, zh, id, fr, bg };
 export const freightStrings = (lang: Language): FreightStrings => registry[lang] ?? en;

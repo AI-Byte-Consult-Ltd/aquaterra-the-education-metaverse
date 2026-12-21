@@ -5,7 +5,7 @@ const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
   const s = Math.max(0, Math.round(sec));
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+  return d ? `${d} д ${h} ч` : h ? `${h} ч ${m} мин` : `${m} мин`;
 };
 
 export const bg: StormStrings = {

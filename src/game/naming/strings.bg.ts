@@ -5,7 +5,7 @@ const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
   const s = Math.max(0, Math.round(sec));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-  return h ? `${h}h ${m}m` : m ? `${m}m ${x}s` : `${x}s`;
+  return h ? `${h} ч ${m} мин` : m ? `${m}m ${x}s` : `${x}s`;
 };
 
 export const bg: NamingStrings = {
