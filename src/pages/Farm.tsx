@@ -12,8 +12,8 @@ import {
   type Crop, type FarmError, type FarmPlot, type Market, type MyFarm, type Result,
 } from "@/game/farm/api";
 import { farmStrings, goodName, type FarmStrings } from "@/game/farm/strings";
-import { fetchRefInfo } from "@/game/referral/api";
-import { shareInvite, shareUrl } from "@/game/referral/share";
+import { fetchRefInfo, type RefInfo } from "@/game/referral/api";
+import { shareInvite, shareUrl, viaPlay } from "@/game/referral/share";
 import { uiStrings } from "@/game/ui/strings";
 
 /** Languages of the rice countries: rice is the first crop offered on a free field. */
@@ -114,13 +114,18 @@ const Farm = () => {
     if (me && Number.isFinite(focus)) document.getElementById(`plot-${focus}`)?.scrollIntoView({ block: "center" });
   }, [me, focus]);
 
-  // the resident's @name for the invite link, read ahead: browsers open the share sheet only right after a tap
-  const [handle, setHandle] = useState<string | null>(null);
+  // the resident's invite, read ahead: browsers open the share sheet only right after a tap
+  const [invite, setInvite] = useState<RefInfo | null>(null);
   useEffect(() => {
-    if (session) void fetchRefInfo(session).then((r) => r.ok && setHandle(r.data.handle));
+    if (session) void fetchRefInfo(session).then((r) => r.ok && setInvite(r.data));
   }, [session]);
-  const shareHarvest = () =>
-    void shareInvite(t.shareText, shareUrl(handle)).then((r) => r === "copied" && toast.success(uiStrings(language).invite.copied));
+  const shareHarvest = () => {
+    const handle = invite?.enabled ? invite.handle : null;
+    const words = uiStrings(language).invite;
+    // the store link carries no name: the friend needs the @name in the text for both to get the gift
+    const text = viaPlay && handle ? `${t.shareText}\n${words.shareText(handle, invite!.inviteeTide)}` : t.shareText;
+    void shareInvite(text, shareUrl(handle)).then((r) => r === "copied" && toast.success(words.copied));
+  };
 
   const act = async (key: string, run: () => Promise<Result<MyFarm>>, done: (d: MyFarm) => string) => {
     setBusy(key);
