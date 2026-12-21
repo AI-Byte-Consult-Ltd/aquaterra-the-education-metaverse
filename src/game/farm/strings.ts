@@ -3,6 +3,7 @@ import type { CropGroup, FarmError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => v.toLocaleString("en");
 const cents = (v: number) => (Math.floor(v * 100 + 1e-6) / 100).toFixed(2);
@@ -655,6 +656,6 @@ const fr: FarmStrings = {
   },
 };
 
-const registry: Partial<Record<Language, FarmStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, FarmStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const farmStrings = (lang: Language): FarmStrings => registry[lang] ?? en;
