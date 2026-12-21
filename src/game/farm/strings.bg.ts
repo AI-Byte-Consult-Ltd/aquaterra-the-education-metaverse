@@ -36,6 +36,7 @@ export const bg: FarmStrings = {
     strawberry: "Ягоди", grape: "Грозде", apple: "Ябълки", orange: "Портокали",
     carrot: "Моркови", potato: "Картофи", tomato: "Домати", pumpkin: "Тикви",
     wheat: "Пшеница", rice: "Ориз", tea: "Чай", coffee: "Кафе", mussel: "Миди", shrimp: "Скариди", fish: "Риба",
+    saffron: "Шафран", truffle: "Трюфели", vanilla: "Ванилия", pearl: "Перли",
     wood: "Дървесина", clay: "Глина", stone: "Камък", sand: "Пясък", iron: "Желязна руда", copper: "Медна руда", gold: "Злато", oil: "Суров нефт",
     bricks: "Тухли", steel: "Стомана", glass: "Стъкло", concrete: "Бетон", materials: "Строителни материали",
     furniture: "Мебели", tools: "Инструменти", engine: "Двигател", appliances: "Уреди", car: "Кола", boat: "Лодка",
@@ -44,6 +45,7 @@ export const bg: FarmStrings = {
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
     carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    saffron: "🪻", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",
     furniture: "🪑", tools: "🛠️", engine: "⚙️", appliances: "📺", car: "🚗", boat: "🚤", seapod: "🫧", satellite: "🛰️", nicscore: "💠",
@@ -125,6 +127,7 @@ export const bg: FarmStrings = {
     salvage: (c: string, u: number) => `Върнати ${n(u)} единици материали от съборена сграда`,
     city: (c: string, u: number, t: number) => `Доставени ${n(u)} ${c} по поръчка на града, получени ${tide(t)}`,
     project: (c: string, u: number) => `Дадени ${n(u)} ${c} за градски проект`,
+    farmorder: (c: string, u: number, t: number) => `Доставени ${n(u)} ${c} по поръчка, получени ${tide(t)}`,
   } as Record<string, (c: string, u: number, t: number) => string>,
   logOther: (c: string, u: number) => `${c} ${n(u)}`.trim(),
   close: "Затвори",
@@ -148,6 +151,9 @@ export const bg: FarmStrings = {
     place: "Това не расте тук: морските ферми са за водни парцели, културите за земя.",
     works: "На този парцел работи фирма.",
     action: "Нещо се обърка.",
+    no_free: "Всички подходящи полета вече са засети.",
+    expired: "Тази поръчка е приключила.",
+    rare_limit: "Вече отглеждате най-много редки култури наведнъж.",
     network: "Няма връзка с фермерската служба. Опитайте отново.",
   } satisfies Record<FarmError, string>,
 };

@@ -13,3 +13,17 @@ webhook → Code node `validate.js` → Postgres `SELECT aquaterra_farm($1::json
 - Reserve buys at `price × farm_price_pct` as kind `income` (income tax), at most `farm_reserve_cap` Tide a day per resident.
 - Harvest Market: limit orders, matched at the resting price; buy orders hold Tide in `farm:escrow`;
   the seller pays `farm_market_tax_pct` (10) to `state:treasury`. No trades with yourself.
+
+## Farms that grow (1.7.0)
+
+`growth.sql`, run after `farm.sql` and again after every new run of it: it adds its lines to `aquaterra_farm()`.
+Test: `python3 server/farm/test_growth.py` (same variables). Then load `public/world/farm-neighbours.json` (written by
+`scripts/export-farm-neighbours.ts` before each build) with `SELECT aquaterra_farm_near_sync(<json>)`, once and after every new land.
+
+- `plantall` {crop}: every free plot the crop fits, largest first, until the free Tide ends. One payment.
+- One farm: own fields on plots that share a border. `farm_group_pct` more harvest for every further field, up to `farm_group_max_pct`.
+- Rare crops (`rare`): saffron, vanilla, truffle, pearl. Worth 3x the seed (others 2x), `farm_rare_max` fields at a time.
+- Harvest orders (`farmorder` {orderId}): `farm_orders_day` a day for each farmer, by the size of their land, paid at
+  `farm_order_bonus_pct` of the Reserve price as income, open for `farm_order_hours`.
+- `me` answers with `growth`: orders, rules, workers, and free land that borders my farm.
+- The n8n Code node (`validate.js`) must let the actions `plantall` and `farmorder` through.

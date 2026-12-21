@@ -36,6 +36,7 @@ export const ar: FarmStrings = {
     strawberry: "فراولة", grape: "عنب", apple: "تفاح", orange: "برتقال",
     carrot: "جزر", potato: "بطاطس", tomato: "طماطم", pumpkin: "يقطين",
     wheat: "قمح", rice: "أرز", tea: "شاي", coffee: "قهوة", mussel: "بلح البحر", shrimp: "روبيان", fish: "سمك",
+    saffron: "زعفران", truffle: "كمأة", vanilla: "فانيليا", pearl: "لؤلؤ",
     wood: "خشب", clay: "طين", stone: "حجر", sand: "رمل", iron: "خام الحديد", copper: "خام النحاس", gold: "ذهب", oil: "نفط خام",
     bricks: "طوب", steel: "فولاذ", glass: "زجاج", concrete: "خرسانة", materials: "مواد البناء",
     furniture: "أثاث", tools: "أدوات", engine: "محرك", appliances: "أجهزة منزلية", car: "سيارة", boat: "قارب",
@@ -44,6 +45,7 @@ export const ar: FarmStrings = {
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
     carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    saffron: "🪻", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",
     furniture: "🪑", tools: "🛠️", engine: "⚙️", appliances: "📺", car: "🚗", boat: "🚤", seapod: "🫧", satellite: "🛰️", nicscore: "💠",
@@ -125,6 +127,7 @@ export const ar: FarmStrings = {
     salvage: (c: string, u: number) => `استُعيدت ${n(u)} وحدة من المواد من مبنى مهدوم`,
     city: (c: string, u: number, t: number) => `سُلّم ${n(u)} ${c} لطلب المدينة، استُلم ${tide(t)}`,
     project: (c: string, u: number) => `قُدّم ${n(u)} ${c} لمشروع المدينة`,
+    farmorder: (c: string, u: number, t: number) => `سُلّم ${n(u)} ${c} لطلب، وحصلت على ${tide(t)}`,
   } as Record<string, (c: string, u: number, t: number) => string>,
   logOther: (c: string, u: number) => `${c} ${n(u)}`.trim(),
   close: "إغلاق",
@@ -148,6 +151,9 @@ export const ar: FarmStrings = {
     place: "هذا لا ينمو هنا: المزارع البحرية للقطع المائية، والمحاصيل لليابسة.",
     works: "شركة تعمل على هذه القطعة.",
     action: "حدث خطأ ما.",
+    no_free: "كل الحقول المناسبة مزروعة بالفعل.",
+    expired: "انتهى هذا الطلب.",
+    rare_limit: "لديك بالفعل أقصى عدد من المحاصيل النادرة في وقت واحد.",
     network: "لا اتصال بمكتب الزراعة. حاول مرة أخرى.",
   },
 };

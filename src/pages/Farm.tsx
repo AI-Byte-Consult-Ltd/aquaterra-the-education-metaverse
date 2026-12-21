@@ -8,10 +8,12 @@ import { useEconomy } from "@/game/economy/EconomyContext";
 import { Shell } from "@/game/state/ui";
 import { Panel, btnMain, btnSoft, inputBase } from "@/game/bank/ui";
 import {
-  clearField, cropYield, fetchMarket, fetchMyFarm, harvest, plant, seedCost, sellToReserve,
+  clearField, cropYield, deliverOrder, fetchMarket, fetchMyFarm, harvest, plant, plantAll, seedCost, sellToReserve,
   type Crop, type FarmError, type FarmPlot, type Market, type MyFarm, type Result,
 } from "@/game/farm/api";
 import { farmStrings, goodName, type FarmStrings } from "@/game/farm/strings";
+import { FarmNotes, HarvestOrders, PlantAll } from "@/game/farm/GrowthPanels";
+import { growthStrings, type GrowthStrings } from "@/game/farm/growthStrings";
 import { fetchRefInfo, type RefInfo } from "@/game/referral/api";
 import { shareInvite, shareUrl, viaPlay } from "@/game/referral/share";
 import { uiStrings } from "@/game/ui/strings";
@@ -21,8 +23,8 @@ const RICE_FIRST = new Set(["vi", "zh", "id"]);
 
 const fmt = (v: number | null) => (v === null || v === undefined ? "–" : v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
 
-function FieldCard({ p, crops, t, first, busy, highlight, onPlant, onHarvest, onClear }: {
-  p: FarmPlot; crops: Crop[]; t: FarmStrings; first?: string; busy: string | null; highlight: boolean;
+function FieldCard({ p, crops, t, g, first, busy, highlight, onPlant, onHarvest, onClear }: {
+  p: FarmPlot; crops: Crop[]; t: FarmStrings; g: GrowthStrings; first?: string; busy: string | null; highlight: boolean;
   onPlant: (plotId: number, crop: string) => void; onHarvest: (plotId: number) => void; onClear: (plotId: number) => void;
 }) {
   const fits = crops.filter((x) => (x.source ?? "farm") === "farm" && !!x.water === !!p.water);
@@ -49,6 +51,7 @@ function FieldCard({ p, crops, t, first, busy, highlight, onPlant, onHarvest, on
           <p className={`text-sm ${ripe ? "text-emerald-300" : ""}`}>
             {wilted ? t.wilted(name(f.crop)) : ripe ? t.ripe(name(f.crop), f.units, f.wiltsAt) : t.growing(name(f.crop), f.units, f.readyAt)}
           </p>
+          {(f.bonusPct ?? 0) > 0 && <p className="text-xs text-emerald-300">{g.bonus(f.bonusPct!)}</p>}
           <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-emerald-400" style={{ width: `${pct}%` }} /></div>
           <div className="flex flex-wrap gap-2">
             {ripe ? (
@@ -67,10 +70,10 @@ function FieldCard({ p, crops, t, first, busy, highlight, onPlant, onHarvest, on
         <div className="mt-2 space-y-2">
           <p className="text-xs text-emerald-300">{t.empty}</p>
           <select aria-label={t.choose} className={`${inputBase} w-full`} value={c.key} onChange={(e) => setPick(e.target.value)}>
-            {Object.entries(t.groups).filter(([g]) => fits.some((x) => x.group === g)).map(([g, label]) => (
-              <optgroup key={g} label={label}>
-                {fits.filter((x) => x.group === g).map((x) => (
-                  <option key={x.key} value={x.key}>{name(x.key)} · {t.hours(x.hours)} · {t.tide(seedCost(x, p.tiles))} → {t.n(cropYield(x, p.tiles))}</option>
+            {Object.entries(t.groups).filter(([k]) => fits.some((x) => x.group === k)).map(([k, label]) => (
+              <optgroup key={k} label={label}>
+                {fits.filter((x) => x.group === k).map((x) => (
+                  <option key={x.key} value={x.key}>{name(x.key)} · {t.hours(x.hours)} · {t.tide(seedCost(x, p.tiles))} → {t.n(cropYield(x, p.tiles))}{x.rare ? ` · ${g.rare}` : ""}</option>
                 ))}
               </optgroup>
             ))}
@@ -89,6 +92,7 @@ function FieldCard({ p, crops, t, first, busy, highlight, onPlant, onHarvest, on
 const Farm = () => {
   const { language } = useLanguage();
   const t = farmStrings(language);
+  const g = growthStrings(language);
   const { session, signOut } = useAccount();
   const { refresh } = useEconomy();
   const [params] = useSearchParams();
@@ -165,9 +169,16 @@ const Farm = () => {
                         {busy === "harvest" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tractor className="h-4 w-4" />}{t.harvestAll}
                       </button>
                     )}
+                    {me.growth && (
+                      <>
+                        <PlantAll crops={crops} plots={plots} free={me.free} growth={me.growth} t={t} g={g} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy}
+                          onPlant={(c) => void act("plantall", () => plantAll(session, c), (d) => g.allDone(d.plantedAll ?? 0, d.seed ?? 0, d.skipped ?? 0))} />
+                        <FarmNotes growth={me.growth} g={g} />
+                      </>
+                    )}
                     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {plots.map((p) => (
-                        <FieldCard key={p.plotId} p={p} crops={crops} t={t} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy} highlight={p.plotId === focus}
+                        <FieldCard key={p.plotId} p={p} crops={crops} t={t} g={g} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy} highlight={p.plotId === focus}
                           onPlant={(id, c) => void act("plant:" + id, () => plant(session, id, c), (d) => t.planted(d.seed ?? 0))}
                           onHarvest={(id) => void act("harvest:" + id, () => harvest(session, id), harvestMsg)}
                           onClear={(id) => void act("clear:" + id, () => clearField(session, id), () => t.dig)} />
@@ -176,6 +187,11 @@ const Farm = () => {
                   </>
                 )}
               </Panel>
+
+              {me.growth && plots.length > 0 && (
+                <HarvestOrders growth={me.growth} t={t} g={g} busy={busy}
+                  onDeliver={(id) => void act("order:" + id, () => deliverOrder(session, id), (d) => g.delivered(d.orderPaid ?? 0))} />
+              )}
 
               <Panel title={t.barn} icon={Warehouse}>
                 <p className="text-xs text-muted-foreground">{t.reserveNote(me.laws.reserveCap, me.reserveToday, me.laws.incomeTaxPct)}</p>

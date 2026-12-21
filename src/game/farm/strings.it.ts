@@ -36,6 +36,7 @@ export const it: FarmStrings = {
     strawberry: "Fragole", grape: "Uva", apple: "Mele", orange: "Arance",
     carrot: "Carote", potato: "Patate", tomato: "Pomodori", pumpkin: "Zucche",
     wheat: "Grano", rice: "Riso", tea: "Tè", coffee: "Caffè", mussel: "Cozze", shrimp: "Gamberi", fish: "Pesce",
+    saffron: "Zafferano", truffle: "Tartufi", vanilla: "Vaniglia", pearl: "Perle",
     wood: "Legname", clay: "Argilla", stone: "Pietra", sand: "Sabbia", iron: "Minerale di ferro", copper: "Minerale di rame", gold: "Oro", oil: "Petrolio greggio",
     bricks: "Mattoni", steel: "Acciaio", glass: "Vetro", concrete: "Cemento", materials: "Materiali da costruzione",
     furniture: "Mobili", tools: "Attrezzi", engine: "Motore", appliances: "Elettrodomestici", car: "Auto", boat: "Barca",
@@ -44,6 +45,7 @@ export const it: FarmStrings = {
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
     carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    saffron: "🪻", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",
     furniture: "🪑", tools: "🛠️", engine: "⚙️", appliances: "📺", car: "🚗", boat: "🚤", seapod: "🫧", satellite: "🛰️", nicscore: "💠",
@@ -125,6 +127,7 @@ export const it: FarmStrings = {
     salvage: (c: string, u: number) => `Recuperate ${n(u)} unità di materiali da un edificio demolito`,
     city: (c: string, u: number, t: number) => `Consegnati ${n(u)} ${c} per un ordine della città, ricevuti ${tide(t)}`,
     project: (c: string, u: number) => `Donati ${n(u)} ${c} a un progetto della città`,
+    farmorder: (c: string, u: number, t: number) => `Consegnati ${n(u)} ${c} per un ordine, ricevuti ${tide(t)}`,
   } as Record<string, (c: string, u: number, t: number) => string>,
   logOther: (c: string, u: number) => `${c} ${n(u)}`.trim(),
   close: "Chiudi",
@@ -148,6 +151,9 @@ export const it: FarmStrings = {
     place: "Qui non cresce: gli allevamenti marini sono per i lotti d'acqua, le colture per la terra.",
     works: "Su questo lotto lavora un'azienda.",
     action: "Qualcosa è andato storto.",
+    no_free: "Tutti i campi adatti sono già coltivati.",
+    expired: "Questo ordine è terminato.",
+    rare_limit: "Coltivi già il massimo di colture rare consentito.",
     network: "Nessuna connessione con l'ufficio agricolo. Riprova.",
   },
 };

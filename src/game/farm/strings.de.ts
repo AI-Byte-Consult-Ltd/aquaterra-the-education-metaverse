@@ -36,6 +36,7 @@ export const de: FarmStrings = {
     strawberry: "Erdbeeren", grape: "Trauben", apple: "Äpfel", orange: "Orangen",
     carrot: "Karotten", potato: "Kartoffeln", tomato: "Tomaten", pumpkin: "Kürbisse",
     wheat: "Weizen", rice: "Reis", tea: "Tee", coffee: "Kaffee", mussel: "Muscheln", shrimp: "Garnelen", fish: "Fisch",
+    saffron: "Safran", truffle: "Trüffel", vanilla: "Vanille", pearl: "Perlen",
     wood: "Holz", clay: "Lehm", stone: "Stein", sand: "Sand", iron: "Eisenerz", copper: "Kupfererz", gold: "Gold", oil: "Rohöl",
     bricks: "Ziegel", steel: "Stahl", glass: "Glas", concrete: "Beton", materials: "Baumaterialien",
     furniture: "Möbel", tools: "Werkzeuge", engine: "Motor", appliances: "Haushaltsgeräte", car: "Auto", boat: "Boot",
@@ -44,6 +45,7 @@ export const de: FarmStrings = {
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
     carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    saffron: "🪻", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",
     furniture: "🪑", tools: "🛠️", engine: "⚙️", appliances: "📺", car: "🚗", boat: "🚤", seapod: "🫧", satellite: "🛰️", nicscore: "💠",
@@ -125,6 +127,7 @@ export const de: FarmStrings = {
     salvage: (c: string, u: number) => `${n(u)} Einheiten Materialien aus einem abgerissenen Gebäude zurückbekommen`,
     city: (c: string, u: number, t: number) => `${n(u)} ${c} für einen Stadtauftrag geliefert, ${tide(t)} erhalten`,
     project: (c: string, u: number) => `${n(u)} ${c} für ein Stadtprojekt gegeben`,
+    farmorder: (c: string, u: number, t: number) => `${n(u)} ${c} für einen Auftrag geliefert, ${tide(t)} erhalten`,
   } as Record<string, (c: string, u: number, t: number) => string>,
   logOther: (c: string, u: number) => `${c} ${n(u)}`.trim(),
   close: "Schließen",
@@ -148,6 +151,9 @@ export const de: FarmStrings = {
     place: "Das wächst hier nicht: Meeresfarmen sind für Wassergrundstücke, Ernten für Land.",
     works: "Auf diesem Grundstück arbeitet eine Firma.",
     action: "Etwas ist schiefgelaufen.",
+    no_free: "Alle passenden Felder sind schon bepflanzt.",
+    expired: "Dieser Auftrag ist abgelaufen.",
+    rare_limit: "Du baust schon die Höchstzahl seltener Pflanzen gleichzeitig an.",
     network: "Keine Verbindung zum Landwirtschaftsamt. Versuch es erneut.",
   },
 };
