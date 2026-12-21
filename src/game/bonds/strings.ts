@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { BondError } from "./api";
 import { bg } from "./strings.bg";
+import { it } from "./strings.it";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -178,5 +179,5 @@ const fr: BondStrings = {
   },
 };
 
-const registry: Partial<Record<Language, BondStrings>> = { en, vi, zh, id, fr, bg };
+const registry: Partial<Record<Language, BondStrings>> = { en, vi, zh, id, fr, bg, it };
 export const bondStrings = (lang: Language): BondStrings => registry[lang] ?? en;
