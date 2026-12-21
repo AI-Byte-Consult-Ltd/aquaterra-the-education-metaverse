@@ -3,6 +3,7 @@ import type { Rank } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const en = {
   title: "City Projects",
@@ -291,6 +292,6 @@ const fr: ProjectStrings = {
   },
 };
 
-const registry: Partial<Record<Language, ProjectStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, ProjectStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const projectStrings = (lang: Language): ProjectStrings => registry[lang] ?? en;
