@@ -3,6 +3,7 @@ import type { LotKind, NamingError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -178,5 +179,5 @@ const fr: NamingStrings = {
   },
 };
 
-const registry: Partial<Record<Language, NamingStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, NamingStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const namingStrings = (lang: Language): NamingStrings => registry[lang] ?? en;
