@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
-import { type Language, type LanguageInfo, visibleLanguages as languages, visibleLanguage, browserLanguage, translations } from "./translations";
+import { type Language, type LanguageInfo, visibleLanguages as languages, visibleLanguage, browserLanguage, pathLanguage, translations } from "./translations";
 
 interface LanguageContextType {
   language: Language;
@@ -15,6 +15,16 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem("aquaterra-lang");
     if (saved) return visibleLanguage(saved);
+    // /vi/, /id/ and the others are landing pages in that language; keep it for the game that follows
+    const byPath = typeof window === "undefined" ? null : pathLanguage(window.location.pathname);
+    if (byPath) {
+      try {
+        localStorage.setItem("aquaterra-lang", byPath);
+      } catch {
+        /* private mode */
+      }
+      return byPath;
+    }
     return typeof navigator === "undefined" ? "en" : browserLanguage(navigator.languages ?? [navigator.language]);
   });
 

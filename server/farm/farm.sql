@@ -42,6 +42,7 @@ INSERT INTO aquaterra_crops (key, grp, hours, seed_per_tile, yield_per_tile, pri
   ('tomato', 'vegetables', 6, 0.15, 2, 0.15, 32),
   ('pumpkin', 'vegetables', 12, 0.30, 1, 0.60, 33),
   ('wheat', 'grain', 4, 0.10, 4, 0.05, 40),
+  ('rice', 'grain', 10, 0.25, 5, 0.10, 41),   -- paddy fields (1.6.0): server/farm/rice.sql adds it to a live world
   ('tea', 'plantation', 24, 0.60, 2, 0.60, 50),
   ('coffee', 'plantation', 36, 0.90, 1, 1.80, 51)
 ON CONFLICT (key) DO NOTHING;

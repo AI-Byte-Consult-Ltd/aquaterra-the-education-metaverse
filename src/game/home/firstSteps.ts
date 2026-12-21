@@ -1,17 +1,17 @@
 /*
- * First steps with NICS: district, plot, house, first income, boat. The server (server/onboard/onboard.sql,
+ * First steps with NICS: district, plot, first field, house, first income, boat. The server (server/onboard/onboard.sql,
  * same webhook as farms) checks each step from the real tables and pays its bonus once from the Reserve.
  */
 import { FARM_ENDPOINT } from "@/game/farm/api";
 import type { GoalKey } from "./goals";
 
-export type StepKey = "district" | "plot" | "house" | "income" | "boat";
-export const STEP_KEYS: StepKey[] = ["district", "plot", "house", "income", "boat"];
+export type StepKey = "district" | "plot" | "field" | "house" | "income" | "boat";
+export const STEP_KEYS: StepKey[] = ["district", "plot", "field", "house", "income", "boat"];
 export interface FirstStep { step: StepKey; amount: number; done: boolean; paid: boolean }
 export interface FirstSteps { steps: FirstStep[]; paidNow: { step: StepKey; amount: number }[]; total: number; finished: boolean }
 
 /** Which first step a NICS goal moves forward (the goal card shows its bonus). */
-export const STEP_OF_GOAL: Partial<Record<GoalKey, StepKey>> = { settle: "district", plot: "plot", house: "house", income: "income", boat: "boat" };
+export const STEP_OF_GOAL: Partial<Record<GoalKey, StepKey>> = { settle: "district", plot: "plot", farm: "field", house: "house", income: "income", boat: "boat" };
 
 export async function syncFirstSteps(session: string): Promise<FirstSteps | null> {
   try {

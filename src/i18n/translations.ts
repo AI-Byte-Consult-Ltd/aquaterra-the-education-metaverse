@@ -41,6 +41,12 @@ export const browserLanguage = (prefs: readonly string[] | undefined): Language 
   return "en";
 };
 
+/** A landing page in one language, e.g. /vi/ (scripts/seo-pages.mjs writes them): the language of the address. */
+export const pathLanguage = (path: string): Language | null => {
+  const code = path.split("/")[1];
+  return code && visibleLanguages.some((l) => l.code === code) ? (code as Language) : null;
+};
+
 /** The language the game shows now: the one chosen in the menu, else the browser's (same rule as LanguageProvider). */
 export const currentLanguage = (): Language => {
   try {
