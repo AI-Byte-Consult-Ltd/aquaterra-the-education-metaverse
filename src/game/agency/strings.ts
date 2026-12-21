@@ -2,6 +2,7 @@ import type { Language } from "@/i18n/translations";
 import type { AgencyError, AgencyLaws, AssetKind } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
+import { de } from "./strings.de";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -310,6 +311,6 @@ const fr: AgencyStrings = {
   },
 };
 
-const registry: Partial<Record<Language, AgencyStrings>> = { en, vi, zh, id, fr, bg, it };
+const registry: Partial<Record<Language, AgencyStrings>> = { en, vi, zh, id, fr, bg, it, de };
 
 export const agencyStrings = (lang: Language): AgencyStrings => registry[lang] ?? en;
