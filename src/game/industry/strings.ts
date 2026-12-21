@@ -1,5 +1,6 @@
 import type { Language } from "@/i18n/translations";
 import type { IndustryError } from "./api";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -220,5 +221,5 @@ const fr: IndustryStrings = {
   },
 };
 
-const registry: Partial<Record<Language, IndustryStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, IndustryStrings>> = { en, vi, zh, id, fr, bg };
 export const industryStrings = (lang: Language): IndustryStrings => registry[lang] ?? en;

@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { TravelError } from "./api";
 import type { HubKind, Mode } from "./network";
+import { bg } from "./strings.bg";
 
 const tide = (n: number) => `${n.toLocaleString("en")} TIDE`;
 
@@ -238,6 +239,6 @@ const fr: TravelStrings = {
   },
 };
 
-const registry: Partial<Record<Language, TravelStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, TravelStrings>> = { en, vi, zh, id, fr, bg };
 
 export const travelStrings = (lang: Language): TravelStrings => registry[lang] ?? en;
