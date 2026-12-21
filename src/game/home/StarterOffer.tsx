@@ -71,7 +71,7 @@ export default function StarterOffer({ session, email, onClose }: { session: str
   return (
     <div role="dialog" aria-label={t.offerTitle}
       className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-30 rounded-xl border border-amber-300/50 bg-background/95 p-4 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4 md:inset-x-auto md:bottom-6 md:left-1/2 md:w-[26rem] md:-translate-x-1/2">
-      <button onClick={onClose} aria-label={t.offerLater} className="absolute right-3 top-3 rounded-md p-0.5 text-muted-foreground hover:text-foreground">
+      <button onClick={onClose} aria-label={t.offerLater} className="absolute end-3 top-3 rounded-md p-0.5 text-muted-foreground hover:text-foreground">
         <X className="h-4 w-4" />
       </button>
       <div className="flex items-start gap-3 pr-6">

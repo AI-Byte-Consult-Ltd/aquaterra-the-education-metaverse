@@ -1,0 +1,55 @@
+import type { MindStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const millions = (p: number) => `${(p / 1e6).toFixed(1)} M`;
+
+export const de: MindStrings = {
+  title: "Stadtgeist",
+  short: "Geist",
+  backToWorld: "Zurück zur Welt",
+  intro:
+    "NICS AI hat einen Geist: NICS Language, ein Modell, das im NICS-Labor von Grund auf gebaut wurde, mit eigener Architektur, eigenem Tokenizer und eigenen Gewichten. Es wächst im Labor. AquaTerra erhält nummerierte Versionen davon und antwortet dir damit auf seinem eigenen Server (die Gewichte verlassen ihn nie), und was Bürger ihm hier beibringen (mit ihrer Einwilligung), fließt zurück in sein Training.",
+  liveTitle: "Version in der Stadt",
+  noLive: "Noch hat keine Version die Prüfung der Stadt bestanden. Bis dahin antwortet NICS AI mit vorbereiteten Sätzen voller Live-Zahlen, nie mit ungeprüftem Text.",
+  version: (v: number) => `Version ${v}`,
+  step: (s: number) => `${n(s)} Schritte trainiert`,
+  params: (p: number) => `${millions(p)} Parameter`,
+  exam: (passed: number, total: number) => `Prüfung: ${n(passed)} von ${n(total)} Antworten bestanden`,
+  examNone: "noch nicht geprüft",
+  experimental: "Experimentelle Version, lernt noch",
+  experimentalNote: "Diese Version ging absichtlich vor bestandener Prüfung live: Das Experiment ist, die Bürger den Geist beim Wachsen sehen zu lassen. Ihre Antworten können holprig oder am Thema vorbei sein. Die Stadt entfernt weiterhin jeden Satz mit eigenen Zahlen, Links oder Markup.",
+  experimentalTry: "Experimentelle Version, lernt noch: Antworten können holprig oder am Thema vorbei sein.",
+  failedExperimental: "Diesmal nichts Sicheres zu zeigen: Jeder Satz hatte eigene Zahlen, Links oder Markup, also hat die Stadt ihn zurückgehalten.",
+  busy: "Der Stadtgeist antwortet gerade anderen Bürgern. Bitte versuch es in einer Minute erneut.",
+  examRule: (min: number) => `Eine Version geht erst live, wenn mindestens ${Math.round(min * 100)}% ihrer Prüfungsantworten die Kontrollen der Stadt bestehen: nur die Bezeichnungen der Fakten, keine eigenen Zahlen, keine Links.`,
+  releasesTitle: "Versionen aus dem Labor",
+  noReleases: "Das Labor hat noch keine Version geschickt.",
+  status: { shadow: "im Schatten", live: "live", retired: "ausgemustert", experimental: "live, experimentell" } as Record<string, string>,
+  dataTitle: "Was die Stadt zurückgibt",
+  dataNote:
+    "Geteilt werden nur Zeilen von Bürgern, die zugestimmt haben, ohne Namen oder E-Mails. Mit 👎 bewertete Zeilen, wiederholte Fragen und Fluten eines einzelnen Bewohners werden zurückgehalten, damit niemand den Geist vergiften kann.",
+  consenting: "Bürger, die teilen",
+  lines: "Dialogzeilen",
+  week: "Diese Woche",
+  sent: "An das Labor geschickt",
+  dropped: "Von Sicherheitsregeln zurückgehalten",
+  lastFetch: (d: string | null) => (d ? `Das Labor hat zuletzt am ${new Date(d).toUTCString()} abgeholt` : "Das Labor hat noch nichts abgeholt."),
+  tryTitle: "Mit der Live-Version sprechen",
+  tryNote: "Der Stadtgeist denkt auf dem Server der Stadt und schickt nur seine geprüfte Antwort zurück.",
+  signIn: "Melde dich an, um mit dem Stadtgeist zu sprechen.",
+  ready: "Wähle eine Frage und frag.",
+  ask: "Fragen",
+  thinking: "Denkt nach",
+  tooMany: "Genug Fragen für diese Stunde. Bitte komm später wieder.",
+  failedCheck: "Diese Antwort hat die Kontrollen der Stadt nicht bestanden und wird nicht gezeigt. Das Labor sieht, dass diese Version noch lernen muss.",
+  loadError: "Der Stadtgeist konnte gerade nicht antworten. Bitte versuch es später erneut.",
+  sample: "Hier werden Beispielzahlen verwendet, nicht deine Daten.",
+  growTitle: "Wie der Geist wächst",
+  grow: [
+    "Das Labor trainiert NICS Language auf eigenen Rechnern und schickt eine nummerierte Version hierher.",
+    "Das Spiel prüft jede Version mit eigenen Kontrollen, bevor ein Bürger ein Wort davon sieht.",
+    "Deine Gespräche, Gesetze und Aufträge (mit Einwilligung) gehen für die nächste Version zurück ins Labor.",
+    "Als Nächstes: Geist-Mining. Dein Gerät hilft dem Labor, dasselbe Modell zu trainieren, und verdient Tide für geprüfte Arbeit.",
+  ],
+  offline: "Die Daten des Stadtgeists sind gerade offline.",
+};

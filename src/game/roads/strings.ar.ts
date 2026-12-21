@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const ar: RoadsStrings = {
+  tide,
+  pct,
+  title: "الطرق",
+  backToWorld: "العودة إلى العالم",
+  intro:
+    "كل طريق بين حيين يمكن امتلاكه. يربح المالك أجرة كل رحلة بالسيارة عليه، بعد ضريبة السفر. الطرق تبلى مع الوقت والحركة: حافظ على طريقك في حالة جيدة، وإلا أصلحته شركة نقل النور الأول على حسابك.",
+  company: "نقل النور الأول",
+  companyIntro: "شركة النقل الحكومية. تملك الطرق التي لم يشترها أحد، وتربح رسومها، وتقوم بكل الإصلاحات.",
+  companyBalance: "حساب الشركة",
+  companyRoads: (k: number, sold: number) => `${n(k)} ${k === 1 ? "طريق" : "طرق"} تملكها، و${n(sold)} مباعة`,
+  tolls: "الرسوم المحصّلة",
+  repairsPaid: "المدفوع على الإصلاحات",
+  sales: "مبيعات الطرق",
+  rulesTitle: "كيف تعمل الطرق",
+  rules: (l: Required<Record<string, number>>) => [
+    `السعر: ${tide(l.road_price_base)} إضافة إلى ${tide(l.road_price_per_tile)} لكل خانة من الطول. يُشترى بـ TIDE مكتسبة وأنت تقف في أحد حيّيه، بحد أقصى ${n(l.road_max_per_citizen)} لكل مقيم.`,
+    `كل رحلة بالسيارة: ${pct(l.travel_tax_pct)} ضريبة سفر لخزينة الدولة، والباقي للمالك. تقود على طريقك مقابل الضريبة فقط.`,
+    `البلى: ${pct(l.road_decay_day_pct)} في اليوم و${pct(l.road_wear_trip_pct)} لكل رحلة. الإصلاح الكامل من 0 إلى 100% يكلف ${pct(l.road_repair_full_pct)} من السعر، وأقل بالتناسب.`,
+    `تحت ${pct(l.road_full_income_pct)} يحصل المالك على حصة أصغر من كل أجرة، ويذهب الباقي إلى نقل النور الأول.`,
+    `تحت ${pct(l.road_auto_repair_pct)} تصلح شركة نقل النور الأول الطريق على حساب المالك. إن لم يستطع المالك الدفع، يعود الطريق إلى الدولة ويحصل المالك على ${pct(l.road_takeover_refund_pct)} من السعر ناقص الإصلاح.`,
+    "هذه الأرقام قوانين صادرة عن المجلس.",
+  ],
+  roadsHere: "طرق هذا الحي",
+  yoursShort: "أنت",
+  allRoads: "كل الطرق والقواعد ←",
+  mine: "طرقي",
+  all: "كل الطرق",
+  noMine: "لا تملك أي طريق بعد.",
+  filterForSale: "المعروضة للبيع فقط",
+  length: (d: number) => `${n(d)} خانة`,
+  condition: "الحالة",
+  owner: "المالك",
+  stateOwned: "نقل النور الأول",
+  price: "السعر",
+  tripsRevenue: (trips: number, rev: number) => `${n(trips)} رحلة · ربح ${tide(rev)}`,
+  buy: (p: number) => `اشترِ مقابل ${tide(p)}`,
+  buyHere: "قف في أحد حيّيه لتشتريه",
+  priceAway: (p: number) => `للبيع: ${tide(p)}. سافر إلى أحد حيّيه لتشتريه.`,
+  bought: (name: string) => `${name} أصبح لك`,
+  repair: (c: number) => `أصلح إلى 100% مقابل ${tide(c)}`,
+  repaired: (c: number) => `أُصلح مقابل ${tide(c)}`,
+  fullRepair: "في حالة ممتازة",
+  worn: "بالٍ: تحصل على حصة أصغر من كل أجرة",
+  critical: "قريب من حد الإصلاح",
+  spendable: (v: number) => `يمكنك إنفاق ${tide(v)} على الطرق.`,
+  signIn: "سجّل الدخول لتشتري طريقًا.",
+  errors: {
+    session: "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.",
+    not_found: "هذا الطريق غير موجود.",
+    taken: "شخص آخر يملك هذا الطريق بالفعل.",
+    not_here: "اذهب إلى أحد حيّي الطريق لتشتريه.",
+    road_limit: "تملك أكبر عدد من الطرق يمكن لمقيم امتلاكه.",
+    insufficient: "لا توجد Tide مكتسبة كافية لذلك.",
+    not_owner: "هذا ليس طريقك.",
+    repaired: "هذا الطريق لا يحتاج إصلاحًا.",
+    amount: "أدخل رقمًا صحيحًا.",
+    action: "طلب غير معروف.",
+    network: "مشكلة في الاتصال. تحقق من الإنترنت وحاول مرة أخرى.",
+  },
+};

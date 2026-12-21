@@ -1,6 +1,10 @@
 import type { Language } from "@/i18n/translations";
 import type { AvatarStyle } from "./avatars";
 import type { ResidentsError } from "./api";
+import { bg } from "./strings.bg";
+import { it } from "./strings.it";
+import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const en = {
   avatarTitle: "Your avatar",
@@ -113,6 +117,6 @@ const fr: ResidentsStrings = {
   },
 };
 
-const registry: Partial<Record<Language, ResidentsStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, ResidentsStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const residentsStrings = (lang: Language): ResidentsStrings => registry[lang] ?? en;

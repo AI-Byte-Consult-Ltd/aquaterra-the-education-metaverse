@@ -1,5 +1,9 @@
 import type { Language } from "@/i18n/translations";
 import type { GarageError } from "./api";
+import { bg } from "./strings.bg";
+import { it } from "./strings.it";
+import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -366,5 +370,5 @@ const fr: GarageStrings = {
   },
 };
 
-const registry: Partial<Record<Language, GarageStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, GarageStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const garageStrings = (lang: Language): GarageStrings => registry[lang] ?? en;

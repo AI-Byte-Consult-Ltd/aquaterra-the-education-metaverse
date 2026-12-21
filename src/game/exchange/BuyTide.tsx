@@ -165,7 +165,7 @@ const BuyTidePanel = () => {
             onClick={() => action(p)}
             className="relative rounded-xl border border-cyan-400/30 bg-background/60 p-4 text-left transition hover:border-cyan-300 disabled:opacity-50"
           >
-            {p.pack === 3 && <span className="absolute right-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.bestValue}</span>}
+            {p.pack === 3 && <span className="absolute end-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.bestValue}</span>}
             <div className="font-display text-2xl font-bold">{p.tide.toLocaleString("en")}</div>
             <div className="text-xs text-muted-foreground">TIDE</div>
             {promoBonus(promo, p.tide) > 0 && <div className="mt-1 text-xs font-semibold text-amber-300">{t.store.bonus(promoBonus(promo, p.tide).toLocaleString("en"))}</div>}
@@ -213,7 +213,7 @@ const BuyTidePanel = () => {
         onClick={() => action(starter)}
         className={`relative w-full overflow-hidden rounded-xl border ${wantStarter ? "border-amber-200 ring-2 ring-amber-300/70" : "border-amber-300/70"} bg-gradient-to-r from-amber-400/15 via-cyan-400/10 to-emerald-400/15 p-4 text-left transition hover:border-amber-200 disabled:opacity-50`}
       >
-        <span className="absolute right-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.starterBadge}</span>
+        <span className="absolute end-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.starterBadge}</span>
         <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-200"><Gift className="h-4 w-4" />{t.starterTitle}</div>
         <div className="mt-1 font-display text-2xl font-bold">{starter.tide.toLocaleString("en")} <span className="text-xs font-normal text-muted-foreground">TIDE</span></div>
         {promoBonus(promo, starter.tide) > 0 && <div className="text-xs font-semibold text-amber-300">{t.store.bonus(promoBonus(promo, starter.tide).toLocaleString("en"))}</div>}

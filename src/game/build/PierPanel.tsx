@@ -92,7 +92,51 @@ const pierFr: PierText = {
   visitorsPublic: (fee: number) => (fee > 0 ? `Ponton public · amarrage ${tide(fee)}` : "Ponton public · amarrage gratuit"), visitorsPrivate: "Ponton privé : seul le propriétaire amarre ici.", done: "Terminé",
   errors: { session: "Votre session a expiré. Reconnectez-vous.", not_found: "Cette parcelle n'est pas encore au cadastre.", not_owner: "Seul le propriétaire peut construire ici.", not_coastal: "Un ponton exige une parcelle au bord de l'eau.", occupied: "Cette parcelle a déjà un ponton.", nothing_here: "Il n'y a pas de ponton ici.", max_level: "C'est déjà un port.", building: "Attendez la fin des travaux en cours.", water_owned: "Le ponton s'avancerait sur une eau appartenant à un autre résident.", insufficient: "Pas assez de TIDE. Les pièces de bienvenue servent seulement aux terrains.", amount: "Les frais dépassent le plafond de ce ponton.", param: "Valeur incorrecte.", network: "Le bureau de construction n'a pas répondu. Réessayez." },
 };
-const pierRegistry: Partial<Record<Language, PierText>> = { en: pierEn, vi: pierVi, zh: pierZh, id: pierId, fr: pierFr };
+const pierBg: PierText = {
+  title: "Кей", none: "Този парцел опира до водата: на брега му, до къщата, може да стои мостче, кей или пристанище.", levels: ["", "Мостче", "Кей", "Пристанище"],
+  lengths: ["", "1 поле във водата", "2 полета във водата", "3 полета с широк край за лодки"],
+  privateNote: (d: number) => `Частен: само вие акостирате тук. Пътуванията ви с лодка от или до този парцел струват с ${d}% по-малко.`,
+  publicNote: (d: number, cap: number) => `Обществен: всеки може да акостира. Посетителите плащат вашата такса за акостиране (до ${cap} TIDE) минус данъка за пътуване към Държавната хазна. Вашите собствени пътувания пак струват с ${d}% по-малко.`,
+  private: "Частен", public: "Обществен", fee: "Такса за акостиране", build: (name: string) => `Построй: ${name.toLowerCase()}`, upgrade: (name: string) => `Разшири до: ${name.toLowerCase()}`,
+  cost: (cost: number, permit: number, h: number) => `${tide(cost)} + разрешително ${tide(permit)} · ${h === 1 ? "1 час" : `${h} часа`}`, materials: "Дървото, бетонът и стоманата от склада ви се използват първо и не се плащат.", save: "Запази",
+  remove: (x: number) => `Премахни кея (${tide(x)})`, confirm: "Докоснете пак за потвърждение", building: (min: number) => `В строеж, готово след ${min < 60 ? `${min} мин` : `${Math.floor(min / 60)} ч ${min % 60} мин`}`,
+  visitorsPublic: (fee: number) => (fee > 0 ? `Обществен кей · акостиране ${tide(fee)}` : "Обществен кей · безплатно акостиране"), visitorsPrivate: "Частен кей: само собственикът акостира тук.", done: "Готово",
+  errors: { session: "Сесията ви приключи. Влезте отново.", not_found: "Този парцел още не е в имотния регистър.", not_owner: "Само собственикът може да строи тук.", not_coastal: "Кеят изисква парцел край водата.", occupied: "Този парцел вече има кей.", nothing_here: "Тук няма кей.", max_level: "Това вече е пристанище.", building: "Изчакайте текущата работа да завърши.", water_owned: "Кеят би навлязъл във вода, която притежава друг жител.", insufficient: "Няма достатъчно TIDE. С приветствените монети може да се купува само земя.", amount: "Таксата е над тавана за този кей.", param: "Грешна стойност.", network: "Строителната служба не отговори. Опитайте отново." },
+};
+const pierIt: PierText = {
+  title: "Molo", none: "Questo lotto tocca l'acqua: sulla sua riva, accanto alla casa, può sorgere una passerella, un molo o un porto.", levels: ["", "Passerella", "Molo", "Porto"],
+  lengths: ["", "1 casella nell'acqua", "2 caselle nell'acqua", "3 caselle con una testa larga per le barche"],
+  privateNote: (d: number) => `Privato: solo tu ormeggi qui. I tuoi viaggi in barca da o verso questo lotto costano il ${d}% in meno.`,
+  publicNote: (d: number, cap: number) => `Pubblico: chiunque può ormeggiare. I visitatori pagano la tua tariffa di ormeggio (fino a ${cap} TIDE), meno la tassa di viaggio al Tesoro dello Stato. I tuoi viaggi costano sempre il ${d}% in meno.`,
+  private: "Privato", public: "Pubblico", fee: "Tariffa di ormeggio", build: (name: string) => `Costruisci: ${name.toLowerCase()}`, upgrade: (name: string) => `Amplia a: ${name.toLowerCase()}`,
+  cost: (cost: number, permit: number, h: number) => `${tide(cost)} + permesso ${tide(permit)} · ${h === 1 ? "1 ora" : `${h} ore`}`, materials: "Legname, cemento e acciaio del tuo deposito si usano per primi e non si pagano.", save: "Salva",
+  remove: (x: number) => `Rimuovi il molo (${tide(x)})`, confirm: "Tocca di nuovo per confermare", building: (min: number) => `In costruzione, pronto tra ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}`,
+  visitorsPublic: (fee: number) => (fee > 0 ? `Molo pubblico · ormeggio ${tide(fee)}` : "Molo pubblico · ormeggio gratuito"), visitorsPrivate: "Molo privato: solo il proprietario ormeggia qui.", done: "Fatto",
+  errors: { session: "La tua sessione è scaduta. Accedi di nuovo.", not_found: "Questo lotto non è ancora nel catasto.", not_owner: "Solo il proprietario può costruire qui.", not_coastal: "Un molo richiede un lotto sull'acqua.", occupied: "Questo lotto ha già un molo.", nothing_here: "Qui non c'è nessun molo.", max_level: "È già un porto.", building: "Aspetta che i lavori in corso siano finiti.", water_owned: "Il molo entrerebbe in acque di un altro residente.", insufficient: "TIDE insufficienti. Le monete di benvenuto servono solo per comprare terreno.", amount: "La tariffa supera il limite di questo molo.", param: "Valore errato.", network: "L'ufficio costruzioni non ha risposto. Riprova." },
+};
+const pierDe: PierText = {
+  title: "Anleger", none: "Dieses Grundstück berührt das Wasser: An seinem Ufer, neben dem Haus, kann ein Steg, ein Pier oder ein Hafen entstehen.", levels: ["", "Steg", "Pier", "Hafen"],
+  lengths: ["", "1 Feld ins Wasser", "2 Felder ins Wasser", "3 Felder mit breitem Kopf für Boote"],
+  privateNote: (d: number) => `Privat: Nur du legst hier an. Deine Bootsfahrten von oder zu diesem Grundstück kosten ${d}% weniger.`,
+  publicNote: (d: number, cap: number) => `Öffentlich: Jeder kann anlegen. Besucher zahlen deine Anlegegebühr (bis zu ${cap} TIDE), abzüglich der Reisesteuer an die Staatskasse. Deine eigenen Fahrten kosten immer ${d}% weniger.`,
+  private: "Privat", public: "Öffentlich", fee: "Anlegegebühr", build: (name: string) => `Bauen: ${name}`, upgrade: (name: string) => `Ausbauen zu: ${name}`,
+  cost: (cost: number, permit: number, h: number) => `${tide(cost)} + Genehmigung ${tide(permit)} · ${h === 1 ? "1 Stunde" : `${h} Stunden`}`, materials: "Holz, Beton und Stahl aus deinem Lager werden zuerst verwendet und nicht bezahlt.", save: "Speichern",
+  remove: (x: number) => `Anleger entfernen (${tide(x)})`, confirm: "Zum Bestätigen nochmal tippen", building: (min: number) => `Im Bau, fertig in ${min < 60 ? `${min} Min.` : `${Math.floor(min / 60)} Std. ${min % 60} Min.`}`,
+  visitorsPublic: (fee: number) => (fee > 0 ? `Öffentlicher Anleger · Anlegen ${tide(fee)}` : "Öffentlicher Anleger · Anlegen gratis"), visitorsPrivate: "Privater Anleger: Nur der Besitzer legt hier an.", done: "Erledigt",
+  errors: { session: "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.", not_found: "Dieses Grundstück steht noch nicht im Kataster.", not_owner: "Nur der Besitzer kann hier bauen.", not_coastal: "Ein Anleger braucht ein Grundstück am Wasser.", occupied: "Dieses Grundstück hat schon einen Anleger.", nothing_here: "Hier gibt es keinen Anleger.", max_level: "Das ist schon ein Hafen.", building: "Warte, bis die laufenden Arbeiten fertig sind.", water_owned: "Der Anleger würde in das Wasser eines anderen Bewohners ragen.", insufficient: "Nicht genug TIDE. Willkommensmünzen sind nur für den Landkauf.", amount: "Die Gebühr übersteigt das Limit dieses Anlegers.", param: "Falscher Wert.", network: "Das Bauamt hat nicht geantwortet. Versuch es erneut." },
+};
+const pierAr: PierText = {
+  title: "المرسى", none: "هذه القطعة تلامس الماء: على شاطئها، بجوار المنزل، يمكن أن يقوم ممشى خشبي أو رصيف أو ميناء.", levels: ["", "ممشى خشبي", "رصيف", "ميناء"],
+  lengths: ["", "خانة واحدة في الماء", "خانتان في الماء", "3 خانات برأس عريض للقوارب"],
+  privateNote: (d: number) => `خاص: أنت وحدك ترسو هنا. رحلاتك بالقارب من هذه القطعة أو إليها أرخص بنسبة ${d}%.`,
+  publicNote: (d: number, cap: number) => `عام: يمكن لأي أحد أن يرسو. الزوار يدفعون رسوم الرسو التي تحددها (حتى ${cap} TIDE)، ناقص ضريبة السفر لخزينة الدولة. رحلاتك أنت أرخص دائمًا بنسبة ${d}%.`,
+  private: "خاص", public: "عام", fee: "رسوم الرسو", build: (name: string) => `ابنِ: ${name}`, upgrade: (name: string) => `طوّر إلى: ${name}`,
+  cost: (cost: number, permit: number, h: number) => `${tide(cost)} + ترخيص ${tide(permit)} · ${h === 1 ? "ساعة واحدة" : `${h} ساعات`}`, materials: "الخشب والخرسانة والفولاذ من مخزنك تُستخدم أولًا ولا تُدفع.", save: "حفظ",
+  remove: (x: number) => `أزل المرسى (${tide(x)})`, confirm: "المس مرة أخرى للتأكيد", building: (min: number) => `قيد البناء، جاهز بعد ${min < 60 ? `${min} د` : `${Math.floor(min / 60)} س ${min % 60} د`}`,
+  visitorsPublic: (fee: number) => (fee > 0 ? `مرسى عام · الرسو ${tide(fee)}` : "مرسى عام · الرسو مجاني"), visitorsPrivate: "مرسى خاص: المالك وحده يرسو هنا.", done: "تم",
+  errors: { session: "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.", not_found: "هذه القطعة ليست في سجل الأراضي بعد.", not_owner: "المالك وحده يمكنه البناء هنا.", not_coastal: "المرسى يحتاج قطعة على الماء.", occupied: "لهذه القطعة مرسى بالفعل.", nothing_here: "لا يوجد مرسى هنا.", max_level: "إنه ميناء بالفعل.", building: "انتظر حتى ينتهي العمل الجاري.", water_owned: "المرسى سيدخل مياه مقيم آخر.", insufficient: "لا توجد TIDE كافية. العملات الترحيبية لشراء الأرض فقط.", amount: "الرسوم تتجاوز حد هذا المرسى.", param: "قيمة خاطئة.", network: "مكتب البناء لم يستجب. حاول مرة أخرى." },
+};
+const pierRegistry: Partial<Record<Language, PierText>> = { en: pierEn, vi: pierVi, zh: pierZh, id: pierId, fr: pierFr, bg: pierBg, it: pierIt, de: pierDe, ar: pierAr };
 export const pierStrings = (l: Language): PierText => pierRegistry[l] ?? pierEn;
 /** English texts, kept for older callers. */
 export const pierText = pierEn;

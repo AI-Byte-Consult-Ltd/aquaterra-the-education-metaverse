@@ -253,7 +253,7 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
 
         {/* the building office */}
         <aside className="max-h-[50vh] w-full space-y-4 overflow-auto border-t border-border p-4 md:max-h-none md:w-96 md:border-l md:border-t-0">
-          <button onClick={onClose} aria-label={t.close} className="absolute right-3 top-3 z-10 rounded-md bg-background/80 p-1 text-muted-foreground hover:text-foreground">
+          <button onClick={onClose} aria-label={t.close} className="absolute end-3 top-3 z-10 rounded-md bg-background/80 p-1 text-muted-foreground hover:text-foreground">
             <X className="h-5 w-5" />
           </button>
           <div className="pr-8">

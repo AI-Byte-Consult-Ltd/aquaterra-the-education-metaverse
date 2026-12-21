@@ -1,5 +1,9 @@
 import type { Language } from "@/i18n/translations";
 import type { CaravanError } from "./api";
+import { bg } from "./strings.bg";
+import { it } from "./strings.it";
+import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -239,6 +243,6 @@ const fr: CaravanStrings = {
   },
 };
 
-const registry: Partial<Record<Language, CaravanStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, CaravanStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const caravanStrings = (lang: Language): CaravanStrings => registry[lang] ?? en;

@@ -12,7 +12,14 @@ export const GOOGLE_WEB_CLIENT_ID = "492889379270-rsar7p2ng914var98bq8hqe47ikvb2
 export const googleAvailable = () => GOOGLE_WEB_CLIENT_ID.length > 0;
 
 let ready: Promise<void> | null = null;
-const init = () => (ready ??= SocialLogin.initialize({ google: { webClientId: GOOGLE_WEB_CLIENT_ID, mode: "online" } }));
+// On the web Google sends the popup back to this address, which must be listed under "Authorized redirect URIs"
+// of the web client (https://aquaterra.aibyteconsult.com/login and http://localhost:8080/login). Without a fixed
+// address the plugin would use the current page, and Google refuses any page that is not listed.
+const redirectUrl = () => (typeof window === "undefined" ? undefined : `${window.location.origin}/login`);
+const init = () =>
+  (ready ??= SocialLogin.initialize({
+    google: { webClientId: GOOGLE_WEB_CLIENT_ID, mode: "online", redirectUrl: redirectUrl() } as { webClientId: string; mode: "online" },
+  }));
 
 /** The Google ID token of the account the player picked, or null when they closed the window or it failed. */
 export async function googleIdToken(): Promise<string | null> {

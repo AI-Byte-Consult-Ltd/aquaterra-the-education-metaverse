@@ -58,7 +58,7 @@ const WebPushPrompt = () => {
 
   return (
     <div className="fixed bottom-4 left-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-cyan-400/40 bg-slate-950/95 p-4 shadow-2xl backdrop-blur">
-      <button type="button" onClick={close} className="absolute right-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground" aria-label={t.close}>
+      <button type="button" onClick={close} className="absolute end-2 top-2 rounded p-1 text-muted-foreground hover:text-foreground" aria-label={t.close}>
         <X className="h-4 w-4" />
       </button>
       <div className="flex items-start gap-3">
