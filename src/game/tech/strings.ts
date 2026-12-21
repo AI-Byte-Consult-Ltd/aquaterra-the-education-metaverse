@@ -1,6 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { TechError } from "./api";
 import type { CraftError } from "./craft";
+import { bg } from "./strings.bg";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -300,5 +301,5 @@ const fr: TechStrings = {
   },
 };
 
-const registry: Partial<Record<Language, TechStrings>> = { en, vi, zh, id, fr };
+const registry: Partial<Record<Language, TechStrings>> = { en, vi, zh, id, fr, bg };
 export const techStrings = (lang: Language): TechStrings => registry[lang] ?? en;
