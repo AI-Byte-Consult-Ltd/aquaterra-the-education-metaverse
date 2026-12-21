@@ -3,6 +3,7 @@ import type { FreightError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const span = (sec: number) => {
@@ -189,5 +190,5 @@ const fr: FreightStrings = {
   },
 };
 
-const registry: Partial<Record<Language, FreightStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, FreightStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const freightStrings = (lang: Language): FreightStrings => registry[lang] ?? en;

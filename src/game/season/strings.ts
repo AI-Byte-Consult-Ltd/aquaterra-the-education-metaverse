@@ -3,6 +3,7 @@ import type { SeasonError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 const days = (sec: number) => {
@@ -200,5 +201,5 @@ const fr: SeasonStrings = {
   },
 };
 
-const registry: Partial<Record<Language, SeasonStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, SeasonStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const seasonStrings = (lang: Language): SeasonStrings => registry[lang] ?? en;
