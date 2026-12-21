@@ -4,6 +4,7 @@ import type { StoreError } from "./storeBilling";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -414,6 +415,6 @@ const fr: ExchangeStrings = {
   },
 };
 
-const registry: Partial<Record<Language, ExchangeStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, ExchangeStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 
 export const exchangeStrings = (lang: Language): ExchangeStrings => registry[lang] ?? en;
