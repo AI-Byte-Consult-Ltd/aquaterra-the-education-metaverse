@@ -4,6 +4,7 @@ import type { CraftError } from "./craft";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
 import { de } from "./strings.de";
+import { ar } from "./strings.ar";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -303,5 +304,5 @@ const fr: TechStrings = {
   },
 };
 
-const registry: Partial<Record<Language, TechStrings>> = { en, vi, zh, id, fr, bg, it, de };
+const registry: Partial<Record<Language, TechStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
 export const techStrings = (lang: Language): TechStrings => registry[lang] ?? en;
