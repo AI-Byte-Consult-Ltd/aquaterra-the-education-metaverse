@@ -85,17 +85,17 @@ const Hero = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-3 gap-8 max-w-xl mx-auto mt-16 animate-fade-up" style={{ animationDelay: "0.6s" }}>
+          <div className="grid grid-cols-3 gap-4 md:gap-8 max-w-xl mx-auto mt-16 animate-fade-up" style={{ animationDelay: "0.6s" }}>
             <div className="text-center">
-              <div className="font-display text-3xl md:text-4xl font-bold text-foreground mb-1">{t("hero_stat1_value")}</div>
+              <div className="font-display whitespace-nowrap text-2xl md:text-4xl font-bold text-foreground mb-1">{t("hero_stat1_value")}</div>
               <div className="text-muted-foreground text-sm">{t("hero_stat1_label")}</div>
             </div>
             <div className="text-center">
-              <div className="font-display text-3xl md:text-4xl font-bold text-foreground mb-1">{t("hero_stat2_value")}</div>
+              <div className="font-display whitespace-nowrap text-2xl md:text-4xl font-bold text-foreground mb-1">{t("hero_stat2_value")}</div>
               <div className="text-muted-foreground text-sm">{t("hero_stat2_label")}</div>
             </div>
             <div className="text-center">
-              <div className="font-display text-3xl md:text-4xl font-bold text-foreground mb-1">{t("hero_stat3_value")}</div>
+              <div className="font-display whitespace-nowrap text-2xl md:text-4xl font-bold text-foreground mb-1">{t("hero_stat3_value")}</div>
               <div className="text-muted-foreground text-sm">{t("hero_stat3_label")}</div>
             </div>
           </div>
