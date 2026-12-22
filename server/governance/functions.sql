@@ -212,8 +212,13 @@ BEGIN
   END IF;
   IF p.kind = 'set_param' THEN
     v := aquaterra_gov_param(p.payload->>'key'); n := (p.payload->>'value')::numeric;
-    IF p.payload->>'key' IN ('sales_tax_pct', 'income_tax_pct', 'deal_duty_pct', 'travel_tax_pct') AND abs(n - v) > 2 THEN
+    IF p.payload->>'key' ~ '(_tax_pct|_tax_step_pct|_duty_pct|permit_pct|_fee_pct)\Z' AND abs(n - v) > 2 THEN
       RETURN QUERY SELECT 'no', format('Rule E1: taxes move at most 2 points at a time (now %s%%, asked %s%%). Propose a smaller step.', v, n); RETURN;
+    END IF;
+    -- rates in basis points: the transfer fee moves 2 points at most, the weekly land tax a tenth of a point
+    cap := CASE p.payload->>'key' WHEN 'transfer_fee_bp' THEN 200 WHEN 'land_tax_week_bp' THEN 10 END;
+    IF cap IS NOT NULL AND abs(n - v) > cap THEN
+      RETURN QUERY SELECT 'no', format('Rule E1: this rate moves at most %s basis points at a time (now %s, asked %s). Propose a smaller step.', cap, v, n); RETURN;
     END IF;
   END IF;
   IF p.kind = 'budget' THEN
