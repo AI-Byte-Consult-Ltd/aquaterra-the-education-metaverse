@@ -10,7 +10,7 @@ type C = CanvasRenderingContext2D;
 
 export const VEHICLE_KINDS = ["scooter", "car", "truck", "jet", "sleigh"] as const;
 export const BOAT_KINDS = ["yacht", "dinghy", "trawler", "explorer"] as const;
-export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree"] as const;
+export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree", "frostfir", "garlandarch"] as const;
 
 /** World units of one sprite unit at zoom `scale`. */
 export const thingUnit = (scale: number) => Math.max(0.5, 0.62 / scale);
@@ -694,6 +694,59 @@ const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number>
       ctx.fillRect(x - 0.4, -4, 0.8, 4);
     }
     return -43;
+  },
+  // the Winter Pack (server/packs/packs.sql)
+  frostfir(ctx, time) {
+    shadow(ctx, 9, 2.4);
+    drawFir(ctx, 0, 0, 26, { lit: true, snow: true, green: "#4f8f8a", seed: Math.floor(time / 700) });
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.ellipse(0, -0.6, 8, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    return -30;
+  },
+  garlandarch(ctx, time) {
+    shadow(ctx, 11, 2.4);
+    const arch = (r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(-r, 0);
+      ctx.lineTo(-r, -14);
+      ctx.arc(0, -14, r, Math.PI, 0);
+      ctx.lineTo(r, 0);
+      ctx.stroke();
+    };
+    ctx.strokeStyle = "#1f6b43";
+    ctx.lineWidth = 3.4;
+    arch(10);
+    ctx.strokeStyle = "#2f8f5b";
+    ctx.lineWidth = 1.5;
+    arch(10.6);
+    // snow on the top
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, -14, 11.6, Math.PI * 1.2, Math.PI * 1.8);
+    ctx.stroke();
+    // bulbs up one side, over and down the other
+    const lit = Math.floor(time / 500);
+    for (let k = 0; k < 15; k++) {
+      const [x, y] = k < 3 ? [-10, -2 - k * 4.4] : k > 11 ? [10, -2 - (14 - k) * 4.4] : [-Math.cos(((k - 2.5) / 9) * Math.PI) * 10, -14 - Math.sin(((k - 2.5) / 9) * Math.PI) * 10];
+      ctx.fillStyle = BULBS[(k + lit) % BULBS.length];
+      ctx.beginPath();
+      ctx.arc(x, y, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // the bow
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.lineTo(-4.4, -26.6);
+    ctx.lineTo(-4.4, -21.4);
+    ctx.lineTo(4.4, -26.6);
+    ctx.lineTo(4.4, -21.4);
+    ctx.closePath();
+    ctx.fill();
+    return -28;
   },
 };
 

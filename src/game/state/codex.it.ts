@@ -4,7 +4,7 @@ export const it: CodexStrings = {
   title: "Codice di AquaTerra",
   subtitle: "Come si governa questo mondo e come puoi governarlo tu.",
   motto: "Costruito dai suoi cittadini",
-  facts: { citizens: "Cittadini", districts: "Quartieri", laws: "Leggi in vigore", treasury: "Tesoro" },
+  facts: { players: "Residenti", citizens: "Con un quartiere di casa", districts: "Quartieri", laws: "Leggi in vigore", treasury: "Tesoro", reserve: "La Riserva" },
   open: "Apri",
   next: "Capitolo successivo",
   chapters: {

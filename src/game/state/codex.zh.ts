@@ -4,7 +4,7 @@ export const zh: CodexStrings = {
   title: "AquaTerra 法典",
   subtitle: "這個世界如何治理，你又能如何參與治理。",
   motto: "由公民建造",
-  facts: { citizens: "公民", districts: "區", laws: "現行法律", treasury: "國庫" },
+  facts: { players: "居民", citizens: "已選家鄉街區", districts: "區", laws: "現行法律", treasury: "國庫", reserve: "儲備金" },
   open: "開啟",
   next: "下一章",
   chapters: {

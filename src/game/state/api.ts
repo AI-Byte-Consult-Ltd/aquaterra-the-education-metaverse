@@ -85,8 +85,12 @@ export interface Param {
 }
 
 export interface StateInfo {
+  /** Everyone who signed up. */
   citizens: number;
+  /** With a name and a home district: they vote. */
   residents: number;
+  /** Tide of the Reserve, apart from the State Treasury (from 2026-12-22). */
+  reserve?: number;
   districts: number;
   council: {
     seats: number;

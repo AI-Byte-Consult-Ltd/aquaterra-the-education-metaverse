@@ -4,7 +4,7 @@ export const id: CodexStrings = {
   title: "Kitab AquaTerra",
   subtitle: "Bagaimana dunia ini diatur, dan bagaimana kamu bisa ikut mengaturnya.",
   motto: "Dibangun oleh warganya",
-  facts: { citizens: "Warga", districts: "Distrik", laws: "Undang-undang berlaku", treasury: "Kas Negara" },
+  facts: { players: "Penghuni", citizens: "Punya distrik asal", districts: "Distrik", laws: "Undang-undang berlaku", treasury: "Kas Negara", reserve: "Cadangan" },
   open: "Buka",
   next: "Bab berikutnya",
   chapters: {

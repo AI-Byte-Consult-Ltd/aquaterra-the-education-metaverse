@@ -83,7 +83,7 @@ export const toBuilt = (rows: BuiltRow[]): Map<number, Built> =>
   new Map(rows.map(([id, kind, level, design, readyAt]) => [id, { kind, level, design, readyAt }]));
 
 export const fetchBuildMap = () => call<{ buildings: BuiltRow[]; rules: BuildRules }>({ action: "map" });
-export const fetchMyBuildings = (session: string) => call<{ mine: MyBuilding[]; free: number; rules: BuildRules }>({ action: "me", session });
+export const fetchMyBuildings = (session: string) => call<{ mine: MyBuilding[]; free: number; rules: BuildRules; /** The home of the Starter Pack waits to be built. */ freeHome?: boolean }>({ action: "me", session });
 
 type Done = { building: BuiltRow; floors: number; cost?: number; permit?: number; refund?: number; fee?: number };
 export const buildOn = (session: string, plotId: number, kind: "cottage" | "tower", design: number, replace: boolean) =>

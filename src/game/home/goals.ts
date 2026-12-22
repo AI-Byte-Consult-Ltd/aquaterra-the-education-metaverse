@@ -13,6 +13,8 @@ export interface GoalState {
   plots: number;
   /** Buildings of mine (built by me, not the starter preview), and income waiting in them. */
   buildings: number;
+  /** The home of the Starter Pack is paid and waits to be built. */
+  freeHome?: boolean;
   pending: number;
   /** Fields of mine growing now, and how many of them are ripe. */
   fields: number;
@@ -27,6 +29,7 @@ export interface GoalState {
 export function nextGoal(s: GoalState): GoalKey {
   if (s.guest) return "settle";
   if (s.plots === 0) return "plot";
+  if (s.freeHome) return "house";
   const mine = s.things.filter((t) => t.mine);
   if (mine.some((t) => t.ready && t.away?.kind === "fish")) return "haul";
   if (mine.some((t) => t.ready && t.away?.kind === "route")) return "delivery";

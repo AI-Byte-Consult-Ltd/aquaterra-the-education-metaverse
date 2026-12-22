@@ -105,6 +105,8 @@ describe("next goal from NICS", () => {
     expect(nextGoal(s({ plots: 0 }))).toBe("plot");
     expect(nextGoal(s({ buildings: 0 }))).toBe("farm");
     expect(nextGoal(s({ buildings: 0, fields: 1 }))).toBe("house");
+    // the paid home of the Starter Pack comes before everything else
+    expect(nextGoal(s({ buildings: 0, freeHome: true, pending: 5 }))).toBe("house");
     expect(nextGoal(s({}))).toBe("decor");
     expect(nextGoal(s({ things: [thing({ group: "decor", kind: "flag" })] }))).toBe("vehicle");
     const decorCar = [thing({ id: "d", group: "decor", kind: "flag" }), thing({ id: "v", group: "vehicle", kind: "car" })];

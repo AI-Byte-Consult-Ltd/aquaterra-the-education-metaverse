@@ -143,9 +143,9 @@ BEGIN
     -- and clears the starter home of the map for it (never a building of a resident)
     (2, 'aquaterra_build(jsonb)', 1, 'v_fee := aquaterra_build_param(''demolish_cost'');',
       'v_fee := CASE WHEN act = ''build'' AND req->>''kind'' = ''cottage'' AND b.plot_id IS NULL AND aquaterra_home_ready(me) THEN 0 ELSE aquaterra_build_param(''demolish_cost'') END;', 'aquaterra_home_ready(me) THEN 0'),
-    (3, 'aquaterra_build(jsonb)', 1, '''free'', greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me)),',
+    (3, 'aquaterra_build(jsonb)', 1, '''free'', greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked',
       '''freeHome'', aquaterra_home_ready(me),' || chr(10)
-      || '        ''free'', greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked(me)),', '''freeHome'''),
+      || '        ''free'', greatest(0, COALESCE((SELECT balance FROM aquaterra_wallets WHERE account = me), 0) - aquaterra_locked', '''freeHome'''),
     -- website orders: pack 6 while it is on sale, once per resident (card and crypto)
     (4, 'aquaterra_exchange(jsonb)', 2, 'IF v_pack NOT BETWEEN 1 AND 5 THEN RAISE EXCEPTION ''pack''; END IF;',
       'IF v_pack NOT BETWEEN 1 AND 6 THEN RAISE EXCEPTION ''pack''; END IF;' || chr(10)

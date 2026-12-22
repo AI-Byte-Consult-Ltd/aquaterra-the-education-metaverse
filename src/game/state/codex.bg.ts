@@ -4,7 +4,7 @@ export const bg: CodexStrings = {
   title: "Кодекс на AquaTerra",
   subtitle: "Как се управлява този свят и как можете да го управлявате вие.",
   motto: "Построен от своите граждани",
-  facts: { citizens: "Граждани", districts: "Квартали", laws: "Действащи закони", treasury: "Хазна" },
+  facts: { players: "Жители", citizens: "С роден квартал", districts: "Квартали", laws: "Действащи закони", treasury: "Хазна", reserve: "Резерв" },
   open: "Отвори",
   next: "Следваща глава",
   chapters: {

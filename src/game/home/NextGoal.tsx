@@ -8,8 +8,8 @@ import { homeStrings } from "./strings";
 
 const FOLD = "aquaterra-goal-folded";
 
-export default function NextGoal({ goal, extra, steps, onAction, className = "" }: {
-  goal: GoalKey; extra?: string; steps?: FirstSteps | null; onAction: (g: GoalKey) => void; className?: string;
+export default function NextGoal({ goal, title, text, extra, steps, onAction, className = "" }: {
+  goal: GoalKey; /** Instead of the usual words of the goal. */ title?: string; text?: string; extra?: string; steps?: FirstSteps | null; onAction: (g: GoalKey) => void; className?: string;
 }) {
   const { language } = useLanguage();
   const t = homeStrings(language);
@@ -37,7 +37,7 @@ export default function NextGoal({ goal, extra, steps, onAction, className = "" 
         className={`flex h-8 max-w-[70%] items-center gap-1.5 rounded-full border border-cyan-300/60 bg-background/85 px-3 text-xs font-semibold text-cyan-100 shadow-[0_0_14px_-4px_rgba(34,211,238,0.8)] backdrop-blur ${className}`}
       >
         <Target className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
-        <span className="truncate">{g.title}</span>
+        <span className="truncate">{title ?? g.title}</span>
       </button>
     );
   const reward = extra ?? g.reward;
@@ -53,8 +53,8 @@ export default function NextGoal({ goal, extra, steps, onAction, className = "" 
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cyan-300/90">{showSteps ? t.firstSteps : t.goalFrom}</div>
-          <div className="text-sm font-semibold leading-tight">{g.title}</div>
-          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{g.text}</p>
+          <div className="text-sm font-semibold leading-tight">{title ?? g.title}</div>
+          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{text ?? g.text}</p>
         </div>
         <button onClick={() => fold(true)} aria-label={t.fold} title={t.fold} className="-mr-1 -mt-1 rounded p-1 text-muted-foreground hover:text-foreground">
           <ChevronDown className="h-4 w-4" />
@@ -87,7 +87,7 @@ export default function NextGoal({ goal, extra, steps, onAction, className = "" 
           </span>
         )}
         <button onClick={() => onAction(goal)} className="ml-auto h-8 shrink-0 rounded-md bg-cyan-400 px-3 text-sm font-semibold text-black hover:bg-cyan-300">
-          {g.cta}
+          {title ?? g.cta}
         </button>
       </div>
     </div>

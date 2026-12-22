@@ -14,11 +14,12 @@ export const it: DecorStrings = {
     flag: "Bandiera", flowerbed: "Aiuola", bench: "Panchina", lanterns: "Lanterne", palms: "Palme", fountain: "Fontana",
     gazebo: "Gazebo", statue: "Statua", koipond: "Laghetto koi", carousel: "Giostra", sculpture: "Scultura di luce", beacon: "Faro di NICS",
     snowman: "Pupazzo di neve", icerink: "Pista di ghiaccio", newyeartree: "Grande albero di Capodanno",
+    frostfir: "Abete innevato", garlandarch: "Arco di ghirlande",
   } as Record<string, string>,
   emoji: {
     flag: "🚩", flowerbed: "🌷", bench: "🪑", lanterns: "🏮", palms: "🌴", fountain: "⛲",
     gazebo: "🛖", statue: "🗽", koipond: "🎏", carousel: "🎠", sculpture: "💠", beacon: "🗼",
-    snowman: "⛄", icerink: "⛸️", newyeartree: "🎄",
+    snowman: "⛄", icerink: "⛸️", newyeartree: "🎄", frostfir: "🌲", garlandarch: "🎀",
   } as Record<string, string>,
   tiers: ["", "Comune", "Pregiato", "Raro", "Leggendario"],
   bonus: (p: number) => `+${p}% di reddito del lotto`,

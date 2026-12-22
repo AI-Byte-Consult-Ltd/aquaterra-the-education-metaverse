@@ -22,8 +22,9 @@ for f in (("winter", "winter.sql"), ("landdrive", "landdrive.sql"), ("msstore", 
 player("old@x", "Old")
 psql("INSERT INTO aquaterra_store_purchases (account, sku, tide, token_hash, status, store, created_at) VALUES ('old@x', 'tide_starter', 2500, 'h', 'verified', 'play', now() - interval '1 day')")
 for _ in range(2):
-    load(os.path.join(HERE, "packs.sql"))
+    # spend.sql is live since 2026-12-22, packs.sql comes after it
     load(os.path.join(HERE, "spend.sql"))
+    load(os.path.join(HERE, "packs.sql"))
 test_decor.passed = 0
 total = lambda: int(psql("SELECT sum(balance) FROM aquaterra_wallets"))
 

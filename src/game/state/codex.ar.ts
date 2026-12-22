@@ -4,7 +4,7 @@ export const ar: CodexStrings = {
   title: "مدوّنة AquaTerra",
   subtitle: "كيف يُحكم هذا العالم، وكيف يمكنك أن تحكمه.",
   motto: "بناه مواطنوه",
-  facts: { citizens: "المواطنون", districts: "الأحياء", laws: "القوانين النافذة", treasury: "الخزانة" },
+  facts: { players: "السكان", citizens: "لهم حي أصلي", districts: "الأحياء", laws: "القوانين النافذة", treasury: "الخزانة", reserve: "الاحتياطي" },
   open: "افتح",
   next: "الفصل التالي",
   chapters: {

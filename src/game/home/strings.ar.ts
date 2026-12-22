@@ -37,8 +37,6 @@ export const ar: HomeStrings = {
   goalFrom: "الهدف التالي من NICS",
   fold: "طيّ",
   firstSteps: "الخطوات الأولى",
-  offerTitle: "بُني منزلك الأول!",
-  offerText: (tide: number) => `انمُ أسرع: حزمة البداية تمنحك ${n(tide)} TIDE لقطعتك التالية أو قارب أو متجر. مرة واحدة لكل مقيم.`,
   offerBuy: "احصل على حزمة البداية",
   offerLater: "ليس الآن",
   stepBonus: (v: number) => `+${n(v)} TIDE مكافأة من NICS`,
