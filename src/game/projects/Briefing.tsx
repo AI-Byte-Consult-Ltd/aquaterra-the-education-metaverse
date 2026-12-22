@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Bot, Check, Circle, ClipboardList, Compass, Flame, Gift, Hammer, Package, Sparkles, Sprout, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { farmStrings, goodName } from "@/game/farm/strings";
+import { firstDayStrings } from "@/game/firstday/strings";
 import type { Briefing as BriefingData } from "./api";
 import { projectStrings } from "./strings";
 
@@ -27,11 +28,12 @@ export const markBriefingSeen = (email: string, day: string) => {
  * Morning briefing of NICS AI on the world map: the day streak, first steps for newcomers,
  * and up to three things worth doing today (a city order, the quests, the bridge, a harvest).
  */
-const Briefing = ({ data, onClose }: { data: BriefingData; onClose: () => void }) => {
+const Briefing = ({ data, gift, onClose }: { data: BriefingData; /** The firefly tree of the second chest: waiting, or got today. */ gift?: "next" | "got"; onClose: () => void }) => {
   const { language } = useLanguage();
   const t = projectStrings(language);
   const tb = t.brief;
   const tf = farmStrings(language);
+  const tfirst = firstDayStrings(language);
   const newcomer = !(data.steps.plot && data.steps.grow && data.steps.city);
   const tasks: { icon: typeof Bot; text: string; to: string }[] = [];
   if (data.ready > 0) tasks.push({ icon: Sprout, text: tb.ready(data.ready), to: "/farm" });
@@ -82,7 +84,9 @@ const Briefing = ({ data, onClose }: { data: BriefingData; onClose: () => void }
               <Package className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
               <div>
                 <p className="font-semibold text-amber-100">{tb.chest(data.streak.chest, data.streak.chestDay)}</p>
+                {gift === "got" && <Link to="/decor" className="block font-semibold text-emerald-200 underline-offset-2 hover:underline">🌳 {tfirst.gotGift}</Link>}
                 {data.streak.chestTomorrow != null && <p className="text-[11px] text-amber-100/80">{tb.chestTomorrow(data.streak.chestTomorrow)}</p>}
+                {gift === "next" && <p className="text-[11px] text-amber-100/80">{tfirst.gift}</p>}
               </div>
             </div>
           )}

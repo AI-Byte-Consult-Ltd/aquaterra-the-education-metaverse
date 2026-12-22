@@ -10,7 +10,7 @@ type C = CanvasRenderingContext2D;
 
 export const VEHICLE_KINDS = ["scooter", "car", "truck", "jet", "sleigh"] as const;
 export const BOAT_KINDS = ["yacht", "dinghy", "trawler", "explorer"] as const;
-export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree", "frostfir", "garlandarch"] as const;
+export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree", "frostfir", "garlandarch", "fireflytree"] as const;
 
 /** World units of one sprite unit at zoom `scale`. */
 export const thingUnit = (scale: number) => Math.max(0.5, 0.62 / scale);
@@ -703,6 +703,38 @@ const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number>
     ctx.beginPath();
     ctx.ellipse(0, -0.6, 8, 2, 0, 0, Math.PI * 2);
     ctx.fill();
+    return -30;
+  },
+  // the gift of the second daily chest (server/firstday/firstday.sql)
+  fireflytree(ctx, time) {
+    shadow(ctx, 9, 2.4);
+    ctx.strokeStyle = "#6b4226";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-1.5, -7, 0, -14);
+    ctx.moveTo(-0.6, -9);
+    ctx.quadraticCurveTo(4, -12, 6, -16);
+    ctx.stroke();
+    for (const [x, y, r, c] of [[-5, -16, 6, "#14532d"], [6, -17, 5.5, "#166534"], [0, -21, 7, "#15803d"], [-1.5, -23.5, 4, "#22a052"]] as const) {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowColor = "rgba(253,224,71,0.95)";
+    for (let k = 0; k < 9; k++) {
+      const a = time / 1600 + k * 2.4;
+      const glow = 0.5 + Math.sin(time / 420 + k * 1.7) * 0.5;
+      ctx.globalAlpha = 0.25 + glow * 0.75;
+      ctx.shadowBlur = 3 + glow * 4;
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * (4 + (k % 3) * 3.4), -17 + Math.sin(a * 1.3) * (3 + (k % 4) * 2), 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
     return -30;
   },
   garlandarch(ctx, time) {
