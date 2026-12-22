@@ -16,8 +16,8 @@ import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/
 import { walkerAt, type Walker } from "../orders/workers";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
-import { drawThing, thingUnit } from "../home/sprites";
-import { thingAt, type Thing } from "../home/things";
+import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
+import { convoys, thingAt, type Thing } from "../home/things";
 import { winterOn } from "../winter/season";
 import { drawFir, drawLights, drawSnowfall, snowed } from "../winter/draw";
 
@@ -153,6 +153,8 @@ export class WorldRenderer {
   thingHue = 200;
   /** Server clock minus this device's clock, seconds: trips are timed by the server. */
   thingSkew = 0;
+  /** "2 h 10 min" for the label over a vehicle on its way. */
+  tripLeft: ((seconds: number) => string) | null = null;
   /** Things that can be picked on the map (off in the plot window, where the panel lists them). */
   pickThings = true;
   private liftNow = { id: null as number | null, h: 0 };
@@ -805,11 +807,14 @@ export class WorldRenderer {
     this.liftNow = { id: null, h: 0 };
     if (this.liftSelected && this.selectedPlot !== null && s > 0.3) this.drawLifted(time);
     else this.highlight(this.selectedPlot, "rgba(120,240,255,0.5)", "rgba(160,250,255,0.95)");
-    if (s > 0.45 && this.things.length) this.drawThings(time);
+    const things = s > 0.45 && this.things.length ? this.thingsInView() : null;
+    if (things) this.drawThings(time, things.filter((p) => !p.spot));
     this.drawTower(time);
     this.drawFog(time);
     this.drawBridge(time);
     if (this.showLabels) this.drawLabels();
+    // my vehicles on the road go over the street names, like the traveller
+    if (things) this.drawThings(time, things.filter((p) => p.spot));
     this.drawTraveller(time);
     this.drawAttractions(time);
     this.drawPlaceDot(time);
@@ -987,22 +992,27 @@ export class WorldRenderer {
   }
 
   /** Screen point of a thing right now, lifted with its plot when that plot is raised. */
-  private thingPoint(t: Thing, now: number) {
-    const at = thingAt(t, now);
-    const p = this.atPoint(at.x - 0.5, at.y - 0.5);
-    const lift = !at.out && this.liftNow.id === t.plotId ? this.liftNow.h : 0;
-    return { px: p.px, py: p.py - lift, at };
+  /** Where my things are drawn now: on their plots, or in convoy on the road. */
+  private thingPoints(now: number) {
+    // room for a truck and its label, whatever the zoom (a tile is 16 px or more of road)
+    const road = convoys(this.things, now, 88 / this.camera.scale / (TW / 2));
+    return this.things.map((t) => {
+      const spot = road.get(t.id);
+      const at = spot ?? thingAt(t, now);
+      const p = this.atPoint(at.x - 0.5, at.y - 0.5);
+      const lift = !at.out && this.liftNow.id === t.plotId ? this.liftNow.h : 0;
+      return { t, at, spot, px: p.px, py: p.py - lift };
+    });
   }
 
   /** The thing under a world point (mine first), for taps on the map. */
   private pickThing(wx: number, wy: number): string | null {
     if (!this.pickThings || this.camera.scale <= 0.45 || !this.things.length) return null;
     const now = Date.now() / 1000 + this.thingSkew;
-    const u = thingUnit(this.camera.scale);
     let best: { id: string; d: number } | null = null;
-    for (const t of this.things) {
+    for (const { t, spot, px, py } of this.thingPoints(now)) {
       if (!t.mine) continue;
-      const { px, py } = this.thingPoint(t, now);
+      const u = spot ? roadUnit(this.camera.scale) : thingUnit(this.camera.scale);
       const w = (t.group === "decor" ? 12 : 22) * u;
       if (Math.abs(wx - px) > w || wy > py + 4 * u || wy < py - 26 * u) continue;
       const d = Math.hypot(wx - px, wy - (py - 8 * u));
@@ -1011,32 +1021,42 @@ export class WorldRenderer {
     return best?.id ?? null;
   }
 
-  /** Vehicles, boats and decor on their plots; those on a trip on their way, back to front. */
-  private drawThings(time: number) {
-    const { ctx } = this;
-    const s = this.camera.scale;
-    const w = this.width / s;
-    const h = this.height / s;
-    const now = Date.now() / 1000 + this.thingSkew;
-    const list = this.things
-      .map((t) => ({ t, ...this.thingPoint(t, now) }))
+  /** My things and the neighbours' decor on this part of the map, back to front. */
+  private thingsInView() {
+    const w = this.width / this.camera.scale;
+    const h = this.height / this.camera.scale;
+    return this.thingPoints(Date.now() / 1000 + this.thingSkew)
       .filter(({ px, py }) => Math.abs(px - this.camera.cx) < w && Math.abs(py - this.camera.cy) < h)
       .sort((a, b) => a.py - b.py);
-    for (const { t, px, py, at } of list) {
+  }
+
+  /** Vehicles, boats and decor on their plots; those on a trip on their way, back to front. */
+  private drawThings(time: number, list: ReturnType<WorldRenderer["thingsInView"]>) {
+    const { ctx } = this;
+    const s = this.camera.scale;
+    const now = Date.now() / 1000 + this.thingSkew;
+    const labels: (() => void)[] = [];
+    for (const { t, px, py, at, spot } of list) {
       const moving = at.moving;
-      // a vehicle on its way is drawn like a trip: car on the road, plane in the air
+      if (spot && t.away) {
+        // on a trade route: every kind in one scale, a plane in the air
+        const a = this.atPoint(spot.back.x - 0.5, spot.back.y - 0.5);
+        const b = this.atPoint(spot.front.x - 0.5, spot.front.y - 0.5);
+        const facing = b.px >= a.px ? 1 : -1;
+        const unit = roadUnit(s);
+        const flying = moving && t.away.mode === "plane";
+        if (flying) drawVehicle(ctx, "plane", px, py, s, time, { facing, lift: 1, pitch: 0, hue: this.thingHue, unit }, () => {});
+        else drawThing(ctx, t.kind, px, py, s, time, { hue: this.thingHue, facing, moving, unit, ready: t.ready, selected: this.selectedThing === t.id });
+        if (moving && this.tripLeft) {
+          const { started, ends } = t.away;
+          labels.push(() => drawTripLabel(ctx, px, py - (t.kind === "scooter" ? 16 : t.kind === "car" ? 19 : 21) * unit - (flying ? flightHeight(s) : 0), s, this.tripLeft!(ends - now), (now - started) / (ends - started)));
+        }
+        continue;
+      }
       if (moving && t.away && t.group !== "decor") {
         const ahead = thingAt(t, now + 30);
         const q = this.atPoint(ahead.x - 0.5, ahead.y - 0.5);
         const facing = q.px >= px ? 1 : -1;
-        if (t.away.mode === "plane") {
-          drawVehicle(ctx, "plane", px, py, s, time, { facing, lift: 1, pitch: 0, hue: this.thingHue }, () => {});
-          continue;
-        }
-        if (t.away.mode === "car" && t.kind === "car") {
-          drawVehicle(ctx, "car", px, py, s, time, { facing, lift: 0, pitch: 0, hue: this.thingHue }, () => {});
-          continue;
-        }
         drawThing(ctx, t.kind, px, py, s, time, { hue: this.thingHue, facing, moving: true, ready: t.ready, selected: this.selectedThing === t.id });
         continue;
       }
@@ -1047,6 +1067,8 @@ export class WorldRenderer {
         selected: this.selectedThing === t.id,
       });
     }
+    // the labels last, so no vehicle covers the time of another
+    for (const label of labels) label();
   }
 
   /** NPC workers: small figures in hard hats, only when the map is close enough to see them. */

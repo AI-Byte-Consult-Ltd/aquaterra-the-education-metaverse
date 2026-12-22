@@ -15,7 +15,15 @@ export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "
 /** World units of one sprite unit at zoom `scale`. */
 export const thingUnit = (scale: number) => Math.max(0.5, 0.62 / scale);
 
+/**
+ * The same for a vehicle on the road: all kinds share one scale, so a truck is always bigger than a
+ * car, and it stays easy to find on a map zoomed out.
+ */
+export const roadUnit = (scale: number) => Math.max(0.5, 1 / scale);
+
 export interface ThingLook {
+  /** Size of one sprite unit, when not the usual thingUnit. */
+  unit?: number;
   /** Colour of the owner (hue) for vehicles and hulls. */
   hue: number;
   /** Atelier colour of a decor design, CSS colour. */
@@ -29,7 +37,7 @@ export interface ThingLook {
 }
 
 export function drawThing(ctx: C, kind: string, px: number, py: number, scale: number, time: number, look: ThingLook) {
-  const u = thingUnit(scale);
+  const u = look.unit ?? thingUnit(scale);
   ctx.save();
   ctx.translate(px, py);
   if (look.dim) ctx.globalAlpha = 0.85;
@@ -43,6 +51,7 @@ export function drawThing(ctx: C, kind: string, px: number, py: number, scale: n
   ctx.scale((look.facing ?? 1) >= 0 ? u : -u, u);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
+  if (look.moving && ROAD.has(kind)) dust(ctx, time, kind === "scooter" ? -10 : kind === "car" ? -17 : -21);
   const top = (SPRITES[kind] ?? drawCrate)(ctx, time, look);
   ctx.restore();
   if (look.ready) badge(ctx, px, py + top * u, scale, time);
@@ -66,21 +75,83 @@ function badge(ctx: C, x: number, y: number, scale: number, time: number) {
   ctx.fillText("!", x, yy + 0.5 * k);
 }
 
+/** How long the trip still takes, on a small glass pill with a thin line of the way done. */
+export function drawTripLabel(ctx: C, x: number, y: number, scale: number, text: string, done: number) {
+  const k = 1 / scale;
+  ctx.save();
+  ctx.font = `600 ${10.5 * k}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const w = ctx.measureText(text).width + 16 * k;
+  const h = 18 * k;
+  const top = y - 8 * k - h;
+  ctx.fillStyle = "rgba(8,16,36,0.78)";
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, top, w, h, 9 * k);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.lineWidth = 0.8 * k;
+  ctx.stroke();
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillText(text, x, top + 8 * k);
+  const bar = w - 18 * k;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.6 * k;
+  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.beginPath();
+  ctx.moveTo(x - bar / 2, top + 14.6 * k);
+  ctx.lineTo(x + bar / 2, top + 14.6 * k);
+  ctx.stroke();
+  ctx.strokeStyle = "#fbbf24";
+  ctx.beginPath();
+  ctx.moveTo(x - bar / 2, top + 14.6 * k);
+  ctx.lineTo(x - bar / 2 + bar * Math.max(0, Math.min(1, done)), top + 14.6 * k);
+  ctx.stroke();
+  ctx.restore();
+}
+
 const shadow = (ctx: C, rx: number, ry = 2.4, a = 0.28) => {
   ctx.fillStyle = `rgba(0,0,0,${a})`;
   ctx.beginPath();
   ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
 };
-const wheel = (ctx: C, x: number, r: number) => {
+const ROAD = new Set<string>(["scooter", "car", "truck"]);
+/** Three soft puffs behind the rear wheel, worked out from the clock: nothing to keep or update. */
+const dust = (ctx: C, time: number, x: number) => {
+  ctx.fillStyle = "#e7dcc3";
+  const a = ctx.globalAlpha;
+  for (let i = 0; i < 3; i++) {
+    const t = (time / 900 + i / 3) % 1;
+    ctx.globalAlpha = a * 0.5 * (1 - t);
+    ctx.beginPath();
+    ctx.arc(x - t * 9, -1.5 - t * 2.5, 1 + t * 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = a;
+};
+/** `spin`: the clock while driving (spokes turn), nothing when parked. */
+const wheel = (ctx: C, x: number, r: number, spin?: number | false) => {
   ctx.fillStyle = "#111827";
   ctx.beginPath();
   ctx.arc(x, -r, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = "#9ca3af";
   ctx.beginPath();
-  ctx.arc(x, -r, r * 0.45, 0, Math.PI * 2);
+  ctx.arc(x, -r, r * (spin ? 0.66 : 0.45), 0, Math.PI * 2);
   ctx.fill();
+  if (!spin) return;
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = r * 0.24;
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const a = spin / 160 + (i * Math.PI) / 3;
+    const dx = Math.cos(a) * r * 0.66;
+    const dy = Math.sin(a) * r * 0.66;
+    ctx.moveTo(x - dx, -r - dy);
+    ctx.lineTo(x + dx, -r + dy);
+  }
+  ctx.stroke();
 };
 const body = (ctx: C, hue: number, y0: number, y1: number) => {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
@@ -101,10 +172,10 @@ const bobbing = (ctx: C, time: number, look: ThingLook) => {
 };
 
 const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number> = {
-  scooter(ctx, _t, { hue }) {
+  scooter(ctx, time, { hue, moving }) {
     shadow(ctx, 11);
-    wheel(ctx, -7, 3);
-    wheel(ctx, 7, 3);
+    wheel(ctx, -7, 3, moving && time);
+    wheel(ctx, 7, 3, moving && time);
     ctx.fillStyle = body(ctx, hue, -11, -3);
     ctx.beginPath();
     ctx.moveTo(-10, -4);
@@ -124,7 +195,7 @@ const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number>
     ctx.fillRect(-8, -12, 7, 2);
     return -16;
   },
-  car(ctx, _t, { hue }) {
+  car(ctx, time, { hue, moving }) {
     shadow(ctx, 18);
     ctx.fillStyle = "rgba(186,230,253,0.6)";
     ctx.beginPath();
@@ -141,11 +212,11 @@ const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number>
     ctx.fillRect(16, -9, 2, 1.8);
     ctx.fillStyle = "#ef4444";
     ctx.fillRect(-17, -9, 1.5, 1.8);
-    wheel(ctx, -10, 3.6);
-    wheel(ctx, 11, 3.6);
+    wheel(ctx, -10, 3.6, moving && time);
+    wheel(ctx, 11, 3.6, moving && time);
     return -19;
   },
-  truck(ctx, _t, { hue }) {
+  truck(ctx, time, { hue, moving }) {
     shadow(ctx, 22);
     ctx.fillStyle = "#e5e7eb";
     ctx.fillRect(-21, -20, 28, 16);
@@ -173,7 +244,7 @@ const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number>
     ctx.lineTo(15, -9.5);
     ctx.closePath();
     ctx.fill();
-    for (const x of [-15, -7, 15]) wheel(ctx, x, 3.6);
+    for (const x of [-15, -7, 15]) wheel(ctx, x, 3.6, moving && time);
     return -21;
   },
   jet(ctx) {
