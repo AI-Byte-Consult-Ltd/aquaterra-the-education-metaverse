@@ -20,9 +20,8 @@ export const it: StartStrings = {
   continueHint: "Torna ai tuoi lotti",
   enter: "Entra nel mondo",
   start: "Inizia a giocare",
-  startHint: "Gratis, senza registrazione · prima dai un'occhiata",
-  signIn: "Vivo già qui",
-  signInHint: "Accedi con il codice via email",
+  startHint: "Gratis · 1.000 Tide per il primo terreno",
+  lookAround: "Prima guardati intorno",
   switchAccount: "Cambia account",
   site: "Informazioni su AquaTerra",
 };

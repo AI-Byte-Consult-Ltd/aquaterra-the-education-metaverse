@@ -24,7 +24,6 @@ export const it: AccountStrings = {
   otherEmail: "Usa un'altra email",
   resend: "Invia un nuovo codice",
   checkSpam: "Nessuna email? Controlla la cartella spam.",
-  newHere: "Sei nuovo? Lo stesso modulo crea il tuo account.",
   profileTitle: "Profilo del cittadino",
   profileIntro: "Così ti vedranno gli altri cittadini nel mondo.",
   displayName: "Nome da cittadino",

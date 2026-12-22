@@ -14,6 +14,8 @@ export interface FirstDayStrings {
   start: string;
   // cards
   from: string;
+  youAre: string;
+  change: string;
   plotTitle: string;
   plotText: (address: string, district: string, tiles: number) => string;
   buy: (price: number) => string;
@@ -51,6 +53,8 @@ const en: FirstDayStrings = {
   later: "You can change everything later in your profile.",
   start: "Start",
   from: "Your first minutes",
+  youAre: "You are",
+  change: "Change",
   plotTitle: "This land can be yours",
   plotText: (a, d, t) => `${a}, ${d}. ${n(t)} tiles, good for a field. It earns Tide every day.`,
   buy: (p) => `Buy for ${n(p)} TIDE`,
@@ -87,6 +91,8 @@ const vi: FirstDayStrings = {
   later: "Bạn có thể đổi mọi thứ sau trong hồ sơ.",
   start: "Bắt đầu",
   from: "Những phút đầu tiên",
+  youAre: "Bạn là",
+  change: "Đổi",
   plotTitle: "Mảnh đất này có thể là của bạn",
   plotText: (a, d, t) => `${a}, ${d}. ${n(t)} ô, hợp để trồng trọt. Đất sinh Tide mỗi ngày.`,
   buy: (p) => `Mua với ${n(p)} TIDE`,
@@ -123,6 +129,8 @@ const zh: FirstDayStrings = {
   later: "之後可以在個人檔案中更改一切。",
   start: "開始",
   from: "最初的幾分鐘",
+  youAre: "你是",
+  change: "更改",
   plotTitle: "這塊地可以是你的",
   plotText: (a, d, t) => `${a}，${d}。${n(t)} 格，適合耕種，每天產生 Tide。`,
   buy: (p) => `以 ${n(p)} TIDE 購買`,
@@ -159,6 +167,8 @@ const id: FirstDayStrings = {
   later: "Semua bisa diubah nanti di profilmu.",
   start: "Mulai",
   from: "Menit-menit pertamamu",
+  youAre: "Kamu",
+  change: "Ubah",
   plotTitle: "Tanah ini bisa jadi milikmu",
   plotText: (a, d, t) => `${a}, ${d}. ${n(t)} petak, cocok untuk ladang. Menghasilkan Tide setiap hari.`,
   buy: (p) => `Beli seharga ${n(p)} TIDE`,
@@ -195,6 +205,8 @@ const fr: FirstDayStrings = {
   later: "Vous pourrez tout changer plus tard dans votre profil.",
   start: "Commencer",
   from: "Vos premières minutes",
+  youAre: "Vous êtes",
+  change: "Modifier",
   plotTitle: "Cette terre peut être à vous",
   plotText: (a, d, t) => `${a}, ${d}. ${n(t)} cases, idéale pour un champ. Elle rapporte des Tide chaque jour.`,
   buy: (p) => `Acheter pour ${n(p)} TIDE`,
@@ -231,6 +243,8 @@ const it: FirstDayStrings = {
   later: "Potrai cambiare tutto più tardi nel profilo.",
   start: "Inizia",
   from: "I tuoi primi minuti",
+  youAre: "Tu sei",
+  change: "Cambia",
   plotTitle: "Questo terreno può essere tuo",
   plotText: (a, d, t) => `${a}, ${d}. ${n(t)} caselle, adatto a un campo. Rende Tide ogni giorno.`,
   buy: (p) => `Compra per ${n(p)} TIDE`,
@@ -267,6 +281,8 @@ const de: FirstDayStrings = {
   later: "Du kannst später alles im Profil ändern.",
   start: "Los geht's",
   from: "Deine ersten Minuten",
+  youAre: "Du bist",
+  change: "Ändern",
   plotTitle: "Dieses Land kann dir gehören",
   plotText: (a, d, t) => `${a}, ${d}. ${n(t)} Felder groß, gut für einen Acker. Es bringt jeden Tag Tide.`,
   buy: (p) => `Für ${n(p)} TIDE kaufen`,
@@ -303,6 +319,8 @@ const ar: FirstDayStrings = {
   later: "يمكنك تغيير كل شيء لاحقًا من ملفك.",
   start: "ابدأ",
   from: "دقائقك الأولى",
+  youAre: "أنت",
+  change: "تغيير",
   plotTitle: "هذه الأرض يمكن أن تكون لك",
   plotText: (a, d, t) => `\u2068${a}\u2069، \u2068${d}\u2069. ${n(t)} مربعًا، مناسبة للزراعة. تكسب Tide كل يوم.`,
   buy: (p) => `اشترِ مقابل ${n(p)} TIDE`,
@@ -339,6 +357,8 @@ const bg: FirstDayStrings = {
   later: "Можете да промените всичко по-късно в профила си.",
   start: "Начало",
   from: "Първите ви минути",
+  youAre: "Вие сте",
+  change: "Промени",
   plotTitle: "Тази земя може да е ваша",
   plotText: (a, d, t) => `${a}, ${d}. ${n(t)} клетки, подходяща за нива. Носи Tide всеки ден.`,
   buy: (p) => `Купи за ${n(p)} TIDE`,

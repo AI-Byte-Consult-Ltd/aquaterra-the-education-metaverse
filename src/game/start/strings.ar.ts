@@ -20,9 +20,8 @@ export const ar: StartStrings = {
   continueHint: "العودة إلى قطعك",
   enter: "ادخل العالم",
   start: "ابدأ اللعب",
-  startHint: "مجاني، بلا تسجيل · تجوّل أولًا",
-  signIn: "أنا أسكن هنا بالفعل",
-  signInHint: "سجّل الدخول برمز يصلك على بريدك",
+  startHint: "مجاني · 1,000 Tide لأول أرض لك",
+  lookAround: "تجوّل أولًا",
   switchAccount: "تبديل الحساب",
   site: "عن AquaTerra",
 };

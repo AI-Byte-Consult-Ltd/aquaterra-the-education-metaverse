@@ -982,6 +982,13 @@ const City = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, player?.email, status, goal, myPlotIds.length, myFields.length, myBuildings.length, myBoats]);
+  const paidNow = first.data?.paid ?? 0;
+  useEffect(() => {
+    if (!paidNow) return;
+    toast.success(th.stepPaid(paidNow));
+    void economy.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [first.data]);
   // the Starter Pack offer comes once, to residents with land and no home of their own yet
   // in the first minutes it waits until the first field grows, never between two taps
   const offerTime = finale === null && (first.data?.stage === "done" || first.data?.stage === "grow");
@@ -1327,7 +1334,7 @@ const City = () => {
 
         {session && firstOn && first.data && !tourOpen && !offerOpen && !selection && !plotOpen && (
           <div className="absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex justify-center md:inset-x-auto md:right-3">
-            <FirstDayCard session={session} data={first.data} reload={first.reload} onShow={showFirst} onChanged={() => { setFieldsKey((k) => k + 1); setLandKey((k) => k + 1); void economy.refresh(); }}
+            <FirstDayCard session={session} name={player?.displayName ?? undefined} data={first.data} reload={first.reload} onShow={showFirst} onChanged={() => { setFieldsKey((k) => k + 1); setLandKey((k) => k + 1); void economy.refresh(); }}
               onSessionEnd={signOut} finale={finale} onFinale={setFinale} onClose={() => setFinale(null)} />
           </div>
         )}

@@ -10,6 +10,8 @@ export interface FirstDay {
   stage: FirstStage;
   /** The second daily chest will hold a firefly tree; gotGift: it did, today. */
   gift: boolean;
+  /** First steps bonuses paid by this very call. */
+  paid?: number;
   gotGift?: boolean;
   plot?: { id: number; address: string; district: string; tiles: number; price: number } | null;
   plant?: { plotId: number; address: string; crop: string; seed: number; hours: number; minutes: number | null; bonus: number | null };

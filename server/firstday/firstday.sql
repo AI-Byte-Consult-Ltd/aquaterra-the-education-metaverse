@@ -87,13 +87,18 @@ $fn$;
 -- firstday {session, plots?: "1,2,3" already looked at}
 CREATE OR REPLACE FUNCTION aquaterra_firstday(req jsonb) RETURNS jsonb LANGUAGE plpgsql AS $fn$
 DECLARE me text; ff aquaterra_first_field; f aquaterra_farm_fields; p record; v_crop text; v_seed bigint; v_hours int; res jsonb := '{}'::jsonb; stage text := 'done';
-  n_plant int; skip int[]; v_txt text := coalesce(req->>'plots', ''); v_units bigint; v_need text;
+  n_plant int; v_paid bigint := 0; skip int[]; v_txt text := coalesce(req->>'plots', ''); v_units bigint; v_need text;
 BEGIN
   SELECT s.email INTO me FROM aquaterra_sessions s
   WHERE s.token_hash = encode(sha256(convert_to(coalesce(req->>'session', ''), 'UTF8')), 'hex') AND s.expires_at > now();
   IF me IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401); END IF;
   SELECT count(*) INTO n_plant FROM aquaterra_farm_log WHERE email = me AND kind = 'plant';
   SELECT * INTO ff FROM aquaterra_first_field WHERE email = me;
+
+  -- the First steps bonus of the step just made pays for the seeds of the next one, so it is paid before the next card
+  IF n_plant <= 1 THEN
+    SELECT COALESCE(sum((x->>'amount')::bigint), 0) INTO v_paid FROM jsonb_array_elements(aquaterra_onboard(req)->'paidNow') x;
+  END IF;
 
   IF n_plant = 0 AND NOT EXISTS (SELECT 1 FROM aquaterra_plot_owners WHERE owner = me) THEN
     skip := CASE WHEN v_txt ~ '^[0-9]{1,9}(,[0-9]{1,9})*\Z' THEN string_to_array(v_txt, ',')::int[] ELSE '{}'::int[] END;
@@ -130,7 +135,7 @@ BEGIN
       END IF;
     END IF;
   END IF;
-  RETURN jsonb_build_object('ok', true, 'stage', stage,
+  RETURN jsonb_build_object('ok', true, 'stage', stage, 'paid', v_paid,
     'gift', aquaterra_farm_law('second_chest_gift') >= 1 AND NOT EXISTS (SELECT 1 FROM aquaterra_chest_gifts WHERE email = me),
     'gotGift', EXISTS (SELECT 1 FROM aquaterra_chest_gifts WHERE email = me AND at > now() - interval '20 hours')) || res;
 END $fn$;

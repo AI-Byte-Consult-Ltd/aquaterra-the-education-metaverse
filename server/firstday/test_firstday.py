@@ -42,8 +42,8 @@ check(day("amy", plots="3001,3002")["plot"]["id"] == 3001, "from the start again
 check(day("amy", plots="1,,2; DROP")["plot"]["id"] == 3001, "a broken list is no list")
 
 check(fn("aquaterra_economy", "amy", action="buy", plotId=3001)["ok"], "the usual purchase")
-call("amy", action="firststeps")
 r = day("amy")
+check(r["paid"] == 100 and day("amy")["paid"] == 0, f"the bonus of the step pays for the seeds, once {r['paid']}")
 check(r["stage"] == "plant" and r["plant"]["plotId"] == 3001 and r["plant"]["crop"] == "rice" and r["plant"]["minutes"] == 5 and r["plant"]["bonus"] == 200, f"plant {r}")
 b = bal("amy@x")
 check(call("amy", action="plant", plotId=3001, crop="rice")["ok"] and b - bal("amy@x") == r["plant"]["seed"], "seeds cost what the card says")
@@ -78,6 +78,7 @@ call("eli", action="plant", plotId=3020, crop="saffron")
 check(n("count(*) FROM aquaterra_farm_fields WHERE owner = 'eli@x' AND ready_at < now() + interval '6 minutes'") == 0, "rare crops keep their time")
 # no money for seeds: nothing to ask for
 player("fay@x", "Fay"); plot(3030, "Eta", "fay@x")
+psql("INSERT INTO aquaterra_onboard (email, step, amount) VALUES ('fay@x', 'plot', 100), ('fay@x', 'district', 50)")
 check(day("fay")["stage"] == "done", "no free Tide, no card")
 
 # the second chest, on any later day, once

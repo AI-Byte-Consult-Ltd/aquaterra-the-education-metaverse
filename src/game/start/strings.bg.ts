@@ -20,9 +20,8 @@ export const bg: StartStrings = {
   continueHint: "Обратно към парцелите ти",
   enter: "Влез в света",
   start: "Започни да играеш",
-  startHint: "Безплатно, без регистрация · първо разгледай",
-  signIn: "Вече живея тук",
-  signInHint: "Вход с код по имейл",
+  startHint: "Безплатно · 1 000 Tide за първата ви земя",
+  lookAround: "Първо разгледайте",
   switchAccount: "Смени акаунта",
   site: "За AquaTerra",
 };

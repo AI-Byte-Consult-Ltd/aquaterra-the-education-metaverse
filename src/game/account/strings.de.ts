@@ -24,7 +24,6 @@ export const de: AccountStrings = {
   otherEmail: "Andere E-Mail nutzen",
   resend: "Neuen Code senden",
   checkSpam: "Keine E-Mail? Schau im Spam-Ordner nach.",
-  newHere: "Neu hier? Dasselbe Formular erstellt dein Konto.",
   profileTitle: "Bürgerprofil",
   profileIntro: "So sehen dich andere Bürger in der Welt.",
   displayName: "Bürgername",

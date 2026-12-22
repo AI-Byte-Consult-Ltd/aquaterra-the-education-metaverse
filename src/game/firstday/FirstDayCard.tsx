@@ -1,6 +1,7 @@
 /** The first minutes on the map: one card, one button, the next step after each tap (server/firstday/firstday.sql). */
 import { useEffect, useRef, useState } from "react";
 import { Bell, ChevronDown, ChevronUp, Gift, Loader2, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { buyPlot } from "@/game/economy/api";
@@ -15,6 +16,8 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 export interface FirstDayCardProps {
   session: string;
+  /** Shown on the first card: the name was given, not typed. */
+  name?: string;
   data: FirstDay;
   reload: (skip?: number[]) => Promise<void>;
   /** Fly to a plot of the current step. */
@@ -29,7 +32,7 @@ export interface FirstDayCardProps {
   className?: string;
 }
 
-export default function FirstDayCard({ session, data, reload, onShow, onChanged, onSessionEnd, finale, onFinale, onClose, className = "" }: FirstDayCardProps) {
+export default function FirstDayCard({ session, name, data, reload, onShow, onChanged, onSessionEnd, finale, onFinale, onClose, className = "" }: FirstDayCardProps) {
   const { language } = useLanguage();
   const t = firstDayStrings(language);
   const te = economyStrings(language);
@@ -143,7 +146,8 @@ export default function FirstDayCard({ session, data, reload, onShow, onChanged,
         <button disabled={busy} onClick={() => { seen.current.push(plot.id); setBusy(true); void reload(seen.current).then(() => setBusy(false)); }}
           className="h-12 shrink-0 rounded-xl border border-border px-3 text-sm hover:border-primary disabled:opacity-60">{t.otherPlot}</button>
         {main(t.buy(plot.price), () => void step(() => buyPlot(session, plot.id), te.errors))}
-      </>);
+      </>,
+      name ? <p className="mt-2 text-xs text-muted-foreground">{t.youAre} <bdi className="font-semibold text-foreground">{name}</bdi> · <Link to="/profile" className="text-cyan-300 underline">{t.change}</Link></p> : undefined);
   if ((data.stage === "plant" || data.stage === "again") && p) {
     const crop = goodName(tf, p.crop);
     const again = data.stage === "again";
