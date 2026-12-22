@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isStoreBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ChevronRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { DEFAULT_WORLD, generateWorld } from "@/game/world/generator";
@@ -31,6 +31,7 @@ const Start = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const src = params.get("src");
+  /** Guests sign in right away, one screen for old and new residents. */
   const worldUrl = `/world${src ? `?src=${encodeURIComponent(src)}` : ""}`;
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -146,7 +147,7 @@ const Start = () => {
         {status === "guest" ? (
           <>
             <button
-              onClick={() => navigate(worldUrl)}
+              onClick={() => navigate(`/login?next=${encodeURIComponent(worldUrl)}`)}
               className="start-glow group flex w-full max-w-sm items-center justify-between rounded-2xl bg-gradient-to-r from-[#2de2e6] to-[#7cf7c9] px-6 py-4 text-left text-[#04121a]"
             >
               <span>
@@ -155,15 +156,8 @@ const Start = () => {
               </span>
               <Play className="h-6 w-6 fill-current transition group-hover:translate-x-1" />
             </button>
-            <button
-              onClick={() => navigate(`/login?next=${encodeURIComponent(worldUrl)}`)}
-              className="flex w-full max-w-sm items-center justify-between rounded-2xl border border-white/15 bg-[#0c1426]/70 px-6 py-3.5 text-left backdrop-blur-md transition hover:border-white/40"
-            >
-              <span>
-                <span className="block font-semibold">{t.signIn}</span>
-                <span className="block text-xs text-white/60">{t.signInHint}</span>
-              </span>
-              <ChevronRight className="h-5 w-5" />
+            <button onClick={() => navigate(worldUrl)} className="px-4 py-2 text-sm text-white/75 underline-offset-4 hover:underline">
+              {t.lookAround}
             </button>
           </>
         ) : (

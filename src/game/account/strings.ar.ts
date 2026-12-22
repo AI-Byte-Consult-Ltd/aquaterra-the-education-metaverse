@@ -24,7 +24,6 @@ export const ar: AccountStrings = {
   otherEmail: "استخدم بريدًا آخر",
   resend: "أرسل رمزًا جديدًا",
   checkSpam: "لم يصلك البريد؟ تحقق من مجلد الرسائل غير المرغوب فيها.",
-  newHere: "جديد هنا؟ النموذج نفسه ينشئ حسابك.",
   profileTitle: "ملف المواطن",
   profileIntro: "هكذا سيراك المواطنون الآخرون في العالم.",
   displayName: "اسم المواطن",

@@ -24,7 +24,6 @@ export const bg: AccountStrings = {
   otherEmail: "Друг имейл",
   resend: "Изпрати нов код",
   checkSpam: "Няма имейл? Проверете папката за спам.",
-  newHere: "Нов сте? Същата форма създава сметката ви.",
   profileTitle: "Профил на гражданин",
   profileIntro: "Така ще ви виждат другите граждани в света.",
   displayName: "Име на гражданин",

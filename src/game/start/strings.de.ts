@@ -20,9 +20,8 @@ export const de: StartStrings = {
   continueHint: "Zurück zu deinen Grundstücken",
   enter: "Welt betreten",
   start: "Jetzt spielen",
-  startHint: "Kostenlos, ohne Anmeldung · erst umsehen",
-  signIn: "Ich wohne schon hier",
-  signInHint: "Mit dem E-Mail-Code anmelden",
+  startHint: "Kostenlos · 1.000 Tide für dein erstes Land",
+  lookAround: "Erst umsehen",
   switchAccount: "Konto wechseln",
   site: "Über AquaTerra",
 };

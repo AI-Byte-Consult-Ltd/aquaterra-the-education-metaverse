@@ -87,7 +87,7 @@ import { titleStrings } from "@/game/nobility/strings";
 import { useMapTitles } from "@/game/nobility/hooks";
 import { residentsStrings } from "@/game/residents/strings";
 import { useMyAvatar } from "@/game/residents/useMyAvatar";
-import Tour, { tourDone } from "@/game/tour/Tour";
+import Tour from "@/game/tour/Tour";
 import { tourStrings } from "@/game/tour/strings";
 import { bridgeSite, isFogDistrict, setProjectsDone } from "@/game/world/fog";
 import { fetchBriefing, fetchProjects, type Briefing as BriefingData } from "@/game/projects/api";
@@ -97,6 +97,8 @@ import { useHome } from "@/game/home/useHome";
 import { layoutThings, loadArrangement, saveArrangement, homePlot, type Arrangement, type NftThing, type Thing } from "@/game/home/things";
 import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
+import FirstDayCard from "@/game/firstday/FirstDayCard";
+import { useFirstDay } from "@/game/firstday/api";
 import NextGoal from "@/game/home/NextGoal";
 import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
 import { packStrings } from "@/game/exchange/packs";
@@ -222,6 +224,7 @@ const City = () => {
     r.snowfall = snow;
   }, [winter, snow]);
   // farms: what grows on each plot, drawn on its tiles
+  const [fieldsKey, setFieldsKey] = useState(0);
   const [fieldList, setFieldList] = useState<{ id: number; ready: number }[]>([]);
   const fieldsRef = useRef<{ map: Map<number, MapField>; wilt: number; skew: number }>({ map: new Map(), wilt: 48, skew: 0 });
   useEffect(() => {
@@ -245,7 +248,7 @@ const City = () => {
       stop = true;
       window.clearInterval(id);
     };
-  }, []);
+  }, [fieldsKey]);
   // arcade attractions: a sign over each plot that has one
   const tg = arcadeStrings(language);
   const attractionsRef = useRef<Map<number, { ai: boolean; glyph: string }>>(new Map());
@@ -275,16 +278,13 @@ const City = () => {
   // the home of the Starter Pack, paid and not built yet
   const [freeHome, setFreeHome] = useState(false);
   const [plotOpen, setPlotOpen] = useState<Plot | null>(null);
-  // first-visit tour, once per resident on this device; the Tour button replays it
+  // the tour opens from its button; newcomers get the first-minutes cards instead
   const tTour = tourStrings(language);
   const [tourOpen, setTourOpen] = useState(false);
-  // the first-visit tour and the morning briefing pop up by themselves only until the resident starts
+  // the morning briefing pops up by themselves only until the resident starts
   // doing something: once they pick a place or open a plot, those cards stay away for this visit
   // instead of coming back one after another every time a window is closed
   const quietRef = useRef(false);
-  useEffect(() => {
-    if (player?.email && !tourDone(player.email) && !quietRef.current) setTourOpen(true);
-  }, [player?.email]);
   // the Bridge to Terra Incognita (City Projects): drawn across the strait with its progress
   const tp = projectStrings(language);
   const tpack = packStrings(language);
@@ -293,14 +293,21 @@ const City = () => {
   // morning briefing of NICS AI: opening the world counts the day streak; the card shows once a day
   const [briefing, setBriefing] = useState<BriefingData | null>(null);
   const [briefingOpen, setBriefingOpen] = useState(false);
+  // the first minutes of a newcomer, one step after another; the other cards wait
+  const first = useFirstDay(session);
+  const [finale, setFinale] = useState<number | null>(null);
+  const firstOn = first.on || finale !== null;
+  const briefingShown = briefingOpen && !!first.data && !firstOn;
   useEffect(() => {
     if (!session || !player?.email) return;
     const email = player.email;
     void fetchBriefing(session).then((r) => {
       if (!r.ok) return;
+      void first.reload(); // the briefing opens the daily chest, a gift may be in it
       setBriefing(r.data);
       if (!briefingSeen(email, r.data.day) && !quietRef.current) setBriefingOpen(true);
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, player?.email]);
   const closeBriefing = () => {
     if (player?.email && briefing) markBriefingSeen(player.email, briefing.day);
@@ -911,6 +918,15 @@ const City = () => {
     r.focusPoint(r.player.x, r.player.y, Math.max(r.camera.scale, 0.7));
   };
 
+  /** The plot of the current first step, lit up above the card. */
+  const showFirst = (id: number) => {
+    const r = rendererRef.current;
+    const p = city.plots[id];
+    if (!r || !p) return;
+    r.selectedPlot = id;
+    r.focusTile(p.anchor.x, p.anchor.y, 1.4);
+    if (window.innerWidth < 768) r.pan(0, -window.innerHeight * 0.12);
+  };
   // --- the next goal from NICS, visits to neighbours ---
   const [arrangeStart, setArrangeStart] = useState(false);
   const visitNeighbour = async (skip?: number) => {
@@ -966,11 +982,20 @@ const City = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, player?.email, status, goal, myPlotIds.length, myFields.length, myBuildings.length, myBoats]);
+  const paidNow = first.data?.paid ?? 0;
+  useEffect(() => {
+    if (!paidNow) return;
+    toast.success(th.stepPaid(paidNow));
+    void economy.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [first.data]);
   // the Starter Pack offer comes once, to residents with land and no home of their own yet
+  // in the first minutes it waits until the first field grows, never between two taps
+  const offerTime = finale === null && (first.data?.stage === "done" || first.data?.stage === "grow");
   const wantsHome = buildingsKnown && myPlotIds.length > 0 && myBuildings.length === 0 && !freeHome;
   useEffect(() => {
-    if (wantsHome && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
-  }, [wantsHome, player?.email]);
+    if (wantsHome && offerTime && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
+  }, [wantsHome, offerTime, player?.email]);
   /** The paid home goes on the first plot of mine that can take it (clearing the starter home of the map). */
   const buildFreeHome = async () => {
     if (!session) return;
@@ -1253,8 +1278,8 @@ const City = () => {
           <div className="hidden md:block">{t.hint}</div>
         </div>
         <div className="absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2">
-          <WinterGift session={session} hidden={briefingOpen || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
-          <LandDrivePill data={landDrive} hidden={briefingOpen || tourOpen || !!selection || !!plotOpen} />
+          <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
+          <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
         </div>
 
         {me && (
@@ -1307,15 +1332,21 @@ const City = () => {
           ))}
         </div>
 
-        {player && status !== "guest" && !briefingOpen && !tourOpen && !offerOpen && !selection && !plotOpen && (
+        {session && firstOn && first.data && !tourOpen && !offerOpen && !selection && !plotOpen && (
+          <div className="absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex justify-center md:inset-x-auto md:right-3">
+            <FirstDayCard session={session} name={player?.displayName ?? undefined} data={first.data} reload={first.reload} onShow={showFirst} onChanged={() => { setFieldsKey((k) => k + 1); setLandKey((k) => k + 1); void economy.refresh(); }}
+              onSessionEnd={signOut} finale={finale} onFinale={setFinale} onClose={() => setFinale(null)} />
+          </div>
+        )}
+        {player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
             <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
               extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
           </div>
         )}
 
-        {briefingOpen && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} onClose={closeBriefing} />}
-        {offerOpen && session && player?.email && !briefingOpen && !tourOpen && !selection && !plotOpen && (
+        {briefingShown && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} gift={first.data?.gotGift ? "got" : first.data?.gift ? "next" : undefined} onClose={closeBriefing} />}
+        {offerOpen && session && player?.email && !briefingShown && !tourOpen && !selection && !plotOpen && (
           <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)}
             onBought={() => {
               toast(tpack.homeReady);

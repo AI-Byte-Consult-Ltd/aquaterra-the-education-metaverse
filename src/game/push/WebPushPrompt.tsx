@@ -4,6 +4,7 @@ import { Bell, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { firstDayBusy } from "@/game/firstday/api";
 import { uiStrings } from "@/game/ui/strings";
 import { enableWebPush, syncWebPush, webPushPermission } from "./webPush";
 
@@ -35,8 +36,13 @@ const WebPushPrompt = () => {
     } catch {
       return;
     }
-    const id = window.setTimeout(() => setShow(true), 9000);
-    return () => window.clearTimeout(id);
+    // the first minutes ask on their own card
+    const id = window.setInterval(() => {
+      if (firstDayBusy()) return;
+      window.clearInterval(id);
+      if (webPushPermission() === "default") setShow(true);
+    }, 9000);
+    return () => window.clearInterval(id);
   }, [session, inGame, language]); // a new language re-links the browser, so pushes come in it
 
   if (!show || !session) return null;

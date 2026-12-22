@@ -1,0 +1,144 @@
+<en-US>
+• A new start: one short sign-up screen, then your first plot in one tap.
+• Your very first field ripens in 5 minutes. Harvest it, sell it, plant again.
+• Open your daily chest on a second day and find a firefly tree for your land.
+• You choose when to turn on harvest notifications.
+</en-US>
+<zh-CN>
+• 全新开局：一个简短的注册页面，然后一键获得第一块地。
+• 你的第一块田只需5分钟就成熟。收获、出售、再种。
+• 在第二天打开每日宝箱，可获得一棵萤火虫树来装点土地。
+• 收获通知何时开启，由你决定。
+</zh-CN>
+<zh-TW>
+• 全新開局：一個簡短的註冊頁面，然後一鍵獲得第一塊地。
+• 你的第一塊田只需5分鐘就成熟。收穫、出售、再種。
+• 在第二天打開每日寶箱，可獲得一棵螢火蟲樹來裝點土地。
+• 收穫通知何時開啟，由你決定。
+</zh-TW>
+<hi-IN>
+• नई शुरुआत: साइन-अप की एक छोटी स्क्रीन, फिर एक टैप में पहला प्लॉट।
+• आपका पहला खेत 5 मिनट में पक जाता है। काटें, बेचें, फिर बोएँ।
+• दूसरे दिन रोज़ का संदूक खोलें और अपनी ज़मीन के लिए जुगनू वाला पेड़ पाएँ।
+• फ़सल की सूचनाएँ कब चालू करनी हैं, यह आप चुनते हैं।
+</hi-IN>
+<es-ES>
+• Un nuevo comienzo: una sola pantalla de registro y tu primera parcela con un toque.
+• Tu primer campo madura en 5 minutos. Cosecha, vende y vuelve a plantar.
+• Abre el cofre diario un segundo día y consigue un árbol de luciérnagas para tu tierra.
+• Tú decides cuándo activar los avisos de cosecha.
+</es-ES>
+<es-419>
+• Un nuevo comienzo: una sola pantalla de registro y tu primera parcela con un toque.
+• Tu primer campo madura en 5 minutos. Cosecha, vende y vuelve a plantar.
+• Abre el cofre diario un segundo día y consigue un árbol de luciérnagas para tu tierra.
+• Tú decides cuándo activar los avisos de cosecha.
+</es-419>
+<ar>
+• بداية جديدة: شاشة تسجيل واحدة قصيرة، ثم أول قطعة أرض بلمسة واحدة.
+• ينضج حقلك الأول خلال 5 دقائق. احصد وبع وازرع من جديد.
+• افتح الصندوق اليومي في يوم ثانٍ واحصل على شجرة يراعات لأرضك.
+• أنت من يختار متى يفعّل إشعارات الحصاد.
+</ar>
+<fr-FR>
+• Un nouveau départ : un seul écran d'inscription, puis votre première parcelle en un geste.
+• Votre tout premier champ mûrit en 5 minutes. Récoltez, vendez, replantez.
+• Ouvrez le coffre du jour un deuxième jour : un arbre aux lucioles vous attend.
+• Vous choisissez quand activer les notifications de récolte.
+</fr-FR>
+<bn-BD>
+• নতুন শুরু: সাইন-আপের একটি ছোট স্ক্রিন, তারপর এক ট্যাপে প্রথম প্লট।
+• আপনার প্রথম খেত ৫ মিনিটে পাকে। ফসল তুলুন, বেচুন, আবার বুনুন।
+• দ্বিতীয় দিনে দৈনিক সিন্দুক খুলে জমির জন্য জোনাকি গাছ পান।
+• ফসলের বিজ্ঞপ্তি কখন চালু করবেন, তা আপনি ঠিক করবেন।
+</bn-BD>
+<pt-BR>
+• Um novo começo: uma única tela de cadastro e seu primeiro lote com um toque.
+• Seu primeiro campo amadurece em 5 minutos. Colha, venda e plante de novo.
+• Abra o baú diário em um segundo dia e ganhe uma árvore de vaga-lumes para sua terra.
+• Você escolhe quando ativar os avisos de colheita.
+</pt-BR>
+<pt-PT>
+• Um novo começo: um único ecrã de registo e o primeiro lote com um toque.
+• O seu primeiro campo amadurece em 5 minutos. Colha, venda e volte a plantar.
+• Abra o baú diário num segundo dia e receba uma árvore de pirilampos para a sua terra.
+• É você que escolhe quando ativar os avisos de colheita.
+</pt-PT>
+<ur>
+• نئی شروعات: سائن اپ کی ایک مختصر اسکرین، پھر ایک ٹیپ میں پہلا پلاٹ۔
+• آپ کا پہلا کھیت 5 منٹ میں پک جاتا ہے۔ فصل کاٹیں، بیچیں، پھر بوئیں۔
+• دوسرے دن روزانہ کا صندوق کھولیں اور اپنی زمین کے لیے جگنوؤں والا درخت پائیں۔
+• فصل کی اطلاعات کب آن کرنی ہیں، یہ آپ طے کرتے ہیں۔
+</ur>
+<id>
+• Awal yang baru: satu layar pendaftaran singkat, lalu lahan pertama dengan satu ketukan.
+• Ladang pertamamu matang dalam 5 menit. Panen, jual, tanam lagi.
+• Buka peti harian di hari kedua dan dapatkan pohon kunang-kunang untuk lahanmu.
+• Kamu yang memilih kapan mengaktifkan notifikasi panen.
+</id>
+<de-DE>
+• Ein neuer Start: ein kurzer Anmeldebildschirm, dann dein erstes Grundstück mit einem Tipp.
+• Dein allererstes Feld reift in 5 Minuten. Ernten, verkaufen, neu pflanzen.
+• Öffne die Tagestruhe an einem zweiten Tag: Darin liegt ein Glühwürmchenbaum für dein Land.
+• Du entscheidest, wann du Ernte-Mitteilungen einschaltest.
+</de-DE>
+<ja-JP>
+• 新しいスタート：短い登録画面ひとつ、そしてワンタップで最初の区画。
+• 最初の畑は5分で実ります。収穫して、売って、また植えましょう。
+• 2日目にデイリー宝箱を開けると、土地に飾れるホタルの木が手に入ります。
+• 収穫の通知をいつオンにするかは自分で選べます。
+</ja-JP>
+<mr-IN>
+• नवी सुरुवात: साइन-अपची एक छोटी स्क्रीन, मग एका टॅपमध्ये पहिला प्लॉट.
+• तुमचे पहिले शेत 5 मिनिटांत पिकते. कापणी करा, विका, पुन्हा पेरा.
+• दुसऱ्या दिवशी रोजची पेटी उघडा आणि जमिनीसाठी काजव्यांचे झाड मिळवा.
+• पिकाच्या सूचना कधी सुरू करायच्या हे तुम्ही ठरवता.
+</mr-IN>
+<vi>
+• Khởi đầu mới: một màn hình đăng ký ngắn, rồi lô đất đầu tiên chỉ với một chạm.
+• Ruộng đầu tiên của bạn chín sau 5 phút. Thu hoạch, bán và trồng tiếp.
+• Mở rương hằng ngày vào ngày thứ hai để nhận cây đom đóm cho mảnh đất của bạn.
+• Bạn chọn khi nào bật thông báo thu hoạch.
+</vi>
+<te-IN>
+• కొత్త ప్రారంభం: ఒక చిన్న సైన్-అప్ స్క్రీన్, తర్వాత ఒక్క ట్యాప్‌తో మొదటి ప్లాట్.
+• మీ మొదటి పొలం 5 నిమిషాల్లో పండుతుంది. కోయండి, అమ్మండి, మళ్లీ నాటండి.
+• రెండో రోజు రోజువారీ పెట్టెను తెరిచి మీ భూమికి మిణుగురు చెట్టును పొందండి.
+• పంట నోటిఫికేషన్లు ఎప్పుడు ఆన్ చేయాలో మీరే ఎంచుకుంటారు.
+</te-IN>
+<tr-TR>
+• Yeni bir başlangıç: tek kısa kayıt ekranı, sonra tek dokunuşla ilk arsan.
+• İlk tarlan 5 dakikada olgunlaşır. Hasat et, sat, yeniden ek.
+• Günlük sandığı ikinci bir gün aç, arazin için ateş böceği ağacı kazan.
+• Hasat bildirimlerini ne zaman açacağını sen seçersin.
+</tr-TR>
+<ta-IN>
+• புதிய தொடக்கம்: ஒரு சிறிய பதிவுத் திரை, பிறகு ஒரே தட்டலில் முதல் மனை.
+• உங்கள் முதல் வயல் 5 நிமிடங்களில் விளையும். அறுவடை செய்து, விற்று, மீண்டும் நடுங்கள்.
+• இரண்டாம் நாள் தினசரிப் பெட்டியைத் திறந்து உங்கள் நிலத்திற்கு மின்மினி மரம் பெறுங்கள்.
+• அறுவடை அறிவிப்புகளை எப்போது இயக்குவது என்பதை நீங்களே தேர்வு செய்யலாம்.
+</ta-IN>
+<ko-KR>
+• 새로운 시작: 짧은 가입 화면 하나, 그리고 탭 한 번으로 첫 땅.
+• 첫 번째 밭은 5분 만에 익습니다. 수확하고, 팔고, 다시 심으세요.
+• 둘째 날 일일 상자를 열면 땅을 꾸밀 반딧불이 나무를 받습니다.
+• 수확 알림을 언제 켤지 직접 선택하세요.
+</ko-KR>
+<fil>
+• Bagong simula: isang maikling sign-up screen, tapos unang lote sa isang tap.
+• Mahihinog ang pinakauna mong bukid sa loob ng 5 minuto. Mag-ani, magbenta, magtanim ulit.
+• Buksan ang araw-araw na baul sa ikalawang araw at makuha ang puno ng alitaptap para sa lupa mo.
+• Ikaw ang pipili kung kailan bubuksan ang mga abiso sa ani.
+</fil>
+<it-IT>
+• Un nuovo inizio: una sola schermata di registrazione, poi il primo lotto con un tocco.
+• Il tuo primo campo matura in 5 minuti. Raccogli, vendi e ripianta.
+• Apri il forziere del giorno un secondo giorno e trova un albero di lucciole per la tua terra.
+• Scegli tu quando attivare le notifiche del raccolto.
+</it-IT>
+<bg>
+• Ново начало: един кратък екран за регистрация и първият ти парцел с едно докосване.
+• Първата ти нива узрява за 5 минути. Събери, продай и засади отново.
+• Отвори дневния сандък във втори ден и вземи дърво със светулки за земята си.
+• Ти избираш кога да включиш известията за реколтата.
+</bg>

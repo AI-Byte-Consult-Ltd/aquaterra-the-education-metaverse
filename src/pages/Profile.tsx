@@ -8,7 +8,7 @@ import { isStaff, safeNext, saveDisplayName, validDisplayName, type AccountError
 import CouncilBadge from "@/game/account/CouncilBadge";
 import FirstResidentBadge from "@/game/account/FirstResidentBadge";
 import { stateStrings } from "@/game/state/strings";
-import HomePicker from "@/game/state/HomePicker";
+import Welcome from "@/game/firstday/Welcome";
 import AvatarPicker from "@/game/residents/AvatarPicker";
 import HandleField from "@/game/handles/HandleField";
 import { accountLocale, accountStrings } from "@/game/account/strings";
@@ -36,8 +36,6 @@ const Profile = () => {
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<AccountError | null>(null);
-  // sign-up: name first, then the @handle, the avatar and the home district
-  const [step, setStep] = useState<"name" | "handle" | "avatar" | "home">("name");
 
   useEffect(() => {
     setName(player?.displayName ?? "");
@@ -62,48 +60,13 @@ const Profile = () => {
     }
     updatePlayer(r.data.player);
     setSaved(true);
-    if (welcome) setStep("handle");
   };
 
   const since = player.createdAt
     ? new Date(player.createdAt).toLocaleDateString(accountLocale(language), { year: "numeric", month: "long", day: "numeric" })
     : "—";
 
-  if (welcome && step === "handle") {
-    return (
-      <div className="flex min-h-screen flex-col bg-background text-foreground p-safe">
-        <main className="flex flex-1 items-start justify-center px-4 py-8 md:items-center">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur">
-            <HandleField session={session} onDone={() => setStep("avatar")} onSessionEnd={signOut} />
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  if (welcome && step === "avatar") {
-    return (
-      <div className="flex min-h-screen flex-col bg-background text-foreground p-safe">
-        <main className="flex flex-1 items-start justify-center px-4 py-8 md:items-center">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur">
-            <AvatarPicker onDone={() => setStep("home")} />
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  if (welcome && step === "home") {
-    return (
-      <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <main className="flex flex-1 items-start justify-center px-4 py-8 md:items-center">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur">
-            <HomePicker onDone={() => navigate(next, { replace: true })} />
-          </div>
-        </main>
-      </div>
-    );
-  }
+  if (welcome) return <Welcome session={session} onDone={() => navigate(next, { replace: true })} />;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -122,7 +85,7 @@ const Profile = () => {
               {player.council ? <Crown className="h-6 w-6" /> : <UserRound className="h-6 w-6" />}
             </div>
             <div className="min-w-0 space-y-1">
-              <h1 className="font-display text-2xl font-bold">{welcome ? t.chooseName : t.profileTitle}</h1>
+              <h1 className="font-display text-2xl font-bold">{t.profileTitle}</h1>
               <div className="flex flex-wrap gap-1.5">
                 <CouncilBadge player={player} label={t.councilBadge} />
                 <FirstResidentBadge player={player} />
@@ -137,7 +100,6 @@ const Profile = () => {
               <div className="flex gap-2">
                 <input
                   value={name}
-                  autoFocus={welcome}
                   maxLength={24}
                   onChange={(e) => { setName(e.target.value); setSaved(false); }}
                   placeholder={t.displayNamePlaceholder}
@@ -156,13 +118,11 @@ const Profile = () => {
             {error ? <p role="alert" className="text-sm text-destructive">{t.errors[error]}</p> : <p className="text-xs text-muted-foreground">{t.displayNameHint}</p>}
           </form>
 
-          {!welcome && <HandleField session={session} onSessionEnd={signOut} />}
+          <HandleField session={session} onSessionEnd={signOut} />
 
-          {!welcome && (
-            <div className="border-t border-border/60 pt-5">
+          <div className="border-t border-border/60 pt-5">
               <AvatarPicker />
             </div>
-          )}
 
           <Link
             to="/wallet"
@@ -240,7 +200,7 @@ const Profile = () => {
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <Link
-              to={welcome ? next : "/world"}
+              to="/world"
               className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md border border-primary/50 text-sm font-semibold text-primary hover:bg-primary/10"
             >
               <Globe2 className="h-4 w-4" />

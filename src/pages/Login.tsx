@@ -5,12 +5,14 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Mail, Wallet } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
-import { fetchMe, googleSignIn, requestCode, safeNext, validEmail, verifyCode, type AccountError } from "@/game/account/api";
+import { fetchMe, googleSignIn, requestCode, safeNext, validEmail, verifyCode, type AccountError, type Player } from "@/game/account/api";
 import { googleAvailable, googleIdToken } from "@/game/account/google";
 import { loginChallenge, walletLogin } from "@/game/heritage/api";
 import { connectWallet, hasWalletApp, signText } from "@/game/heritage/wallet";
 import { heritageStrings } from "@/game/heritage/strings";
 import { accountStrings } from "@/game/account/strings";
+import { settle } from "@/game/firstday/settle";
+import { startStrings } from "@/game/start/strings";
 import { nicsStrings } from "@/game/nics/strings";
 
 /** The Google "G" (brand colours, as Google asks for its sign-in button). */
@@ -81,6 +83,13 @@ const Login = () => {
     }
   };
 
+  // A new resident gets a name and a home by themselves and lands on the map; the sign-up screen is only the fallback.
+  const enter = async (session: string, player: Player) => {
+    const ready = player.displayName ? player : await settle(session);
+    signIn({ session, player: ready ?? player });
+    navigate(ready ? next : `/profile?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
+  };
+
   // Google: one tap, no password and no code; the same email means the same account
   const withGoogle = async () => {
     setBusy(true);
@@ -90,25 +99,21 @@ const Login = () => {
       if (!token) return setError("google");
       const r = await googleSignIn(token);
       if (!r.ok) return setError(r.error === "network" ? "network" : "google");
-      signIn({ session: r.data.session, player: r.data.player });
-      navigate(r.data.player.displayName ? next : `/profile?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
+      await enter(r.data.session, r.data.player);
     } finally {
       setBusy(false);
     }
   };
 
-  const verify = async (e: FormEvent) => {
-    e.preventDefault();
-    const digits = code.replace(/\D/g, "");
+  const verify = async (digits: string) => {
+    if (busy) return;
     if (digits.length !== 6) return setError("code");
     setBusy(true);
     setError(null);
     const r = await verifyCode(email, digits);
+    if (r.ok) await enter(r.data.session, r.data.player);
+    else setError(r.error);
     setBusy(false);
-    if (!r.ok) return setError(r.error);
-    signIn({ session: r.data.session, player: r.data.player });
-    // First visit: ask for a citizen name, then go on to the world.
-    navigate(r.data.player.displayName ? next : `/profile?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
   };
 
   return (
@@ -172,7 +177,6 @@ const Login = () => {
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
                 {busy ? t.sending : t.sendCode}
               </button>
-              <p className="text-xs text-muted-foreground">{t.newHere}</p>
               {hasWalletApp() && !isPlayBuild && (
                 <div className="space-y-1 border-t border-border pt-4">
                   <button type="button" onClick={withWallet} disabled={busy}
@@ -183,12 +187,13 @@ const Login = () => {
                   {walletError ? <p role="alert" className="text-sm text-destructive">{walletError}</p> : <p className="text-xs text-muted-foreground">{th.loginWalletHint}</p>}
                 </div>
               )}
-              <p className="text-xs text-muted-foreground">
+              <p className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
                 <Link to="/terms" className="hover:text-foreground hover:underline">{nicsStrings(language).terms}</Link>
+                {next.startsWith("/world") && <Link to={next} className="py-1 text-sm hover:text-foreground hover:underline">{startStrings(language).lookAround}</Link>}
               </p>
             </form>
           ) : (
-            <form onSubmit={verify} className="space-y-4" noValidate>
+            <form onSubmit={(e) => { e.preventDefault(); void verify(code); }} className="space-y-4" noValidate>
               <div className="space-y-1.5">
                 <h1 className="font-display text-2xl font-bold">{t.codeTitle}</h1>
                 <p className="text-sm text-muted-foreground">{t.codeIntro(email.trim().toLowerCase())}</p>
@@ -201,7 +206,12 @@ const Login = () => {
                   autoComplete="one-time-code"
                   maxLength={6}
                   value={code}
-                  onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setError(null); }}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+                    setCode(digits);
+                    setError(null);
+                    if (digits.length === 6) void verify(digits); // no second tap
+                  }}
                   placeholder="000000"
                   className="h-12 w-full rounded-md border border-input bg-background/60 px-3 text-center font-mono text-2xl tracking-[0.5em] outline-none focus:border-primary"
                 />

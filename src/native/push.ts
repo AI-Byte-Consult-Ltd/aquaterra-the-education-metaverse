@@ -27,14 +27,38 @@ const post = (body: Record<string, unknown>) =>
 
 let registeredFor: string | null = null;
 
-const register = async () => {
+/** The phone's own question comes after a tap (askNativePush), or by itself from the second day on. */
+const FIRST_OPEN = "aq_first_open";
+const secondDay = () => {
+  try {
+    const at = Number(localStorage.getItem(FIRST_OPEN));
+    if (!at) localStorage.setItem(FIRST_OPEN, String(Date.now()));
+    return !!at && Date.now() - at > 20 * 3600_000;
+  } catch {
+    return false;
+  }
+};
+const pushPlugin = async () => (await import("@capacitor/push-notifications")).PushNotifications;
+
+/** ask: the phone can still ask; on or off: it has been answered. */
+export const nativePushState = async (): Promise<"on" | "off" | "ask"> => {
+  if (Capacitor.getPlatform() !== "android") return "off";
+  const { receive } = await (await pushPlugin()).checkPermissions().catch(() => ({ receive: "denied" as const }));
+  return receive === "granted" ? "on" : receive === "denied" ? "off" : "ask";
+};
+export const askNativePush = async (): Promise<boolean> => {
+  await register(true).catch(() => undefined);
+  return (await nativePushState()) === "on";
+};
+
+const register = async (ask = false) => {
   const s = session();
   // a new language re-registers too, so the server sends pushes in it
   const key = s ? `${s}:${lang()}` : null;
   if (!s || registeredFor === key) return;
-  const { PushNotifications } = await import("@capacitor/push-notifications");
+  const PushNotifications = await pushPlugin();
   let p = await PushNotifications.checkPermissions();
-  if (p.receive === "prompt" || p.receive === "prompt-with-rationale") p = await PushNotifications.requestPermissions();
+  if ((ask || secondDay()) && (p.receive === "prompt" || p.receive === "prompt-with-rationale")) p = await PushNotifications.requestPermissions();
   if (p.receive !== "granted") return;
   registeredFor = key;
   await PushNotifications.register();
