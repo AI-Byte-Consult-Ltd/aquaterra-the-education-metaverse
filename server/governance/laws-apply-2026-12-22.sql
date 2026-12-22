@@ -1,42 +1,6 @@
 -- AquaTerra: a vote changes the game by itself. One-off migration, 2026-12-22, for a database that already runs the game.
 -- Same text as functions.sql and tax-laws.sql. Safe to run again. Run as one query (one transaction).
 
-CREATE OR REPLACE FUNCTION aquaterra_gov_tally(pid int, st int) RETURNS jsonb
-LANGUAGE plpgsql STABLE AS $fn$
-DECLARE p aquaterra_gov_proposals; n int; y int; no_ int; ab int; v_body text; rule text; need int; quorum int; passed boolean; decided boolean; silent boolean;
-BEGIN
-  SELECT * INTO p FROM aquaterra_gov_proposals WHERE id = pid;
-  v_body := p.stages->st->>'body';
-  rule := p.stages->st->>'rule';
-  SELECT count(*) INTO n FROM aquaterra_gov_electorate(pid);
-  SELECT count(*) FILTER (WHERE v.choice = 'yes'), count(*) FILTER (WHERE v.choice = 'no'), count(*) FILTER (WHERE v.choice = 'abstain')
-    INTO y, no_, ab
-    FROM aquaterra_gov_votes v WHERE v.proposal_id = pid AND v.stage = st AND v.voter IN (SELECT voter FROM aquaterra_gov_electorate(pid));
-  IF rule = 'council' THEN
-    need := GREATEST(1, ceil(n * 7 / 11.0))::int;
-    quorum := need;
-    -- A number the citizens voted for does not die of silence: when the time is up and nobody in the Council is
-    -- against, it takes effect (decision of Alexander, 2026-12-22). One vote against, and the usual share is needed.
-    silent := p.kind = 'set_param' AND no_ = 0;
-    passed := y >= need OR (silent AND p.stage_ends <= now());
-    decided := passed OR (NOT silent AND y + (n - y - no_ - ab) < need);
-  ELSIF rule = 'advisory' THEN
-    need := 0; quorum := 0; passed := true; decided := n > 0 AND y + no_ + ab >= n;
-  ELSE
-    quorum := CASE WHEN v_body = 'assembly' AND NOT aquaterra_gov_founding()
-      THEN ceil(n * aquaterra_gov_param('assembly_quorum_pct') / 100)
-      ELSE GREATEST(1, ceil(n * aquaterra_gov_param('quorum_pct') / 100)) END;
-    need := NULL;
-    passed := y + no_ + ab >= quorum AND y > 0 AND CASE rule
-      WHEN '3/5' THEN y * 5 >= (y + no_) * 3
-      WHEN '2/3' THEN y * 3 >= (y + no_) * 2
-      ELSE y > no_ END;
-    decided := n > 0 AND y + no_ + ab >= n;
-  END IF;
-  RETURN jsonb_build_object('body', v_body, 'rule', rule, 'electorate', n, 'yes', y, 'no', no_, 'abstain', ab,
-    'quorum', quorum, 'need', need, 'passing', passed, 'decided', decided);
-END $fn$;
-
 CREATE OR REPLACE FUNCTION aquaterra_gov_nics_ai(pid int) RETURNS TABLE (choice text, reason text)
 LANGUAGE plpgsql STABLE AS $fn$
 DECLARE p aquaterra_gov_proposals; v numeric; n numeric; cap numeric; waiting int; prev jsonb;

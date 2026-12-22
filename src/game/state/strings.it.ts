@@ -91,7 +91,7 @@ export const it: StateStrings = {
   kindHelp: {
     resolution: "Una legge a parole. Assemblea a maggioranza, poi il Consiglio.",
     repeal: "Pone fine a una legge in vigore. Assemblea a maggioranza, poi il Consiglio.",
-    set_param: "Un'aliquota, una soglia o una durata. Entra in vigore da sola quando è adottata. Se entro il termine nessuno nel Consiglio vota contro, entra in vigore senza il Consiglio.",
+    set_param: "Un'aliquota, una soglia o una durata. Entra in vigore da sola quando è adottata.",
     budget: "Sposta TIDE dal Tesoro dello Stato a una voce di bilancio da cui il Direttore del Tesoro eroga.",
     building: "Decidono i residenti del quartiere. Fino a 10 piani non serve nessun voto.",
     skyscraper: "Il quartiere, poi l'Assemblea, poi il Consiglio.",

@@ -167,7 +167,7 @@ $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_gov_tally(pid int, st int) RETURNS jsonb
 LANGUAGE plpgsql STABLE AS $fn$
-DECLARE p aquaterra_gov_proposals; n int; y int; no_ int; ab int; v_body text; rule text; need int; quorum int; passed boolean; decided boolean; silent boolean;
+DECLARE p aquaterra_gov_proposals; n int; y int; no_ int; ab int; v_body text; rule text; need int; quorum int; passed boolean; decided boolean;
 BEGIN
   SELECT * INTO p FROM aquaterra_gov_proposals WHERE id = pid;
   v_body := p.stages->st->>'body';
@@ -179,11 +179,8 @@ BEGIN
   IF rule = 'council' THEN
     need := GREATEST(1, ceil(n * 7 / 11.0))::int;
     quorum := need;
-    -- A number the citizens voted for does not die of silence: when the time is up and nobody in the Council is
-    -- against, it takes effect (decision of Alexander, 2026-12-22). One vote against, and the usual share is needed.
-    silent := p.kind = 'set_param' AND no_ = 0;
-    passed := y >= need OR (silent AND p.stage_ends <= now());
-    decided := passed OR (NOT silent AND y + (n - y - no_ - ab) < need);
+    passed := y >= need;
+    decided := passed OR y + (n - y - no_ - ab) < need;
   ELSIF rule = 'advisory' THEN
     need := 0; quorum := 0; passed := true; decided := n > 0 AND y + no_ + ab >= n;
   ELSE

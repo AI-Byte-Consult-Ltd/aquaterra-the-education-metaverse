@@ -2,7 +2,7 @@
 
   PGHOST=/var/tmp/pg PGPORT=5433 python3 server/governance/test_laws_apply.py
 
-Citizens vote for a new rate, the Council agrees, stays silent or refuses, and then somebody pays the tax.
+Citizens vote for a new rate, the Council agrees, stays away or refuses, and then somebody pays the tax.
 """
 import hashlib, json, os, subprocess
 
@@ -161,24 +161,21 @@ check(psql("SELECT aquaterra_build_param('permit_pct')") == "8", "building permi
 pass_law("tower_tax_step_pct", 1)
 check(float(psql("SELECT aquaterra_build_tax_pct('tower', 3)")) == law("income_tax_pct") + 2, "tall towers pay the new step")
 
-# --- the Council stays silent: the citizens' vote still counts
+# --- the Council stays silent: no law without its votes (decision of Alexander, 2026-12-22)
+now_ = law("sales_tax_pct")
 pid = citizens_vote("sales_tax_pct", s0 + 1)
-check(status(pid) == "voting" and law("sales_tax_pct") == s0, "the Council has its days to object")
+check(status(pid) == "voting" and law("sales_tax_pct") == now_, "the Council has its days to vote")
 time_is_up(pid)
-check(status(pid) == "passed" and law("sales_tax_pct") == s0 + 1, "nobody objected: the law is in force without them")
-check(buy(4) == 10000 * (s0 + 1 + d0 - 1) / 100, "and the next deal pays it")
+check(status(pid) == "rejected" and law("sales_tax_pct") == now_, "too few Council votes: nothing changes")
+check(buy(4) == 10000 * (now_ + d0 - 1) / 100, "and the next deal pays the old rate")
 
-# --- somebody in the Council objects: the usual share is needed
-pid = citizens_vote("sales_tax_pct", s0)
-call("gov", "Dan", action="vote", id=pid, choice="no")
-time_is_up(pid)
-check(status(pid) == "rejected" and law("sales_tax_pct") == s0 + 1, "one against and too few for: nothing changes")
-
-# --- a jump is refused by NICS AI, silence does not carry it
+# --- a jump is refused by NICS AI; the Founder alone cannot carry it
 pid = citizens_vote("sales_tax_pct", s0 + 9)
+call("gov", "Alexander", action="vote", id=pid, choice="yes")
 time_is_up(pid)
-check(status(pid) == "rejected" and law("sales_tax_pct") == s0 + 1, "a jump of 8 points does not slip through")
+check(status(pid) == "rejected" and law("sales_tax_pct") == now_, "a jump of 8 points does not slip through")
 pid = citizens_vote("transfer_fee_bp", 900)
+call("gov", "Alexander", action="vote", id=pid, choice="yes")
 time_is_up(pid)
 check(status(pid) == "rejected" and law("transfer_fee_bp") == 50, "nor a jump of the transfer fee")
 
@@ -189,11 +186,4 @@ for w in ("Ava", "Ben", "Cleo"):
 time_is_up(r["proposal"]["id"])
 check(status(r["proposal"]["id"]) == "rejected" and law("income_tax_pct") == i0 - 2, "rejected by the Assembly: nothing changes")
 
-# --- only numbers pass in silence; a law in words still needs the Council
-r = call("gov", "Alexander", action="propose", kind="resolution", title="Free ferries", body="Ferries between the islands are free for residents.")
-for w in ("Ava", "Ben", "Cleo"):
-    call("gov", w, action="vote", id=r["proposal"]["id"], choice="yes")
-time_is_up(r["proposal"]["id"])
-time_is_up(r["proposal"]["id"])
-check(status(r["proposal"]["id"]) == "rejected", "a law in words needs the Council")
 print(f"laws apply: {passed} checks passed")
