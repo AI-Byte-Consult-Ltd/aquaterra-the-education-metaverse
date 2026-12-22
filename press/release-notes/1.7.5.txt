@@ -1,0 +1,144 @@
+<en-US>
+• Lantern Pier in Goldgrass Plains: every home lights a lantern, and its owner picks the ribbon colour.
+• New house, Harbour Kitchen: a cedar home whose wide kitchen window looks at the water.
+• Zoom in and the map tells you the district and street. Tap to share the place with a friend.
+• Vote on residents' ideas. If most say yes, we build it.
+</en-US>
+<zh-CN>
+• 金草平原的灯笼码头：每户人家点亮一盏灯笼，丝带颜色由屋主选择。
+• 新房子“港湾厨房”：雪松木屋，宽大的厨房窗面向水面。
+• 放大地图即可看到所在的区和街道，点一下就能分享给朋友。
+• 为居民的想法投票。多数赞成，我们就建造。
+</zh-CN>
+<zh-TW>
+• 金草平原的燈籠碼頭：每戶人家點亮一盞燈籠，絲帶顏色由屋主選擇。
+• 新房子「港灣廚房小屋」：雪松木屋，寬大的廚房窗面向水面。
+• 放大地圖即可看到所在的區和街道，點一下就能分享給朋友。
+• 為居民的想法投票。多數贊成，我們就建造。
+</zh-TW>
+<hi-IN>
+• Goldgrass Plains में लालटेन घाट: हर घर एक लालटेन जलाता है और रिबन का रंग मालिक चुनता है।
+• नया घर Harbour Kitchen: देवदार का घर, जिसकी चौड़ी रसोई की खिड़की पानी की ओर देखती है।
+• नक्शा बड़ा करें और इलाका व सड़क देखें। टैप करके दोस्त को भेजें।
+• निवासियों के विचारों पर वोट दें। बहुमत हाँ कहे तो हम उसे बनाते हैं।
+</hi-IN>
+<es-ES>
+• Muelle de los faroles en Goldgrass Plains: cada hogar enciende un farol y su dueño elige el color de la cinta.
+• Nueva casa, Harbour Kitchen: de cedro, con una gran ventana de cocina que mira al agua.
+• Acerca el mapa y verás el distrito y la calle. Toca para compartir el lugar.
+• Vota las ideas de los residentes. Si la mayoría dice sí, lo construimos.
+</es-ES>
+<es-419>
+• Muelle de los faroles en Goldgrass Plains: cada hogar enciende un farol y su dueño elige el color de la cinta.
+• Nueva casa, Harbour Kitchen: de cedro, con una gran ventana de cocina que mira al agua.
+• Acerca el mapa y verás el distrito y la calle. Toca para compartir el lugar.
+• Vota por las ideas de los residentes. Si la mayoría dice que sí, lo construimos.
+</es-419>
+<ar>
+• رصيف الفوانيس في Goldgrass Plains: كل بيت يضيء فانوسًا، وصاحبه يختار لون الشريط.
+• بيت جديد «مطبخ الميناء»: من خشب الأرز، ونافذة مطبخه الواسعة تطل على الماء.
+• قرّب الخريطة لترى الحي والشارع، واضغط لمشاركة المكان مع صديق.
+• صوّت على أفكار السكان. إذا وافقت الأغلبية فسنبنيها.
+</ar>
+<fr-FR>
+• Jetée aux lanternes à Goldgrass Plains : chaque maison allume une lanterne, son propriétaire choisit la couleur du ruban.
+• Nouvelle maison, Cuisine du port : en cèdre, avec une grande fenêtre de cuisine sur l'eau.
+• Zoomez : la carte indique le quartier et la rue. Touchez pour partager le lieu.
+• Votez pour les idées des résidents. Si la majorité est pour, nous construisons.
+</fr-FR>
+<bn-BD>
+• Goldgrass Plains-এ লণ্ঠন ঘাট: প্রতিটি বাড়ি একটি লণ্ঠন জ্বালায়, ফিতার রং বেছে নেন মালিক।
+• নতুন বাড়ি Harbour Kitchen: সিডার কাঠের বাড়ি, রান্নাঘরের চওড়া জানালা পানির দিকে।
+• মানচিত্র বড় করলে এলাকা ও রাস্তার নাম দেখা যায়। ট্যাপ করে বন্ধুকে পাঠান।
+• বাসিন্দাদের ধারণায় ভোট দিন। বেশির ভাগ হ্যাঁ বললে আমরা তা বানাই।
+</bn-BD>
+<pt-BR>
+• Píer das Lanternas em Goldgrass Plains: cada casa acende uma lanterna e o dono escolhe a cor da fita.
+• Nova casa, Harbour Kitchen: de cedro, com uma ampla janela de cozinha voltada para a água.
+• Aproxime o mapa e veja o distrito e a rua. Toque para compartilhar o lugar.
+• Vote nas ideias dos moradores. Se a maioria disser sim, nós construímos.
+</pt-BR>
+<pt-PT>
+• Cais das Lanternas em Goldgrass Plains: cada casa acende uma lanterna e o dono escolhe a cor da fita.
+• Nova casa, Harbour Kitchen: de cedro, com uma ampla janela de cozinha virada para a água.
+• Aproxime o mapa e veja o distrito e a rua. Toque para partilhar o lugar.
+• Vote nas ideias dos residentes. Se a maioria disser sim, nós construímos.
+</pt-PT>
+<ur>
+• Goldgrass Plains میں لالٹین گھاٹ: ہر گھر ایک لالٹین جلاتا ہے اور ربن کا رنگ مالک چنتا ہے۔
+• نیا گھر Harbour Kitchen: دیودار کا گھر جس کے باورچی خانے کی چوڑی کھڑکی پانی کی طرف ہے۔
+• نقشہ بڑا کریں اور علاقہ اور سڑک دیکھیں۔ ٹیپ کر کے دوست کو بھیجیں۔
+• رہائشیوں کے خیالات پر ووٹ دیں۔ اکثریت ہاں کہے تو ہم اسے بناتے ہیں۔
+</ur>
+<id>
+• Dermaga Lentera di Goldgrass Plains: setiap rumah menyalakan satu lentera, pemiliknya memilih warna pita.
+• Rumah baru, Rumah Dapur Pelabuhan: dari kayu cedar, jendela dapurnya yang lebar menghadap air.
+• Perbesar peta untuk melihat distrik dan jalan. Ketuk untuk membagikan tempatnya.
+• Pilih ide warga. Jika mayoritas setuju, kami membangunnya.
+</id>
+<de-DE>
+• Laternensteg in Goldgrass Plains: Jedes Haus zündet eine Laterne an, der Besitzer wählt die Farbe des Bandes.
+• Neues Haus, Hafenküche: aus Zedernholz, das breite Küchenfenster blickt aufs Wasser.
+• Beim Heranzoomen zeigt die Karte Bezirk und Straße. Tippe, um den Ort zu teilen.
+• Stimme über Ideen der Bewohner ab. Ist die Mehrheit dafür, bauen wir sie.
+</de-DE>
+<ja-JP>
+• Goldgrass Plainsにランタン桟橋が登場。家ごとに灯りがともり、リボンの色は持ち主が選べます。
+• 新しい家「Harbour Kitchen」。杉の家の広いキッチン窓が水辺を向いています。
+• 地図を拡大すると地区と通りの名前を表示。タップで友だちに共有できます。
+• 住民のアイデアに投票しよう。賛成が多ければ実現します。
+</ja-JP>
+<mr-IN>
+• Goldgrass Plains मध्ये कंदील धक्का: प्रत्येक घर एक कंदील लावते आणि रिबनचा रंग मालक निवडतो.
+• नवे घर Harbour Kitchen: देवदाराचे घर, स्वयंपाकघराची रुंद खिडकी पाण्याकडे पाहते.
+• नकाशा मोठा करा आणि भाग व रस्ता पाहा. टॅप करून मित्राला पाठवा.
+• रहिवाशांच्या कल्पनांवर मत द्या. बहुमत हो म्हणाले तर आम्ही ते बांधतो.
+</mr-IN>
+<vi>
+• Bến Đèn Lồng ở Goldgrass Plains: mỗi ngôi nhà thắp một chiếc đèn, chủ nhà chọn màu ruy băng.
+• Nhà mới, Nhà Bếp Bến Cảng: nhà gỗ tuyết tùng có cửa sổ bếp rộng nhìn ra mặt nước.
+• Phóng to bản đồ để thấy tên khu và đường. Chạm để chia sẻ với bạn bè.
+• Bỏ phiếu cho ý tưởng của cư dân. Nếu đa số đồng ý, chúng tôi sẽ xây dựng.
+</vi>
+<te-IN>
+• Goldgrass Plainsలో లాంతర్ల రేవు: ప్రతి ఇల్లు ఒక లాంతరు వెలిగిస్తుంది, రిబ్బన్ రంగును యజమాని ఎంచుకుంటారు.
+• కొత్త ఇల్లు Harbour Kitchen: దేవదారు ఇల్లు, వెడల్పైన వంటగది కిటికీ నీటి వైపు చూస్తుంది.
+• మ్యాప్‌ను పెద్దది చేస్తే ప్రాంతం, వీధి కనిపిస్తాయి. ట్యాప్ చేసి స్నేహితులతో పంచుకోండి.
+• నివాసుల ఆలోచనలపై ఓటు వేయండి. ఎక్కువ మంది అవునంటే మేము నిర్మిస్తాం.
+</te-IN>
+<tr-TR>
+• Goldgrass Plains'te Fener İskelesi: Her ev bir fener yakar, kurdelenin rengini sahibi seçer.
+• Yeni ev Harbour Kitchen: Geniş mutfak penceresi suya bakan bir sedir ev.
+• Haritayı yakınlaştırınca bölge ve sokak görünür. Yeri paylaşmak için dokun.
+• Sakinlerin fikirlerine oy ver. Çoğunluk evet derse inşa ederiz.
+</tr-TR>
+<ta-IN>
+• Goldgrass Plains-இல் விளக்குத் துறை: ஒவ்வொரு வீடும் ஒரு விளக்கை ஏற்றும், ரிப்பன் நிறத்தை உரிமையாளர் தேர்வு செய்வார்.
+• புதிய வீடு Harbour Kitchen: தேவதாரு வீடு, அகலமான சமையலறை ஜன்னல் நீரைப் பார்க்கிறது.
+• வரைபடத்தைப் பெரிதாக்கினால் பகுதியும் தெருவும் தெரியும். தட்டி நண்பருடன் பகிருங்கள்.
+• குடியிருப்பாளர்களின் யோசனைகளுக்கு வாக்களியுங்கள். பெரும்பான்மை ஆம் என்றால் கட்டுவோம்.
+</ta-IN>
+<ko-KR>
+• Goldgrass Plains의 랜턴 부두: 집마다 랜턴이 켜지고, 리본 색은 집주인이 고릅니다.
+• 새 집 Harbour Kitchen: 넓은 주방 창이 물가를 바라보는 삼나무 집입니다.
+• 지도를 확대하면 구역과 거리 이름이 보입니다. 탭해서 친구에게 공유하세요.
+• 주민들의 아이디어에 투표하세요. 찬성이 더 많으면 만듭니다.
+</ko-KR>
+<fil>
+• Lantern Pier sa Goldgrass Plains: bawat bahay ay may sinding parol, at ang may-ari ang pumipili ng kulay ng laso.
+• Bagong bahay, Harbour Kitchen: bahay na cedar na may malapad na bintana ng kusina na nakaharap sa tubig.
+• I-zoom ang mapa para makita ang distrito at kalye. I-tap para ibahagi sa kaibigan.
+• Bumoto sa mga ideya ng residente. Kapag mas marami ang oo, itatayo namin.
+</fil>
+<it-IT>
+• Molo delle lanterne a Goldgrass Plains: ogni casa accende una lanterna e il proprietario sceglie il colore del nastro.
+• Nuova casa, Cucina sul porto: in cedro, con una grande finestra della cucina che guarda l'acqua.
+• Ingrandisci la mappa e vedi distretto e via. Tocca per condividere il posto.
+• Vota le idee dei residenti. Se la maggioranza è a favore, le costruiamo.
+</it-IT>
+<bg>
+• Кей на фенерите в Goldgrass Plains: всеки дом пали фенер, а собственикът избира цвета на панделката.
+• Нов дом „Кухня на пристана“: от кедър, с широк кухненски прозорец към водата.
+• При приближаване картата показва квартала и улицата. Докоснете, за да споделите мястото.
+• Гласувайте за идеите на жителите. Ако мнозинството е „за“, ги строим.
+</bg>

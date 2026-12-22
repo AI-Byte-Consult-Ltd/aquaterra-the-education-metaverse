@@ -157,24 +157,53 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
   }
   if (winter) for (const u of [-half + 0.02, half - 0.02]) if (!tile.last) line(P(u, -0.5, Z + 0.2), P(u, 0.5, Z + 0.2), c([246, 250, 255]), 0.9);
 
-  // the name plate hangs on the long side of the deck that faces the viewer
+  // the name plate: a carved cedar board with gilded letters, on two chains under the side of the deck that faces the viewer
   if (tile.index === PLATE_TILE) {
     const u = depth(1, 0) > 0 ? half + 0.01 : -half - 0.01;
     const [a, b] = [P(u, -0.47, 0), P(u, 0.47, 0)].sort((p, q) => p[0] - q[0]);
-    const up = (p: Pt, z: number): Pt => [p[0], p[1] - z];
-    poly([up(a, 0.1), up(b, 0.1), up(b, Z - 0.5), up(a, Z - 0.5)], c(FRAME, 0.8));
-    const inset = 0.35;
-    const k = (b[1] - a[1]) / (b[0] - a[0]);
-    const a2: Pt = [a[0] + inset, a[1] + inset * k];
-    const b2: Pt = [b[0] - inset, b[1] - inset * k];
-    poly([up(a2, 0.45), up(b2, 0.45), up(b2, Z - 0.85), up(a2, Z - 0.85)], night ? "rgb(214,190,146)" : c([246, 232, 200]));
+    const w = (b[0] - a[0]) / 2;
+    const h = 2;
+    const gold = night ? "rgb(255,214,128)" : c([244, 200, 110]);
     ctx.save();
-    ctx.transform(1, k, 0, 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - Z / 2 + 0.2);
-    ctx.fillStyle = "rgb(62,40,24)";
-    ctx.font = "700 2.7px system-ui, sans-serif";
+    ctx.transform(1, (b[1] - a[1]) / (b[0] - a[0]), 0, 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 1.5);
+    if (night) glow(0, 0, w + 2.5, 0.4, 0.6);
+    for (const x of [-w * 0.62, w * 0.62]) line([x, -Z + 2.2], [x, -h], c([196, 168, 112]), 0.32);
+    /** A board with swallow-tail notches at both ends, like the signs over a harbour shop. */
+    const board = (m: number) => {
+      ctx.beginPath();
+      ctx.moveTo(-w + m, -h + m);
+      ctx.lineTo(w - m, -h + m);
+      ctx.lineTo(w - 0.9 - m, 0);
+      ctx.lineTo(w - m, h - m);
+      ctx.lineTo(-w + m, h - m);
+      ctx.lineTo(-w + 0.9 + m, 0);
+      ctx.closePath();
+    };
+    ctx.save();
+    ctx.translate(0, 0.35);
+    board(0);
+    ctx.fillStyle = c([44, 26, 16]);
+    ctx.fill();
+    ctx.restore();
+    const wood = ctx.createLinearGradient(0, -h, 0, h);
+    wood.addColorStop(0, night ? "rgb(112,66,38)" : c([146, 88, 50]));
+    wood.addColorStop(1, night ? "rgb(74,42,26)" : c([104, 60, 34]));
+    board(0);
+    ctx.fillStyle = wood;
+    ctx.fill();
+    for (const y of [-1, 0.1, 1.15]) line([-w + 1.1, y], [w - 1.1, y - 0.12], "rgba(40,22,12,0.28)", 0.14);
+    board(0.38);
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 0.2;
+    ctx.stroke();
+    ctx.font = "italic 700 2.45px Georgia, 'Noto Serif', serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`idea by ${IDEA_BY}`, 0, 0, 13.4);
+    ctx.fillStyle = "rgba(30,16,8,0.75)";
+    ctx.fillText(`idea by ${IDEA_BY}`, 0.14, 0.22, 2 * w - 3);
+    ctx.fillStyle = gold;
+    ctx.fillText(`idea by ${IDEA_BY}`, 0, 0.06, 2 * w - 3);
+    if (winter) line([-w + 0.3, -h], [w - 0.3, -h], c([248, 251, 255]), 0.6);
     ctx.restore();
   }
 
