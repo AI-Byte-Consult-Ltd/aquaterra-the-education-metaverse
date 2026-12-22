@@ -1,3 +1,4 @@
+import type { MapTitle } from "@/game/nobility/hooks";
 import { KINDS, type Kind, type Plot, type World } from "./generator";
 import { landmarkFor, SECOND_TOWER } from "./landmarks";
 import { builtBuilding, buildingsFor, type Building, type BuildingStyle, type Built, type Tower } from "./buildings";
@@ -125,6 +126,8 @@ export class WorldRenderer {
   player: { x: number; y: number; hue: number; label: string; style?: AvatarStyle } | null = null;
   /** Other residents (real ones, from the server), already spread around shared spots: world tiles, fractional. */
   residents: { key: string; fx: number; fy: number; style: AvatarStyle; hue: number; name: string; handle?: string | null; online: boolean; companion?: string | null; rank?: number | null }[] = [];
+  /** Titles and arms: the other residents by @handle, and mine. */
+  titles: { byHandle: Map<string, MapTitle>; mine: MapTitle | null } = { byHandle: new Map(), mine: null };
   /** My career rank: my avatar wears its regalia. */
   myRank = 0;
   /** My AI companion (NICS AI Agent), floating beside me. */
@@ -865,7 +868,7 @@ export class WorldRenderer {
       return;
     }
     this.lastLift = 0;
-    drawAvatar(ctx, px, py, s, av, time, { lift, label: me.label, online: true, rank: this.myRank });
+    drawAvatar(ctx, px, py, s, av, time, { lift, label: this.titles.mine ? `${me.label} · ${this.titles.mine.title}` : me.label, arms: this.titles.mine?.arms, online: true, rank: this.myRank });
     if (this.myCompanion) drawCompanion(ctx, px, py - lift * 70 / s, s, this.myCompanion, time, { label: s >= 0.9 });
   }
 
@@ -992,13 +995,16 @@ export class WorldRenderer {
       .filter(({ p }) => Math.abs(p.px - cx) < w && Math.abs(p.py - cy) < h)
       .sort((a, b) => a.p.py - b.p.py);
     for (const { r, p } of list) {
+      const noble = r.handle ? this.titles.byHandle.get(r.handle) : undefined;
+      const name = noble ? `${noble.title} ${r.name}` : r.name;
       drawAvatar(ctx, p.px, p.py, s, { style: r.style, hue: r.hue }, time, {
         size: 0.82,
         rank: r.rank ?? 0,
         online: r.online,
         dim: !r.online,
         phase: seed(r.key) * 7,
-        label: named && (r.online || s >= 1.6) ? (r.handle ? `${r.name} @${r.handle}` : r.name) : undefined,
+        label: named && (r.online || s >= 1.6) ? (r.handle ? `${name} @${r.handle}` : name) : undefined,
+        arms: noble?.arms,
       });
       if (r.companion) drawCompanion(ctx, p.px, p.py, s, r.companion, time, { dim: !r.online, phase: seed(r.key) * 5, label: named && s >= 1.6 });
     }

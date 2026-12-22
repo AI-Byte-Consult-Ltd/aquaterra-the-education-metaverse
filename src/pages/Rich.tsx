@@ -16,7 +16,7 @@ const Rich = () => {
   const { language } = useLanguage();
   const t = richStrings(language);
   const { session } = useAccount();
-  const nobles = useNobles();
+  const nobles = useNobles(session);
   const [list, setList] = useState<RichList | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
 
@@ -58,7 +58,7 @@ const Rich = () => {
                       <span className="truncate">{r.name || t.unnamed}</span>
                       {r.handle && <span className="shrink-0 text-xs font-normal text-cyan-300/80">@{r.handle}</span>}
                     </p>
-                    {r.handle && nobles.has(r.handle) && <NobleMark noble={nobles.get(r.handle)!} />}
+                    {r.handle && nobles.filter((x) => x.handle === r.handle).map((x) => <NobleMark key={r.handle} noble={x} />)}
                     <p className="text-xs text-muted-foreground">
                       {[
                         `${t.tide_} ${r.tide.toLocaleString("en")}`,

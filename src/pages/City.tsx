@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -81,6 +81,9 @@ import { avatarOf, fetchResidents, type ResidentsMap } from "@/game/residents/ap
 import { readCachedRank, writeCachedRank } from "@/game/career/api";
 import { spread } from "@/game/residents/avatars";
 import AvatarPreview from "@/game/residents/AvatarPreview";
+import { codexStrings } from "@/game/state/codex";
+import { titleStrings } from "@/game/nobility/strings";
+import { useMapTitles } from "@/game/nobility/hooks";
 import { residentsStrings } from "@/game/residents/strings";
 import { useMyAvatar } from "@/game/residents/useMyAvatar";
 import Tour, { tourDone } from "@/game/tour/Tour";
@@ -433,6 +436,14 @@ const City = () => {
 
   // --- the other residents: real people, where they really are --------------
   const tres = residentsStrings(language);
+  const tcodex = codexStrings(language);
+  const ttitles = titleStrings(language);
+  const mapTitles = useMapTitles(session);
+  const mapTitlesRef = useRef(mapTitles);
+  useEffect(() => {
+    mapTitlesRef.current = mapTitles;
+    if (rendererRef.current) rendererRef.current.titles = mapTitles;
+  }, [mapTitles]);
   const [crowd, setCrowd] = useState<ResidentsMap | null>(null);
   const [showCrowd, setShowCrowd] = useState(true);
   const companionRef = useRef<string | null>(null);
@@ -616,6 +627,7 @@ const City = () => {
     r.attractions = attractionsRef.current;
     if (fieldsRef.current.map.size) r.setFields(fieldsRef.current.map, fieldsRef.current.wilt, Date.now() / 1000 + fieldsRef.current.skew);
     r.residents = crowdRef.current;
+    r.titles = mapTitlesRef.current;
     r.things = thingsRef.current;
     r.thingHue = hueRef.current;
     r.workers = workersRef.current;
@@ -1094,6 +1106,8 @@ const City = () => {
                     { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" as const },
                     { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" as const },
                     { to: "/square", label: tsocial.short, icon: MessagesSquare, tone: "emerald" as const },
+                    { to: "/state/codex", label: tcodex.title, icon: BookOpen, tone: "amber" as const },
+                    { to: "/titles", label: ttitles.title, icon: Crown, tone: "amber" as const },
                   ],
                   more: th.menuAll,
                   less: th.menuLess,
@@ -1138,6 +1152,8 @@ const City = () => {
               items: [
                 ...(player ? [{ to: "/career", label: t.menuCareer, icon: Award, tone: "cyan" as const }] : []),
                 { to: "/state", label: ts.commonwealthShort, icon: Landmark, tone: "amber", count: toVote },
+                { to: "/state/codex", label: tcodex.title, icon: BookOpen, tone: "amber" },
+                { to: "/titles", label: ttitles.title, icon: Crown, tone: "amber" },
                 { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
                 { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
                 { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
