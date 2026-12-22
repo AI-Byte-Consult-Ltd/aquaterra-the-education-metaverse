@@ -15,6 +15,8 @@ import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
 import { drawThing, thingUnit } from "../home/sprites";
 import { thingAt, type Thing } from "../home/things";
+import { winterOn } from "../winter/season";
+import { drawFir, drawLights, drawSnowfall, snowed } from "../winter/draw";
 
 export const TW = 32;
 export const TH = 16;
@@ -64,6 +66,16 @@ const TURN_MS = 420;
 const LIFT_PX = 14;
 const LIFT_MS = 320;
 
+/** How much of a tile the holiday snow covers: a dusting in warm lands, more in the hills; roads are cleared. */
+function snowShare(k: Kind, biome: string, i: number): number {
+  const patch = (((i * 2654435761) >>> 0) % 9) / 90;
+  if (k === "land" || k === "forest" || k === "hill" || k === "mountain" || k === "peak") {
+    const warm = biome === "palms" || biome === "oceania" || biome === "desert" || biome === "savanna";
+    return (warm ? 0.7 : 0.84) + patch;
+  }
+  return k === "beach" ? 0.45 : 0.14;
+}
+
 /** Isometric renderer for an AquaTerra World on a 2D canvas. */
 export class WorldRenderer {
   private ctx: CanvasRenderingContext2D;
@@ -86,6 +98,10 @@ export class WorldRenderer {
   private width = 0;
   private height = 0;
   camera: Camera = { cx: 0, cy: 0, scale: 0.2 };
+  /** Winter holidays (src/game/winter): the land under snow, lights on houses, a fir in every garden. */
+  private winter = winterOn();
+  /** Snow falling over the view (the world map only; residents can switch it off). */
+  snowfall = false;
   /** District and street names over the map (off on the start screen). */
   showLabels = true;
   selectedPlot: number | null = null;
@@ -293,6 +309,12 @@ export class WorldRenderer {
     }
   }
 
+  setWinter(on: boolean) {
+    if (this.winter === on) return;
+    this.winter = on;
+    this.refreshDaylight();
+  }
+
   refreshDaylight(date = new Date()) {
     this.day = daylight(date);
     this.sky = spaceColor(this.day);
@@ -312,12 +334,13 @@ export class WorldRenderer {
       let c = lagoon.has(w.zone[i]) && (k === "shallow" || k === "ocean") ? (k === "shallow" ? LAGOON : ([40, 150, 190] as RGB)) : baseColor(k, biome);
       // wild lands: open lowland in patches of fields and meadows
       if (k === "land" && (biome === "palms" || biome === "incognita")) c = fieldColor(i, w.size, w.height[i]) ?? c;
+      if (this.winter && !WATER.includes(k)) c = snowed(c, snowShare(k, biome, i));
       // Terra Incognita: the land shows through a pale mist
       if (this.fogTile?.[i]) c = mist(c, k === "shallow" ? 0.45 : 0.62);
       this.top[i] = shade(c, this.day, tint);
       this.left[i] = shade(c, this.day, tint * 0.74);
       this.right[i] = shade(c, this.day, tint * 0.6);
-      if (k === "forest") this.tree[i] = shade(this.fogTile?.[i] ? mist(treeColor(biome), 0.62) : treeColor(biome), this.day);
+      if (k === "forest") this.tree[i] = shade(this.fogTile?.[i] ? mist(treeColor(biome), 0.62) : this.winter ? snowed(treeColor(biome), 0.18) : treeColor(biome), this.day);
     }
     const night = this.day < 0.5;
     this.houseColors = this.buildings.map((b) => {
@@ -327,14 +350,14 @@ export class WorldRenderer {
       return {
         wl: shade(b.wall, this.day, 0.92),
         wr: shade(b.wall, this.day, 0.72),
-        roof: shade(b.roofColor, this.day, 1),
-        roofDark: shade(b.roofColor, this.day, 0.78),
+        roof: shade(this.winter ? snowed(b.roofColor, 0.65) : b.roofColor, this.day, 1),
+        roofDark: shade(this.winter ? snowed(b.roofColor, 0.5) : b.roofColor, this.day, 0.78),
         win: night ? `rgb(${win.join(",")})` : shade(win, this.day, 1),
         post: shade([90, 70, 54], this.day),
         trim: shade([212, 172, 76], this.day, 1.05),
       };
     });
-    this.cottageColors = this.buildings.map((b) => (b?.cottage ? cottagePalette(b.cottage, this.day) : null));
+    this.cottageColors = this.buildings.map((b) => (b?.cottage ? cottagePalette(b.cottage, this.day, this.winter) : null));
     this.groundKey = "";
     this.overview = null;
     this.prevOverview = null;
@@ -680,6 +703,10 @@ export class WorldRenderer {
     this.drawTraveller(time);
     this.drawAttractions(time);
     if (this.turning) this.drawTurn(time);
+    if (this.winter && this.snowfall) {
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      drawSnowfall(ctx, this.width, this.height, time);
+    }
   }
 
   /**
@@ -1174,7 +1201,11 @@ export class WorldRenderer {
           drawFieldTile(ctx, px, py, TW, TH, i, field.f, field.s, w.plots[pid].water, night, performance.now());
           continue;
         }
-        if (this.showBuildings && this.houseAt[i] >= 0) this.drawBuilding(ctx, px, py + hh, this.houseAt[i]);
+        if (this.showBuildings && this.houseAt[i] >= 0) {
+          this.drawBuilding(ctx, px, py + hh, this.houseAt[i]);
+          // the garden corner in front of the house
+          if (this.winter) drawFir(ctx, px + 1, py + TH - 1.6, 9, { lit: true, night, seed: i });
+        }
         else if (this.showBuildings && this.towerAt[i] >= 0) this.drawTowerColumn(ctx, px, py, x, y, this.buildings[this.towerAt[i]]!.tower!);
       }
     }
@@ -1401,6 +1432,11 @@ export class WorldRenderer {
     ctx.lineTo(c01.x, c01.y);
     ctx.closePath();
     ctx.fill();
+    if (this.winter) {
+      // lights round the edge of the roof
+      if (!same(x, y + 1)) drawLights(ctx, [[c01.x, c01.y + 1], [c11.x, c11.y + 1]], night, i);
+      if (!same(x + 1, y)) drawLights(ctx, [[c11.x, c11.y + 1], [c10.x, c10.y + 1]], night, i + 2);
+    }
     if (i === t.crown) this.drawTowerTop(ctx, P(0.5, 0.5, H), t, (u1 - u0) * hw, (v1 - v0) * hh);
   }
 
@@ -1602,7 +1638,7 @@ export class WorldRenderer {
   private drawBuilding(ctx: CanvasRenderingContext2D, px: number, py: number, id: number) {
     const b = this.buildings[id];
     if (!b) return;
-    if (b.cottage) return drawCottage(ctx, px, py, b.cottage, this.cottageColors[id]!, TW, TH, this.rot);
+    if (b.cottage) return drawCottage(ctx, px, py, b.cottage, this.cottageColors[id]!, TW, TH, this.rot, this.winter);
     const st: BuildingStyle = b.style;
     const col = this.houseColors[id]!;
     const a = (TW / 2) * st.footprint;
@@ -1715,6 +1751,7 @@ export class WorldRenderer {
     }
     const k2 = b.setback && st.roof !== "deco" ? 0.62 : 1;
     this.drawRoof(ctx, px, roofTop, a * k2, c * k2, b, col);
+    if (this.winter) drawLights(ctx, [[px - a, top + 0.8], [px, top + c + 0.8], [px + a, top + 0.8]], this.isNight, id);
   }
 
   private drawRoof(
@@ -1913,8 +1950,10 @@ export class WorldRenderer {
     const biome = d >= 0 ? w.districts[d].biome : "temperate";
     const jitter = ((i * 2654435761) >>> 0) % 7;
     const x = px + jitter - 3;
+    const snow = this.isNight ? "rgba(196,210,236,0.8)" : "rgba(255,255,255,0.92)";
     ctx.fillStyle = this.tree[i];
-    if (biome === "tundra" || biome === "volcanic") {
+    if (this.winter && biome === "tundra") drawFir(ctx, x, py + 1, 15, { night: this.isNight, green: this.tree[i] });
+    else if (biome === "tundra" || biome === "volcanic") {
       ctx.beginPath();
       ctx.moveTo(x, py - 14);
       ctx.lineTo(x + 5, py + 1);
@@ -1937,6 +1976,16 @@ export class WorldRenderer {
         ctx.quadraticCurveTo(x + 3 + dx * 0.5, py - 13 + dy * 0.3, x + 3 + dx, py - 11 + dy);
       }
       ctx.stroke();
+      if (this.winter) {
+        ctx.strokeStyle = snow;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        for (const [dx, dy] of [[-5, 1.4], [5, 1.4], [-3.4, -2.6], [4.2, -2.6]]) {
+          ctx.moveTo(x + 3, py - 11.8);
+          ctx.quadraticCurveTo(x + 3 + dx * 0.5, py - 13.8 + dy * 0.3, x + 3 + dx, py - 11.9 + dy);
+        }
+        ctx.stroke();
+      }
     } else if (biome === "desert" || biome === "savanna") {
       ctx.fillRect(x - 0.8, py - 8, 1.6, 9);
       ctx.beginPath();
@@ -1950,6 +1999,13 @@ export class WorldRenderer {
       ctx.beginPath();
       ctx.arc(x + 1.5, py - 4.5, 3.4, 0, Math.PI * 2);
       ctx.fill();
+      if (this.winter) {
+        // a cap of snow
+        ctx.fillStyle = snow;
+        ctx.beginPath();
+        ctx.ellipse(x - 0.6, py - 9, 4, 2.2, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 

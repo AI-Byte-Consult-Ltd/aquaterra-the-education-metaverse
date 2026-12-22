@@ -35,7 +35,7 @@ export const ar: FarmStrings = {
     rose: "ورد", tulip: "توليب", sunflower: "دوّار الشمس", lavender: "خزامى",
     strawberry: "فراولة", grape: "عنب", apple: "تفاح", orange: "برتقال",
     carrot: "جزر", potato: "بطاطس", tomato: "طماطم", pumpkin: "يقطين",
-    wheat: "قمح", rice: "أرز", tea: "شاي", coffee: "قهوة", mussel: "بلح البحر", shrimp: "روبيان", fish: "سمك",
+    pine: "شجرة التنوب", wheat: "قمح", rice: "أرز", tea: "شاي", coffee: "قهوة", mussel: "بلح البحر", shrimp: "روبيان", fish: "سمك",
     saffron: "زعفران", truffle: "كمأة", vanilla: "فانيليا", pearl: "لؤلؤ",
     wood: "خشب", clay: "طين", stone: "حجر", sand: "رمل", iron: "خام الحديد", copper: "خام النحاس", gold: "ذهب", oil: "نفط خام",
     bricks: "طوب", steel: "فولاذ", glass: "زجاج", concrete: "خرسانة", materials: "مواد البناء",
@@ -44,7 +44,7 @@ export const ar: FarmStrings = {
   } as Record<string, string>,
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
-    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕️", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", pine: "🎄", rice: "🍚", tea: "🍵", coffee: "☕️", mussel: "🦪", shrimp: "🦐", fish: "🐟",
     saffron: "🌸", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",

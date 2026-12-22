@@ -35,7 +35,7 @@ export const bg: FarmStrings = {
     rose: "Рози", tulip: "Лалета", sunflower: "Слънчогледи", lavender: "Лавандула",
     strawberry: "Ягоди", grape: "Грозде", apple: "Ябълки", orange: "Портокали",
     carrot: "Моркови", potato: "Картофи", tomato: "Домати", pumpkin: "Тикви",
-    wheat: "Пшеница", rice: "Ориз", tea: "Чай", coffee: "Кафе", mussel: "Миди", shrimp: "Скариди", fish: "Риба",
+    pine: "Елха", wheat: "Пшеница", rice: "Ориз", tea: "Чай", coffee: "Кафе", mussel: "Миди", shrimp: "Скариди", fish: "Риба",
     saffron: "Шафран", truffle: "Трюфели", vanilla: "Ванилия", pearl: "Перли",
     wood: "Дървесина", clay: "Глина", stone: "Камък", sand: "Пясък", iron: "Желязна руда", copper: "Медна руда", gold: "Злато", oil: "Суров нефт",
     bricks: "Тухли", steel: "Стомана", glass: "Стъкло", concrete: "Бетон", materials: "Строителни материали",
@@ -44,7 +44,7 @@ export const bg: FarmStrings = {
   } as Record<string, string>,
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
-    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕️", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", pine: "🎄", rice: "🍚", tea: "🍵", coffee: "☕️", mussel: "🦪", shrimp: "🦐", fish: "🐟",
     saffron: "🌸", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",

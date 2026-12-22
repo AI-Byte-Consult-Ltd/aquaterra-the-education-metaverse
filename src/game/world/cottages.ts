@@ -6,6 +6,7 @@
  * form + roof + floors + material + glazing while combinations last; after that a
  * repeat is only allowed far away, so neighbours never look alike.
  */
+import { drawLights, snowed } from "../winter/draw";
 import type { Plot } from "./generator";
 import type { Biome } from "./regions";
 import { shade, type RGB } from "./palette";
@@ -168,7 +169,10 @@ export interface CottagePalette {
   night: boolean;
 }
 
-export function cottagePalette(c: Cottage, day: number): CottagePalette {
+/** `winter`: snow on the roof, the garden and the frozen pool. */
+export function cottagePalette(c: Cottage, day: number, winter = false): CottagePalette {
+  const snow = (v: readonly number[], k: number): RGB => (winter ? snowed(v, k) : ([...v] as RGB));
+  const roofColor = snow(c.roofColor, 0.72);
   const night = day < 0.5;
   const glass: RGB = night ? [226, 176, 108] : [126, 168, 196];
   const g = (k: number) => (night ? `rgb(${glass.map((v) => Math.round(v * k)).join(",")})` : shade(glass, day, k));
@@ -177,14 +181,14 @@ export function cottagePalette(c: Cottage, day: number): CottagePalette {
     wallR: shade(c.wall, day, 0.74),
     wall2L: shade(c.wall2, day, 0.94),
     wall2R: shade(c.wall2, day, 0.74),
-    roofT: shade(c.roofColor, day, 1),
-    roofL: shade(c.roofColor, day, 0.92),
-    roofR: shade(c.roofColor, day, 0.74),
-    roofBack: shade(c.roofColor, day, 0.82),
+    roofT: shade(roofColor, day, 1),
+    roofL: shade(roofColor, day, 0.92),
+    roofR: shade(roofColor, day, 0.74),
+    roofBack: shade(roofColor, day, 0.82),
     parapet: shade(c.wall2, day, 1),
-    membrane: shade([132, 136, 140], day, 1),
-    sedum: shade([104, 150, 72], day, 1),
-    sedumDot: shade([150, 180, 92], day, 1),
+    membrane: shade(snow([132, 136, 140], 0.75), day, 1),
+    sedum: shade(snow([104, 150, 72], 0.75), day, 1),
+    sedumDot: shade(snow([150, 180, 92], 0.6), day, 1),
     glassL: g(night ? 0.9 : 1),
     glassR: g(night ? 0.66 : 0.82),
     frame: shade([40, 42, 46], day, 1),
@@ -192,7 +196,7 @@ export function cottagePalette(c: Cottage, day: number): CottagePalette {
     coping: shade([232, 228, 218], day, 1),
     water: night ? "rgb(70,190,220)" : shade([76, 190, 222], day, 1),
     solar: shade([36, 52, 92], day, 1),
-    shrub: shade([70, 138, 66], day, 1),
+    shrub: shade(snow([70, 138, 66], 0.6), day, 1),
     shrubDark: shade([46, 104, 52], day, 1),
     shadow: "rgba(10,16,30,0.22)",
     night,
@@ -263,7 +267,7 @@ const FP = 5.5;
  * `turn` is the map's view rotation in quarter turns (see view.ts): the cottage turns with
  * the land, so its pool, deck and wings face the same way in the world from every side.
  */
-export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: number, c: Cottage, pal: CottagePalette, tw: number, th: number, turn = 0) {
+export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: number, c: Cottage, pal: CottagePalette, tw: number, th: number, turn = 0, winter = false) {
   const hw = tw / 2;
   const hh = th / 2;
   // Ocean era homes stand on stilts above the water line
@@ -346,6 +350,12 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
   for (const b of order) drawBox(b);
 
   shrubs.filter(([u, v]) => u + v >= 0.2).forEach(shrub);
+  if (winter) {
+    // lights along the eaves of the main volume
+    const b = boxes.find((x) => x.main) ?? boxes[0];
+    const z = (b.z0 + b.h) * FP - 0.6;
+    drawLights(ctx, [P(b.u0, b.v1, z), P(b.u1, b.v1, z), P(b.u1, b.v0, z)], pal.night, Math.abs(Math.round(px)));
+  }
   if (c.era) ornament(boxes.find((b) => b.main) ?? boxes[0]);
 
   /** What marks the era of the house, drawn above its main volume. */

@@ -20,8 +20,8 @@ export interface Crop {
   group: CropGroup;
   /** grows on water plots (sea farm) instead of land */
   water: boolean;
-  /** farm: can be planted; industry: made by companies; orbit: shipped down from Orbit */
-  source?: "farm" | "industry" | "orbit";
+  /** farm: can be planted; industry: made by companies; orbit: shipped down from Orbit; season: a holiday crop out of its season */
+  source?: "farm" | "industry" | "orbit" | "season";
   /** dear seeds, a harvest worth more, only a few fields at a time */
   rare?: boolean;
   hours: number;

@@ -16,6 +16,8 @@ import type { TowerId } from "@/game/heritage/api";
 import { towerOnPlot } from "@/game/world/landmarks";
 import PlotPreview from "@/game/build/PlotPreview";
 import { fetchFields } from "@/game/farm/api";
+import { Garland, WinterGift } from "@/game/winter/Festive";
+import { snowOn, useSnow, useWinter } from "@/game/winter/season";
 import { caravanSpot, fetchCaravan } from "@/game/caravan/api";
 import { caravanStrings } from "@/game/caravan/strings";
 import { loadStaff, staffPlan, type Walker } from "@/game/orders/workers";
@@ -200,6 +202,15 @@ const City = () => {
   useEffect(() => {
     if (rendererRef.current) rendererRef.current.busyCivic = new Set(civicOpen.keys());
   }, [civicOpen]);
+  // winter holidays: snow and lights until 5 January
+  const winter = useWinter();
+  const snow = useSnow();
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (!r) return;
+    r.setWinter(winter);
+    r.snowfall = snow;
+  }, [winter, snow]);
   // farms: what grows on each plot, drawn on its tiles
   const [fieldList, setFieldList] = useState<{ id: number; ready: number }[]>([]);
   const fieldsRef = useRef<{ map: Map<number, MapField>; wilt: number; skew: number }>({ map: new Map(), wilt: 48, skew: 0 });
@@ -586,6 +597,7 @@ const City = () => {
     const r = new WorldRenderer(canvas, city, { tower: t.tower });
     rendererRef.current = r;
     r.bridge = bridgeRef.current;
+    r.snowfall = snowOn();
     if (import.meta.env.DEV) (window as unknown as { __world?: WorldRenderer }).__world = r;
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle, museum: tmuseum.title };
     const size = () => {
@@ -1175,10 +1187,14 @@ const City = () => {
       {/* canvas */}
       <div ref={wrapRef} className="relative min-h-0 flex-1 touch-none select-none">
         <canvas ref={canvasRef} className="absolute inset-0 cursor-grab" />
+        <Garland className="top-0 z-[5]" />
 
         <div className="pointer-events-none absolute left-3 right-14 top-3 rounded-md md:right-auto bg-background/75 px-2.5 py-1.5 text-xs text-muted-foreground backdrop-blur">
           <div className="font-medium text-foreground">{t.stats(landPlots, charted.length - landPlots, city.districts.filter((d) => !isFogDistrict(city, d.id)).length, city.airports.length, city.stations.length)}</div>
           <div className="hidden md:block">{t.hint}</div>
+        </div>
+        <div className="absolute left-3 top-[4.25rem] z-10 max-w-[calc(100%-5rem)]">
+          <WinterGift session={session} hidden={briefingOpen || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
         </div>
 
         {me && (
