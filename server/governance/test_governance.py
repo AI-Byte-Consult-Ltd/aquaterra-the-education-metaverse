@@ -291,6 +291,29 @@ tick()
 check(psql("SELECT count(*) FROM aquaterra_council WHERE seat = 4") == "0", "ended council term frees the seat")
 check(psql("SELECT count(*) FROM aquaterra_gov_proposals WHERE kind='election' AND payload->>'office'='council' AND status='voting'") == "1", "and a new council election opens")
 
+# an unopposed winner takes a seat whose term is still running out (elections open 7 days before the end)
+psql("BEGIN; UPDATE aquaterra_council SET term_ends = now() + interval '4 days' WHERE seat = 5; DELETE FROM aquaterra_council WHERE seat = 4; "
+     "INSERT INTO aquaterra_council (seat, name, title, kind, email, joined_at, term_ends) SELECT g, 'Busy', 'Elected Councillor', 'human', 'busy' || g || '@x', now(), now() + interval '90 days' "
+     "FROM generate_series(4, 11) g ON CONFLICT (seat) DO NOTHING; "
+     "SELECT aquaterra_gov_seat_winner(p, 'late@x') FROM (SELECT * FROM aquaterra_gov_proposals WHERE kind = 'election' AND payload->>'office' = 'council' LIMIT 1) p; "
+     "CREATE TABLE t_seat AS SELECT seat, term_ends > now() + interval '100 days' AS long FROM aquaterra_council WHERE email = 'late@x'; "
+     "UPDATE aquaterra_council SET term_ends = now() + interval '3 days' WHERE seat IN (6, 9); "
+     "SELECT aquaterra_gov_seat_winner(p, 'busy9@x') FROM (SELECT * FROM aquaterra_gov_proposals WHERE kind = 'election' AND payload->>'office' = 'council' LIMIT 1) p; "
+     "CREATE TABLE t_seat2 AS SELECT count(*) AS n, min(seat) AS seat FROM aquaterra_council WHERE email = 'busy9@x'; "
+     "DELETE FROM aquaterra_council WHERE email LIKE 'busy%' OR email = 'late@x'; COMMIT")
+check(psql("SELECT seat || '|' || long FROM t_seat") == "5|true", "the unopposed winner is seated for a full term")
+check(psql("SELECT n || '|' || seat FROM t_seat2") == "1|9", "a re-elected councillor keeps one seat, their own")
+
+# two mergers voted on at the same time must not leave a district merged into itself
+psql("INSERT INTO aquaterra_districts (id, name, biome, land) VALUES (901, 'Twin A', 'temperate', 'main'), (902, 'Twin B', 'temperate', 'main')")
+psql("INSERT INTO aquaterra_gov_proposals (id, kind, title, body, author_email, status, stages, payload) VALUES "
+     "(9001, 'district_merge', 'A into B', 'x', 'founder@x', 'passed', '[]', '{\"district\": 901, \"into\": 902}'), "
+     "(9002, 'district_merge', 'B into A', 'x', 'founder@x', 'passed', '[]', '{\"district\": 902, \"into\": 901}')")
+psql("SELECT aquaterra_gov_execute(9001)")
+check("Nothing changed" in psql("SELECT aquaterra_gov_execute(9002)"), "the second merger changes nothing")
+check(psql("SELECT string_agg(COALESCE(merged_into::text, '-'), ',' ORDER BY id) FROM aquaterra_districts WHERE id IN (901, 902)") == "902,-", "no district is merged into itself")
+psql("DELETE FROM aquaterra_gov_proposals WHERE id IN (9001, 9002); DELETE FROM aquaterra_districts WHERE id IN (901, 902)")
+
 # --- the third permanent member signs in and picks a name: the seat takes it; the term never ends
 psql("UPDATE aquaterra_players SET display_name = 'Zara' WHERE email = 'zed@x'")
 tick()

@@ -57,6 +57,7 @@ load(os.path.join(ROOT, "server", "heritage", "heritage.sql"))
 load(os.path.join(ROOT, "server", "orbit", "orbit.sql"))
 for _ in range(2):
     load(os.path.join(HERE, "industry.sql"))
+    load(os.path.join(HERE, "handover.sql"))
 
 S = {}
 
@@ -194,4 +195,35 @@ check(farm("ann", action="reserve", crop="skyplatinum")["tide"] == 15, "sky good
 dm = ind("ann", action="dismantle", plotId=1)
 check(dm["ok"] and int(psql("SELECT count(*) FROM aquaterra_works WHERE plot_id = 1")) == 0, "dismantle")
 check(farm("ann", action="me")["ok"], "farm page still works")
+
+# A company goes with its plot (handover.sql).
+psql("INSERT INTO aquaterra_works (plot_id, owner, kind, factor, since) SELECT 1, 'ann@x', key, 1, now() - interval '1 day' FROM aquaterra_works_types WHERE in1 IS NULL ORDER BY sort LIMIT 1")
+prod = psql("SELECT t.product FROM aquaterra_works w JOIN aquaterra_works_types t ON t.key = w.kind WHERE w.plot_id = 1")
+had, due = store("ann", prod), int(psql("SELECT aquaterra_ind_pending(w) FROM aquaterra_works w WHERE plot_id = 1"))
+psql("UPDATE aquaterra_plot_owners SET owner = 'bob@x' WHERE plot_id = 1")
+check(due > 0 and store("ann", prod) == had + due, f"the seller gets the goods made so far ({due})")
+check(psql("SELECT owner || '|' || aquaterra_ind_pending(w) FROM aquaterra_works w WHERE plot_id = 1") == "bob@x|0", "the new owner gets the company, from zero")
+check(ind("ann", action="dismantle", plotId=1)["error"] == "not_found", "the seller has no say any more")
+check(ind("bob", action="dismantle", plotId=1)["ok"], "the new owner can dismantle it")
+psql("INSERT INTO aquaterra_works (plot_id, owner, kind, factor) SELECT 1, 'bob@x', key, 1 FROM aquaterra_works_types ORDER BY sort LIMIT 1")
+psql("DELETE FROM aquaterra_plot_owners WHERE plot_id = 1")
+check(psql("SELECT count(*) FROM aquaterra_works WHERE plot_id = 1") == "0", "land back in the Reserve is clear")
+
+# An owner of land with a company can delete the account; the land and the company stay under the anonymous id.
+for ddl in ("aquaterra_login_codes (email text)", "aquaterra_wallet_links (email text)", "aquaterra_wallet_challenges (email text)",
+            "aquaterra_nics_dialogs (resident text)", "aquaterra_nics_consent (email text)", "aquaterra_nics_idea_support (email text)",
+            "aquaterra_nics_ideas (email text)", "aquaterra_notices (email text)", "aquaterra_presence (email text)",
+            "aquaterra_council (email text, kind text)"):
+    psql(f"CREATE TABLE IF NOT EXISTS {ddl}")
+for col in ("handle text", "avatar jsonb", "role text", "on_map boolean"):
+    psql(f"ALTER TABLE aquaterra_players ADD COLUMN IF NOT EXISTS {col}")
+for _ in range(2):
+    load(os.path.join(ROOT, "server", "account", "delete_account.sql"))
+player("gone@x", "Gone")
+psql("INSERT INTO aquaterra_plot_owners (plot_id, owner, price_paid) VALUES (1, 'gone@x', 100)")
+psql("INSERT INTO aquaterra_works (plot_id, owner, kind, factor, since) SELECT 1, 'gone@x', key, 1, now() - interval '1 day' FROM aquaterra_works_types WHERE in1 IS NULL ORDER BY sort LIMIT 1")
+before = psql("SELECT sum(balance) FROM aquaterra_wallets")
+check('"deleted": true' in psql(f"SELECT aquaterra_delete_account({lit(S['gone'])}, 'DELETE')"), "an owner of land can delete the account")
+check(psql("SELECT o.owner LIKE 'former-%@deleted.invalid' AND o.owner = w.owner FROM aquaterra_plot_owners o JOIN aquaterra_works w USING (plot_id) WHERE plot_id = 1") == "t", "land and company stay together under the anonymous id")
+check(psql("SELECT count(*) FROM aquaterra_wallets WHERE account = 'gone@x'") == "0" and psql("SELECT sum(balance) FROM aquaterra_wallets") == before, "no email left on the wallet, no Tide lost")
 print(f"industry: {passed} checks passed")

@@ -381,6 +381,8 @@ BEGIN
       ELSE 'Building permit issued.' END;
   WHEN 'district_merge' THEN
     d := (p.payload->>'district')::int; into_d := aquaterra_gov_admin((p.payload->>'into')::int);
+    -- another merger passed while this one was voted on: never merge a district into itself
+    IF into_d IS NULL OR into_d = aquaterra_gov_admin(d) THEN RETURN 'Nothing changed: these districts are already governed together.'; END IF;
     UPDATE aquaterra_districts SET merged_into = into_d, mayor_email = NULL, mayor_term_ends = NULL WHERE id = d OR merged_into = d;
     IF COALESCE(p.payload->>'name', '') <> '' THEN UPDATE aquaterra_districts SET admin_name = p.payload->>'name' WHERE id = into_d; END IF;
     RETURN format('%s is now governed together with %s.', (SELECT name FROM aquaterra_districts WHERE id = d), aquaterra_gov_admin_name(into_d));
@@ -444,9 +446,11 @@ BEGIN
     UPDATE aquaterra_districts SET mayor_email = e, mayor_term_ends = now() + days * interval '1 day' WHERE id = (p.payload->>'district')::int;
   ELSE
     days := aquaterra_gov_param('council_term_days');
-    SELECT g FROM generate_series(4, 11) g
-      WHERE NOT EXISTS (SELECT 1 FROM aquaterra_council c WHERE c.seat = g AND c.email IS NOT NULL AND (c.term_ends IS NULL OR c.term_ends > now()))
-      ORDER BY g LIMIT 1 INTO s;
+    -- An election opens 7 days before terms end and can close earlier (unopposed after the nominations), so a seat
+    -- whose term is about to end counts as free, the same as in aquaterra_gov_tick. Own seat first, then empty ones.
+    SELECT g FROM generate_series(4, 11) g LEFT JOIN aquaterra_council c ON c.seat = g AND c.email IS NOT NULL
+      WHERE c.seat IS NULL OR c.term_ends <= now() + interval '7 days'
+      ORDER BY (c.email = e) DESC NULLS LAST, c.term_ends NULLS FIRST, g LIMIT 1 INTO s;
     IF s IS NULL THEN RETURN; END IF;
     INSERT INTO aquaterra_council (seat, name, title, kind, email, joined_at, term_ends)
       VALUES (s, aquaterra_gov_name(e), 'Elected Councillor', 'human', e, now(), now() + days * interval '1 day')

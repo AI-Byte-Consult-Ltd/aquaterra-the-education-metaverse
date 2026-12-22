@@ -305,6 +305,10 @@ BEGIN
       IF act IN ('demolish', 'sell') OR (act = 'build' AND v_has) THEN
         IF NOT v_has THEN RAISE EXCEPTION 'nothing_here'; END IF;
         IF act = 'build' AND NOT COALESCE((req->>'replace')::boolean, false) THEN RAISE EXCEPTION 'occupied'; END IF;
+        -- bidders at a land auction bid for the plot with its building
+        IF to_regclass('aquaterra_land_auctions') IS NOT NULL THEN
+          IF EXISTS (SELECT 1 FROM aquaterra_land_auctions WHERE plot_id = pid AND status = 'open') THEN RAISE EXCEPTION 'auction'; END IF;
+        END IF;
         PERFORM aquaterra_build_collect(pid, me);
         v_salvage := aquaterra_build_salvage(me, pid, act, b.plot_id IS NULL);
         v_refund := CASE WHEN act = 'sell' THEN floor(COALESCE(b.invested, 0) * aquaterra_build_param('sell_back_pct') / 100.0)::bigint ELSE 0 END;

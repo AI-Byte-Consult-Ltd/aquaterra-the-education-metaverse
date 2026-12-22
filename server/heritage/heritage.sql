@@ -188,17 +188,26 @@ BEGIN
   EXECUTE src;
 END $do$;
 
+-- What an account has spent where welcome coins are accepted: land and its deal duty, travel and its tax,
+-- city projects, land tax and fines. Without the duty and the fares a newcomer's welcome coins stayed
+-- "locked" after they were gone, and the first Tide they earned was frozen instead.
+CREATE OR REPLACE FUNCTION aquaterra_welcome_used(acct text) RETURNS bigint LANGUAGE sql STABLE AS $fn$
+  SELECT COALESCE(sum(amount), 0)::bigint FROM aquaterra_ledger
+  WHERE from_account = acct AND (kind IN ('plot_purchase', 'fare', 'project', 'land_tax', 'fine')
+    OR (kind = 'duty' AND ref LIKE 'duty:%') OR (kind = 'tax' AND ref = 'tax:travel'))
+$fn$;
+
 -- Tide from swaps that is still locked: spending on land uses welcome coins first (the part
 -- not already spent on swap fees), then swap Tide.
 CREATE OR REPLACE FUNCTION aquaterra_swap_locked(acct text) RETURNS bigint LANGUAGE sql STABLE AS $fn$
   WITH t AS (SELECT
     COALESCE(sum(amount) FILTER (WHERE kind = 'welcome' AND to_account = acct), 0) AS w,
     COALESCE(sum(amount) FILTER (WHERE kind = 'nft_swap_tide' AND to_account = acct), 0) AS c,
-    COALESCE(sum(amount) FILTER (WHERE kind = 'plot_purchase' AND from_account = acct), 0) AS p,
+    aquaterra_welcome_used(acct) AS p,
     COALESCE(sum(amount) FILTER (WHERE kind = 'nft_swap_fee' AND from_account = acct), 0)
       - COALESCE(sum(amount) FILTER (WHERE kind = 'nft_swap_refund' AND to_account = acct), 0) AS f
     FROM aquaterra_ledger WHERE (to_account = acct OR from_account = acct)
-      AND kind IN ('welcome', 'nft_swap_tide', 'plot_purchase', 'nft_swap_fee', 'nft_swap_refund'))
+      AND kind IN ('welcome', 'nft_swap_tide', 'nft_swap_fee', 'nft_swap_refund'))
   SELECT greatest(0, c - greatest(0, p - greatest(0, w - f)))::bigint FROM t
 $fn$;
 
@@ -216,7 +225,7 @@ BEGIN
 CREATE OR REPLACE FUNCTION aquaterra_locked(acct text) RETURNS bigint LANGUAGE sql STABLE AS $b$
   SELECT (greatest(0,
     COALESCE((SELECT sum(amount) FROM aquaterra_ledger WHERE kind = 'welcome' AND to_account = acct), 0)
-    - COALESCE((SELECT sum(amount) FROM aquaterra_ledger WHERE kind = 'plot_purchase' AND from_account = acct), 0)
+    - aquaterra_welcome_used(acct)
     - COALESCE((SELECT sum(amount) FROM aquaterra_ledger WHERE kind = 'nft_swap_fee' AND from_account = acct), 0)
     + COALESCE((SELECT sum(amount) FROM aquaterra_ledger WHERE kind = 'nft_swap_refund' AND to_account = acct), 0))
     + aquaterra_swap_locked(acct))::bigint

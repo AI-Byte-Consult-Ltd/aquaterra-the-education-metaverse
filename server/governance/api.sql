@@ -374,6 +374,8 @@ BEGIN
     IF amount < 1 OR amount > line.allocated - line.spent THEN RETURN aquaterra_gov_err('funds'); END IF;
     e := aquaterra_gov_find(req->>'to');
     IF e IS NULL THEN RETURN aquaterra_gov_err('citizen'); END IF;
+    -- nobody pays budget money to themselves: another official (or the Founder) has to do it
+    IF e = me AND NOT EXISTS (SELECT 1 FROM aquaterra_players WHERE email = me AND role = 'founder') THEN RETURN aquaterra_gov_err('forbidden'); END IF;
     IF to_regprocedure('aquaterra_tide_transfer(text,text,bigint,text,text)') IS NULL THEN RETURN aquaterra_gov_err('ledger'); END IF;
     BEGIN
       PERFORM aquaterra_gov_pay('state:budget:' || line.id, e, amount, left('State payment: ' || line.purpose || COALESCE(' - ' || NULLIF(btrim(req->>'memo'), ''), ''), 200), 'gov:pay:' || line.id || ':' || md5(e || now()::text));

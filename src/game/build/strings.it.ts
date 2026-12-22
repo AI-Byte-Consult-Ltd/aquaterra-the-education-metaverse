@@ -79,6 +79,7 @@ export const it: BuildStrings = {
     not_building: "Questo edificio è già finito.",
     price_changed: "Il prezzo è cambiato. Controllalo e tocca di nuovo.",
     era_locked: "Questo progetto appartiene a un'epoca che la città non ha ancora studiato. Vedi Tecnologia della città.",
+    auction: "Questo lotto è all'asta: l'edificio resta con il lotto fino alla fine dell'asta.",
     network: "L'ufficio costruzioni non ha risposto. Riprova.",
   },
   adminTitle: "Edilizia",

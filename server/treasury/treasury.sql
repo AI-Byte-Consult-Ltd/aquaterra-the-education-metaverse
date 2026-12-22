@@ -131,9 +131,18 @@ CREATE TABLE IF NOT EXISTS aquaterra_land_auctions (
   best_bidder text,
   best_duty bigint NOT NULL DEFAULT 0,        -- deal duty held with the best bid
   bids int NOT NULL DEFAULT 0,
-  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'sold', 'reserve')),
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'sold', 'reserve', 'cancelled')),
   settled_at timestamptz
 );
+-- 'cancelled' (the debt was paid before the hammer) came later: older databases get the wider check once.
+DO $do$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'aquaterra_land_auctions'::regclass AND conname = 'aquaterra_land_auctions_status_check'
+                 AND pg_get_constraintdef(oid) LIKE '%cancelled%') THEN
+    ALTER TABLE aquaterra_land_auctions DROP CONSTRAINT IF EXISTS aquaterra_land_auctions_status_check;
+    ALTER TABLE aquaterra_land_auctions ADD CONSTRAINT aquaterra_land_auctions_status_check CHECK (status IN ('open', 'sold', 'reserve', 'cancelled'));
+  END IF;
+END $do$;
 CREATE UNIQUE INDEX IF NOT EXISTS aquaterra_land_auctions_open ON aquaterra_land_auctions (plot_id) WHERE status = 'open';
 
 INSERT INTO aquaterra_wallets (account, balance, welcomed_at) VALUES
@@ -251,7 +260,7 @@ CREATE OR REPLACE FUNCTION aquaterra_debt_collect(did bigint) RETURNS bigint
 LANGUAGE plpgsql AS $fn$
 DECLARE d aquaterra_debts; part bigint;
 BEGIN
-  SELECT * INTO d FROM aquaterra_debts WHERE id = did AND status = 'open' FOR UPDATE;
+  SELECT * INTO d FROM aquaterra_debts WHERE id = did AND status IN ('open', 'auction') FOR UPDATE;
   IF d.id IS NULL THEN RETURN 0; END IF;
   part := least(d.amount - d.paid, aquaterra_balance(d.email));
   IF part <= 0 THEN RETURN 0; END IF;
@@ -260,6 +269,9 @@ BEGIN
   UPDATE aquaterra_debts SET paid = paid + part,
     status = CASE WHEN paid + part >= amount THEN 'paid' ELSE status END,
     closed_at = CASE WHEN paid + part >= amount THEN now() END WHERE id = did;
+  IF d.paid + part >= d.amount AND d.status = 'auction' THEN
+    PERFORM aquaterra_auction_cancel(id) FROM aquaterra_land_auctions WHERE debt_id = did AND status = 'open';
+  END IF;
   IF d.paid + part >= d.amount AND d.created_at < now() - interval '1 minute' THEN
     PERFORM aquaterra_notice(d.email, 'debt', format('Paid in full: %s (%s TIDE). You owe the state nothing for it now.', d.reason, d.amount));
   END IF;
@@ -269,13 +281,14 @@ END $fn$;
 -- Puts a plot up for auction. owed: what the state or the bank takes from the price.
 CREATE OR REPLACE FUNCTION aquaterra_auction_open(plot int, why text, did bigint, lid int, owed bigint) RETURNS int
 LANGUAGE plpgsql AS $fn$
-DECLARE o aquaterra_plot_owners; aid int; p aquaterra_plots;
+DECLARE o aquaterra_plot_owners; aid int; p aquaterra_plots; half bigint;
 BEGIN
   SELECT * INTO o FROM aquaterra_plot_owners WHERE plot_id = plot;
   IF o.plot_id IS NULL OR EXISTS (SELECT 1 FROM aquaterra_land_auctions WHERE plot_id = plot AND status = 'open') THEN RETURN NULL; END IF;
   SELECT * INTO p FROM aquaterra_plots WHERE id = plot;
+  half := greatest(round((p.price + aquaterra_auction_house(plot)) * 0.5)::bigint, 1);   -- land and what stands on it
   INSERT INTO aquaterra_land_auctions (plot_id, seller, reason, debt_id, loan_id, owed, min_bid, ends_at)
-  VALUES (plot, o.owner, why, did, lid, owed, CASE why WHEN 'loan' THEN greatest(round(p.price * 0.5)::bigint, 1) ELSE greatest(owed, round(p.price * 0.5)::bigint, 1) END, now() + make_interval(hours => aquaterra_fisc('auction_hours')::int))
+  VALUES (plot, o.owner, why, did, lid, owed, CASE why WHEN 'loan' THEN half ELSE greatest(owed, half) END, now() + make_interval(hours => aquaterra_fisc('auction_hours')::int))
   RETURNING id INTO aid;
   PERFORM aquaterra_notice(o.owner, 'auction', format('%s is now at a land auction (%s). The state keeps %s TIDE from the price; the rest is yours.',
     p.address, CASE why WHEN 'loan' THEN 'unpaid bank loan' ELSE 'land tax unpaid for 30 days' END, owed));
@@ -285,29 +298,71 @@ BEGIN
   RETURN aid;
 END $fn$;
 
--- Settles one ended auction. With no bids the AquaTerra Reserve buys the plot back at its price.
+-- What the debt behind an auction is now: it may have been paid, or have grown, since the auction opened.
+CREATE OR REPLACE FUNCTION aquaterra_auction_owed(a aquaterra_land_auctions) RETURNS bigint LANGUAGE sql STABLE AS $fn$
+  SELECT COALESCE(CASE a.reason
+    WHEN 'loan' THEN (SELECT outstanding FROM aquaterra_bank_loans WHERE id = a.loan_id AND status = 'open')
+    ELSE (SELECT amount - paid FROM aquaterra_debts WHERE id = a.debt_id AND status IN ('open', 'auction')) END, 0)::bigint
+$fn$;
+
+-- Stops an open auction: the best bid and its duty go back, the owner keeps the plot.
+CREATE OR REPLACE FUNCTION aquaterra_auction_cancel(aid int) RETURNS void LANGUAGE plpgsql AS $fn$
+DECLARE a aquaterra_land_auctions; addr text;
+BEGIN
+  SELECT * INTO a FROM aquaterra_land_auctions WHERE id = aid AND status = 'open' FOR UPDATE;
+  IF a.id IS NULL THEN RETURN; END IF;
+  SELECT address INTO addr FROM aquaterra_plots WHERE id = a.plot_id;
+  UPDATE aquaterra_land_auctions SET status = 'cancelled', settled_at = now() WHERE id = aid;
+  IF a.best_bidder IS NOT NULL THEN
+    PERFORM aquaterra_fisc_move('state:escrow', a.best_bidder, a.best_bid + a.best_duty, 'auction_refund', a.plot_id, 'Auction cancelled', NULL, 'auction:' || a.id || ':refund');
+    PERFORM aquaterra_notice(a.best_bidder, 'auction', format('The auction of %s was cancelled. Your %s TIDE are back in your wallet.', addr, a.best_bid + a.best_duty));
+  END IF;
+  PERFORM aquaterra_gov_log_add('auction', NULL, format('Land auction cancelled: %s.', addr));
+END $fn$;
+
+-- What the Reserve pays for the building on a plot, the same share as in server/build and server/agency.
+CREATE OR REPLACE FUNCTION aquaterra_auction_house(plot int) RETURNS bigint LANGUAGE plpgsql STABLE AS $fn$
+BEGIN
+  IF to_regclass('aquaterra_buildings') IS NULL THEN RETURN 0; END IF;
+  RETURN COALESCE((SELECT floor(COALESCE(invested, 0) * aquaterra_build_param('sell_back_pct') / 100.0)::bigint
+    FROM aquaterra_buildings WHERE plot_id = plot AND kind <> 'empty'), 0);
+END $fn$;
+
+-- Settles one ended auction. With no bids the AquaTerra Reserve buys the plot back at its price, and the
+-- building at the usual sell-back share. A debt paid in the meantime cancels the auction.
 CREATE OR REPLACE FUNCTION aquaterra_auction_settle(aid int) RETURNS void
 LANGUAGE plpgsql AS $fn$
-DECLARE a aquaterra_land_auctions; p aquaterra_plots; price bigint; src text; take bigint; rest bigint;
+DECLARE a aquaterra_land_auctions; p aquaterra_plots; price bigint; src text; take bigint; rest bigint; house bigint := 0;
 BEGIN
   SELECT * INTO a FROM aquaterra_land_auctions WHERE id = aid AND status = 'open' FOR UPDATE;
   IF a.id IS NULL THEN RETURN; END IF;
   SELECT * INTO p FROM aquaterra_plots WHERE id = a.plot_id;
-  IF NOT EXISTS (SELECT 1 FROM aquaterra_plot_owners WHERE plot_id = a.plot_id AND owner = a.seller) THEN
-    -- the owner no longer holds it: refund the best bid and close
-    IF a.best_bidder IS NOT NULL THEN PERFORM aquaterra_fisc_move('state:escrow', a.best_bidder, a.best_bid + a.best_duty, 'auction_refund', a.plot_id, 'Auction cancelled', NULL, 'auction:' || a.id || ':refund'); END IF;
-    UPDATE aquaterra_land_auctions SET status = 'reserve', settled_at = now() WHERE id = aid; RETURN;
+  -- income earned up to this moment belongs to the seller (and may repay part of the loan)
+  IF to_regprocedure('aquaterra_agency_settle_plot(integer,text)') IS NOT NULL THEN PERFORM aquaterra_agency_settle_plot(a.plot_id, a.seller); END IF;
+  a.owed := aquaterra_auction_owed(a);
+  IF a.owed <= 0 OR NOT EXISTS (SELECT 1 FROM aquaterra_plot_owners WHERE plot_id = a.plot_id AND owner = a.seller) THEN
+    PERFORM aquaterra_auction_cancel(aid); RETURN;
   END IF;
   IF a.best_bidder IS NOT NULL THEN
     price := a.best_bid; src := 'state:escrow';
-    UPDATE aquaterra_plot_owners SET owner = a.best_bidder, price_paid = a.best_bid, bought_at = now(), income_from = now() WHERE plot_id = a.plot_id;
-    UPDATE aquaterra_land_auctions SET status = 'sold', settled_at = now() WHERE id = aid;
+    -- land income is a share of price_paid: never more than the registry price, as in every other resale
+    UPDATE aquaterra_plot_owners SET owner = a.best_bidder, price_paid = least(a.best_bid, p.price), bought_at = now(), income_from = now() WHERE plot_id = a.plot_id;
+    IF to_regclass('aquaterra_buildings') IS NOT NULL THEN UPDATE aquaterra_buildings SET income_from = now() WHERE plot_id = a.plot_id; END IF;
+    UPDATE aquaterra_land_auctions SET status = 'sold', settled_at = now(), owed = a.owed WHERE id = aid;
     PERFORM aquaterra_fisc_move('state:escrow', 'state:treasury', a.best_duty, 'duty', a.plot_id, 'Deal duty: auction of ' || p.address, NULL, 'auction:' || a.id || ':duty');
     PERFORM aquaterra_notice(a.best_bidder, 'auction', format('You won the auction: %s is yours for %s TIDE.', p.address, a.best_bid));
   ELSE
-    price := p.price; src := 'treasury';
+    house := aquaterra_auction_house(a.plot_id);
+    price := p.price + house; src := 'treasury';
+    IF to_regclass('aquaterra_buildings') IS NOT NULL THEN
+      IF EXISTS (SELECT 1 FROM aquaterra_buildings WHERE plot_id = a.plot_id AND kind <> 'empty') THEN
+        IF to_regprocedure('aquaterra_industry_salvage(text,integer,text,boolean)') IS NOT NULL THEN PERFORM aquaterra_industry_salvage(a.seller, a.plot_id, 'sell', false); END IF;
+        UPDATE aquaterra_buildings SET kind = 'empty', level = 0, design = 0, invested = 0, ready_at = now(), income_from = now(), built_by = NULL, updated_at = now() WHERE plot_id = a.plot_id;
+        INSERT INTO aquaterra_build_log (plot_id, actor, action, cost) VALUES (a.plot_id, a.seller, 'sell', house);
+      END IF;
+    END IF;
     DELETE FROM aquaterra_plot_owners WHERE plot_id = a.plot_id;
-    UPDATE aquaterra_land_auctions SET status = 'reserve', settled_at = now() WHERE id = aid;
+    UPDATE aquaterra_land_auctions SET status = 'reserve', settled_at = now(), owed = a.owed WHERE id = aid;
   END IF;
   take := least(price, a.owed); rest := price - take;
   IF a.reason = 'loan' THEN
@@ -403,7 +458,8 @@ CREATE OR REPLACE FUNCTION aquaterra_fisc_debts() RETURNS void
 LANGUAGE plpgsql AS $fn$
 DECLARE r aquaterra_debts; age int; plot int; pen bigint;
 BEGIN
-  FOR r IN SELECT * FROM aquaterra_debts WHERE status = 'open' ORDER BY id LOOP
+  -- a debt whose plot is at auction is still collected: paid in full, it stops the auction
+  FOR r IN SELECT * FROM aquaterra_debts WHERE status IN ('open', 'auction') ORDER BY id LOOP
     PERFORM aquaterra_debt_collect(r.id);
     SELECT * INTO r FROM aquaterra_debts WHERE id = r.id;
     CONTINUE WHEN r.status <> 'open';
@@ -671,11 +727,14 @@ BEGIN
       PERFORM aquaterra_fisc_move(me, 'bank:first-light', amt, 'loan_repay', NULL, 'Loan #' || l.id || ': repayment', me, 'loan:' || l.id || ':manual');
       UPDATE aquaterra_bank_loans SET outstanding = outstanding - amt, repaid = repaid + amt,
         status = CASE WHEN outstanding - amt = 0 THEN 'repaid' ELSE status END, closed_at = CASE WHEN outstanding - amt = 0 THEN now() END WHERE id = l.id;
+      IF l.outstanding = amt THEN   -- repaid before the hammer: the pledged plot stays
+        PERFORM aquaterra_auction_cancel(id) FROM aquaterra_land_auctions WHERE loan_id = l.id AND status = 'open';
+      END IF;
       IF l.kind = 'founder' AND l.outstanding = amt THEN PERFORM aquaterra_gov_log_add('loan', NULL, format('Loan #%s: the Founder repaid the bank in full.', l.id)); END IF;
 
     ELSIF act = 'pay_debts' THEN
       got := 0;
-      FOR did IN SELECT id FROM aquaterra_debts WHERE email = me AND status = 'open' ORDER BY id LOOP
+      FOR did IN SELECT id FROM aquaterra_debts WHERE email = me AND status IN ('open', 'auction') ORDER BY (status = 'auction') DESC, id LOOP
         got := got + aquaterra_debt_collect(did);
       END LOOP;
       IF got = 0 THEN RAISE EXCEPTION 'insufficient'; END IF;
