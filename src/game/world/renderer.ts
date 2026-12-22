@@ -16,8 +16,8 @@ import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/
 import { walkerAt, type Walker } from "../orders/workers";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
-import { drawThing, thingUnit } from "../home/sprites";
-import { thingAt, type Thing } from "../home/things";
+import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
+import { convoys, thingAt, type Thing } from "../home/things";
 import { winterOn } from "../winter/season";
 import { drawFir, drawLights, drawSnowfall, snowed } from "../winter/draw";
 
@@ -87,6 +87,11 @@ function snowShare(k: Kind, biome: string, i: number): number {
 }
 
 /** Isometric renderer for an AquaTerra World on a 2D canvas. */
+export const OWNED_LOOK: Record<"mine" | "others", { fill: string | null; edge: string | null; width: number }> = {
+  mine: { fill: "rgba(120,255,225,0.12)", edge: "rgba(150,255,235,0.95)", width: 1.6 },
+  others: { fill: null, edge: "rgba(255,255,255,0.38)", width: 1 },
+};
+
 export class WorldRenderer {
   private ctx: CanvasRenderingContext2D;
   private ground: HTMLCanvasElement;
@@ -153,8 +158,11 @@ export class WorldRenderer {
   thingHue = 200;
   /** Server clock minus this device's clock, seconds: trips are timed by the server. */
   thingSkew = 0;
+  /** "2 h 10 min" for the label over a vehicle on its way. */
+  tripLeft: ((seconds: number) => string) | null = null;
   /** Things that can be picked on the map (off in the plot window, where the panel lists them). */
   pickThings = true;
+  private ownedCache: { owned: Map<number, boolean>; rot: Rotation; mine: { fill: Path2D; edge: Path2D; inner: Path2D }; others: { fill: Path2D; edge: Path2D; inner: Path2D } } | null = null;
   private liftNow = { id: null as number | null, h: 0 };
   /** NPC workers walking between the homes and workplaces of their owner (server/city). */
   workers: Walker[] = [];
@@ -800,16 +808,19 @@ export class WorldRenderer {
     if (s > 0.55 && this.pierAt.size) this.drawMoored();
     // a plot is open: only that one is marked, not every plot of its owner
     if (!(this.focusSelected && this.selectedPlot !== null))
-      for (const [id, mine] of this.owned) this.highlight(id, mine ? "rgba(255,196,60,0.42)" : "rgba(255,110,90,0.24)", null);
+      this.drawOwned();
     this.highlight(this.hoverPlot, "rgba(255,255,255,0.28)", null);
     this.liftNow = { id: null, h: 0 };
     if (this.liftSelected && this.selectedPlot !== null && s > 0.3) this.drawLifted(time);
     else this.highlight(this.selectedPlot, "rgba(120,240,255,0.5)", "rgba(160,250,255,0.95)");
-    if (s > 0.45 && this.things.length) this.drawThings(time);
+    const things = s > 0.45 && this.things.length ? this.thingsInView() : null;
+    if (things) this.drawThings(time, things.filter((p) => !p.spot));
     this.drawTower(time);
     this.drawFog(time);
     this.drawBridge(time);
     if (this.showLabels) this.drawLabels();
+    // my vehicles on the road go over the street names, like the traveller
+    if (things) this.drawThings(time, things.filter((p) => p.spot));
     this.drawTraveller(time);
     this.drawAttractions(time);
     this.drawPlaceDot(time);
@@ -987,22 +998,27 @@ export class WorldRenderer {
   }
 
   /** Screen point of a thing right now, lifted with its plot when that plot is raised. */
-  private thingPoint(t: Thing, now: number) {
-    const at = thingAt(t, now);
-    const p = this.atPoint(at.x - 0.5, at.y - 0.5);
-    const lift = !at.out && this.liftNow.id === t.plotId ? this.liftNow.h : 0;
-    return { px: p.px, py: p.py - lift, at };
+  /** Where my things are drawn now: on their plots, or in convoy on the road. */
+  private thingPoints(now: number) {
+    // room for a truck and its label, whatever the zoom (a tile is 16 px or more of road)
+    const road = convoys(this.things, now, 88 / this.camera.scale / (TW / 2));
+    return this.things.map((t) => {
+      const spot = road.get(t.id);
+      const at = spot ?? thingAt(t, now);
+      const p = this.atPoint(at.x - 0.5, at.y - 0.5);
+      const lift = !at.out && this.liftNow.id === t.plotId ? this.liftNow.h : 0;
+      return { t, at, spot, px: p.px, py: p.py - lift };
+    });
   }
 
   /** The thing under a world point (mine first), for taps on the map. */
   private pickThing(wx: number, wy: number): string | null {
     if (!this.pickThings || this.camera.scale <= 0.45 || !this.things.length) return null;
     const now = Date.now() / 1000 + this.thingSkew;
-    const u = thingUnit(this.camera.scale);
     let best: { id: string; d: number } | null = null;
-    for (const t of this.things) {
+    for (const { t, spot, px, py } of this.thingPoints(now)) {
       if (!t.mine) continue;
-      const { px, py } = this.thingPoint(t, now);
+      const u = spot ? roadUnit(this.camera.scale) : thingUnit(this.camera.scale);
       const w = (t.group === "decor" ? 12 : 22) * u;
       if (Math.abs(wx - px) > w || wy > py + 4 * u || wy < py - 26 * u) continue;
       const d = Math.hypot(wx - px, wy - (py - 8 * u));
@@ -1011,32 +1027,42 @@ export class WorldRenderer {
     return best?.id ?? null;
   }
 
-  /** Vehicles, boats and decor on their plots; those on a trip on their way, back to front. */
-  private drawThings(time: number) {
-    const { ctx } = this;
-    const s = this.camera.scale;
-    const w = this.width / s;
-    const h = this.height / s;
-    const now = Date.now() / 1000 + this.thingSkew;
-    const list = this.things
-      .map((t) => ({ t, ...this.thingPoint(t, now) }))
+  /** My things and the neighbours' decor on this part of the map, back to front. */
+  private thingsInView() {
+    const w = this.width / this.camera.scale;
+    const h = this.height / this.camera.scale;
+    return this.thingPoints(Date.now() / 1000 + this.thingSkew)
       .filter(({ px, py }) => Math.abs(px - this.camera.cx) < w && Math.abs(py - this.camera.cy) < h)
       .sort((a, b) => a.py - b.py);
-    for (const { t, px, py, at } of list) {
+  }
+
+  /** Vehicles, boats and decor on their plots; those on a trip on their way, back to front. */
+  private drawThings(time: number, list: ReturnType<WorldRenderer["thingsInView"]>) {
+    const { ctx } = this;
+    const s = this.camera.scale;
+    const now = Date.now() / 1000 + this.thingSkew;
+    const labels: (() => void)[] = [];
+    for (const { t, px, py, at, spot } of list) {
       const moving = at.moving;
-      // a vehicle on its way is drawn like a trip: car on the road, plane in the air
+      if (spot && t.away) {
+        // on a trade route: every kind in one scale, a plane in the air
+        const a = this.atPoint(spot.back.x - 0.5, spot.back.y - 0.5);
+        const b = this.atPoint(spot.front.x - 0.5, spot.front.y - 0.5);
+        const facing = b.px >= a.px ? 1 : -1;
+        const unit = roadUnit(s);
+        const flying = moving && t.away.mode === "plane";
+        if (flying) drawVehicle(ctx, "plane", px, py, s, time, { facing, lift: 1, pitch: 0, hue: this.thingHue, unit }, () => {});
+        else drawThing(ctx, t.kind, px, py, s, time, { hue: this.thingHue, facing, moving, unit, ready: t.ready, selected: this.selectedThing === t.id });
+        if (moving && this.tripLeft) {
+          const { started, ends } = t.away;
+          labels.push(() => drawTripLabel(ctx, px, py - (t.kind === "scooter" ? 16 : t.kind === "car" ? 19 : 21) * unit - (flying ? flightHeight(s) : 0), s, this.tripLeft!(ends - now), (now - started) / (ends - started)));
+        }
+        continue;
+      }
       if (moving && t.away && t.group !== "decor") {
         const ahead = thingAt(t, now + 30);
         const q = this.atPoint(ahead.x - 0.5, ahead.y - 0.5);
         const facing = q.px >= px ? 1 : -1;
-        if (t.away.mode === "plane") {
-          drawVehicle(ctx, "plane", px, py, s, time, { facing, lift: 1, pitch: 0, hue: this.thingHue }, () => {});
-          continue;
-        }
-        if (t.away.mode === "car" && t.kind === "car") {
-          drawVehicle(ctx, "car", px, py, s, time, { facing, lift: 0, pitch: 0, hue: this.thingHue }, () => {});
-          continue;
-        }
         drawThing(ctx, t.kind, px, py, s, time, { hue: this.thingHue, facing, moving: true, ready: t.ready, selected: this.selectedThing === t.id });
         continue;
       }
@@ -1047,6 +1073,8 @@ export class WorldRenderer {
         selected: this.selectedThing === t.id,
       });
     }
+    // the labels last, so no vehicle covers the time of another
+    for (const label of labels) label();
   }
 
   /** NPC workers: small figures in hard hats, only when the map is close enough to see them. */
@@ -2209,6 +2237,69 @@ export class WorldRenderer {
     ctx.moveTo(px - u[0] * 0.3, py + TH / 2 - u[1] * 0.3);
     ctx.lineTo(px + u[0] * 0.3, py + TH / 2 + u[1] * 0.3);
     ctx.stroke();
+  }
+
+  /** Owned plots: tiles and borders of mine and of others, as paths kept until the owners or the view change. */
+  private ownedShapes() {
+    const have = this.ownedCache;
+    if (have && have.owned === this.owned && have.rot === this.rot) return have;
+    const n = this.world.size;
+    const shape = () => ({ fill: new Path2D(), edge: new Path2D(), inner: new Path2D() });
+    const next = { owned: this.owned, rot: this.rot, mine: shape(), others: shape() };
+    for (const [id, mine] of this.owned) {
+      const plot = this.world.plots[id];
+      if (!plot) continue;
+      const to = mine ? next.mine : next.others;
+      const own = new Set(plot.tiles.map((t) => this.wmap[t]));
+      for (const t of plot.tiles) {
+        const v = this.wmap[t];
+        const x = v % n;
+        const y = (v - x) / n;
+        const px = ((x - y) * TW) / 2;
+        const py = ((x + y) * TH) / 2 - this.elev[t];
+        const top = [px, py], right = [px + TW / 2, py + TH / 2], bottom = [px, py + TH], left = [px - TW / 2, py + TH / 2];
+        to.fill.moveTo(px, py);
+        for (const [cx, cy] of [right, bottom, left]) to.fill.lineTo(cx, cy);
+        to.fill.closePath();
+        const side = (next: number, a: number[], b: number[]) => {
+          if (own.has(next)) return;
+          // my plots side by side read as one estate: only a faint line between them
+          const beside = mine && next >= 0 && next < n * n ? this.world.plotOf[this.vmap[next]] : -1;
+          const line = beside >= 0 && this.owned.get(beside) ? to.inner : to.edge;
+          line.moveTo(a[0], a[1]);
+          line.lineTo(b[0], b[1]);
+        };
+        side(v - n, top, right);
+        side(v + 1, right, bottom);
+        side(v + n, bottom, left);
+        side(v - 1, left, top);
+      }
+    }
+    return (this.ownedCache = next);
+  }
+
+  private drawOwned() {
+    const { ctx } = this;
+    const { mine, others } = this.ownedShapes();
+    const k = 1 / Math.max(this.camera.scale, 0.35);
+    const L = OWNED_LOOK;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    for (const [shape, look] of [[others, L.others], [mine, L.mine]] as const) {
+      if (look.fill) {
+        ctx.fillStyle = look.fill;
+        ctx.fill(shape.fill);
+      }
+      if (look.edge) {
+        ctx.strokeStyle = look.edge;
+        ctx.lineWidth = look.width * k;
+        ctx.stroke(shape.edge);
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 0.8 * k;
+        ctx.stroke(shape.inner);
+        ctx.globalAlpha = 1;
+      }
+    }
   }
 
   private highlight(id: number | null, fill: string, stroke: string | null) {

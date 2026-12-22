@@ -387,6 +387,42 @@ export function thingAt(t: Thing, now: number): { x: number; y: number; moving: 
   return { ...alongPath(a.path, Math.max(0, p)), moving: true, out: true };
 }
 
+/** Length of a path in tiles. */
+const pathLength = (pts: { x: number; y: number }[]) => pts.reduce((l, p, i) => (i ? l + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 0), 0);
+
+/** Where a vehicle on a route stands on the map, and a point before and after it on the road (its heading). */
+export interface RoadSpot { x: number; y: number; moving: boolean; out: boolean; back: { x: number; y: number }; front: { x: number; y: number } }
+
+/**
+ * Vehicles on the way to the same district keep at least `gap` tiles between them, so that several
+ * sent at once drive as a convoy (the slowest last) and queue at the end instead of standing on top
+ * of each other. Only the drawing moves: when a trip ends is the server's business.
+ */
+export function convoys(things: Thing[], now: number, gap: number): Map<string, RoadSpot> {
+  const out = new Map<string, RoadSpot>();
+  const groups = new Map<string, { t: Thing; path: { x: number; y: number }[]; d: number; done: boolean }[]>();
+  for (const t of things) {
+    const a = t.away;
+    if (!a || a.kind !== "route" || a.ends <= a.started) continue;
+    const p = Math.max(0, (now - a.started) / (a.ends - a.started));
+    const key = `${a.mode}:${a.to}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push({ t, path: a.path, d: Math.min(1, p) * pathLength(a.path), done: p >= 1 });
+  }
+  for (const list of groups.values()) {
+    const total = pathLength(list[0].path);
+    const step = Math.min(gap, total / list.length);
+    list.sort((a, b) => a.d - b.d);
+    for (let i = list.length - 2; i >= 0; i--) list[i].d = Math.min(list[i].d, list[i + 1].d - step);
+    list.forEach((v, i) => {
+      v.d = Math.min(total, Math.max(v.d, i ? list[i - 1].d + step : 0));
+      const at = (d: number) => alongPath(v.path, total ? Math.max(0, Math.min(1, d / total)) : 0);
+      out.set(v.t.id, { ...at(v.d), moving: !v.done, out: true, back: at(v.d - 1), front: at(v.d + 1) });
+    });
+  }
+  return out;
+}
+
 function alongPath(pts: { x: number; y: number }[], t: number) {
   if (pts.length === 1) return pts[0];
   let total = 0;

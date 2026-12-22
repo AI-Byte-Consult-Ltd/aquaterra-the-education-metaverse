@@ -23,6 +23,8 @@ export interface VehicleState {
   pitch: number;
   hue: number;
   label?: string;
+  /** Size of one vehicle unit, when not the traveller's own size. */
+  unit?: number;
 }
 
 type C = CanvasRenderingContext2D;
@@ -35,7 +37,7 @@ export const flightHeight = (scale: number) => 90 / scale;
 
 /** Draw a vehicle standing on world point (px, py) with its rider. */
 export function drawVehicle(ctx: C, mode: VehicleMode, px: number, py: number, scale: number, time: number, st: VehicleState, rider: Rider) {
-  const u = unitAt(scale) * (mode === "ferry" ? 1.75 : mode === "plane" ? 1.5 : 1.55);
+  const u = st.unit ?? unitAt(scale) * (mode === "ferry" ? 1.75 : mode === "plane" ? 1.5 : 1.55);
   const f = st.facing >= 0 ? 1 : -1;
   const air = mode === "plane" ? st.lift * flightHeight(scale) : 0;
   if (mode === "plane") groundShadow(ctx, px, py, u, st.lift);

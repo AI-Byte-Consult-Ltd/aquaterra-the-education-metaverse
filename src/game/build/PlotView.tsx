@@ -1,4 +1,5 @@
 import { RibbonPicker } from "@/game/lanterns/LanternCard";
+import { seaStrings } from "@/game/sea/strings";
 import type { Lanterns } from "@/game/lanterns/api";
 import { lanternStrings } from "@/game/lanterns/strings";
 import { IDEA_BY } from "@/game/lanterns/pier";
@@ -741,6 +742,7 @@ function SideView({ world, plot, built, nft, preview, piers, pierPreview, things
     if (!r) return;
     r.things = things;
     r.thingHue = hue;
+    r.tripLeft = seaStrings("en").dur;
   }, [things, hue, world, plot]);
 
   useEffect(() => {

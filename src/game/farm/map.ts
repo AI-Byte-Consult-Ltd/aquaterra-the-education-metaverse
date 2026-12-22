@@ -292,8 +292,8 @@ function drawPen(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { x
     else ctx.ellipse(x, y, 1.5 * size, 0.6 * size, ang + Math.PI / 2, 0, Math.PI * 2);
     ctx.fill();
   }
-  // buoys: orange when growing, green when ripe, grey when wilting
-  const buoy = s.stage === "ripe" ? "#3ee07a" : s.stage === "wilted" ? "#9a9a9a" : "#ff8a1f";
+  // buoys: white when growing, green when ripe, grey when wilting
+  const buoy = s.stage === "ripe" ? "#3ee07a" : s.stage === "wilted" ? "#9a9a9a" : "#ffffff";
   ctx.fillStyle = buoy;
   for (const [u, v] of [[0.15, 0.5], [0.85, 0.5], [0.5, 0.15], [0.5, 0.85]]) {
     const b = P(u, v);
@@ -305,7 +305,7 @@ function drawPen(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { x
 
 /** Flat colour of a field seen from afar. */
 export function fieldTint(crop: string, stage: FieldStage, water: boolean): string {
-  if (water) return stage === "ripe" ? "rgba(62,224,122,0.35)" : "rgba(255,138,31,0.3)";
+  if (water) return stage === "ripe" ? "rgba(62,224,122,0.35)" : "rgba(8,58,92,0.42)";
   if (crop === "rice" && stage === "sprout") return "rgba(95,159,180,0.75)"; // open water
   if (stage === "sprout") return "rgba(108,72,44,0.6)";
   if (stage === "wilted") return "rgba(156,138,90,0.6)";

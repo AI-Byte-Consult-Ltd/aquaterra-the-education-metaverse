@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_WORLD, generateWorld, kindName } from "@/game/world/generator";
 import { hasHouse, type Built } from "@/game/world/buildings";
 import { isCoastal, type Pier } from "@/game/build/piers";
-import { homePlot, layoutThings, nftSprite, thingAt, type HomeInput, type NftThing } from "./things";
+import { convoys, homePlot, layoutThings, nftSprite, thingAt, type HomeInput, type NftThing } from "./things";
 import { nftBuilding } from "@/game/world/buildings";
 import { nextGoal, type GoalState } from "./goals";
 
@@ -76,6 +76,25 @@ describe("home: what stands on plots", () => {
     const end = thingAt(t, 100);
     const last = t.away!.path[t.away!.path.length - 1];
     expect(end).toMatchObject({ x: last.x, y: last.y });
+  });
+
+  it("vehicles sent at once drive apart and queue at the end", () => {
+    const d = world.districts[3];
+    const kinds = ["scooter", "car", "truck"];
+    const runs = kinds.map((vehicle, i) => ({ vehicle, to: d.name, started: i, ends: 200 + 50 * i, done: false }));
+    const things = layoutThings(world, base({ vehicles: kinds, runs, now: 3 }));
+    for (const now of [3, 100, 240, 400]) {
+      const spots = [...convoys(things, now, 4).values()];
+      expect(spots).toHaveLength(3);
+      const keys = new Set(spots.map((p) => `${p.x.toFixed(1)}:${p.y.toFixed(1)}`));
+      expect(keys.size).toBe(3);
+    }
+    // alone on the road: exactly where the clock says
+    const car = things.find((t) => t.id === "v:car")!;
+    const at = thingAt(car, 100);
+    const alone = convoys([car], 100, 4).get("v:car")!;
+    expect(alone.x).toBeCloseTo(at.x);
+    expect(alone.y).toBeCloseTo(at.y);
   });
 
   it("arranged spots are kept, but only inside the plot", () => {

@@ -637,6 +637,7 @@ const City = () => {
     if (!r) return;
     r.things = things;
     r.thingHue = hue;
+    r.tripLeft = seaStrings("en").dur;
     r.thingSkew = home.skew;
   }, [things, hue, home.skew]);
   const myHome = useMemo(() => homePlot(city, myPlotIds, built), [city, myPlotIds, built]);
