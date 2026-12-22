@@ -32,6 +32,9 @@ for p in ("amy", "bob2", "cyd"):
     player(p + "@x", p.title())
 psql("INSERT INTO aquaterra_plot_owners (plot_id, owner, price_paid) VALUES (3003, 'cyd@x', 950)")
 psql("INSERT INTO aquaterra_residents (email, district_id, chosen) VALUES ('amy@x', 900, true)")
+# amy has never opened a wallet: the welcome Tide must be there when the first card is made
+psql("SELECT aquaterra_move('amy@x', 'treasury', 1000, 'reset', NULL, 'test', NULL)")
+psql("DELETE FROM aquaterra_ledger WHERE 'amy@x' IN (from_account, to_account)")
 start = total()
 
 check(fn("aquaterra_farm", None, action="firstday")["error"] == "session", "signed in only")

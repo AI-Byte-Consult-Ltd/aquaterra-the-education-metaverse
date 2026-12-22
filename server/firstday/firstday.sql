@@ -97,6 +97,10 @@ BEGIN
   SELECT count(*) INTO n_plant FROM aquaterra_farm_log WHERE email = me AND kind = 'plant';
   SELECT * INTO ff FROM aquaterra_first_field WHERE email = me;
 
+  -- the wallet opens (with the welcome Tide) on the first economy call; the map may ask for the card before that
+  IF NOT EXISTS (SELECT 1 FROM aquaterra_wallets WHERE account = me AND welcomed_at IS NOT NULL) THEN
+    PERFORM aquaterra_economy(jsonb_build_object('action', 'wallet', 'session', req->>'session'));
+  END IF;
   -- the First steps bonus of the step just made pays for the seeds of the next one, so it is paid before the next card
   IF n_plant <= 1 THEN
     SELECT COALESCE(sum((x->>'amount')::bigint), 0) INTO v_paid FROM jsonb_array_elements(aquaterra_onboard(req)->'paidNow') x;
