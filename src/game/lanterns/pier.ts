@@ -1,61 +1,109 @@
 /**
- * The Lantern Pier: a wooden pier of the whole neighbourhood. Every home of the district with a resident in it
- * keeps one lantern burning here, in the order people moved in from the outer end to the shore, with a ribbon in the colour its owner chose.
- * The list comes from the server (server/lanterns/lanterns.sql); this file knows where the pier stands and draws it.
+ * The Lantern Piers: a wooden pier of the whole neighbourhood in every coastal district (sites.ts). Every home of the
+ * district with a resident in it keeps one lantern burning there, with a ribbon in the colour its owner chose.
+ * The list comes from the server (server/lanterns/lanterns.sql); this file knows where the piers stand and draws them.
  */
 import { snowed } from "../winter/draw";
 import { kindName, type World } from "../world/generator";
 import { shade, type RGB } from "../world/palette";
 import type { Lantern } from "./api";
+import { PIER_SITES } from "./sites";
 
+/** The first pier, the one that carries the name plate. */
 export const PIER_DISTRICT = "Goldgrass Plains";
-/** Its name on the map, in search and in links (/world?at=Lantern Pier). */
+/** Its name on the map, in search and in links (/world?at=Coral Reach › Lantern Pier). */
 export const PIER_NAME = "Lantern Pier";
-/** The shore tile it starts from, the way it runs, and its length in tiles. */
-const SITE = { x: 48, y: 224, dx: 0, dy: 1, len: 6 };
-/** The middle of the deck, for the camera. */
-export const PIER_MIDDLE = { x: SITE.x + SITE.dx * Math.ceil(SITE.len / 2), y: SITE.y + SITE.dy * Math.ceil(SITE.len / 2) };
-/** "Lantern Pier" as typed in search or carried by a link. */
-export const isPierName = (q: string) => q.split("›").pop()!.trim().toLowerCase() === PIER_NAME.toLowerCase();
+const LEN = 6;
 /** Whose idea the pier and the Harbour Kitchen house were; the resident agreed to be named. */
 export const IDEA_BY = "Solo";
 /** The deck tile that carries the name plate. */
 const PLATE_TILE = 4;
 const PER_TILE = 3;
-export const PIER_SLOTS = SITE.len * PER_TILE;
+export const PIER_SLOTS = LEN * PER_TILE;
 const WATER = new Set(["deep", "ocean", "shallow", "lake", "river"]);
 
-export interface PierTile { index: number; last: boolean; lanterns: (Lantern | null)[] }
+/** The district of a pier typed in search or carried by a link; "Lantern Pier" alone is the first one. */
+export function pierDistrict(q: string): string | null {
+  const parts = q.split("›").map((x) => x.trim().toLowerCase());
+  if (parts.pop() !== PIER_NAME.toLowerCase()) return null;
+  if (!parts.length || !parts[0]) return PIER_DISTRICT;
+  return Object.keys(PIER_SITES).find((d) => d.toLowerCase() === parts[0]) ?? null;
+}
+
+export const hasPier = (district: string | undefined): district is string => !!district && district in PIER_SITES;
+
+/** The middle of the deck, for the camera. */
+export function pierMiddle(district: string) {
+  const [x, y, dx, dy] = PIER_SITES[district];
+  return { x: x + (dx * LEN) / 2, y: y + (dy * LEN) / 2 };
+}
+
+/** The seat of the bench at the outer end, in tile units like a traveller's place. */
+export function pierBench(district: string) {
+  const [x, y, dx, dy] = PIER_SITES[district];
+  return { x: x + dx * (LEN + 0.27), y: y + dy * (LEN + 0.27) };
+}
+
+export interface PierTile {
+  district: string; index: number; last: boolean; plate: boolean;
+  /** Quarter turns from "runs down the world's y axis" to the way this pier runs. */
+  way: number;
+  lanterns: (Lantern | null)[];
+}
 
 /** World tile index of every deck tile, from the shore out. Empty where the map has no water there. */
-export function lanternPierTiles(world: World): number[] {
+export function lanternPierTiles(world: World, district = PIER_DISTRICT): number[] {
+  const site = PIER_SITES[district];
+  if (!site) return [];
+  const [x, y, dx, dy] = site;
   const out: number[] = [];
-  for (let k = 1; k <= SITE.len; k++) {
-    const i = (SITE.y + SITE.dy * k) * world.size + SITE.x + SITE.dx * k;
+  for (let k = 1; k <= LEN; k++) {
+    const i = (y + dy * k) * world.size + x + dx * k;
     if (!WATER.has(kindName(world, i))) return [];
     out.push(i);
   }
   return out;
 }
 
-export function lanternTiles(world: World, lanterns: Lantern[]): Map<number, PierTile> {
-  const tiles = lanternPierTiles(world);
-  return new Map(tiles.map((t, k) => [t, {
-    index: k,
-    last: k === tiles.length - 1,
-    lanterns: Array.from({ length: PER_TILE }, (_, j) => lanterns[PIER_SLOTS - 1 - k * PER_TILE - j] ?? null),
-  }]));
+/** The lanterns that hang on a pier: everyone's while there is room, then the newest, and always my own. Oldest first. */
+export function hung(lanterns: Lantern[], mine: (plotId: number) => boolean): Lantern[] {
+  if (lanterns.length <= PIER_SLOTS) return lanterns;
+  const newest = lanterns.slice(-PIER_SLOTS);
+  const own = lanterns.find((l) => mine(l.plotId));
+  return own && !newest.some((l) => mine(l.plotId)) ? [own, ...newest.slice(1)] : newest;
 }
 
-/** Light of the lit lanterns on the water around the pier: water tile -> the lanterns near it, in tile units from its centre. */
+/** Deck tile -> its lanterns, for every pier. `homes`: lit homes of the whole world, oldest first. */
+export function lanternTiles(world: World, homes: Lantern[], mine: (plotId: number) => boolean = () => false): Map<number, PierTile> {
+  const by = new Map<string, Lantern[]>();
+  for (const l of homes) {
+    const d = world.districts[world.plots[l.plotId]?.district]?.name;
+    if (hasPier(d)) by.set(d, [...(by.get(d) ?? []), l]);
+  }
+  const out = new Map<number, PierTile>();
+  for (const district of Object.keys(PIER_SITES)) {
+    const [, , dx, dy] = PIER_SITES[district];
+    const lit = hung(by.get(district) ?? [], mine);
+    const tiles = lanternPierTiles(world, district);
+    tiles.forEach((t, k) => out.set(t, {
+      district, index: k, last: k === tiles.length - 1, plate: k === PLATE_TILE && district === PIER_DISTRICT,
+      way: dy === 1 ? 0 : dx === -1 ? 1 : dy === -1 ? 2 : 3,
+      lanterns: Array.from({ length: PER_TILE }, (_, j) => lit[PIER_SLOTS - 1 - k * PER_TILE - j] ?? null),
+    }));
+  }
+  return out;
+}
+
+/** Light of the lit lanterns on the water around the piers: water tile -> the lanterns near it, in tile units from its centre. */
 export function lanternShine(world: World, tiles: Map<number, PierTile>): Map<number, [number, number][]> {
   const out = new Map<number, [number, number][]>();
   const n = world.size;
   for (const [t, p] of tiles) p.lanterns.forEach((l, j) => {
     if (!l) return;
-    // along the pier (+v) and across it (u), as in drawLanternPier; the pier runs down the world's y axis
-    const fx = (p.index * PER_TILE + j) % 2 ? 0.34 : -0.34;
-    const fy = -0.34 + j * 0.34;
+    // along the pier (+v) and across it (u), as in drawLanternPier
+    let fx = (p.index * PER_TILE + j) % 2 ? 0.34 : -0.34;
+    let fy = -0.34 + j * 0.34;
+    for (let k = 0; k < p.way; k++) [fx, fy] = [-fy, fx];
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const i = t + dy * n + dx;
       if (WATER.has(kindName(world, i))) out.set(i, [...(out.get(i) ?? []), [fx - dx, fy - dy]]);
@@ -93,7 +141,7 @@ type Pt = [number, number];
 /** One tile of the pier; (px, py) is the centre of the water tile, `turn` the map's view rotation. */
 export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: number, tw: number, th: number, tile: PierTile, turn: number, day: number, winter: boolean) {
   const night = day < 0.5;
-  const q = turn;
+  const q = turn + tile.way;
   const Z = 4.6;
   const rot = (u: number, v: number): Pt => {
     for (let k = 0; k < q; k++) [u, v] = [-v, u];
@@ -164,7 +212,7 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
   if (winter) for (const u of [-half + 0.02, half - 0.02]) if (!tile.last) line(P(u, -0.5, Z + 0.2), P(u, 0.5, Z + 0.2), c([246, 250, 255]), 0.9);
 
   // the name plate: a carved cedar board with gilded letters, on two chains under the side of the deck that faces the viewer
-  if (tile.index === PLATE_TILE) {
+  if (tile.plate) {
     const u = depth(1, 0) > 0 ? half + 0.01 : -half - 0.01;
     const [a, b] = [P(u, -0.47, 0), P(u, 0.47, 0)].sort((p, q) => p[0] - q[0]);
     const w = (b[0] - a[0]) / 2;

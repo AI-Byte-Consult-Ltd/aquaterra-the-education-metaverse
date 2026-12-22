@@ -8,13 +8,16 @@ import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
 import { toast } from "sonner";
 import { fetchLanterns, type Lanterns } from "@/game/lanterns/api";
-import { PIER_MIDDLE, isPierName } from "@/game/lanterns/pier";
+import { hasPier, pierDistrict, pierMiddle } from "@/game/lanterns/pier";
+import { homesOf, neighboursOf, newNeighbour } from "@/game/lanterns/neighbours";
+import { BenchBar, HomeArrow, NeighbourPill } from "@/game/lanterns/MapExtras";
+import { lanternStrings } from "@/game/lanterns/strings";
 import LanternCard from "@/game/lanterns/LanternCard";
 import PlaceLine from "@/game/world/PlaceLine";
 import { nextVote, useVotes, type IdeaVote } from "@/game/ideas/votes";
 import { VotePill, VoteWindow } from "@/game/ideas/VoteCard";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { DEFAULT_WORLD, findPlotByAddress, findStreet, generateWorld, type Kind, type Plot, type World } from "@/game/world/generator";
+import { DEFAULT_WORLD, findPlotByAddress, findStreets, generateWorld, type Kind, type Plot, type Street, type World } from "@/game/world/generator";
 import { buildingFor, builtBuilding, hasHouse, nftBuilding, type Building, type Built } from "@/game/world/buildings";
 import PlotView from "@/game/build/PlotView";
 import TowerPanel from "@/game/heritage/TowerPanel";
@@ -128,7 +131,7 @@ type Selection =
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
-  | { kind: "lanterns" }
+  | { kind: "lanterns"; district: string }
   | null;
 
 /** Road tiles: tapping one shows the roads of its district, to buy or repair. */
@@ -275,12 +278,12 @@ const City = () => {
     };
   }, []);
   // the Lantern Pier: one lantern for every home of its district, and the ribbons residents chose
-  const [lanterns, setLanterns] = useState<Lanterns>({ pier: [], ribbons: new Map() });
+  const [lanterns, setLanterns] = useState<Lanterns>({ homes: [], ribbons: new Map() });
   const lanternsRef = useRef(lanterns);
   const takeLanterns = useCallback((l: Lanterns) => {
     lanternsRef.current = l;
     setLanterns(l);
-    rendererRef.current?.setLanterns(l.pier, l.ribbons);
+    rendererRef.current?.setLanterns(l.homes, l.ribbons);
   }, []);
   useEffect(() => {
     let stop = false;
@@ -673,7 +676,7 @@ const City = () => {
     if (builtRef.current.size) r.setBuilt(builtRef.current);
     if (nftLooksRef.current.size) r.setNft(nftLooksRef.current);
     if (piersRef.current.size) r.setPiers(pierDraw(city, piersRef.current.values()));
-    if (lanternsRef.current.pier.length || lanternsRef.current.ribbons.size) r.setLanterns(lanternsRef.current.pier, lanternsRef.current.ribbons);
+    if (lanternsRef.current.homes.length || lanternsRef.current.ribbons.size) r.setLanterns(lanternsRef.current.homes, lanternsRef.current.ribbons);
     r.owned = ownedRef.current;
     r.selectedPlot = selectedPlotRef.current;
     r.attractions = attractionsRef.current;
@@ -747,10 +750,11 @@ const City = () => {
     [params, setParams, city],
   );
 
-  const showPier = () => {
-    rendererRef.current?.focusTile(PIER_MIDDLE.x, PIER_MIDDLE.y, 1.6);
+  const showPier = (district: string) => {
+    const mid = pierMiddle(district);
+    rendererRef.current?.focusPoint(mid.x, mid.y, 1.6);
     if (window.innerWidth < 768) rendererRef.current?.pan(0, -window.innerHeight * 0.2);
-    select({ kind: "lanterns" });
+    select({ kind: "lanterns", district });
   };
 
   // deep link: /world?at=12 Coral Street (older links: ?plot=123)
@@ -759,7 +763,8 @@ const City = () => {
     const at = params.get("at");
     const id = Number(params.get("plot"));
     const plot = at ? findPlotByAddress(city, at) : params.get("plot") && Number.isInteger(id) ? city.plots[id] : undefined;
-    if (at && isPierName(at)) showPier();
+    const pier = at ? pierDistrict(at) : null;
+    if (pier) showPier(pier);
     if (plot) select({ kind: "plot", plot }, true);
     // from My plots: straight into the plot window
     if (plot && params.get("open") === "1") setPlotOpen(plot);
@@ -871,7 +876,7 @@ const City = () => {
       if (!r || !wasTap) return;
       const pick = r.pick(p.x, p.y);
       if (pick?.kind === "caravan") navigate("/caravan");
-      else if (pick?.kind === "lanterns") select({ kind: "lanterns" });
+      else if (pick?.kind === "lanterns") select({ kind: "lanterns", district: pick.district });
       else if (pick?.kind === "thing") select({ kind: "thing", id: pick.id });
       else if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
       else if (pick?.kind === "plot") select({ kind: "plot", plot: city.plots[pick.plotId] });
@@ -1038,7 +1043,29 @@ const City = () => {
     if (wantsHome && offerTime && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
   }, [wantsHome, offerTime, player?.email]);
   // a vote never comes on top of another card, and only one comes by itself per visit
-  const mapFree = !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
+  // on the bench of a pier: evening, and the lights of the shore
+  const [bench, setBench] = useState<string | null>(null);
+  const benchHome = bench && myHome && city.districts[myHome.district]?.name === bench ? myHome : null;
+  const sitDown = (district: string) => {
+    select(null);
+    setBench(district);
+    rendererRef.current?.sit(district, myHome && city.districts[myHome.district]?.name === district ? myHome : null);
+  };
+  const standUp = () => {
+    setBench(null);
+    rendererRef.current?.sit(null);
+  };
+  // who moved in next to my land since I last opened a neighbours' card
+  const [seenNeighbours, setSeenNeighbours] = useState(() => Number(localStorage.getItem("aquaterra-neighbours")) || Date.now() / 1000 - 3 * 86400);
+  const arrived = useMemo(() => newNeighbour(city, lanterns.homes, economy.owners, seenNeighbours), [city, lanterns, economy.owners, seenNeighbours]);
+  const meetNeighbour = () => {
+    if (!arrived) return;
+    localStorage.setItem("aquaterra-neighbours", String(arrived.since));
+    setSeenNeighbours(arrived.since);
+    if (hasPier(arrived.district)) showPier(arrived.district);
+    else select({ kind: "lanterns", district: arrived.district });
+  };
+  const mapFree = !bench && !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
   useEffect(() => {
     if (!mapFree || !votes || voteAsked.current || quietRef.current) return;
     const v = nextVote(votes);
@@ -1108,9 +1135,20 @@ const City = () => {
     r.zoomAt(f, rect.width / 2, rect.height / 2);
   };
 
+  const [streets, setStreets] = useState<Street[]>([]);
+  const showStreet = (street: Street) => {
+    const mid = street.plots[Math.floor(street.plots.length / 2)];
+    setStreets([]);
+    select(null);
+    rendererRef.current?.focusPoint(mid.anchor.x, mid.anchor.y, 1.4);
+    toast.success(street.name);
+  };
+
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
-    if (isPierName(query)) return showPier();
+    setStreets([]);
+    const pier = pierDistrict(query);
+    if (pier) return showPier(pier);
     const plot = findPlotByAddress(city, query);
     if (!plot) {
       // a district name: fly to its town centre
@@ -1123,15 +1161,10 @@ const City = () => {
         toast.success(d.name);
         return;
       }
-      // a street without a house number: fly to the plot in the middle of it
-      const street = findStreet(city, query, (p) => !isFogDistrict(city, p.district));
-      if (street && rendererRef.current) {
-        const mid = street.plots[Math.floor(street.plots.length / 2)];
-        select(null);
-        rendererRef.current.focusPoint(mid.anchor.x, mid.anchor.y, 1.4);
-        toast.success(street.name);
-        return;
-      }
+      // a street without a house number: fly to the middle of it, or ask which one
+      const found = findStreets(city, query, (p) => !isFogDistrict(city, p.district));
+      if (found.length === 1) return showStreet(found[0]);
+      if (found.length) return setStreets(found.slice(0, 8));
       toast.error(t.notFound);
       return;
     }
@@ -1341,8 +1374,20 @@ const City = () => {
         <div className="absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2">
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
+          {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}
           {mapFree && !voteOpen && waitingVote && <VotePill onClick={() => setVoteOpen(waitingVote)} />}
         </div>
+        {mapFree && !voteOpen && myHome && <HomeArrow home={myHome} renderer={rendererRef} onGo={() => rendererRef.current?.focusTile(myHome.anchor.x, myHome.anchor.y, 1.4)} />}
+        {streets.length > 0 && (
+          <div className="absolute left-3 right-14 top-3 z-20 max-w-sm overflow-hidden rounded-lg border border-border bg-background/95 shadow-2xl backdrop-blur">
+            {streets.map((x) => (
+              <button key={`${x.district}${x.name}`} onClick={() => showStreet(x)} className="flex min-h-11 w-full items-center border-b border-border px-3 text-start text-sm last:border-0 hover:bg-cyan-400/10">
+                <span dir="ltr" className="truncate">{x.district} › <span className="font-semibold">{x.name}</span></span>
+              </button>
+            ))}
+          </div>
+        )}
+        {bench && <BenchBar lit={homesOf(city, lanterns.homes, bench).length} home={!!benchHome} onStand={standUp} />}
         {mapFree && voteOpen && (
           <VoteWindow
             vote={voteOpen}
@@ -1410,7 +1455,7 @@ const City = () => {
               onSessionEnd={signOut} finale={finale} onFinale={setFinale} onClose={() => setFinale(null)} />
           </div>
         )}
-        {player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && (
+        {!bench && player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
             <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
               extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
@@ -1430,7 +1475,7 @@ const City = () => {
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />
         )}
 
-        {status === "guest" && !selection && !plotOpen && (
+        {status === "guest" && !bench && !selection && !plotOpen && (
           <div className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-cyan-400/50 bg-background/90 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4">
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold text-cyan-100">{ta.guestTitle}</div>
@@ -1506,6 +1551,14 @@ const City = () => {
                   await economy.refresh();
                 }}
               />
+              {!selection.plot.water && city.districts[selection.plot.district] && !isFogDistrict(city, selection.plot.district) && (
+                <button onClick={() => { const d = city.districts[selection.plot.district].name; if (hasPier(d)) showPier(d); else select({ kind: "lanterns", district: d }); }}
+                  className="mt-2 flex min-h-10 w-full items-center gap-2 rounded-md border border-amber-300/40 px-3 text-start text-sm text-amber-100 hover:bg-amber-300/10">
+                  <Users className="h-4 w-4 shrink-0 text-amber-300" />
+                  <span className="min-w-0 flex-1 truncate">{lanternStrings(language).neighbours(city.districts[selection.plot.district].name)}</span>
+                  <span className="text-xs text-muted-foreground">{neighboursOf(city, lanterns.homes, economy.owners, city.districts[selection.plot.district].name).length}</span>
+                </button>
+              )}
               {(() => {
                 const o = economy.owners.get(selection.plot.id);
                 if (!o || o.mine) return null;
@@ -1518,12 +1571,16 @@ const City = () => {
               </>
             ) : selection.kind === "lanterns" ? (
               <LanternCard
-                data={lanterns}
-                mine={(id) => !!economy.owners.get(id)?.mine}
-                owner={(id) => economy.owners.get(id)?.name ?? null}
+                key={selection.district}
+                district={selection.district}
+                list={neighboursOf(city, lanterns.homes, economy.owners, selection.district)}
+                ribbons={lanterns.ribbons}
                 address={(id) => city.plots[id]?.address ?? ""}
-                onPlot={(id) => city.plots[id] && select({ kind: "plot", plot: city.plots[id] }, true)}
+                session={session}
+                onVisit={(id) => city.plots[id] && select({ kind: "plot", plot: city.plots[id] }, true)}
                 onSaved={takeLanterns}
+                onSit={() => sitDown(selection.district)}
+                onSignIn={settleIn}
               />
             ) : selection.kind === "hub" ? (
               (() => {

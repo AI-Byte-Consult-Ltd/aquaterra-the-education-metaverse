@@ -18,6 +18,17 @@ export interface LanternStrings {
   house: string;
   houseText: string;
   sharePlace: string;
+  neighbours: (district: string) => string;
+  homes: (n: number) => string;
+  nobody: string;
+  hello: string;
+  helloDone: string;
+  newNeighbour: (district: string) => string;
+  sit: string;
+  stand: string;
+  sitHome: string;
+  sitText: string;
+  goHome: string;
   errors: Record<LanternError, string>;
 }
 
@@ -28,6 +39,7 @@ const en: LanternStrings = {
   colours: { coral: "Coral", amber: "Amber", lime: "Lime", teal: "Teal", sky: "Sky blue", violet: "Violet", rose: "Rose", pearl: "Pearl" },
   house: "Harbour Kitchen", houseText: "A cedar home with a living attic. Its wide kitchen window always looks at the nearest water.",
   sharePlace: "Tell a friend where you are",
+  neighbours: (d) => `Neighbours in ${d}`, homes: (k) => `${n(k)} ${k === 1 ? "home" : "homes"}`, nobody: "No one lives here yet. The first home will be the first neighbour.", hello: "Say hello", helloDone: "You said hello", newNeighbour: (d) => `New neighbour in ${d}`, sit: "Sit on the bench", stand: "Stand up", sitHome: "Your home is lit on the shore.", sitText: "The lights of the neighbourhood, seen from the end of the pier.", goHome: "Take me home",
   errors: { session: "Please sign in again.", not_owner: "Only the owner chooses the ribbon.", no_home: "There is no finished home here yet.", colour: "Choose another colour.", network: "No connection. Please try again." },
 };
 const vi: LanternStrings = {
@@ -37,6 +49,7 @@ const vi: LanternStrings = {
   colours: { coral: "San hô", amber: "Hổ phách", lime: "Xanh chanh", teal: "Xanh mòng két", sky: "Xanh da trời", violet: "Tím", rose: "Hồng", pearl: "Ngọc trai" },
   house: "Nhà Bếp Bến Cảng", houseText: "Ngôi nhà gỗ tuyết tùng có gác mái. Cửa sổ bếp rộng luôn nhìn ra mặt nước gần nhất.",
   sharePlace: "Cho bạn bè biết bạn đang ở đâu",
+  neighbours: (d) => `Hàng xóm ở ${d}`, homes: (k) => `${n(k)} ngôi nhà`, nobody: "Chưa có ai sống ở đây. Ngôi nhà đầu tiên sẽ là hàng xóm đầu tiên.", hello: "Chào hỏi", helloDone: "Bạn đã chào", newNeighbour: (d) => `Hàng xóm mới ở ${d}`, sit: "Ngồi xuống ghế", stand: "Đứng dậy", sitHome: "Nhà của bạn đang sáng đèn trên bờ.", sitText: "Ánh đèn của khu phố, nhìn từ cuối bến.", goHome: "Đưa tôi về nhà",
   errors: { session: "Vui lòng đăng nhập lại.", not_owner: "Chỉ chủ nhà mới chọn được ruy băng.", no_home: "Ở đây chưa có ngôi nhà hoàn thiện.", colour: "Hãy chọn màu khác.", network: "Không có kết nối. Vui lòng thử lại." },
 };
 const zh: LanternStrings = {
@@ -46,6 +59,7 @@ const zh: LanternStrings = {
   colours: { coral: "珊瑚色", amber: "琥珀色", lime: "萊姆綠", teal: "藍綠色", sky: "天藍色", violet: "紫色", rose: "玫瑰色", pearl: "珍珠色" },
   house: "港灣廚房小屋", houseText: "帶閣樓的雪松木屋。寬大的廚房窗總是面向最近的水面。",
   sharePlace: "告訴朋友你在哪裡",
+  neighbours: (d) => `${d} 的鄰居`, homes: (k) => `${n(k)} 間房子`, nobody: "這裡還沒有人住。第一戶人家就是第一位鄰居。", hello: "打招呼", helloDone: "已打招呼", newNeighbour: (d) => `${d} 來了新鄰居`, sit: "坐在長椅上", stand: "站起來", sitHome: "你的家在岸上亮著燈。", sitText: "從碼頭盡頭看到的鄰里燈火。", goHome: "帶我回家",
   errors: { session: "請重新登入。", not_owner: "只有屋主可以選擇絲帶。", no_home: "這裡還沒有完工的房子。", colour: "請選擇其他顏色。", network: "沒有連線，請再試一次。" },
 };
 const id: LanternStrings = {
@@ -55,6 +69,7 @@ const id: LanternStrings = {
   colours: { coral: "Koral", amber: "Kuning sawo", lime: "Hijau limau", teal: "Hijau toska", sky: "Biru langit", violet: "Ungu", rose: "Merah muda", pearl: "Mutiara" },
   house: "Rumah Dapur Pelabuhan", houseText: "Rumah kayu cedar dengan loteng. Jendela dapurnya yang lebar selalu menghadap perairan terdekat.",
   sharePlace: "Beri tahu teman di mana kamu berada",
+  neighbours: (d) => `Tetangga di ${d}`, homes: (k) => `${n(k)} rumah`, nobody: "Belum ada yang tinggal di sini. Rumah pertama akan menjadi tetangga pertama.", hello: "Sapa", helloDone: "Sudah disapa", newNeighbour: (d) => `Tetangga baru di ${d}`, sit: "Duduk di bangku", stand: "Berdiri", sitHome: "Rumahmu menyala di tepi pantai.", sitText: "Cahaya lingkungan, dilihat dari ujung dermaga.", goHome: "Antar aku pulang",
   errors: { session: "Silakan masuk lagi.", not_owner: "Hanya pemilik yang memilih pita.", no_home: "Belum ada rumah yang selesai di sini.", colour: "Pilih warna lain.", network: "Tidak ada koneksi. Coba lagi." },
 };
 const fr: LanternStrings = {
@@ -64,6 +79,7 @@ const fr: LanternStrings = {
   colours: { coral: "Corail", amber: "Ambre", lime: "Citron vert", teal: "Bleu canard", sky: "Bleu ciel", violet: "Violet", rose: "Rose", pearl: "Perle" },
   house: "Cuisine du port", houseText: "Une maison en cèdre avec un grenier habité. Sa grande fenêtre de cuisine donne toujours sur l'eau la plus proche.",
   sharePlace: "Dire à un ami où vous êtes",
+  neighbours: (d) => `Voisins à ${d}`, homes: (k) => `${n(k)} ${k === 1 ? "maison" : "maisons"}`, nobody: "Personne n'habite encore ici. La première maison sera le premier voisin.", hello: "Dire bonjour", helloDone: "Bonjour envoyé", newNeighbour: (d) => `Nouveau voisin à ${d}`, sit: "S'asseoir sur le banc", stand: "Se lever", sitHome: "Votre maison est éclairée sur la rive.", sitText: "Les lumières du quartier, vues du bout de la jetée.", goHome: "Retour à la maison",
   errors: { session: "Veuillez vous reconnecter.", not_owner: "Seul le propriétaire choisit le ruban.", no_home: "Il n'y a pas encore de maison terminée ici.", colour: "Choisissez une autre couleur.", network: "Pas de connexion. Réessayez." },
 };
 const it: LanternStrings = {
@@ -73,6 +89,7 @@ const it: LanternStrings = {
   colours: { coral: "Corallo", amber: "Ambra", lime: "Lime", teal: "Ottanio", sky: "Azzurro", violet: "Viola", rose: "Rosa", pearl: "Perla" },
   house: "Cucina sul porto", houseText: "Una casa di cedro con la mansarda abitata. La grande finestra della cucina guarda sempre l'acqua più vicina.",
   sharePlace: "Di' a un amico dove sei",
+  neighbours: (d) => `Vicini a ${d}`, homes: (k) => `${n(k)} ${k === 1 ? "casa" : "case"}`, nobody: "Qui non abita ancora nessuno. La prima casa sarà il primo vicino.", hello: "Saluta", helloDone: "Hai salutato", newNeighbour: (d) => `Nuovo vicino a ${d}`, sit: "Siediti sulla panchina", stand: "Alzati", sitHome: "La tua casa è illuminata sulla riva.", sitText: "Le luci del quartiere, viste dalla fine del molo.", goHome: "Portami a casa",
   errors: { session: "Accedi di nuovo.", not_owner: "Solo il proprietario sceglie il nastro.", no_home: "Qui non c'è ancora una casa finita.", colour: "Scegli un altro colore.", network: "Nessuna connessione. Riprova." },
 };
 const de: LanternStrings = {
@@ -82,6 +99,7 @@ const de: LanternStrings = {
   colours: { coral: "Koralle", amber: "Bernstein", lime: "Limette", teal: "Petrol", sky: "Himmelblau", violet: "Violett", rose: "Rosa", pearl: "Perle" },
   house: "Hafenküche", houseText: "Ein Zedernhaus mit bewohntem Dachboden. Das breite Küchenfenster blickt immer auf das nächste Wasser.",
   sharePlace: "Sag einem Freund, wo du bist",
+  neighbours: (d) => `Nachbarn in ${d}`, homes: (k) => `${n(k)} ${k === 1 ? "Haus" : "Häuser"}`, nobody: "Hier wohnt noch niemand. Das erste Haus wird der erste Nachbar.", hello: "Grüßen", helloDone: "Gegrüßt", newNeighbour: (d) => `Neuer Nachbar in ${d}`, sit: "Auf die Bank setzen", stand: "Aufstehen", sitHome: "Dein Haus leuchtet am Ufer.", sitText: "Die Lichter der Nachbarschaft, vom Ende des Stegs gesehen.", goHome: "Nach Hause",
   errors: { session: "Bitte melde dich erneut an.", not_owner: "Nur der Besitzer wählt das Band.", no_home: "Hier steht noch kein fertiges Haus.", colour: "Wähle eine andere Farbe.", network: "Keine Verbindung. Versuch es erneut." },
 };
 const ar: LanternStrings = {
@@ -91,6 +109,7 @@ const ar: LanternStrings = {
   colours: { coral: "مرجاني", amber: "كهرماني", lime: "ليموني", teal: "أزرق مخضر", sky: "سماوي", violet: "بنفسجي", rose: "وردي", pearl: "لؤلؤي" },
   house: "مطبخ الميناء", houseText: "بيت من خشب الأرز بعلّية مسكونة. نافذة المطبخ الواسعة تطل دائمًا على أقرب ماء.",
   sharePlace: "أخبر صديقًا بمكانك",
+  neighbours: (d) => `الجيران في ${d}`, homes: (k) => `المنازل: ${n(k)}`, nobody: "لا أحد يسكن هنا بعد. أول بيت سيكون أول جار.", hello: "ألقِ التحية", helloDone: "ألقيت التحية", newNeighbour: (d) => `جار جديد في ${d}`, sit: "اجلس على المقعد", stand: "قف", sitHome: "بيتك مضاء على الشاطئ.", sitText: "أضواء الحي كما تُرى من آخر الرصيف.", goHome: "خذني إلى بيتي",
   errors: { session: "يرجى تسجيل الدخول مجددًا.", not_owner: "المالك وحده يختار الشريط.", no_home: "لا يوجد بيت مكتمل هنا بعد.", colour: "اختر لونًا آخر.", network: "لا يوجد اتصال. حاول مرة أخرى." },
 };
 const bg: LanternStrings = {
@@ -100,6 +119,7 @@ const bg: LanternStrings = {
   colours: { coral: "Корал", amber: "Кехлибар", lime: "Лайм", teal: "Тюркоаз", sky: "Небесносиньо", violet: "Виолетово", rose: "Розово", pearl: "Перла" },
   house: "Кухня на пристана", houseText: "Дом от кедър с обитаем таван. Широкият кухненски прозорец винаги гледа към най-близката вода.",
   sharePlace: "Кажете на приятел къде сте",
+  neighbours: (d) => `Съседи в ${d}`, homes: (k) => `${n(k)} ${k === 1 ? "дом" : "дома"}`, nobody: "Тук още не живее никой. Първият дом ще е първият съсед.", hello: "Поздравете", helloDone: "Поздравихте", newNeighbour: (d) => `Нов съсед в ${d}`, sit: "Седнете на пейката", stand: "Станете", sitHome: "Домът ви свети на брега.", sitText: "Светлините на квартала, гледани от края на кея.", goHome: "Към дома",
   errors: { session: "Моля, влезте отново.", not_owner: "Само собственикът избира панделката.", no_home: "Тук още няма завършен дом.", colour: "Изберете друг цвят.", network: "Няма връзка. Опитайте отново." },
 };
 

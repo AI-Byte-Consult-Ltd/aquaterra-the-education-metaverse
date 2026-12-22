@@ -190,7 +190,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
   const canBuild = hasHouse(plot);
   // a ribbon hangs on the pier for homes of its district, and at the door of the Harbour Kitchen house anywhere
   const kitchenHome = b?.kind === "cottage" && b.design === KITCHEN_DESIGN;
-  const homeLit = !!lanterns?.pier.some((l) => l.plotId === plot.id) || (kitchenHome && b!.readyAt * 1000 <= now);
+  const homeLit = !!lanterns?.homes.some((l) => l.plotId === plot.id) || (kitchenHome && b!.readyAt * 1000 <= now);
   const towerOk = towerSite(plot);
   const centre = isCentre(world, plot);
   const building = !!b && b.kind !== "empty" && b.readyAt * 1000 > now;

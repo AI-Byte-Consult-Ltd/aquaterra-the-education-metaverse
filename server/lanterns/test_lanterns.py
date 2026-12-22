@@ -84,5 +84,33 @@ check([p[:2] for p in r["pier"]] == [[2, None], [1, None]], "a new owner starts 
 psql("UPDATE aquaterra_buildings SET kind = 'empty' WHERE plot_id = 2")
 check([p[0] for p in call(action="lantern_list")["pier"]] == [1], "a demolished home takes its lantern away")
 check(call(action="lantern_ribbon", session="bbbb", plotId=2, key="sky")["error"] == "no_home", "no home, no ribbon")
+r = call(action="lantern_list")
+check([h[0] for h in r["homes"]] == [4, 1] or [h[0] for h in r["homes"]] == [1, 4], "'homes' lists every district")
+check(dict((h[0], h[1]) for h in r["homes"])[4] == "sky", "with its ribbon")
+
+# push: someone new next door (server/push/events.sql)
+load(os.path.join(SERVER, "push", "push.sql"))
+psql("""CREATE TABLE IF NOT EXISTS aquaterra_sea_trips (email text, hauled_at timestamptz, ends_at timestamptz);
+CREATE TABLE IF NOT EXISTS aquaterra_farm_fields (owner text, ready_at timestamptz);
+CREATE TABLE IF NOT EXISTS aquaterra_streaks (email text, days int, last_day date);""")
+for _ in range(2):
+    load(os.path.join(SERVER, "push", "events.sql"))
+psql("UPDATE aquaterra_push_settings SET value = 0 WHERE key IN ('built', 'boat_back', 'harvest', 'income', 'chest')")
+psql("""DELETE FROM aquaterra_push_queue; DELETE FROM aquaterra_buildings;
+UPDATE aquaterra_plot_owners SET owner = 'ann@example.com', bought_at = now() - interval '9 days' WHERE plot_id = 1;
+UPDATE aquaterra_plot_owners SET bought_at = now() - interval '9 days' WHERE plot_id = 4;
+DELETE FROM aquaterra_plot_owners WHERE plot_id = 2;
+INSERT INTO aquaterra_push_devices (token, email, platform, lang) VALUES ('t1', 'ann@example.com', 'android', 'en'), ('t2', 'bob@example.com', 'android', 'en')""")
+events = lambda: psql("SELECT aquaterra_push_events(now() - interval '2 minutes')")
+queue = lambda: psql("SELECT string_agg(email || '|' || (params->>'district') || '|' || path, ',' ORDER BY id) FROM aquaterra_push_queue WHERE kind = 'neighbour'")
+check(events() == "0", "nobody new, no push")
+psql("INSERT INTO aquaterra_plot_owners (plot_id, owner, price_paid, bought_at) VALUES (3, 'bob@example.com', 100, now())")
+check(events() == "1" and queue() == "ann@example.com|Goldgrass Plains|/world?at=Lot%203,%20Goldgrass%20Plains", "the neighbour hears, the newcomer does not")
+check(events() == "0", "once a day at most")
+psql("""DELETE FROM aquaterra_push_queue; UPDATE aquaterra_plot_owners SET bought_at = now() - interval '9 days' WHERE plot_id = 3;
+INSERT INTO aquaterra_plot_owners (plot_id, owner, price_paid, bought_at) VALUES (2, 'bob@example.com', 100, now());
+INSERT INTO aquaterra_buildings (plot_id, kind, ready_at) VALUES (2, 'cottage', now())""")
+check(events() == "0", "a second home of a known neighbour is no news")
+
 check(call(action="lantern_x")["error"] == "action", "unknown action")
 print(f"lanterns: {passed} checks passed")
