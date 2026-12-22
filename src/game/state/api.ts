@@ -99,12 +99,15 @@ export interface StateInfo {
     districtSeats: number;
     districtSeatsOpen: number;
     guildSeats: number;
+    /** Guilds that have a seat, and the members a guild needs for one (from 2026-12-22). */
+    guildSeatsOpen?: number;
+    guildSeatMembers?: number;
     lotSeats: number;
     lotDrawn: number;
     seated: number;
     founding: boolean;
     foundingUntil: number;
-    members: { name: string; kind: "district" | "lot" | "guild"; district: string | null; termEnds: string | null }[];
+    members: { name: string; kind: "district" | "lot" | "guild"; district: string | null; guild?: string | null; termEnds: string | null }[];
   };
   directorate: { post: Post; title: string; holder: string | null; termEnds: string | null }[];
   mayors: number;
@@ -146,8 +149,26 @@ export interface LogEntry {
   text: string;
 }
 
+export interface Law {
+  id: number;
+  /** The vote that adopted it; none for a decision of the Founder. */
+  proposal: number | null;
+  kind: Kind | "founder";
+  title: string;
+  body: string;
+  inForce: boolean;
+  enactedAt: string;
+  endedAt: string | null;
+  source?: "vote" | "founder";
+  /** A decision the game shows in the language of the player. */
+  code?: string | null;
+  /** The number it sets, and its value. */
+  key?: string | null;
+  value?: number | null;
+}
+
 export interface Laws {
-  laws: { id: number; proposal: number; kind: Kind; title: string; body: string; inForce: boolean; enactedAt: string; endedAt: string | null }[];
+  laws: Law[];
   projects: { id: number; proposal: number; kind: Kind; title: string; status: "approved" | "built"; district: string | null; floors: number | null; address: string | null; approvedAt: string; builtAt: string | null }[];
   budget: { id: number; proposal: number; purpose: string; allocated: number; spent: number; district: string | null; createdAt: string }[];
   treasury: number;
@@ -198,6 +219,8 @@ export const disburse = (session: string, line: number, to: string, amount: numb
 export const markBuilt = (session: string, project: number) => call<{ ok: true }>({ action: "mark_built", session, project });
 /** The Founder ends a law from /admin; it stays in the statute book as ended. */
 export const repealLaw = (session: string, law: number) => call<{ ok: true; outcome: string }>({ action: "repeal_law", session, law });
+/** A decision of the Founder goes into the statute book without a vote and is marked as such. */
+export const founderLaw = (session: string, title: string, body: string) => call<{ ok: true }>({ action: "founder_law", session, title, body });
 export const announce = (session: string, text: string) => call<{ ok: true }>({ action: "announce", session, text });
 
 /** Bodies whose chambers stand on the plaza, and which stage bodies each one hosts. */

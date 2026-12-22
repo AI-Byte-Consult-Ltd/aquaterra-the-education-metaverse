@@ -199,3 +199,18 @@ CREATE TABLE IF NOT EXISTS aquaterra_gov_tax_runs (
   payers int NOT NULL DEFAULT 0,
   unpaid int NOT NULL DEFAULT 0
 );
+
+-- 2026-12-22: guilds take the seats kept for them, and the statute book also holds decisions of the Founder.
+-- A guild seat belongs to one guild (aquaterra_guilds lives in server/guilds, so there is no foreign key here).
+ALTER TABLE aquaterra_gov_seats ADD COLUMN IF NOT EXISTS guild_id int;
+CREATE UNIQUE INDEX IF NOT EXISTS aquaterra_gov_seats_guild ON aquaterra_gov_seats(guild_id) WHERE kind = 'guild';
+INSERT INTO aquaterra_gov_params (key, value, min_value, max_value, label) VALUES
+  ('guild_seat_members', 5, 2, 20, 'Members a guild needs for its own Assembly seat')
+ON CONFLICT (key) DO NOTHING;
+
+-- source: vote (adopted by the chambers) or founder. code: a decision the game shows in every language.
+-- param_key: the number this law sets; a newer law on the same number ends the older one.
+ALTER TABLE aquaterra_gov_laws ALTER COLUMN proposal_id DROP NOT NULL;
+ALTER TABLE aquaterra_gov_laws ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'vote' CHECK (source IN ('vote', 'founder'));
+ALTER TABLE aquaterra_gov_laws ADD COLUMN IF NOT EXISTS code text UNIQUE;
+ALTER TABLE aquaterra_gov_laws ADD COLUMN IF NOT EXISTS param_key text;

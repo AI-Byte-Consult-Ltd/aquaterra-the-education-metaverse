@@ -95,11 +95,11 @@ function Members({ chamber, s }: { chamber: string; s: StateInfo }) {
         <ul className="text-xs text-muted-foreground">
           <li>{t.districtSeatsLine(a.districtSeatsOpen, a.districtSeats)}</li>
           <li>{t.lotLine(a.lotDrawn, a.lotSeats)}</li>
-          <li>{t.guildLine(a.guildSeats)}</li>
+          <li>{t.guildLine(a.guildSeatsOpen ?? 0, a.guildSeats, a.guildSeatMembers ?? 5)}</li>
         </ul>
         {a.members.length > 0 && (
           <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-            {a.members.map((m, i) => <li key={i}>{m.name} <span className="text-xs text-muted-foreground">· {m.district ?? "lot"}</span></li>)}
+            {a.members.map((m, i) => <li key={i}>{m.name} <span className="text-xs text-muted-foreground">· {m.district ?? m.guild ?? "lot"}</span></li>)}
           </ul>
         )}
         <Link to="/state/districts" className="inline-block text-primary hover:underline">{t.districtsList} →</Link>

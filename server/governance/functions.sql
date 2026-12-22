@@ -36,6 +36,31 @@ LANGUAGE sql STABLE AS $fn$
   WHERE COALESCE(d.merged_into, d.id) = admin
 $fn$;
 
+-- Open guilds and their members who live in the Commonwealth. Empty where guilds are not installed.
+CREATE OR REPLACE FUNCTION aquaterra_gov_guilds() RETURNS TABLE (id int, name text, members int)
+LANGUAGE plpgsql STABLE AS $fn$
+BEGIN
+  IF to_regclass('aquaterra_guild_members') IS NULL THEN RETURN; END IF;
+  RETURN QUERY EXECUTE 'SELECT g.id, g.name, (SELECT count(*)::int FROM aquaterra_guild_members m JOIN aquaterra_residents r ON r.email = m.email WHERE m.guild_id = g.id)
+    FROM aquaterra_guilds g WHERE g.closed_at IS NULL';
+END $fn$;
+
+CREATE OR REPLACE FUNCTION aquaterra_gov_guild_voters(gid int) RETURNS TABLE (voter text)
+LANGUAGE plpgsql STABLE AS $fn$
+BEGIN
+  IF gid IS NULL OR to_regclass('aquaterra_guild_members') IS NULL THEN RETURN; END IF;
+  RETURN QUERY EXECUTE format('SELECT m.email FROM aquaterra_guild_members m JOIN aquaterra_residents r ON r.email = m.email WHERE m.guild_id = %s', gid);
+END $fn$;
+
+CREATE OR REPLACE FUNCTION aquaterra_gov_guild_name(gid int) RETURNS text
+LANGUAGE plpgsql STABLE AS $fn$
+DECLARE n text;
+BEGIN
+  IF gid IS NULL OR to_regclass('aquaterra_guilds') IS NULL THEN RETURN NULL; END IF;
+  EXECUTE format('SELECT name FROM aquaterra_guilds WHERE id = %s', gid) INTO n;
+  RETURN n;
+END $fn$;
+
 CREATE OR REPLACE FUNCTION aquaterra_gov_deputies() RETURNS int
 LANGUAGE sql STABLE AS $fn$
   SELECT count(*)::int FROM aquaterra_gov_seats WHERE holder_email IS NOT NULL AND (term_ends IS NULL OR term_ends > now())
@@ -114,6 +139,7 @@ BEGIN
     RETURN QUERY SELECT * FROM aquaterra_gov_district_voters(CASE WHEN p.payload ? 'districts' THEN aquaterra_gov_scope(p.payload) END);
   ELSIF v_body = 'ballot' THEN
     IF p.payload->>'office' = 'council' THEN RETURN QUERY SELECT * FROM aquaterra_gov_assembly_voters();
+    ELSIF p.payload->>'office' = 'guild' THEN RETURN QUERY SELECT * FROM aquaterra_gov_guild_voters((p.payload->>'guild')::int);
     ELSE RETURN QUERY SELECT * FROM aquaterra_gov_district_voters(aquaterra_gov_scope(p.payload)); END IF;
   END IF;
 END $fn$;
@@ -340,7 +366,7 @@ DECLARE l aquaterra_gov_laws;
 BEGIN
   UPDATE aquaterra_gov_laws SET in_force = false, ended_at = now() WHERE id = law_id AND in_force RETURNING * INTO l;
   IF l.id IS NULL THEN RETURN 'The law was no longer in force.'; END IF;
-  PERFORM aquaterra_gov_log_add('repealed', l.proposal_id, format('Law #%s "%s" is repealed, %s.', l.id, l.title, how));
+  PERFORM aquaterra_gov_log_add('repealed', l.proposal_id, format('%s "%s" is repealed, %s.', CASE l.source WHEN 'founder' THEN 'Decision' ELSE 'Law #' || l.id END, l.title, how));
   RETURN format('Law #%s "%s" is repealed.', l.id, l.title);
 END $fn$;
 
@@ -363,7 +389,9 @@ BEGIN
   WHEN 'set_param' THEN
     UPDATE aquaterra_gov_params SET value = LEAST(max_value, GREATEST(min_value, (p.payload->>'value')::numeric)), updated_at = now(), proposal_id = pid
       WHERE key = p.payload->>'key';
-    INSERT INTO aquaterra_gov_laws (proposal_id, kind, title, body) VALUES (pid, p.kind, p.title, p.body);
+    -- the newest law on a number is the only one in force
+    UPDATE aquaterra_gov_laws SET in_force = false, ended_at = now() WHERE in_force AND param_key = p.payload->>'key';
+    INSERT INTO aquaterra_gov_laws (proposal_id, kind, title, body, param_key) VALUES (pid, p.kind, p.title, p.body, p.payload->>'key');
     RETURN format('%s is now %s.', (SELECT label FROM aquaterra_gov_params WHERE key = p.payload->>'key'), aquaterra_gov_param(p.payload->>'key'));
   WHEN 'budget' THEN
     amount := (p.payload->>'amount')::bigint;
@@ -422,6 +450,7 @@ LANGUAGE sql STABLE AS $fn$
   SELECT CASE payload->>'office'
     WHEN 'deputy' THEN 'Deputy for ' || aquaterra_gov_admin_name((payload->>'district')::int)
     WHEN 'mayor' THEN 'Mayor of ' || aquaterra_gov_admin_name((payload->>'district')::int)
+    WHEN 'guild' THEN 'Deputy of the guild ' || COALESCE(aquaterra_gov_guild_name((payload->>'guild')::int), '?')
     WHEN 'council' THEN 'Council of First Light' END
 $fn$;
 
@@ -443,7 +472,7 @@ CREATE OR REPLACE FUNCTION aquaterra_gov_seat_winner(p aquaterra_gov_proposals, 
 LANGUAGE plpgsql AS $fn$
 DECLARE days numeric; s int;
 BEGIN
-  IF p.payload->>'office' = 'deputy' THEN
+  IF p.payload->>'office' IN ('deputy', 'guild') THEN
     days := aquaterra_gov_param('deputy_term_days');
     UPDATE aquaterra_gov_seats SET holder_email = e, term_ends = now() + days * interval '1 day' WHERE id = (p.payload->>'seat')::int;
   ELSIF p.payload->>'office' = 'mayor' THEN
@@ -589,6 +618,26 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- 3b. a guild seat for every guild with enough members, largest guilds first, up to the share kept for guilds.
+  -- The members elect their deputy. A deputy who leaves the guild leaves the seat; a closed guild loses it at once,
+  -- a guild that became too small at the end of the term.
+  UPDATE aquaterra_gov_seats s SET holder_email = NULL, term_ends = NULL
+    WHERE s.kind = 'guild' AND s.holder_email IS NOT NULL AND (s.term_ends < now() OR NOT EXISTS (SELECT 1 FROM aquaterra_gov_guild_voters(s.guild_id) v WHERE v.voter = s.holder_email));
+  FOR r IN DELETE FROM aquaterra_gov_seats s WHERE s.kind = 'guild' AND (NOT EXISTS (SELECT 1 FROM aquaterra_gov_guilds() g WHERE g.id = s.guild_id)
+      OR (s.holder_email IS NULL AND (SELECT g.members FROM aquaterra_gov_guilds() g WHERE g.id = s.guild_id) < aquaterra_gov_param('guild_seat_members'))) RETURNING s.id, s.guild_id LOOP
+    UPDATE aquaterra_gov_proposals SET status = 'closed', outcome = 'The guild no longer has a seat.', closed_at = now(), stage_ends = NULL
+      WHERE kind = 'election' AND status = 'voting' AND payload->>'office' = 'guild' AND (payload->>'seat')::int = r.id;
+    PERFORM aquaterra_gov_log_add('seat', NULL, format('The guild %s no longer has a seat in the Citizens'' Assembly.', COALESCE(aquaterra_gov_guild_name(r.guild_id), '?')));
+  END LOOP;
+  SELECT count(*) INTO lots FROM aquaterra_gov_seats WHERE kind = 'guild';
+  FOR r IN SELECT g.id, g.name, g.members FROM aquaterra_gov_guilds() g WHERE g.members >= aquaterra_gov_param('guild_seat_members')
+             AND NOT EXISTS (SELECT 1 FROM aquaterra_gov_seats s WHERE s.kind = 'guild' AND s.guild_id = g.id)
+           ORDER BY g.members DESC, g.id LIMIT GREATEST(0, round(total * 0.2)::int - lots) LOOP
+    INSERT INTO aquaterra_gov_seats (kind, guild_id) VALUES ('guild', r.id);
+    seats_added := seats_added + 1;
+    PERFORM aquaterra_gov_log_add('seat', NULL, format('The guild %s has %s members and gains a seat in the Citizens'' Assembly.', r.name, r.members));
+  END LOOP;
+
   -- 4. close stages whose time is up or whose result is already certain
   FOR r IN SELECT id, kind, stage FROM aquaterra_gov_proposals WHERE status = 'voting' ORDER BY id LOOP
     IF (SELECT stage_ends <= now() FROM aquaterra_gov_proposals WHERE id = r.id)
@@ -612,6 +661,13 @@ BEGIN
              AND NOT EXISTS (SELECT 1 FROM aquaterra_gov_proposals p WHERE p.kind = 'election' AND p.payload->>'office' = 'deputy'
                AND (p.payload->>'seat')::int = s.id AND (p.status = 'voting' OR p.closed_at > now() - interval '1 day')) LOOP
     PERFORM aquaterra_gov_open_election(jsonb_build_object('office', 'deputy', 'seat', r.id, 'district', r.district_id)); elections := elections + 1;
+  END LOOP;
+  FOR r IN SELECT s.id, s.guild_id FROM aquaterra_gov_seats s
+           WHERE s.kind = 'guild' AND (s.holder_email IS NULL OR s.term_ends < now() + interval '7 days')
+             AND (SELECT g.members FROM aquaterra_gov_guilds() g WHERE g.id = s.guild_id) >= aquaterra_gov_param('guild_seat_members')
+             AND NOT EXISTS (SELECT 1 FROM aquaterra_gov_proposals p WHERE p.kind = 'election' AND p.payload->>'office' = 'guild'
+               AND (p.payload->>'seat')::int = s.id AND (p.status = 'voting' OR p.closed_at > now() - interval '1 day')) LOOP
+    PERFORM aquaterra_gov_open_election(jsonb_build_object('office', 'guild', 'seat', r.id, 'guild', r.guild_id)); elections := elections + 1;
   END LOOP;
   FOR r IN SELECT d.id FROM aquaterra_districts d
            WHERE d.merged_into IS NULL AND aquaterra_gov_residents(d.id) >= aquaterra_gov_param('mayor_residents')

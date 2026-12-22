@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Check, Coins, Loader2, MapPin, ScrollText } from "lucide-react";
+import { Check, ChevronDown, Gavel, Loader2, MapPin, ScrollText, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
-import { announce, disburse, fetchCivic, fetchDistricts, fetchLaws, fetchLog, fetchState, markBuilt, type CivicStatus, type GovError, type LogEntry } from "@/game/state/api";
+import { announce, disburse, fetchCivic, fetchDistricts, fetchLaws, fetchLog, fetchState, markBuilt, type CivicStatus, type GovError, type LogEntry, type Param } from "@/game/state/api";
+import { NextChapter, StatuteBook, useCodex } from "@/game/state/codex-ui";
 import { ErrorLine, Loading, Shell, useLoad, useStateT } from "@/game/state/ui";
 
 const back = (label: string) => ({ to: "/state", label });
@@ -11,6 +12,7 @@ const back = (label: string) => ({ to: "/state", label });
 /** Statute book, budget lines, approved works, numbers of the state; Directorate tools for those who hold the posts. */
 export const LawsPage = () => {
   const { t, date, when } = useStateT();
+  const c = useCodex();
   const { session, signOut } = useAccount();
   const laws = useLoad(fetchLaws, []);
   const state = useLoad(fetchState, []);
@@ -22,39 +24,14 @@ export const LawsPage = () => {
   const fail = (e: GovError) => (e === "session" ? signOut() : toast.error(t.errors[e]));
 
   return (
-    <Shell title={t.laws} icon={BookOpen} back={back(t.backToState)} accent="text-primary">
+    <Shell title={c.chapters.laws.title} icon={Gavel} back={{ to: "/state/codex", label: c.title }}>
       {laws.error && <ErrorLine error={laws.error} retry={laws.reload} />}
       {!laws.data && !laws.error && <Loading />}
       {laws.data && (
         <div className="space-y-8">
-          <section className="flex items-center gap-3 rounded-xl border border-cyan-400/40 bg-cyan-400/5 p-4">
-            <Coins className="h-6 w-6 text-cyan-300" />
-            <div>
-              <div className="text-xs text-muted-foreground">{t.treasury}</div>
-              <div className="font-display text-2xl font-bold text-cyan-100">{laws.data.treasury.toLocaleString("en")} TIDE</div>
-              <div className="text-xs text-muted-foreground">{t.treasuryNote}</div>
-            </div>
-          </section>
+          <StatuteBook laws={laws.data.laws} />
 
-          <section>
-            <h2 className="mb-2 font-display text-lg font-bold">{t.statuteBook}</h2>
-            {laws.data.laws.length === 0 ? <p className="text-sm text-muted-foreground">{t.noLaws}</p> : (
-              <ul className="space-y-2">
-                {laws.data.laws.map((l) => (
-                  <li key={l.id} className="rounded-lg border border-border p-3 text-sm">
-                    <div className="flex items-center justify-between gap-2">
-                      <Link to={`/state/p/${l.proposal}`} className="font-semibold hover:text-primary">{l.title}</Link>
-                      <span className={`text-xs ${l.inForce ? "text-emerald-300" : "text-muted-foreground"}`}>{l.inForce ? t.inForce : t.ended} · {date(l.enactedAt)}</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground">{t.kinds[l.kind]}</div>
-                    {l.body && <p className="mt-1 line-clamp-3 whitespace-pre-line text-muted-foreground">{l.body}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section>
+          <section id="budget">
             <h2 className="mb-2 font-display text-lg font-bold">{t.budgetLines}</h2>
             {laws.data.budget.length === 0 ? <p className="text-sm text-muted-foreground">{t.noBudget}</p> : (
               <ul className="space-y-2">
@@ -100,20 +77,7 @@ export const LawsPage = () => {
             </section>
           )}
 
-          {state.data && (
-            <section>
-              <h2 className="mb-1 font-display text-lg font-bold">{t.numbers}</h2>
-              <p className="mb-2 text-xs text-muted-foreground">{t.numbersNote}</p>
-              <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[1fr_auto]">
-                {state.data.params.map((p) => (
-                  <div key={p.key} className="contents">
-                    <dt className="text-muted-foreground">{p.label}</dt>
-                    <dd className="font-semibold tabular-nums">{p.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
+          {state.data && <Numbers params={state.data.params} />}
 
           {laws.data.taxes.length > 0 && (
             <section>
@@ -123,9 +87,54 @@ export const LawsPage = () => {
           )}
         </div>
       )}
+      <NextChapter at="laws" />
     </Shell>
   );
 };
+
+/** Every number of the state, grouped by what it is about, with a search box. */
+function Numbers({ params }: { params: Param[] }) {
+  const { t } = useStateT();
+  const c = useCodex();
+  const [q, setQ] = useState("");
+  const groups = useMemo(() => {
+    const m = new Map<string, Param[]>();
+    for (const p of params) {
+      if (q && !p.label.toLowerCase().includes(q.trim().toLowerCase())) continue;
+      const g = p.label.includes(": ") ? p.label.split(": ")[0] : t.commonwealthShort;
+      m.set(g, [...(m.get(g) ?? []), p]);
+    }
+    return [...m].sort((a, b) => b[1].length - a[1].length);
+  }, [params, q, t]);
+  return (
+    <section>
+      <h2 className="mb-1 font-display text-lg font-bold">{t.numbers}</h2>
+      <p className="mb-3 text-xs text-muted-foreground">{t.numbersNote}</p>
+      <label className="mb-3 flex h-11 items-center gap-2 rounded-xl border border-input bg-background px-3">
+        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.findNumber} className="w-full bg-transparent text-base outline-none sm:text-sm" />
+      </label>
+      <div className="overflow-hidden rounded-2xl border border-border">
+        {groups.map(([g, list]) => (
+          <details key={g} open={q ? true : undefined} className="group border-b border-border last:border-0">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold [&::-webkit-details-marker]:hidden">
+              {g}
+              <span className="flex items-center gap-2 text-sm font-normal text-muted-foreground">{list.length}<ChevronDown className="h-4 w-4 transition group-open:rotate-180" /></span>
+            </summary>
+            <dl className="space-y-2.5 px-4 pb-4 text-sm">
+              {list.map((p) => (
+                <div key={p.key} className="flex items-baseline justify-between gap-4">
+                  <dt className="text-muted-foreground">{p.label.includes(": ") ? p.label.slice(p.label.indexOf(": ") + 2) : p.label}</dt>
+                  <dd className="font-semibold tabular-nums">{p.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function PayForm({ line, onDone }: { line: number; onDone: () => void }) {
   const { t } = useStateT();

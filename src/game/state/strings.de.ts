@@ -68,7 +68,7 @@ export const de: StateStrings = {
   councilNeed: (need: number, filled: number) => `Braucht jetzt ${need} von ${filled} Stimmen`,
   districtSeatsLine: (open: number, total: number) => `Bezirkssitze: ${open} von ${total} erreicht`,
   lotLine: (drawn: number, total: number) => `Per Los: ${drawn} von ${total}`,
-  guildLine: (total: number) => `Gilden: ${total} reserviert, bis es Gilden gibt`,
+  guildLine: (open: number, total: number, need: number) => `Gilden: ${open} von ${total}. Eine Gilde mit ${need} Mitgliedern erhält einen Sitz`,
   vacant: "Frei",
   aiMember: "KI-Mitglied",
   posts: { president: "Präsident", treasury: "Direktor der Finanzen", works: "Direktor des Bauwesens", civic: "Direktor für Bürgerangelegenheiten" },

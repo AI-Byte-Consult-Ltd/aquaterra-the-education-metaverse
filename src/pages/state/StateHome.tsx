@@ -6,6 +6,7 @@ import { useAccount } from "@/game/account/AccountContext";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import { CHAMBERS, fetchCivic, fetchDistricts, fetchLog, fetchProposals, fetchState, setResidence, type Chamber, type CivicStatus, type DistrictInfo } from "@/game/state/api";
 import { ErrorLine, Loading, Shell, chamberIcon, chamberOf, useLoad, useStateT } from "@/game/state/ui";
+import { Seal, useCodex } from "@/game/state/codex-ui";
 import { useBankT } from "@/game/bank/ui";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { uiStrings } from "@/game/ui/strings";
@@ -16,6 +17,7 @@ const StateHome = () => {
   const { t, date, when } = useStateT();
   const tb = useBankT().t;
   const tu = uiStrings(useLanguage().language).state;
+  const codex = useCodex();
   const { session, player } = useAccount();
   const state = useLoad(fetchState, []);
   const open = useLoad(() => fetchProposals(session, "open"), [session]);
@@ -38,6 +40,14 @@ const StateHome = () => {
     <Shell title={t.commonwealth} icon={Landmark}>
       <p className="mb-3 max-w-2xl text-sm text-muted-foreground">{t.intro}</p>
       <div className="mb-6"><NicsChatButton className="inline-flex h-9 items-center gap-2 rounded-md border border-cyan-300/50 bg-cyan-400/10 px-3 text-sm font-semibold text-cyan-200 hover:border-cyan-200" /></div>
+
+      <Link to="/state/codex" className="mb-6 flex items-center gap-4 rounded-2xl border border-amber-300/40 bg-gradient-to-r from-slate-900 to-[#0b1a33] p-4 hover:border-amber-300/80">
+        <Seal className="h-16 w-16 shrink-0" />
+        <span className="min-w-0">
+          <span className="block font-display text-lg font-bold">{codex.title}</span>
+          <span className="block text-sm text-muted-foreground">{codex.subtitle}</span>
+        </span>
+      </Link>
 
       {/* citizenship */}
       <section className="mb-6 rounded-xl border border-border bg-card/40 p-4">
