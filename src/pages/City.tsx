@@ -59,6 +59,7 @@ import { censusStrings } from "@/game/census/strings";
 import { contestStrings } from "@/game/contest/strings";
 import { fetchLandDrive, landDriveShown } from "@/game/landdrive/api";
 import { landDriveStrings } from "@/game/landdrive/strings";
+import { LandDrivePill, landDriveNote, useLandDrive } from "@/game/landdrive/LandDrivePill";
 import { foundersStrings } from "@/game/founders/strings";
 import { decorStrings } from "@/game/decor/strings";
 import { garageStrings } from "@/game/garage/strings";
@@ -161,6 +162,8 @@ const City = () => {
   const tcensus = censusStrings(language);
   const tcontest = contestStrings(language);
   const tland = landDriveStrings(language);
+  const [landKey, setLandKey] = useState(0);
+  const landDrive = useLandDrive(session, landKey);
   const tfound = foundersStrings(language);
   const tdecor = decorStrings(language);
   const tbonds = bondStrings(language);
@@ -916,6 +919,8 @@ const City = () => {
     return true;
   };
   // a new resident sees a short menu; everything opens once they own land and have built or bought a few things
+  // New Year Land leads both menus while it runs
+  const landItem = landDriveShown() ? [{ to: "/newyear", label: tland.title, icon: Gift, tone: "emerald" as const, note: landDrive ? landDriveNote(tland, landDrive) : undefined }] : [];
   const newcomer = !player || myPlotIds.length === 0 || (myBuildings.length === 0 && things.filter((x) => x.mine).length < 2);
   const pendingIncome = myBuildings.reduce((a, b) => a + (b.pending || 0), 0);
   const myFields = fieldList.filter((x) => myPlotIds.includes(x.id));
@@ -1098,6 +1103,7 @@ const City = () => {
               ? {
                   title: th.menuStart,
                   items: [
+                    ...landItem,
                     ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
                     { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" as const },
                     { to: "/sea", label: tsea.short, icon: Fish, tone: "sky" as const },
@@ -1133,6 +1139,7 @@ const City = () => {
             {
               title: t.menuEconomy,
               items: [
+                ...landItem,
                 { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" },
                 { to: "/news", label: tnews.short, icon: Newspaper, tone: "sky" },
                 { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" },
@@ -1157,7 +1164,6 @@ const City = () => {
                 { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
                 { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
                 { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
-                ...(landDriveShown() ? [{ to: "/newyear", label: tland.title, icon: Gift, tone: "emerald" as const }] : []),
                 { to: "/contest", label: tcontest.short, icon: Trophy, tone: "amber" },
                 { to: "/founders", label: tfound.short, icon: Gem, tone: "amber" },
                 { to: "/naming", label: tnaming.short, icon: Gavel, tone: "amber" },
@@ -1213,8 +1219,9 @@ const City = () => {
           <div className="font-medium text-foreground">{t.stats(landPlots, charted.length - landPlots, city.districts.filter((d) => !isFogDistrict(city, d.id)).length, city.airports.length, city.stations.length)}</div>
           <div className="hidden md:block">{t.hint}</div>
         </div>
-        <div className="absolute left-3 top-[4.25rem] z-10 max-w-[calc(100%-5rem)]">
+        <div className="absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2">
           <WinterGift session={session} hidden={briefingOpen || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
+          <LandDrivePill data={landDrive} hidden={briefingOpen || tourOpen || !!selection || !!plotOpen} />
         </div>
 
         {me && (
@@ -1348,6 +1355,7 @@ const City = () => {
                   } else {
                     toast.success(te.bought(plot.address));
                     // New Year Land: the server pays a step together with the purchase
+                    setLandKey((k) => k + 1);
                     if (landDriveShown()) void fetchLandDrive(session).then(({ data: d }) => {
                       if (d?.me && r.data.price >= d.minPrice && d.me.paid.includes(d.me.count)) toast.success(tland.reward(d.me.count), { icon: "🎁", action: { label: tland.title, onClick: () => navigate("/newyear") } });
                     });
