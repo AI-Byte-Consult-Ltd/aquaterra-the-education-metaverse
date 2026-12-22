@@ -13,6 +13,7 @@ import AdminExchange from "@/game/exchange/AdminExchange";
 import AdminHeritage from "@/game/heritage/AdminHeritage";
 import AdminVisits from "@/game/visits/AdminVisits";
 import AdminRetention from "@/game/retention/AdminRetention";
+import { FOLDED_ROWS, ShowAll } from "@/components/ShowAll";
 
 /** Founder and admins: who has entered the world. The server checks the role too. */
 const Admin = () => {
@@ -21,6 +22,7 @@ const Admin = () => {
   const { player, session, signOut } = useAccount();
   const [data, setData] = useState<{ total: number; newToday: number; players: PlayerRow[] } | null>(null);
   const [error, setError] = useState<AccountError | null>(null);
+  const [all, setAll] = useState(false);
 
   const load = useCallback(() => {
     if (!session) return;
@@ -32,6 +34,9 @@ const Admin = () => {
     });
   }, [session, signOut]);
   useEffect(load, [load]);
+
+  // The newest citizens first; the rest unfold on demand.
+  const newest = [...(data?.players ?? [])].sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""));
 
   const when = (iso: string | null) =>
     iso
@@ -84,7 +89,7 @@ const Admin = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.players.map((p) => (
+                  {(all ? newest : newest.slice(0, FOLDED_ROWS)).map((p) => (
                     <tr key={p.email} className="border-t border-border">
                       <td className="px-3 py-2 font-medium">{p.displayName || "—"}</td>
                       <td className="px-3 py-2 text-muted-foreground">{p.email}</td>
@@ -102,6 +107,7 @@ const Admin = () => {
                 </tbody>
               </table>
             </div>
+            <ShowAll total={newest.length} open={all} onToggle={() => setAll(!all)} />
           </>
         )}
         {!denied && player && isStaff(player) && (

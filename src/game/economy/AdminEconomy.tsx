@@ -7,6 +7,7 @@ import { accountLocale } from "@/game/account/strings";
 import { fetchOverview, grantTide, setParam, type EconomyError, type EconomyOverview, type EconomyParams } from "./api";
 import { useEconomy } from "./EconomyContext";
 import { economyStrings } from "./strings";
+import { FOLDED_ROWS, ShowAll } from "@/components/ShowAll";
 
 const EDITABLE: (keyof EconomyParams)[] = ["welcome_grant", "income_bp_per_day", "income_cap_days", "transfer_fee_bp", "max_plots_per_citizen", "max_grant"];
 
@@ -22,6 +23,7 @@ const AdminEconomy = ({ founder }: { founder: boolean }) => {
   const [amount, setAmount] = useState("");
   const [memo, setMemo] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allHolders, setAllHolders] = useState(false);
   const [draft, setDraft] = useState<Partial<Record<keyof EconomyParams, string>>>({});
 
   const handle = useCallback(
@@ -162,7 +164,7 @@ const AdminEconomy = ({ founder }: { founder: boolean }) => {
               </tr>
             </thead>
             <tbody>
-              {data.holders.map((h) => (
+              {(allHolders ? data.holders : data.holders.slice(0, FOLDED_ROWS)).map((h) => (
                 <tr key={h.email} className="border-t border-border">
                   <td className="px-3 py-2 font-medium">{h.name}</td>
                   <td className="px-3 py-2 text-muted-foreground">{h.email}</td>
@@ -173,6 +175,7 @@ const AdminEconomy = ({ founder }: { founder: boolean }) => {
             </tbody>
           </table>
         </div>
+        <ShowAll total={data.holders.length} open={allHolders} onToggle={() => setAllHolders(!allHolders)} />
       </div>
 
       <div>
