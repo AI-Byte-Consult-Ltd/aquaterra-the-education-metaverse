@@ -3,6 +3,7 @@ import { MapPin, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { nativeShare } from "@/native/native";
+import { PIER_DISTRICT, PIER_NAME } from "@/game/lanterns/pier";
 import { lanternStrings } from "@/game/lanterns/strings";
 import { worldStrings } from "./strings";
 import type { Plot, World } from "./generator";
@@ -18,18 +19,18 @@ export const placeName = (world: World, plot: Plot) =>
  */
 export default function PlaceLine({ world, renderer, covered, children }: { world: World; /** A card lies over the lower half of a phone screen. */ covered: boolean; renderer: RefObject<WorldRenderer | null>; children: ReactNode }) {
   const { language } = useLanguage();
-  const [plot, setPlot] = useState<Plot | null>(null);
+  const [place, setPlace] = useState<Plot | "pier" | null>(null);
   useEffect(() => {
-    const look = () => setPlot(renderer.current?.placeHere(covered && window.innerWidth < 768 ? window.innerHeight * 0.25 : undefined) ?? null);
+    const look = () => setPlace(renderer.current?.placeHere(covered && window.innerWidth < 768 ? window.innerHeight * 0.25 : undefined) ?? null);
     look();
     const id = window.setInterval(look, 300);
     return () => window.clearInterval(id);
   }, [renderer, covered]);
   const box = "absolute left-3 right-14 top-3 rounded-md bg-background/75 px-2.5 py-1.5 text-xs backdrop-blur md:right-auto";
-  if (!plot) return <div className={`pointer-events-none text-muted-foreground ${box}`}>{children}</div>;
-  const name = placeName(world, plot);
+  if (!place) return <div className={`pointer-events-none text-muted-foreground ${box}`}>{children}</div>;
+  const name = place === "pier" ? `${PIER_DISTRICT} › ${PIER_NAME}` : placeName(world, place);
   const share = async () => {
-    const url = `${window.location.origin}/world?at=${encodeURIComponent(plot.address)}`;
+    const url = `${window.location.origin}/world?at=${encodeURIComponent(place === "pier" ? PIER_NAME : place.address)}`;
     if (await nativeShare({ title: "AquaTerra World", text: name, url })) return;
     try {
       await navigator.clipboard.writeText(`${name}\n${url}`);

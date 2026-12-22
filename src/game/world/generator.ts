@@ -1919,7 +1919,9 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
 }
 
 export function findPlotByAddress(world: World, query: string): Plot | undefined {
-  const q = query.trim().toLowerCase().replace(/\s+/g, " ");
+  // "Goldgrass Plains › Lot 8" is how the map names a place: read it like "Lot 8, Goldgrass Plains"
+  const [area, spot] = query.includes("›") ? query.split("›").map((x) => x.trim()) : ["", query];
+  const q = (/^lot \d+$/i.test(spot) && area ? `${spot}, ${area}` : spot).trim().toLowerCase().replace(/\s+/g, " ");
   const exact = world.plots.find((p) => p.address.toLowerCase() === q);
   if (exact) return exact;
   const m = q.match(/^(\d+)\s+(.+)$/);
@@ -1927,4 +1929,18 @@ export function findPlotByAddress(world: World, query: string): Plot | undefined
   const num = Number(m[1]);
   const street = m[2];
   return world.plots.find((p) => p.road >= 0 && p.number === num && world.roads[p.road].name.toLowerCase() === street);
+}
+
+/** The plots along a street, by its name without a house number ("Opal Parkway"; part of a name will do from 3 letters on). */
+export function findStreet(world: World, query: string, open: (plot: Plot) => boolean = () => true): { name: string; plots: Plot[] } | undefined {
+  const q = query.split("›").pop()!.trim().toLowerCase().replace(/\s+/g, " ");
+  if (q.length < 3) return undefined;
+  const along = (match: (name: string) => boolean) => {
+    for (let i = 0; i < world.roads.length; i++) {
+      if (!match(world.roads[i].name.toLowerCase())) continue;
+      const plots = world.plots.filter((p) => p.road === i && open(p)).sort((a, b) => a.number - b.number);
+      if (plots.length) return { name: world.roads[i].name, plots };
+    }
+  };
+  return along((name) => name === q) ?? along((name) => name.includes(q));
 }

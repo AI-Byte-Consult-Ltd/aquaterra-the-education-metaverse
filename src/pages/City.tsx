@@ -8,12 +8,13 @@ import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
 import { toast } from "sonner";
 import { fetchLanterns, type Lanterns } from "@/game/lanterns/api";
+import { PIER_MIDDLE, isPierName } from "@/game/lanterns/pier";
 import LanternCard from "@/game/lanterns/LanternCard";
 import PlaceLine from "@/game/world/PlaceLine";
 import { nextVote, useVotes, type IdeaVote } from "@/game/ideas/votes";
 import { VotePill, VoteWindow } from "@/game/ideas/VoteCard";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { DEFAULT_WORLD, findPlotByAddress, generateWorld, type Kind, type Plot, type World } from "@/game/world/generator";
+import { DEFAULT_WORLD, findPlotByAddress, findStreet, generateWorld, type Kind, type Plot, type World } from "@/game/world/generator";
 import { buildingFor, builtBuilding, hasHouse, nftBuilding, type Building, type Built } from "@/game/world/buildings";
 import PlotView from "@/game/build/PlotView";
 import TowerPanel from "@/game/heritage/TowerPanel";
@@ -746,12 +747,19 @@ const City = () => {
     [params, setParams, city],
   );
 
+  const showPier = () => {
+    rendererRef.current?.focusTile(PIER_MIDDLE.x, PIER_MIDDLE.y, 1.6);
+    if (window.innerWidth < 768) rendererRef.current?.pan(0, -window.innerHeight * 0.2);
+    select({ kind: "lanterns" });
+  };
+
   // deep link: /world?at=12 Coral Street (older links: ?plot=123)
   useEffect(() => {
     if (selection) return;
     const at = params.get("at");
     const id = Number(params.get("plot"));
     const plot = at ? findPlotByAddress(city, at) : params.get("plot") && Number.isInteger(id) ? city.plots[id] : undefined;
+    if (at && isPierName(at)) showPier();
     if (plot) select({ kind: "plot", plot }, true);
     // from My plots: straight into the plot window
     if (plot && params.get("open") === "1") setPlotOpen(plot);
@@ -1102,6 +1110,7 @@ const City = () => {
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();
+    if (isPierName(query)) return showPier();
     const plot = findPlotByAddress(city, query);
     if (!plot) {
       // a district name: fly to its town centre
@@ -1112,6 +1121,15 @@ const City = () => {
       if (d && rendererRef.current) {
         rendererRef.current.focusPoint(d.x, d.y, 1);
         toast.success(d.name);
+        return;
+      }
+      // a street without a house number: fly to the plot in the middle of it
+      const street = findStreet(city, query, (p) => !isFogDistrict(city, p.district));
+      if (street && rendererRef.current) {
+        const mid = street.plots[Math.floor(street.plots.length / 2)];
+        select(null);
+        rendererRef.current.focusPoint(mid.anchor.x, mid.anchor.y, 1.4);
+        toast.success(street.name);
         return;
       }
       toast.error(t.notFound);
