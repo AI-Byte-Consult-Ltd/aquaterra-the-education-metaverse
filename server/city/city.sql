@@ -9,7 +9,7 @@
 --  * Every company (server/industry) and every field or sea pen (server/farm) has jobs.
 --  * Staffing = people / jobs (at most 1). Output = workforce_base_pct + the rest times staffing:
 --    with no homes a resident works at half speed, with enough people at full speed.
---    Industry: the daily rate of every company. Farms: the harvest.
+--    Industry: the daily rate of every company. Farms: the harvest, with farm_base_pct instead (server/farm/farm.sql).
 --
 -- City orders
 --  * Every UTC day (lazy, first request) NICS AI posts city_orders_day orders from live data, no model:
@@ -22,7 +22,7 @@
 --    Orders end with the UTC day, filled or not.
 
 INSERT INTO aquaterra_gov_params (key, value, min_value, max_value, label) VALUES
-  ('workforce_base_pct', 50, 0, 100, 'Workforce: output of a company or farm with no workers, % of full'),
+  ('workforce_base_pct', 50, 0, 100, 'Workforce: output of a company with no workers, % of full'),
   ('workforce_starter', 3, 0, 100, 'Workforce: NPC residents of a starter house of the map'),
   ('workforce_cottage', 4, 0, 100, 'Workforce: NPC residents of a cottage'),
   ('workforce_tower_1', 40, 0, 2000, 'Workforce: NPC residents of a skyscraper of 10 floors'),
@@ -168,7 +168,7 @@ END $fn$;
 CREATE OR REPLACE FUNCTION aquaterra_city(req jsonb) RETURNS jsonb LANGUAGE plpgsql AS $fn$
 DECLARE
   act text := coalesce(req->>'action', '');
-  me text; res jsonb := '{}'::jsonb;
+  me text; res jsonb := '{}'::jsonb; farmer boolean := false;
   today date := (now() AT TIME ZONE 'utc')::date;
   day0 timestamptz := ((now() AT TIME ZONE 'utc')::date)::timestamp AT TIME ZONE 'utc';
   o aquaterra_city_orders; oid bigint; v_have bigint; v_units bigint; v_mine bigint; v_share bigint; v_left numeric; v_tide bigint; v_req bigint;
@@ -243,8 +243,11 @@ BEGIN
       'city', (SELECT jsonb_build_object('people', COALESCE(sum(aquaterra_city_people(e.owner)), 0), 'jobs', COALESCE(sum(aquaterra_city_jobs_total(e.owner)), 0))
         FROM (SELECT DISTINCT owner FROM aquaterra_plot_owners) e));
     IF me IS NOT NULL THEN
+      -- only fields and no company: show the numbers of a farm
+      farmer := NOT EXISTS (SELECT 1 FROM aquaterra_works w WHERE w.owner = me) AND EXISTS (SELECT 1 FROM aquaterra_farm_fields f WHERE f.owner = me);
+      IF farmer THEN res := jsonb_set(res, '{laws,basePct}', to_jsonb(aquaterra_farm_law('farm_base_pct'))); END IF;
       res := res || jsonb_build_object('me', jsonb_build_object(
-        'people', aquaterra_city_people(me), 'jobs', aquaterra_city_jobs_total(me), 'output', aquaterra_city_staff(me),
+        'people', aquaterra_city_people(me), 'jobs', aquaterra_city_jobs_total(me), 'output', CASE WHEN farmer THEN aquaterra_farm_harvest_staff(me) ELSE aquaterra_city_staff(me) END,
         'homes', COALESCE((SELECT jsonb_agg(jsonb_build_object('plotId', h.plot_id, 'address', p.address, 'kind', h.kind, 'level', h.level, 'people', h.people)
           ORDER BY h.people DESC, h.plot_id) FROM aquaterra_city_homes(me) h JOIN aquaterra_plots p ON p.id = h.plot_id), '[]'::jsonb),
         'works', COALESCE((SELECT jsonb_agg(jsonb_build_object('kind', x.k, 'count', x.n, 'jobs', x.n * aquaterra_city_jobs_of(x.k)) ORDER BY x.k)

@@ -134,6 +134,7 @@ INSERT INTO aquaterra_wallets (account, welcomed_at) VALUES ('farm:escrow', now(
 INSERT INTO aquaterra_gov_params (key, value, min_value, max_value, label) VALUES
   ('farm_price_pct', 100, 0, 1000, 'Farms: Reserve prices of crops, % of the base price'),
   ('farm_seed_pct', 100, 0, 1000, 'Farms: seed prices, % of the base price'),
+  ('farm_base_pct', 70, 0, 100, 'Farms: harvest of a farm with no workers, % of full'),
   ('farm_reserve_cap', 300, 0, 100000, 'Farms: most Tide a resident may get from the Reserve for crops in a day'),
   ('farm_market_tax_pct', 10, 0, 50, 'Harvest Market: tax on every sale, paid by the seller to the State Treasury'),
   ('farm_wilt_hours', 48, 1, 720, 'Farms: hours a ripe crop waits before it wilts to half'),
@@ -170,6 +171,17 @@ CREATE OR REPLACE FUNCTION aquaterra_farm_staff(who text) RETURNS numeric LANGUA
 BEGIN
   IF to_regprocedure('aquaterra_city_staff(text)') IS NULL THEN RETURN 1; END IF;
   RETURN aquaterra_city_staff(who);
+END $fn$;
+
+-- The same for a harvest. A field without workers gives more than a company without workers: farm_base_pct instead of
+-- workforce_base_pct, so a newcomer without homes earns something (decision of Alexander, 2026-12-22).
+CREATE OR REPLACE FUNCTION aquaterra_farm_harvest_staff(who text) RETURNS numeric LANGUAGE plpgsql STABLE AS $fn$
+DECLARE base numeric := least(1, greatest(0, aquaterra_farm_law('farm_base_pct') / 100.0)); j bigint;
+BEGIN
+  IF to_regprocedure('aquaterra_city_staff(text)') IS NULL THEN RETURN 1; END IF;
+  j := aquaterra_city_jobs_total(who);
+  IF j = 0 THEN RETURN 1; END IF;
+  RETURN round(base + (1 - base) * least(1, aquaterra_city_people(who)::numeric / j), 4);
 END $fn$;
 
 -- Why a plot cannot be farmed now: null (it can), land (water or not buildable), building (something stands).
@@ -368,7 +380,7 @@ BEGIN
       -- One plot, or every ripe field of mine.
       pid := CASE WHEN coalesce(req->>'plotId', '') ~ '^[0-9]' AND length(req->>'plotId') <= 9 AND (req->>'plotId') !~ '[^0-9]' THEN (req->>'plotId')::int END;
       v_n := 0; v_units := 0; v_left := 0;
-      v_price := aquaterra_farm_staff(me);   -- workers: full harvest only with enough people in my homes
+      v_price := aquaterra_farm_harvest_staff(me);   -- workers: full harvest only with enough people in my homes
       FOR f IN SELECT ff.* FROM aquaterra_farm_fields ff JOIN aquaterra_plot_owners o ON o.plot_id = ff.plot_id AND o.owner = me
           WHERE ff.ready_at <= now() AND (pid IS NULL OR ff.plot_id = pid) ORDER BY ff.plot_id FOR UPDATE OF ff LOOP
         DELETE FROM aquaterra_farm_fields WHERE plot_id = f.plot_id;

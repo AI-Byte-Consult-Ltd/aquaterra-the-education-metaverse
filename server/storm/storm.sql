@@ -5,7 +5,9 @@
 --
 -- Item 9 of the Upland comparison (decision of Alexander, 2026-12-16):
 --  * Every storm_days days a named storm heads for one district. All residents prepare it together: a goal of
---    points (target_min, or target_per_player for every resident, whichever is bigger).
+--    points (target_min, or target_per_player for every active resident, whichever is bigger). Active: did
+--    something with their own TIDE on two different days of the last active_days days, so people who only looked in
+--    once do not raise the goal (decision of Alexander, 2026-12-22).
 --  * Points: a free shift once a UTC day (shift_points), goods from the storehouse (1 point a TIDE of Reserve
 --    price; the goods go to the State stock), or TIDE to the State Treasury (1 point a TIDE).
 --  * When the storm passes it is settled once (lazily, on any storm call, under an advisory lock). Paid from the
@@ -20,7 +22,8 @@ CREATE TABLE IF NOT EXISTS aquaterra_storm_params (key text PRIMARY KEY, value n
 INSERT INTO aquaterra_storm_params (key, value, note) VALUES
   ('storm_days', 3, 'Days a storm lasts; the next one starts when it passes'),
   ('target_min', 3000, 'Smallest storm goal, points'),
-  ('target_per_player', 600, 'Goal points for every resident'),
+  ('target_per_player', 600, 'Goal points for every active resident'),
+  ('active_days', 7, 'A resident counts for the goal when active on two different days of this many last days'),
   ('shift_points', 40, 'Points for the free daily shift'),
   ('shift_tide', 1, 'TIDE a shift point pays at the end (times progress)'),
   ('reward_pct', 25, 'Extra percent on what was given if the goal is reached'),
@@ -84,6 +87,14 @@ CREATE OR REPLACE FUNCTION aquaterra_storm_name(n int) RETURNS text LANGUAGE sql
   SELECT (ARRAY['Aurelia', 'Boreas', 'Calypso', 'Draco', 'Eirene', 'Fenrir', 'Galatea', 'Hyperion', 'Isolde', 'Jormun', 'Kestrel', 'Leviathan'])[1 + (n - 1) % 12]
 $fn$;
 
+-- Residents who come back: they moved their own TIDE on two different UTC days lately. The welcome gift has no actor.
+CREATE OR REPLACE FUNCTION aquaterra_storm_active() RETURNS bigint LANGUAGE sql STABLE AS $fn$
+  SELECT count(*) FROM (
+    SELECT l.actor FROM aquaterra_ledger l JOIN aquaterra_players p ON p.email = l.actor
+    WHERE l.at > now() - make_interval(days => greatest(1, aquaterra_storm_param('active_days'))::int)
+    GROUP BY l.actor HAVING count(DISTINCT (l.at AT TIME ZONE 'UTC')::date) > 1) a
+$fn$;
+
 -- The storm that is on now (created on first need). Storms follow each other without a gap.
 CREATE OR REPLACE FUNCTION aquaterra_storm_current() RETURNS aquaterra_storms LANGUAGE plpgsql AS $fn$
 DECLARE s aquaterra_storms; v_len interval := make_interval(days => greatest(1, aquaterra_storm_param('storm_days')::int));
@@ -94,7 +105,7 @@ BEGIN
   SELECT * INTO s FROM aquaterra_storms WHERE id = v_n;
   IF FOUND THEN RETURN s; END IF;
   SELECT id INTO v_d FROM aquaterra_districts WHERE cx IS NOT NULL ORDER BY md5('storm:' || v_n || ':' || id) LIMIT 1;
-  v_t := greatest(aquaterra_storm_param('target_min'), aquaterra_storm_param('target_per_player') * (SELECT count(*) FROM aquaterra_players))::bigint;
+  v_t := greatest(aquaterra_storm_param('target_min'), aquaterra_storm_param('target_per_player') * aquaterra_storm_active())::bigint;
   INSERT INTO aquaterra_storms (id, name, district_id, starts_at, ends_at, target)
   VALUES (v_n, aquaterra_storm_name(v_n), COALESCE(v_d, 1), v_first + v_len * (v_n - 1), v_first + v_len * v_n, v_t)
   ON CONFLICT (id) DO NOTHING;
