@@ -1,3 +1,9 @@
+import { RibbonPicker } from "@/game/lanterns/LanternCard";
+import type { Lanterns } from "@/game/lanterns/api";
+import { lanternStrings } from "@/game/lanterns/strings";
+import { IDEA_BY } from "@/game/lanterns/pier";
+import { voteStrings } from "@/game/ideas/voteStrings";
+import { drawKitchenHouse, KITCHEN_DESIGN } from "@/game/world/kitchenHouse";
 import { packStrings } from "@/game/exchange/packs";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Anchor, Box, Building2, Car, Coins, Factory, Hammer, Home, Loader2, RotateCcw, RotateCw, Scale, Sprout, Trash2, Users, X, Zap } from "lucide-react";
@@ -85,6 +91,9 @@ interface Props {
   pierRules: PierRules;
   onChanged: () => Promise<void>;
   onClose: () => void;
+  /** The lanterns of the pier and the ribbons of homes (src/game/lanterns). */
+  lanterns?: Lanterns;
+  onLanterns?: (l: Lanterns) => void;
   /** What stands on plots (src/game/home), my things and the neighbours' decor. */
   things?: Thing[];
   home?: HomeData;
@@ -128,10 +137,11 @@ function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
 }
 
 /** The plot opened on (almost) the whole screen: the main place where residents build. */
-export default function PlotView({ world, plot, built, rules, freeHome, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, things = [], home, arrangeStart, onArrange, onHomeChanged, hue = 200 }: Props) {
+export default function PlotView({ world, plot, built, rules, freeHome, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, lanterns, onLanterns, things = [], home, arrangeStart, onArrange, onHomeChanged, hue = 200 }: Props) {
   const [pierPreview, setPierPreview] = useState<number | null>(null);
   const { language } = useLanguage();
   const ui = uiStrings(language);
+  const tl = lanternStrings(language);
   const [arranging, setArranging] = useState(!!arrangeStart);
   const [moving, setMoving] = useState<string | null>(null);
   const here = useMemo(() => things.filter((x) => x.plotId === plot.id), [things, plot.id]);
@@ -178,6 +188,9 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
   const nftLook = useMemo(() => (nftHere ? nftBuilding(world, plot, { asset: nftHere.asset, name: nftHere.name, kind: nftHere.kind }) : null), [world, plot, nftHere]);
   const yours = !!owner?.mine;
   const canBuild = hasHouse(plot);
+  // a ribbon hangs on the pier for homes of its district, and at the door of the Harbour Kitchen house anywhere
+  const kitchenHome = b?.kind === "cottage" && b.design === KITCHEN_DESIGN;
+  const homeLit = !!lanterns?.pier.some((l) => l.plotId === plot.id) || (kitchenHome && b!.readyAt * 1000 <= now);
   const towerOk = towerSite(plot);
   const centre = isCentre(world, plot);
   const building = !!b && b.kind !== "empty" && b.readyAt * 1000 > now;
@@ -219,7 +232,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
         {/* the plot itself */}
         <div className="relative min-h-[45dvh] flex-1 bg-[#0b1622] md:min-h-0">
           {view === "side" ? (
-            <SideView world={world} plot={plot} built={built} nft={nftLook} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} />
+            <SideView world={world} plot={plot} built={built} nft={nftLook} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} ribbons={lanterns?.ribbons} />
           ) : (
             <TopView
               world={world}
@@ -290,6 +303,9 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
               )}
             </div>
           )}
+          {yours && session && onLanterns && homeLit && (
+            <RibbonPicker plotId={plot.id} value={lanterns?.ribbons.get(plot.id) ?? null} onSaved={onLanterns} />
+          )}
           {/* what the map card leaves out to stay small */}
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg border border-border p-3 text-sm">
             {plot.district >= 0 && (
@@ -328,6 +344,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                 {standing.cottage ? ` · ${tw.cottageMaterials[standing.cottage.material]} ${tw.cottageForms[standing.cottage.form]}, ${t.floors(standing.floors)}` : ""}
               </p>
             )}
+            {kitchenHome && <p className="text-xs text-amber-200">{tl.house} · {voteStrings(language).by(IDEA_BY)}</p>}
             {building && b && <p className="text-xs font-medium text-amber-300">{t.underConstruction(t.readyIn(b.readyAt * 1000 - now))}{b.kind === "tower" && b.level > 0 ? ` · ${t.floors(LEVEL_FLOORS[b.level])}` : ""}</p>}
             {building && b && yours && session && rushFee(b, rules, now) > 0 && (
               <div className="mt-1 space-y-1">
@@ -458,6 +475,18 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                 {/* the founding catalogue: modern homes and skyscrapers need the Electric Age in this land */}
                 {opened.has(2) ? (<>
                 <p className="text-xs font-medium text-muted-foreground">{t.buildCottage}</p>
+                <button
+                  onClick={() => setChoice(choice?.kind === "cottage" && choice.design === KITCHEN_DESIGN ? null : { kind: "cottage", design: KITCHEN_DESIGN })}
+                  aria-pressed={choice?.kind === "cottage" && choice.design === KITCHEN_DESIGN}
+                  className={`flex w-full items-center gap-3 rounded-md border p-2 text-start ${choice?.kind === "cottage" && choice.design === KITCHEN_DESIGN ? "border-cyan-400 bg-cyan-400/10" : "border-amber-300/50 hover:border-primary"}`}
+                >
+                  <KitchenThumb />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{tl.house}</span>
+                    <span className="block text-xs leading-snug text-muted-foreground">{tl.houseText}</span>
+                    <span className="mt-1 block text-xs text-amber-200">{voteStrings(language).by(IDEA_BY)}</span>
+                  </span>
+                </button>
                 <div className="grid grid-cols-3 gap-1.5">
                   {Array.from({ length: COTTAGE_CHOICES }, (_, k) => (
                     <button
@@ -645,7 +674,7 @@ function Ladder({ rules, t, level }: { rules: BuildRules; t: BuildStrings; level
 }
 
 /** A close look at the plot and its neighbours, from the side, in the map's own renderer. */
-function SideView({ world, plot, built, nft, preview, piers, pierPreview, things, hue }: { world: World; plot: Plot; built: Map<number, Built>; nft: Building | null; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
+function SideView({ world, plot, built, nft, preview, piers, pierPreview, things, hue, ribbons }: { ribbons?: Lanterns["ribbons"]; world: World; plot: Plot; built: Map<number, Built>; nft: Building | null; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const rRef = useRef<WorldRenderer | null>(null);
@@ -713,6 +742,10 @@ function SideView({ world, plot, built, nft, preview, piers, pierPreview, things
     r.things = things;
     r.thingHue = hue;
   }, [things, hue, world, plot]);
+
+  useEffect(() => {
+    if (ribbons?.size) rRef.current?.setLanterns([], ribbons);
+  }, [ribbons, world, plot]);
 
   useEffect(() => {
     const m = new Map(built);
@@ -899,6 +932,25 @@ function TopView({ world, plot, building, t, things = [], arrange }: { world: Wo
       <canvas ref={ref} onPointerUp={tap} className={`h-full w-full ${arrange ? "cursor-crosshair" : ""}`} style={{ width: box.w, height: box.h }} />
     </div>
   );
+}
+
+/** The Harbour Kitchen house in the picker: larger than the others, its kitchen window towards the viewer. */
+function KitchenThumb() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const dpr = 3;
+    c.width = 120 * dpr;
+    c.height = 104 * dpr;
+    const ctx = c.getContext("2d")!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, 120, 104);
+    ctx.translate(60, 76);
+    ctx.scale(3.3, 3.3);
+    drawKitchenHouse(ctx, 0, 0, 32, 16, 0, 1, false);
+  }, []);
+  return <canvas ref={ref} aria-hidden="true" className="shrink-0 rounded-md bg-sky-300/20" style={{ width: 120, height: 104 }} />;
 }
 
 /** A small picture of one cottage design. */

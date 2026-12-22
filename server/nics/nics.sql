@@ -87,11 +87,15 @@ DECLARE
   new_id bigint;
   qtypes text[] := ARRAY['greeting', 'about_nics', 'wallet', 'my_plots', 'buy_land', 'earn', 'treasury', 'laws',
     'council', 'elections', 'vote', 'home', 'tower', 'travel', 'help', 'unknown'];
-  langs text[] := ARRAY['en', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru'];
+  langs text[] := ARRAY['en', 'vi', 'zh', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru'];
 BEGIN
   -- the ideas board lives in ideas.sql
   IF act IN ('ideas', 'idea_submit', 'idea_support', 'idea_withdraw', 'idea_decide', 'ideas_export') THEN
     RETURN aquaterra_nics_ideas(req);
+  END IF;
+  -- residents vote on ideas (votes.sql)
+  IF act IN ('idea_votes', 'idea_vote', 'idea_vote_open') THEN
+    RETURN aquaterra_nics_votes(req);
   END IF;
 
   -- public: is the live model switched on?

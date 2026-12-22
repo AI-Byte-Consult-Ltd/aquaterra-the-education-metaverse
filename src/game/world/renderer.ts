@@ -2,6 +2,8 @@ import type { MapTitle } from "@/game/nobility/hooks";
 import { KINDS, type Kind, type Plot, type World } from "./generator";
 import { landmarkFor, SECOND_TOWER } from "./landmarks";
 import { builtBuilding, buildingsFor, type Building, type BuildingStyle, type Built, type Tower } from "./buildings";
+import { drawLanternPier, drawLanternShine, lanternShine, lanternTiles, type PierTile } from "../lanterns/pier";
+import { ribbonHex, type Lantern, type Ribbon } from "../lanterns/api";
 import { cottagePalette, drawCottage, type CottagePalette } from "./cottages";
 import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } from "./palette";
 import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./view";
@@ -46,13 +48,17 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "caravan" } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "caravan" } | { kind: "lanterns" } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 const isoX = (x: number, y: number) => ((x - y) * TW) / 2;
 const isoY = (x: number, y: number) => ((x + y) * TH) / 2;
 
 /** Height of one floor of a house in screen pixels at scale 1. */
 const FLOOR_PX = 5;
+/** From this zoom on the district names are out of the screen and the place line of the map takes over. */
+const PLACE_SCALE = 0.55;
+/** How far from the middle of the screen (tiles) a plot still names the place. */
+const PLACE_REACH = 9;
 /** Skyscrapers use the First Light Tower's scale: 108 floors = TOWER_HEIGHT. */
 const TOWER_FLOOR_PX = TOWER_HEIGHT / 108;
 /** The Second Light Tower on the same scale of floors. */
@@ -175,6 +181,10 @@ export class WorldRenderer {
   /** Piers on the water: deck tile -> what to draw (from server/build/piers.sql via setPiers). */
   private pierAt = new Map<number, { level: number; head: boolean; pub: boolean; building: boolean; boat: boolean }>();
   private piersKey = "";
+  /** The Lantern Pier (src/game/lanterns): deck tile -> its lanterns; and the ribbon of each home that has one. */
+  private lanternAt = new Map<number, PierTile>();
+  private shineAt = new Map<number, [number, number][]>();
+  private ribbons = new Map<number, Ribbon>();
   /** With a plot selected, show only it: other plots' ownership tints are hidden (many plots crowd the view). */
   focusSelected = true;
   /** Plot whose house stands on this tile, or -1. */
@@ -217,6 +227,7 @@ export class WorldRenderer {
     this.towerAt = new Int32Array(n).fill(-1);
     this.towerFloors = new Int16Array(n);
     for (const p of world.plots) this.place(p.id);
+    this.lanternAt = lanternTiles(world, []);
     this.fogTile = new Uint8Array(n);
     this.buildFog();
     this.refreshDaylight();
@@ -462,6 +473,14 @@ export class WorldRenderer {
     }
   }
 
+  /** Lanterns of the pier and the ribbons of all homes, from the server. */
+  setLanterns(pier: Lantern[], ribbons: Map<number, Ribbon>) {
+    this.lanternAt = lanternTiles(this.world, pier);
+    this.shineAt = lanternShine(this.world, this.lanternAt);
+    this.ribbons = ribbons;
+    this.groundKey = "";
+  }
+
   setBuildingsVisible(on: boolean) {
     this.showBuildings = on;
     this.groundKey = "";
@@ -614,6 +633,40 @@ export class WorldRenderer {
     return { x: (a + b) / 2, y: (b - a) / 2 };
   }
 
+  /**
+   * Where the map is looking, for the line "district › street": the chosen plot, else the plot nearest to the middle
+   * of the screen (or to the height sy, when a card covers a part of the map). Null while the whole land is in view, over open water and under the mist.
+   */
+  placeHere(sy = this.height / 2): Plot | null {
+    if (this.camera.scale <= PLACE_SCALE || this.turning) return null;
+    const w = this.world;
+    const n = w.size;
+    if (this.selectedPlot !== null && w.plots[this.selectedPlot]?.district >= 0) return w.plots[this.selectedPlot];
+    const { wx, wy } = this.screenToWorld(this.width / 2, sy);
+    let e = 0;
+    let t = this.worldToTile(wx, wy);
+    for (let k = 0; k < 2; k++) {
+      e = this.elev[this.vmap[clamp(Math.floor(t.y), 0, n - 1) * n + clamp(Math.floor(t.x), 0, n - 1)]];
+      t = this.worldToTile(wx, wy + e);
+    }
+    const i = this.vmap[clamp(Math.floor(t.y), 0, n - 1) * n + clamp(Math.floor(t.x), 0, n - 1)];
+    const cx = i % n;
+    const cy = (i - cx) / n;
+    let best: Plot | null = null;
+    let near = Infinity;
+    for (let y = Math.max(0, cy - PLACE_REACH); y <= Math.min(n - 1, cy + PLACE_REACH); y++) {
+      for (let x = Math.max(0, cx - PLACE_REACH); x <= Math.min(n - 1, cx + PLACE_REACH); x++) {
+        const d = (x - cx) ** 2 + (y - cy) ** 2;
+        const j = y * n + x;
+        const p = d < near && !this.fogTile[j] && w.plotOf[j] >= 0 ? w.plots[w.plotOf[j]] : null;
+        if (!p || p.water || p.district < 0) continue;
+        near = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
   pick(sx: number, sy: number): Pick {
     const { wx, wy } = this.screenToWorld(sx, sy);
     const w = this.world;
@@ -650,6 +703,7 @@ export class WorldRenderer {
         if (Math.floor(t.x) !== vx || Math.floor(t.y) !== vy) continue;
         const x = i % n;
         const y = (i - x) / n;
+        if (this.lanternAt.has(i)) return { kind: "lanterns" };
         const plot = w.plotOf[i];
         // uncharted land: no plot cards under the mist
         if (plot >= 0 && !this.fogTile[i]) return { kind: "plot", plotId: plot };
@@ -1160,6 +1214,8 @@ export class WorldRenderer {
           }
           continue;
         }
+        const shine = night ? this.shineAt.get(i) : undefined;
+        if (shine) drawLanternShine(ctx, px, py + hh, TW, TH, shine, this.rot);
         const k = kinds[i];
         // plot borders
         if (pid >= 0) {
@@ -1202,6 +1258,8 @@ export class WorldRenderer {
         }
         const pier = this.pierAt.get(i);
         if (pier) this.drawPier(ctx, px, py, pier, night);
+        const lamps = this.lanternAt.get(i);
+        if (lamps) drawLanternPier(ctx, px, py + hh, TW, TH, lamps, this.rot, this.day, this.winter);
         if (field && !this.yard(pid, x, y)) {
           // a farm covers the plot's free tiles; a house keeps its own tile and a small yard
           drawFieldTile(ctx, px, py, TW, TH, i, field.f, field.s, w.plots[pid].water, night, performance.now());
@@ -1210,7 +1268,7 @@ export class WorldRenderer {
         if (this.showBuildings && this.houseAt[i] >= 0) {
           this.drawBuilding(ctx, px, py + hh, this.houseAt[i]);
           // the garden corner in front of the house
-          if (this.winter) drawFir(ctx, px + 1, py + TH - 1.6, 9, { lit: true, night, seed: i });
+          if (this.winter && this.buildings[this.houseAt[i]]?.cottage?.kitchen === undefined) drawFir(ctx, px + 1, py + TH - 1.6, 9, { lit: true, night, seed: i });
         }
         else if (this.showBuildings && this.towerAt[i] >= 0) this.drawTowerColumn(ctx, px, py, x, y, this.buildings[this.towerAt[i]]!.tower!);
       }
@@ -1644,7 +1702,7 @@ export class WorldRenderer {
   private drawBuilding(ctx: CanvasRenderingContext2D, px: number, py: number, id: number) {
     const b = this.buildings[id];
     if (!b) return;
-    if (b.cottage) return drawCottage(ctx, px, py, b.cottage, this.cottageColors[id]!, TW, TH, this.rot, this.winter);
+    if (b.cottage) return drawCottage(ctx, px, py, b.cottage, this.cottageColors[id]!, TW, TH, this.rot, this.winter, this.ribbons.has(id) ? ribbonHex(this.ribbons.get(id)) : undefined);
     const st: BuildingStyle = b.style;
     const col = this.houseColors[id]!;
     const a = (TW / 2) * st.footprint;
@@ -2099,9 +2157,15 @@ export class WorldRenderer {
     if (!plot) return;
     const { ctx } = this;
     const n = this.world.size;
+    // in the plot window the building itself is what the resident looks at: nothing over it, nor over
+    // the tiles its roof hides
+    const clear = !this.liftSelected && !!stroke && !!this.buildings[id];
+    const at = clear ? this.wmap[plot.anchor.y * n + plot.anchor.x] : -1;
+    const under = clear ? new Set([at, at - 1, at - n, at - n - 1]) : null;
     ctx.fillStyle = fill;
     for (const t of plot.tiles) {
       const v = this.wmap[t];
+      if (under?.has(v)) continue;
       const x = v % n;
       const y = (v - x) / n;
       const px = ((x - y) * TW) / 2;
@@ -2114,7 +2178,7 @@ export class WorldRenderer {
       ctx.closePath();
       ctx.fill();
     }
-    if (stroke) {
+    if (stroke && !clear) {
       const { px, py } = this.at(plot.anchor.x, plot.anchor.y);
       const k = 1 / Math.max(this.camera.scale, 0.25);
       ctx.strokeStyle = stroke;

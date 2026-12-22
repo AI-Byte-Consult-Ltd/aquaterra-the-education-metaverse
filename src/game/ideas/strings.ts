@@ -53,7 +53,7 @@ const en = {
     tech: "Future tech", economy: "Economy", building: "Building", transport: "Transport", nature: "Ocean and nature",
     governance: "Government", play: "Games and events", nics: "NICS AI", other: "Other",
   } as Record<IdeaTopic, string>,
-  errors: {
+  errors: { voting: "Residents are voting on this idea now.",
     session: "Please sign in again.",
     title: "Write the idea in at least 5 characters.",
     body: "Tell a bit more: at least 20 characters.",
@@ -91,7 +91,7 @@ const vi: IdeaStrings = {
   filters: { open: "Mới", accepted: "Đã chấp nhận", in_dev: "Đang phát triển", done: "Đã xây", rejected: "Đã từ chối", all: "Tất cả", mine: "Của tôi" },
   statuses: { open: "Đang ở Hội đồng", accepted: "Đã chấp nhận", in_dev: "Đang phát triển", done: "Đã xây", rejected: "Đã từ chối" },
   topics: { tech: "Công nghệ tương lai", economy: "Kinh tế", building: "Xây dựng", transport: "Giao thông", nature: "Đại dương và thiên nhiên", governance: "Chính quyền", play: "Trò chơi và sự kiện", nics: "NICS AI", other: "Khác" },
-  errors: { session: "Vui lòng đăng nhập lại.", title: "Viết ý tưởng ít nhất 5 ký tự.", body: "Kể thêm một chút: ít nhất 20 ký tự.", limit: "Bạn đã chia sẻ hết ý tưởng hôm nay.", duplicate: "Bạn đã chia sẻ ý tưởng có tiêu đề này.", category: "Hãy chọn chủ đề.", not_found: "Ý tưởng này không còn.", own: "Bạn không thể ủng hộ ý tưởng của chính mình.", closed: "Hội đồng đã quyết định về ý tưởng này.", council: "Chỉ thành viên Hội đồng mới quyết định ý tưởng.", status: "Đã có lỗi.", note: "Hãy viết ghi chú ngắn khi từ chối ý tưởng.", action: "Đã có lỗi.", network: "Không kết nối được với NICS AI. Thử lại." },
+  errors: { voting: "Cư dân đang bỏ phiếu cho ý tưởng này.", session: "Vui lòng đăng nhập lại.", title: "Viết ý tưởng ít nhất 5 ký tự.", body: "Kể thêm một chút: ít nhất 20 ký tự.", limit: "Bạn đã chia sẻ hết ý tưởng hôm nay.", duplicate: "Bạn đã chia sẻ ý tưởng có tiêu đề này.", category: "Hãy chọn chủ đề.", not_found: "Ý tưởng này không còn.", own: "Bạn không thể ủng hộ ý tưởng của chính mình.", closed: "Hội đồng đã quyết định về ý tưởng này.", council: "Chỉ thành viên Hội đồng mới quyết định ý tưởng.", status: "Đã có lỗi.", note: "Hãy viết ghi chú ngắn khi từ chối ý tưởng.", action: "Đã có lỗi.", network: "Không kết nối được với NICS AI. Thử lại." },
 };
 const zh: IdeaStrings = {
   n, title: "給 NICS 的點子", short: "點子", backToWorld: "返回世界",
@@ -112,7 +112,7 @@ const zh: IdeaStrings = {
   filters: { open: "新的", accepted: "已接受", in_dev: "開發中", done: "已建成", rejected: "已拒絕", all: "全部", mine: "我的" },
   statuses: { open: "議會審議中", accepted: "已接受", in_dev: "開發中", done: "已建成", rejected: "已拒絕" },
   topics: { tech: "未來科技", economy: "經濟", building: "建設", transport: "交通", nature: "海洋與自然", governance: "政府", play: "遊戲與活動", nics: "NICS AI", other: "其他" },
-  errors: { session: "請重新登入。", title: "點子至少寫 5 個字。", body: "再多說一點：至少 20 個字。", limit: "你今天的點子都分享完了。", duplicate: "你已經分享過同標題的點子。", category: "請選擇主題。", not_found: "這個點子已不存在。", own: "你不能支持自己的點子。", closed: "議會已經對這個點子做出決定。", council: "只有議會成員可以決定點子。", status: "出了點問題。", note: "拒絕點子時請寫簡短備註。", action: "出了點問題。", network: "無法連線到 NICS AI。請再試一次。" },
+  errors: { voting: "居民正在對這個想法投票。", session: "請重新登入。", title: "點子至少寫 5 個字。", body: "再多說一點：至少 20 個字。", limit: "你今天的點子都分享完了。", duplicate: "你已經分享過同標題的點子。", category: "請選擇主題。", not_found: "這個點子已不存在。", own: "你不能支持自己的點子。", closed: "議會已經對這個點子做出決定。", council: "只有議會成員可以決定點子。", status: "出了點問題。", note: "拒絕點子時請寫簡短備註。", action: "出了點問題。", network: "無法連線到 NICS AI。請再試一次。" },
 };
 const id: IdeaStrings = {
   n, title: "Ide untuk NICS", short: "Ide", backToWorld: "Kembali ke dunia",
@@ -133,7 +133,7 @@ const id: IdeaStrings = {
   filters: { open: "Baru", accepted: "Diterima", in_dev: "Dalam pengembangan", done: "Sudah dibangun", rejected: "Ditolak", all: "Semua", mine: "Milikku" },
   statuses: { open: "Di Dewan", accepted: "Diterima", in_dev: "Dalam pengembangan", done: "Sudah dibangun", rejected: "Ditolak" },
   topics: { tech: "Teknologi masa depan", economy: "Ekonomi", building: "Bangunan", transport: "Transportasi", nature: "Laut dan alam", governance: "Pemerintahan", play: "Permainan dan acara", nics: "NICS AI", other: "Lainnya" },
-  errors: { session: "Silakan masuk lagi.", title: "Tulis ide minimal 5 karakter.", body: "Ceritakan sedikit lagi: minimal 20 karakter.", limit: "Kamu sudah membagikan semua ide hari ini.", duplicate: "Kamu sudah membagikan ide dengan judul ini.", category: "Pilih topik.", not_found: "Ide ini sudah tidak ada.", own: "Kamu tidak bisa mendukung idemu sendiri.", closed: "Dewan sudah memutuskan ide ini.", council: "Hanya anggota Dewan yang memutuskan ide.", status: "Terjadi kesalahan.", note: "Tulis catatan singkat saat menolak ide.", action: "Terjadi kesalahan.", network: "Tidak ada koneksi ke NICS AI. Coba lagi." },
+  errors: { voting: "Warga sedang memberikan suara untuk ide ini.", session: "Silakan masuk lagi.", title: "Tulis ide minimal 5 karakter.", body: "Ceritakan sedikit lagi: minimal 20 karakter.", limit: "Kamu sudah membagikan semua ide hari ini.", duplicate: "Kamu sudah membagikan ide dengan judul ini.", category: "Pilih topik.", not_found: "Ide ini sudah tidak ada.", own: "Kamu tidak bisa mendukung idemu sendiri.", closed: "Dewan sudah memutuskan ide ini.", council: "Hanya anggota Dewan yang memutuskan ide.", status: "Terjadi kesalahan.", note: "Tulis catatan singkat saat menolak ide.", action: "Terjadi kesalahan.", network: "Tidak ada koneksi ke NICS AI. Coba lagi." },
 };
 
 const fr: IdeaStrings = {
@@ -180,7 +180,7 @@ const fr: IdeaStrings = {
     tech: "Technologie du futur", economy: "Économie", building: "Construction", transport: "Transport", nature: "Océan et nature",
     governance: "Gouvernement", play: "Jeux et événements", nics: "NICS AI", other: "Autre",
   },
-  errors: {
+  errors: { voting: "Les résidents votent en ce moment sur cette idée.",
     session: "Veuillez vous reconnecter.",
     title: "Écrivez l'idée en au moins 5 caractères.",
     body: "Dites-en un peu plus : au moins 20 caractères.",

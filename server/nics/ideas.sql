@@ -38,7 +38,29 @@ CREATE TABLE IF NOT EXISTS aquaterra_nics_idea_support (
   PRIMARY KEY (idea_id, email)
 );
 
+-- Votes of the residents on an idea (functions in votes.sql). The Council puts an idea to the vote; when the time is
+-- up the majority decides. The final count is kept here, so it stays when a voter deletes the account.
+CREATE TABLE IF NOT EXISTS aquaterra_nics_idea_votes (
+  idea_id bigint PRIMARY KEY REFERENCES aquaterra_nics_ideas(id) ON DELETE CASCADE,
+  opened_at timestamptz NOT NULL DEFAULT now(),
+  ends_at timestamptz NOT NULL,
+  -- the idea in the other languages of the game: {"de": {"title": "...", "body": "..."}}
+  i18n jsonb NOT NULL DEFAULT '{}'::jsonb,
+  closed_at timestamptz,
+  passed boolean,
+  yes int,
+  no int
+);
+CREATE TABLE IF NOT EXISTS aquaterra_nics_idea_ballots (
+  idea_id bigint NOT NULL REFERENCES aquaterra_nics_idea_votes(idea_id) ON DELETE CASCADE,
+  email text NOT NULL REFERENCES aquaterra_players(email) ON DELETE CASCADE,
+  yes boolean NOT NULL,
+  at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (idea_id, email)
+);
+
 INSERT INTO aquaterra_nics_settings (key, value) VALUES
+  ('idea_vote_days', '7'),
   ('ideas_per_day', '3')
 ON CONFLICT (key) DO NOTHING;
 
@@ -103,7 +125,7 @@ DECLARE
   lim int;
   st text;
   cats text[] := ARRAY['tech', 'economy', 'building', 'transport', 'nature', 'governance', 'play', 'nics', 'other'];
-  langs text[] := ARRAY['en', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru'];
+  langs text[] := ARRAY['en', 'vi', 'zh', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru'];
 BEGIN
   -- the training machine fetches ideas with their Council decision, oldest first, no names or emails
   IF act = 'ideas_export' THEN
@@ -194,6 +216,7 @@ BEGIN
   IF act = 'idea_withdraw' THEN
     IF i.email <> me THEN RETURN aquaterra_nics_err('not_found'); END IF;
     IF i.status <> 'open' THEN RETURN aquaterra_nics_err('closed'); END IF;
+    IF EXISTS (SELECT 1 FROM aquaterra_nics_idea_votes WHERE idea_id = i.id AND closed_at IS NULL) THEN RETURN aquaterra_nics_err('voting'); END IF;
     DELETE FROM aquaterra_nics_ideas WHERE id = i.id;
     RETURN jsonb_build_object('ok', true, 'deleted', i.id);
   END IF;
@@ -201,6 +224,8 @@ BEGIN
   -- a Council member takes the idea into development, marks it built, or declines it with a note
   IF act = 'idea_decide' THEN
     IF NOT aquaterra_nics_idea_council(me) THEN RETURN aquaterra_nics_err('council'); END IF;
+    -- while the residents vote, the decision is theirs
+    IF EXISTS (SELECT 1 FROM aquaterra_nics_idea_votes WHERE idea_id = i.id AND closed_at IS NULL) THEN RETURN aquaterra_nics_err('voting'); END IF;
     st := COALESCE(req->>'status', '');
     IF NOT st IN ('open', 'accepted', 'in_dev', 'done', 'rejected') THEN RETURN aquaterra_nics_err('status'); END IF;
     IF st = 'rejected' AND length(btrim(COALESCE(req->>'note', ''))) < 3 THEN RETURN aquaterra_nics_err('note'); END IF;

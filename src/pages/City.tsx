@@ -7,6 +7,11 @@ import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
 import { toast } from "sonner";
+import { fetchLanterns, type Lanterns } from "@/game/lanterns/api";
+import LanternCard from "@/game/lanterns/LanternCard";
+import PlaceLine from "@/game/world/PlaceLine";
+import { nextVote, useVotes, type IdeaVote } from "@/game/ideas/votes";
+import { VotePill, VoteWindow } from "@/game/ideas/VoteCard";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { DEFAULT_WORLD, findPlotByAddress, generateWorld, type Kind, type Plot, type World } from "@/game/world/generator";
 import { buildingFor, builtBuilding, hasHouse, nftBuilding, type Building, type Built } from "@/game/world/buildings";
@@ -122,6 +127,7 @@ type Selection =
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
+  | { kind: "lanterns" }
   | null;
 
 /** Road tiles: tapping one shows the roads of its district, to buy or repair. */
@@ -267,6 +273,31 @@ const City = () => {
       window.clearInterval(id);
     };
   }, []);
+  // the Lantern Pier: one lantern for every home of its district, and the ribbons residents chose
+  const [lanterns, setLanterns] = useState<Lanterns>({ pier: [], ribbons: new Map() });
+  const lanternsRef = useRef(lanterns);
+  const takeLanterns = useCallback((l: Lanterns) => {
+    lanternsRef.current = l;
+    setLanterns(l);
+    rendererRef.current?.setLanterns(l.pier, l.ribbons);
+  }, []);
+  useEffect(() => {
+    let stop = false;
+    const load = async () => {
+      const r = await fetchLanterns();
+      if (!stop && r.ok) takeLanterns(r.data);
+    };
+    void load();
+    const id = window.setInterval(load, 60_000);
+    return () => {
+      stop = true;
+      window.clearInterval(id);
+    };
+  }, [takeLanterns]);
+  // residents vote on ideas: the window opens by itself once per visit, the button brings it back
+  const { votes, replace: replaceVote } = useVotes(session, language);
+  const [voteOpen, setVoteOpen] = useState<IdeaVote | null>(null);
+  const voteAsked = useRef(false);
   const economy = useEconomy();
   const tb = buildStrings(language);
   // what residents built, from the construction office
@@ -641,6 +672,7 @@ const City = () => {
     if (builtRef.current.size) r.setBuilt(builtRef.current);
     if (nftLooksRef.current.size) r.setNft(nftLooksRef.current);
     if (piersRef.current.size) r.setPiers(pierDraw(city, piersRef.current.values()));
+    if (lanternsRef.current.pier.length || lanternsRef.current.ribbons.size) r.setLanterns(lanternsRef.current.pier, lanternsRef.current.ribbons);
     r.owned = ownedRef.current;
     r.selectedPlot = selectedPlotRef.current;
     r.attractions = attractionsRef.current;
@@ -791,7 +823,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -831,6 +863,7 @@ const City = () => {
       if (!r || !wasTap) return;
       const pick = r.pick(p.x, p.y);
       if (pick?.kind === "caravan") navigate("/caravan");
+      else if (pick?.kind === "lanterns") select({ kind: "lanterns" });
       else if (pick?.kind === "thing") select({ kind: "thing", id: pick.id });
       else if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
       else if (pick?.kind === "plot") select({ kind: "plot", plot: city.plots[pick.plotId] });
@@ -996,6 +1029,16 @@ const City = () => {
   useEffect(() => {
     if (wantsHome && offerTime && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
   }, [wantsHome, offerTime, player?.email]);
+  // a vote never comes on top of another card, and only one comes by itself per visit
+  const mapFree = !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
+  useEffect(() => {
+    if (!mapFree || !votes || voteAsked.current || quietRef.current) return;
+    const v = nextVote(votes);
+    if (!v) return;
+    voteAsked.current = true;
+    setVoteOpen(v);
+  }, [mapFree, votes]);
+  const waitingVote = votes?.signedIn ? votes.open.find((v) => !v.myVote) ?? null : null;
   /** The paid home goes on the first plot of mine that can take it (clearing the starter home of the map). */
   const buildFreeHome = async () => {
     if (!session) return;
@@ -1273,14 +1316,25 @@ const City = () => {
         <canvas ref={canvasRef} className="absolute inset-0 cursor-grab" />
         <Garland className="top-0 z-[5]" />
 
-        <div className="pointer-events-none absolute left-3 right-14 top-3 rounded-md md:right-auto bg-background/75 px-2.5 py-1.5 text-xs text-muted-foreground backdrop-blur">
+        <PlaceLine world={city} renderer={rendererRef} covered={!!selection || !!voteOpen}>
           <div className="font-medium text-foreground">{t.stats(landPlots, charted.length - landPlots, city.districts.filter((d) => !isFogDistrict(city, d.id)).length, city.airports.length, city.stations.length)}</div>
           <div className="hidden md:block">{t.hint}</div>
-        </div>
+        </PlaceLine>
         <div className="absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2">
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
+          {mapFree && !voteOpen && waitingVote && <VotePill onClick={() => setVoteOpen(waitingVote)} />}
         </div>
+        {mapFree && voteOpen && (
+          <VoteWindow
+            vote={voteOpen}
+            onVoted={(v) => {
+              replaceVote(v);
+              setVoteOpen(v);
+            }}
+            onClose={() => setVoteOpen(null)}
+          />
+        )}
 
         {me && (
           <button
@@ -1338,7 +1392,7 @@ const City = () => {
               onSessionEnd={signOut} finale={finale} onFinale={setFinale} onClose={() => setFinale(null)} />
           </div>
         )}
-        {player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && (
+        {player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
             <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
               extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
@@ -1444,6 +1498,15 @@ const City = () => {
                 );
               })()}
               </>
+            ) : selection.kind === "lanterns" ? (
+              <LanternCard
+                data={lanterns}
+                mine={(id) => !!economy.owners.get(id)?.mine}
+                owner={(id) => economy.owners.get(id)?.name ?? null}
+                address={(id) => city.plots[id]?.address ?? ""}
+                onPlot={(id) => city.plots[id] && select({ kind: "plot", plot: city.plots[id] }, true)}
+                onSaved={takeLanterns}
+              />
             ) : selection.kind === "hub" ? (
               (() => {
                 const hub = net?.hubs.find((h) => h.id === selection.id);
@@ -1563,6 +1626,8 @@ const City = () => {
           built={built}
           rules={buildRules}
           freeHome={freeHome}
+          lanterns={lanterns}
+          onLanterns={takeLanterns}
           mine={myBuildings.find((m) => m.plotId === plotOpen.id) ?? null}
           owner={economy.owners.get(plotOpen.id) ?? null}
           session={session}
@@ -1572,6 +1637,9 @@ const City = () => {
           pierRules={pierRules}
           onChanged={async () => {
             await Promise.all([loadBuilt(), loadPiers(), economy.refresh()]);
+            // a finished home lights its lantern at once
+            const l = await fetchLanterns();
+            if (l.ok) takeLanterns(l.data);
           }}
           things={things}
           home={home}
