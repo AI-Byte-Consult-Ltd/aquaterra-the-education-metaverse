@@ -21,6 +21,8 @@ export const isStyle = (s: unknown): s is AvatarStyle => typeof s === "string" &
 
 export interface AvatarDrawOptions {
   label?: string;
+  /** Coat of arms of a titled resident, on the left of the label. */
+  arms?: CanvasImageSource | null;
   /** 0..1: raised into the air (a flight). */
   lift?: number;
   /** Seen in the last minutes: a soft pulse at the feet. */
@@ -172,7 +174,7 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
     const t0 = time + (o.phase ?? 0) * 1000;
     const u0 = (Math.max(14, Math.min(26, 12 + 7 * scale)) * k * sizeK) / 15;
     regaliaGround(ctx, px, py, u0, k, rk, t0);
-    drawDropSized(ctx, px, py, scale, av.hue, t0, lift, o.label, sizeK);
+    drawDropSized(ctx, px, py, scale, av.hue, t0, lift, o.label, sizeK, o.arms);
     const top = py - lift * 70 * k - 34 * sizeK * k;
     regaliaFloatBadge(ctx, px, top + 14 * sizeK * k, u0, k, rk, t0);
     regaliaTop(ctx, px, top, u0, k, rk, t0);
@@ -248,7 +250,7 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
     ctx.fill();
     regaliaFloatBadge(ctx, x, fy - 12 * u, u, k, rk, t);
     regaliaTop(ctx, x, fy - 26 * u, u, k, rk, t);
-    label(ctx, x, fy - (rk >= 17 ? 36 : 30) * u, k, hue, o.label);
+    label(ctx, x, fy - (rk >= 17 ? 36 : 30) * u, k, hue, o.label, o.arms);
     ctx.restore();
     return;
   }
@@ -468,35 +470,38 @@ export function drawAvatar(ctx: CanvasRenderingContext2D, px: number, py: number
     }
   }
   regaliaTop(ctx, x, hy - (av.style === "astronaut" || av.style === "diver" ? 7.2 : av.style === "robot" ? 10.5 : 7.5) * u, u, k, rk, t);
-  label(ctx, x, hy - (rk >= 17 ? 16 : 11) * u, k, hue, o.label);
+  label(ctx, x, hy - (rk >= 17 ? 16 : 11) * u, k, hue, o.label, o.arms);
   ctx.restore();
 }
 
-function label(ctx: CanvasRenderingContext2D, cx: number, y: number, k: number, hue: number, text?: string) {
+function label(ctx: CanvasRenderingContext2D, cx: number, y: number, k: number, hue: number, text?: string, arms?: CanvasImageSource | null) {
   if (!text) return;
   ctx.font = `700 ${11 * k}px Inter, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const w = ctx.measureText(text).width + 10 * k;
+  const crest = arms ? 20 * k : 0;
+  const w = ctx.measureText(text).width + 10 * k + crest;
   const ly = y - 5 * k;
   ctx.fillStyle = "rgba(8,16,36,0.82)";
   ctx.beginPath();
   ctx.roundRect(cx - w / 2, ly - 8 * k, w, 16 * k, 8 * k);
   ctx.fill();
   ctx.fillStyle = `hsl(${hue},100%,85%)`;
-  ctx.fillText(text, cx, ly + 0.5 * k);
+  ctx.fillText(text, cx + crest / 2, ly + 0.5 * k);
+  // the shield is taller than the label, so it reads as a badge
+  if (arms) ctx.drawImage(arms, cx - w / 2 - 1 * k, ly - 19 * k, 20.500 * k, 28.800 * k);
 }
 
 /** The classic drop, scaled for a crowd (size < 1 for other residents). */
-function drawDropSized(ctx: CanvasRenderingContext2D, px: number, py: number, scale: number, hue: number, time: number, lift: number, text: string | undefined, size: number) {
-  if (size === 1) return drawDrop(ctx, px, py, scale, hue, time, lift, text);
+function drawDropSized(ctx: CanvasRenderingContext2D, px: number, py: number, scale: number, hue: number, time: number, lift: number, text: string | undefined, size: number, arms?: CanvasImageSource | null) {
+  if (size === 1 && !arms) return drawDrop(ctx, px, py, scale, hue, time, lift, text);
   // drawing at a larger zoom makes the drop smaller on screen
   ctx.save();
   ctx.translate(px, py);
   ctx.scale(size, size);
   drawDrop(ctx, 0, 0, scale * size, hue, time, lift, undefined);
   ctx.restore();
-  if (text) label(ctx, px, py - 46 * size / scale, 1 / scale, hue, text);
+  if (text) label(ctx, px, py - 46 * size / scale, 1 / scale, hue, text, arms);
 }
 
 /** Small stable number 0..1 from a key: the phase of a resident's idle animation and their place in a crowd. */
