@@ -1931,16 +1931,34 @@ export function findPlotByAddress(world: World, query: string): Plot | undefined
   return world.plots.find((p) => p.road >= 0 && p.number === num && world.roads[p.road].name.toLowerCase() === street);
 }
 
-/** The plots along a street, by its name without a house number ("Opal Parkway"; part of a name will do from 3 letters on). */
-export function findStreet(world: World, query: string, open: (plot: Plot) => boolean = () => true): { name: string; plots: Plot[] } | undefined {
-  const q = query.split("›").pop()!.trim().toLowerCase().replace(/\s+/g, " ");
-  if (q.length < 3) return undefined;
-  const along = (match: (name: string) => boolean) => {
-    for (let i = 0; i < world.roads.length; i++) {
-      if (!match(world.roads[i].name.toLowerCase())) continue;
-      const plots = world.plots.filter((p) => p.road === i && open(p)).sort((a, b) => a.number - b.number);
-      if (plots.length) return { name: world.roads[i].name, plots };
+export interface Street { name: string; district: string; plots: Plot[] }
+
+/**
+ * Streets by name without a house number: "Opal Parkway", a part of it ("opal park", from 3 letters on), or with its
+ * district as the map writes it ("Goldgrass Plains › Opal Parkway"). One entry for each district the street has plots in;
+ * exact names go before partial ones.
+ */
+export function findStreets(world: World, query: string, open: (plot: Plot) => boolean = () => true): Street[] {
+  const q = query.toLowerCase().replace(/›/g, " ").replace(/\s+/g, " ").trim();
+  if (q.length < 3) return [];
+  // "goldgrass plains opal parkway": the district in front narrows the search
+  const area = world.districts.find((d) => q.startsWith(`${d.name.toLowerCase()} `));
+  const look = (street: string, district: number | null) => {
+    const names = world.roads.map((r) => r.name.toLowerCase());
+    const exact = names.includes(street);
+    const found = new Map<string, Street>();
+    if (street.length >= 3) for (const p of world.plots) {
+      if (p.road < 0 || p.water || (district !== null && p.district !== district)) continue;
+      if (exact ? names[p.road] !== street : !names[p.road].includes(street)) continue;
+      if (!open(p)) continue;
+      const key = `${p.road}:${p.district}`;
+      const known = found.get(key);
+      if (known) known.plots.push(p);
+      else found.set(key, { name: world.roads[p.road].name, district: world.districts[p.district]?.name ?? "", plots: [p] });
     }
+    for (const x of found.values()) x.plots.sort((a, b) => a.number - b.number);
+    return [...found.values()].sort((a, b) => a.name.localeCompare(b.name) || a.district.localeCompare(b.district));
   };
-  return along((name) => name === q) ?? along((name) => name.includes(q));
+  const near = area ? look(q.slice(area.name.length + 1), area.id) : [];
+  return near.length ? near : look(q, null);
 }

@@ -1,5 +1,5 @@
 -- AquaTerra personal push events (1.5.0, approved by Alexander 2026-12-20). One-off migration, safe to run again.
--- Run AFTER push.sql, chest.sql. aquaterra_push_due() (every 2 minutes from n8n [78 OPS] AquaTerra Push Sender)
+-- Run AFTER push.sql, chest.sql, lanterns.sql. aquaterra_push_due() (every 2 minutes from n8n [78 OPS] AquaTerra Push Sender)
 -- also calls aquaterra_push_events(last): only residents with a registered device, texts in their language
 -- live in the sender (kinds built, income, boat_back, harvest, chest).
 --   built     - a building of mine finished construction since the last run
@@ -7,6 +7,7 @@
 --   harvest   - a field of mine became ripe
 --   income    - a finished building has been earning 12+ hours without a collect; at most once a day
 --   chest     - at chest_push_hour UTC: a streak of 2+ days that has not opened the world today (chest waits)
+--   neighbour - a new resident's first home is lit in a district where I own a plot; at most once a day (1.7.6)
 -- Each switch in aquaterra_push_settings; personal reminders are capped per resident per day.
 
 INSERT INTO aquaterra_push_settings (key, value, note) VALUES
@@ -15,6 +16,7 @@ INSERT INTO aquaterra_push_settings (key, value, note) VALUES
   ('harvest', 1, 'tell a resident when their field is ripe'),
   ('income', 1, 'remind a resident once a day that income waits'),
   ('chest', 1, 'remind a resident with a streak that the daily chest waits'),
+  ('neighbour', 1, 'tell a resident when someone new moves into their district'),
   ('chest_push_hour', 12, 'UTC hour of the daily chest reminder (12 = 19:00 Vietnam, 14:00 Sofia)'),
   ('personal_per_day', 4, 'most personal event pushes per resident per day')
 ON CONFLICT (key) DO NOTHING;
@@ -23,7 +25,7 @@ ON CONFLICT (key) DO NOTHING;
 CREATE OR REPLACE FUNCTION aquaterra_push_room(who text, cap int) RETURNS boolean LANGUAGE sql STABLE AS $fn$
   SELECT EXISTS (SELECT 1 FROM aquaterra_push_devices d WHERE d.email = who)
      AND (SELECT count(*) FROM aquaterra_push_queue q WHERE q.email = who
-            AND q.kind IN ('built', 'boat_back', 'harvest', 'income', 'chest') AND q.created_at > now() - interval '1 day') < cap
+            AND q.kind IN ('built', 'boat_back', 'harvest', 'income', 'chest', 'neighbour') AND q.created_at > now() - interval '1 day') < cap
 $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_push_events(last timestamptz) RETURNS integer LANGUAGE plpgsql AS $fn$
@@ -68,6 +70,26 @@ BEGIN
         n := n + 1;
       END LOOP;
     END IF;
+  END IF;
+  IF aquaterra_ps('neighbour') = 1 THEN
+    FOR r IN
+      WITH lit AS (
+        SELECT o.owner, p.district, p.address, aquaterra_lantern_since(p.id) AS since
+        FROM aquaterra_plot_owners o JOIN aquaterra_plots p ON p.id = o.plot_id JOIN aquaterra_players y ON y.email = o.owner
+      ), came AS (
+        SELECT DISTINCT ON (l.district) l.district, l.owner, l.address FROM lit l
+        WHERE l.since > last AND l.since <= now()
+          AND NOT EXISTS (SELECT 1 FROM lit e WHERE e.owner = l.owner AND e.district = l.district AND e.since <= last)
+        ORDER BY l.district, l.since DESC
+      )
+      SELECT DISTINCT ON (o.owner) o.owner AS email, c.district, c.address
+      FROM came c JOIN aquaterra_plots p ON p.district = c.district JOIN aquaterra_plot_owners o ON o.plot_id = p.id
+      WHERE o.owner <> c.owner AND aquaterra_push_room(o.owner, cap)
+        AND NOT EXISTS (SELECT 1 FROM aquaterra_push_queue q WHERE q.email = o.owner AND q.kind = 'neighbour' AND q.created_at > now() - interval '22 hours')
+      ORDER BY o.owner, c.district LOOP
+      INSERT INTO aquaterra_push_queue (email, kind, params, path)
+      VALUES (r.email, 'neighbour', jsonb_build_object('district', r.district), '/world?at=' || replace(r.address, ' ', '%20')); n := n + 1;
+    END LOOP;
   END IF;
   RETURN n;
 EXCEPTION WHEN OTHERS THEN

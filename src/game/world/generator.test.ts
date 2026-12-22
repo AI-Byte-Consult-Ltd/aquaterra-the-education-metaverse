@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXPANSIONS, LATE_FROM } from "./expansions";
-import { DEFAULT_WORLD, KINDS, WATER_CELL, findPlotByAddress, findStreet, generateWorld, type Kind } from "./generator";
+import { DEFAULT_WORLD, KINDS, WATER_CELL, findPlotByAddress, findStreets, generateWorld, type Kind } from "./generator";
 import { buildingsFor } from "./buildings";
 import { region } from "./regions";
 
@@ -122,12 +122,15 @@ describe("world generator", () => {
 
   it("finds a street without a house number, and a place as the map writes it", () => {
     expect(findPlotByAddress(world, "Opal Parkway")).toBeUndefined();
-    const s = findStreet(world, " opal parkway ")!;
-    expect(s.name).toBe("Opal Parkway");
-    expect(s.plots.map((p) => p.address)).toContain("4 Opal Parkway");
-    expect(findStreet(world, "Goldgrass Plains › Opal Parkway")?.name).toBe("Opal Parkway");
-    expect(findStreet(world, "Opal Parkway", () => false)).toBeUndefined();
-    expect(findStreet(world, "op")).toBeUndefined();
+    for (const q of ["Opal Parkway", " opal park ", "Goldgrass Plains › Opal Parkway", "goldgrass plains opal parkway"]) {
+      const s = findStreets(world, q).find((x) => x.district === "Goldgrass Plains")!;
+      expect(s.name, q).toBe("Opal Parkway");
+      expect(s.plots.map((p) => p.address)).toContain("4 Opal Parkway");
+    }
+    expect(findStreets(world, "Goldgrass Plains › Opal Parkway")).toHaveLength(1);
+    expect(findStreets(world, "Opal Parkway", () => false)).toEqual([]);
+    expect(findStreets(world, "op")).toEqual([]);
+    expect(findStreets(world, "no such street")).toEqual([]);
     expect(findPlotByAddress(world, "Verdant Canopy › Lot 8")?.address).toBe("Lot 8, Verdant Canopy");
   });
 

@@ -1,0 +1,168 @@
+<en-US>
+• New neighbour? A new lantern lights up and the game tells you.
+• Lantern Piers now stand in 54 coastal districts. Sit on the bench and look at the evening lights.
+• See who lives in your district, say hello and visit.
+• Lost on the map? The home button takes you back.
+• Search finds a street without a house number.
+</en-US>
+<zh-CN>
+• 来了新邻居？新灯笼亮起，游戏会告诉你。
+• 54 个沿海地区都有了灯笼码头。坐在长椅上，看看夜晚的灯火。
+• 看看谁住在你的地区，打个招呼，去做客。
+• 在地图上迷路了？点回家按钮就能回来。
+• 搜索街道不再需要门牌号。
+</zh-CN>
+<zh-TW>
+• 來了新鄰居？新燈籠亮起，遊戲會告訴你。
+• 54 個沿海地區都有了燈籠碼頭。坐在長椅上，看看夜晚的燈火。
+• 看看誰住在你的地區，打個招呼，去作客。
+• 在地圖上迷路了？點回家按鈕就能回來。
+• 搜尋街道不再需要門牌號碼。
+</zh-TW>
+<hi-IN>
+• नया पड़ोसी? नई लालटेन जलती है और गेम आपको बताता है।
+• अब 54 तटीय इलाकों में लालटेन घाट हैं। बेंच पर बैठकर शाम की रोशनी देखें।
+• देखें आपके इलाके में कौन रहता है, नमस्ते कहें और मिलने जाएँ।
+• नक्शे पर भटक गए? घर का बटन वापस ले जाता है।
+• खोज अब बिना मकान नंबर के भी सड़क ढूँढती है।
+</hi-IN>
+<es-ES>
+• ¿Vecino nuevo? Se enciende un farol y el juego te avisa.
+• Ya hay muelles de los faroles en 54 distritos costeros. Siéntate en el banco y mira las luces de la tarde.
+• Mira quién vive en tu distrito, saluda y ve de visita.
+• ¿Perdido en el mapa? El botón de casa te lleva de vuelta.
+• El buscador encuentra calles sin número.
+</es-ES>
+<es-419>
+• ¿Vecino nuevo? Se enciende un farol y el juego te avisa.
+• Ya hay muelles de los faroles en 54 distritos costeros. Siéntate en la banca y mira las luces de la tarde.
+• Mira quién vive en tu distrito, saluda y ve de visita.
+• ¿Perdido en el mapa? El botón de casa te lleva de vuelta.
+• El buscador encuentra calles sin número.
+</es-419>
+<ar>
+• جار جديد؟ يضيء فانوس جديد وتخبرك اللعبة.
+• أرصفة الفوانيس الآن في 54 حيًا ساحليًا. اجلس على المقعد وشاهد أضواء المساء.
+• اعرف من يسكن في حيك، وألقِ التحية وزُر الجيران.
+• تهت على الخريطة؟ زر البيت يعيدك.
+• البحث يجد الشارع دون رقم البيت.
+</ar>
+<fr-FR>
+• Un nouveau voisin ? Une lanterne s'allume et le jeu vous prévient.
+• 54 quartiers côtiers ont maintenant leur jetée aux lanternes. Asseyez-vous sur le banc et regardez les lumières du soir.
+• Voyez qui habite votre quartier, dites bonjour, rendez visite.
+• Perdu sur la carte ? Le bouton maison vous ramène.
+• La recherche trouve une rue sans numéro.
+</fr-FR>
+<bn-BD>
+• নতুন প্রতিবেশী? নতুন লণ্ঠন জ্বলে ওঠে আর গেম আপনাকে জানায়।
+• এখন 54টি উপকূলীয় এলাকায় লণ্ঠন ঘাট আছে। বেঞ্চে বসে সন্ধ্যার আলো দেখুন।
+• আপনার এলাকায় কে থাকে দেখুন, শুভেচ্ছা জানান, বেড়াতে যান।
+• মানচিত্রে হারিয়ে গেছেন? বাড়ির বোতাম ফিরিয়ে আনে।
+• বাড়ির নম্বর ছাড়াই রাস্তা খুঁজে পাওয়া যায়।
+</bn-BD>
+<pt-BR>
+• Vizinho novo? Uma lanterna se acende e o jogo avisa você.
+• Agora há píeres das lanternas em 54 distritos costeiros. Sente no banco e veja as luzes da noite.
+• Veja quem mora no seu distrito, diga olá e faça uma visita.
+• Perdido no mapa? O botão de casa leva você de volta.
+• A busca encontra ruas sem número.
+</pt-BR>
+<pt-PT>
+• Vizinho novo? Acende-se uma lanterna e o jogo avisa-o.
+• Há agora cais das lanternas em 54 distritos costeiros. Sente-se no banco e veja as luzes da noite.
+• Veja quem vive no seu distrito, diga olá e faça uma visita.
+• Perdido no mapa? O botão de casa leva-o de volta.
+• A pesquisa encontra ruas sem número.
+</pt-PT>
+<ur>
+• نیا پڑوسی؟ نئی لالٹین جلتی ہے اور گیم آپ کو بتاتی ہے۔
+• اب 54 ساحلی علاقوں میں لالٹین گھاٹ ہیں۔ بینچ پر بیٹھ کر شام کی روشنیاں دیکھیں۔
+• دیکھیں آپ کے علاقے میں کون رہتا ہے، سلام کریں اور ملنے جائیں۔
+• نقشے پر کھو گئے؟ گھر کا بٹن واپس لے آتا ہے۔
+• تلاش اب مکان نمبر کے بغیر بھی سڑک ڈھونڈتی ہے۔
+</ur>
+<id>
+• Tetangga baru? Lentera baru menyala dan game memberi tahu kamu.
+• Dermaga Lentera kini ada di 54 distrik pesisir. Duduk di bangku dan lihat cahaya malam.
+• Lihat siapa yang tinggal di distrikmu, sapa, dan berkunjung.
+• Tersesat di peta? Tombol rumah membawamu kembali.
+• Pencarian menemukan jalan tanpa nomor rumah.
+</id>
+<de-DE>
+• Neuer Nachbar? Eine Laterne geht an und das Spiel sagt dir Bescheid.
+• Laternenstege stehen jetzt in 54 Küstenbezirken. Setz dich auf die Bank und schau auf die Abendlichter.
+• Sieh, wer in deinem Bezirk wohnt, grüße und besuche sie.
+• Auf der Karte verirrt? Der Haus-Knopf bringt dich zurück.
+• Die Suche findet Straßen ohne Hausnummer.
+</de-DE>
+<ja-JP>
+• 新しいご近所さんが来るとランタンが灯り、ゲームがお知らせします。
+• ランタン桟橋が沿岸の54地区に登場。ベンチに座って夜の灯りを眺めよう。
+• 同じ地区の住民を見て、あいさつして、遊びに行けます。
+• 地図で迷ったら、家のボタンで戻れます。
+• 番地なしでも通りを検索できます。
+</ja-JP>
+<mr-IN>
+• नवा शेजारी? नवा कंदील उजळतो आणि गेम तुम्हाला सांगतो.
+• आता 54 किनारी भागांत कंदील धक्के आहेत. बाकावर बसून संध्याकाळचे दिवे पाहा.
+• तुमच्या भागात कोण राहते ते पाहा, नमस्कार करा, भेटायला जा.
+• नकाशावर हरवलात? घराचे बटण परत आणते.
+• घर क्रमांकाशिवायही रस्ता सापडतो.
+</mr-IN>
+<vi>
+• Có hàng xóm mới? Một chiếc đèn mới sáng lên và trò chơi báo cho bạn.
+• Bến Đèn Lồng nay có ở 54 khu ven biển. Ngồi xuống ghế và ngắm ánh đèn buổi tối.
+• Xem ai sống trong khu của bạn, chào hỏi và ghé thăm.
+• Lạc trên bản đồ? Nút ngôi nhà đưa bạn về.
+• Tìm được đường mà không cần số nhà.
+</vi>
+<te-IN>
+• కొత్త పొరుగువారా? కొత్త లాంతరు వెలుగుతుంది, గేమ్ మీకు చెబుతుంది.
+• ఇప్పుడు 54 తీర ప్రాంతాల్లో లాంతర్ల రేవులు ఉన్నాయి. బెంచీపై కూర్చుని సాయంత్రపు వెలుగులు చూడండి.
+• మీ ప్రాంతంలో ఎవరు ఉంటారో చూడండి, పలకరించండి, వెళ్లి కలవండి.
+• మ్యాప్‌లో దారి తప్పారా? ఇంటి బటన్ వెనక్కి తీసుకెళ్తుంది.
+• ఇంటి నంబర్ లేకుండా వీధిని వెతకవచ్చు.
+</te-IN>
+<tr-TR>
+• Yeni komşu mu? Yeni bir fener yanar ve oyun sana haber verir.
+• Fener iskeleleri artık 54 kıyı bölgesinde. Banka otur ve akşam ışıklarını izle.
+• Bölgende kimin yaşadığını gör, selam ver, ziyarete git.
+• Haritada mı kayboldun? Ev düğmesi seni geri götürür.
+• Arama, kapı numarası olmadan da sokağı bulur.
+</tr-TR>
+<ta-IN>
+• புதிய அண்டை வீட்டார்? புதிய விளக்கு எரியும், விளையாட்டு உங்களுக்குச் சொல்லும்.
+• இப்போது 54 கடலோரப் பகுதிகளில் விளக்குத் துறைகள். இருக்கையில் அமர்ந்து மாலை விளக்குகளைப் பாருங்கள்.
+• உங்கள் பகுதியில் யார் வசிக்கிறார்கள் என்று பார்த்து, வணக்கம் சொல்லுங்கள்.
+• வரைபடத்தில் வழி தவறினீர்களா? வீட்டுப் பொத்தான் திரும்ப அழைத்துச் செல்லும்.
+• வீட்டு எண் இல்லாமலும் தெருவைத் தேடலாம்.
+</ta-IN>
+<ko-KR>
+• 새 이웃이 오면 랜턴이 켜지고 게임이 알려 줍니다.
+• 랜턴 부두가 이제 54개 해안 구역에 있습니다. 벤치에 앉아 저녁 불빛을 보세요.
+• 우리 구역에 누가 사는지 보고, 인사하고, 놀러 가세요.
+• 지도에서 길을 잃었나요? 집 버튼이 데려다줍니다.
+• 번지 없이도 거리를 검색할 수 있습니다.
+</ko-KR>
+<fil>
+• May bagong kapitbahay? May bagong parol na iilaw at sasabihan ka ng laro.
+• May Lantern Pier na sa 54 distrito sa baybayin. Umupo sa bangko at pagmasdan ang mga ilaw sa gabi.
+• Tingnan kung sino ang nakatira sa distrito mo, bumati at bumisita.
+• Naligaw sa mapa? Ibabalik ka ng button ng bahay.
+• Mahahanap ang kalye kahit walang numero ng bahay.
+</fil>
+<it-IT>
+• Un nuovo vicino? Si accende una lanterna e il gioco ti avvisa.
+• I moli delle lanterne sono ora in 54 distretti costieri. Siediti sulla panchina e guarda le luci della sera.
+• Scopri chi abita nel tuo distretto, saluta e vai a trovarlo.
+• Perso sulla mappa? Il pulsante casa ti riporta indietro.
+• La ricerca trova le vie senza numero civico.
+</it-IT>
+<bg>
+• Нов съсед? Светва нов фенер и играта ви казва.
+• Кейове на фенерите вече има в 54 крайбрежни квартала. Седнете на пейката и вижте вечерните светлини.
+• Вижте кой живее във вашия квартал, поздравете и идете на гости.
+• Изгубихте се на картата? Бутонът с къщичката ви връща.
+• Търсенето намира улица и без номер.
+</bg>

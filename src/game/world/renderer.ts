@@ -2,7 +2,7 @@ import type { MapTitle } from "@/game/nobility/hooks";
 import { KINDS, type Kind, type Plot, type World } from "./generator";
 import { landmarkFor, SECOND_TOWER } from "./landmarks";
 import { builtBuilding, buildingsFor, type Building, type BuildingStyle, type Built, type Tower } from "./buildings";
-import { drawLanternPier, drawLanternShine, lanternShine, lanternTiles, type PierTile } from "../lanterns/pier";
+import { drawLanternPier, drawLanternShine, lanternShine, lanternTiles, pierBench, type PierTile } from "../lanterns/pier";
 import { ribbonHex, type Lantern, type Ribbon } from "../lanterns/api";
 import { cottagePalette, drawCottage, type CottagePalette } from "./cottages";
 import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } from "./palette";
@@ -48,7 +48,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "caravan" } | { kind: "lanterns" } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "caravan" } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 const isoX = (x: number, y: number) => ((x - y) * TW) / 2;
 const isoY = (x: number, y: number) => ((x + y) * TH) / 2;
@@ -117,6 +117,7 @@ export class WorldRenderer {
   selectedPlot: number | null = null;
   /** Where on the screen the place line reads the map, and when the map last moved there. */
   private placeY: number | null = null;
+  private sitting: { x: number; y: number } | null = null;
   private dotCam = { cx: 0, cy: 0, scale: 0, at: -Infinity };
   /** The selected plot rises out of the map like a tile (off in close-up views such as the plot window). */
   liftSelected = true;
@@ -335,8 +336,43 @@ export class WorldRenderer {
     this.refreshDaylight();
   }
 
+  /** Sitting on the bench of a pier: my avatar is there, it is evening, and the camera looks back at the shore. */
+  sit(district: string | null, home: Plot | null = null) {
+    this.sitting = district ? pierBench(district) : null;
+    this.follow = false;
+    this.refreshDaylight();
+    this.groundKey = "";
+    if (!this.sitting) return;
+    const a = this.atPoint(this.sitting.x, this.sitting.y);
+    const b = home ? this.at(home.anchor.x, home.anchor.y) : a;
+    const far = Math.max(Math.abs(a.px - b.px) / (this.width * 0.56), Math.abs(a.py - b.py) / (this.height * 0.42));
+    const scale = clamp(far > 0 ? 1 / far : 2.4, 0.9, 2.4);
+    // a home too far to share the screen: stay with the lanterns
+    const near = far * scale <= 1.02;
+    this.camera = near ? { cx: (a.px + b.px) / 2 + (this.width < 768 ? 26 / scale : 0), cy: (a.py + b.py) / 2 + 20 / scale, scale } : { cx: a.px, cy: a.py - 60 / 2, scale: 2 };
+  }
+
+  /** Where on the edge of the screen a plot lies, when the map is zoomed in and the plot is out of sight. */
+  wayTo(plot: Plot): { x: number; y: number; deg: number } | null {
+    const s = this.camera.scale;
+    if (s <= PLACE_SCALE || this.turning) return null;
+    const { px, py } = this.at(plot.anchor.x, plot.anchor.y);
+    const dx = (px - this.camera.cx) * s;
+    const dy = (py - this.camera.cy) * s;
+    if (Math.abs(dx) < this.width / 2 - 8 && Math.abs(dy) < this.height / 2 - 8) return null;
+    // room for the place line above, the map buttons on the right and the cards below
+    const left = 44;
+    const right = this.width - 84;
+    const top = 150;
+    const bottom = this.height - (this.width < 768 ? 270 : 90);
+    const cx = (left + right) / 2;
+    const cy = (top + bottom) / 2;
+    const k = Math.min((right - left) / 2 / Math.max(1, Math.abs(dx)), Math.max(40, bottom - top) / 2 / Math.max(1, Math.abs(dy)));
+    return { x: cx + dx * k, y: cy + dy * k, deg: (Math.atan2(dy, dx) * 180) / Math.PI };
+  }
+
   refreshDaylight(date = new Date()) {
-    this.day = daylight(date);
+    this.day = this.sitting ? 0 : daylight(date);
     this.sky = spaceColor(this.day);
     const w = this.world;
     const n = w.size * w.size;
@@ -480,8 +516,8 @@ export class WorldRenderer {
   }
 
   /** Lanterns of the pier and the ribbons of all homes, from the server. */
-  setLanterns(pier: Lantern[], ribbons: Map<number, Ribbon>) {
-    this.lanternAt = lanternTiles(this.world, pier);
+  setLanterns(homes: Lantern[], ribbons: Map<number, Ribbon>) {
+    this.lanternAt = lanternTiles(this.world, homes, (id) => !!this.owned.get(id));
     this.shineAt = lanternShine(this.world, this.lanternAt);
     this.ribbons = ribbons;
     this.groundKey = "";
@@ -643,7 +679,7 @@ export class WorldRenderer {
    * Where the map is looking, for the line "district › street": the chosen plot, else the plot nearest to the middle
    * of the screen (or to the height sy, when a card covers a part of the map). Null while the whole land is in view, over open water and under the mist.
    */
-  placeHere(sy = this.height / 2): Plot | "pier" | null {
+  placeHere(sy = this.height / 2): Plot | { pier: string } | null {
     this.placeY = sy;
     if (this.camera.scale <= PLACE_SCALE || this.turning) return null;
     const w = this.world;
@@ -671,8 +707,15 @@ export class WorldRenderer {
         best = p;
       }
     }
-    // the Lantern Pier reaches out to the shore of the next district: on its deck the pier names the place, not a plot across the water
-    for (const j of this.lanternAt.keys()) if (((j % n) - cx) ** 2 + (Math.floor(j / n) - cy) ** 2 <= Math.min(near, 9)) return "pier";
+    // a Lantern Pier may reach out to the shore of the next district: on its deck the pier names the place, not a plot across the water
+    let deck: string | null = null;
+    for (const [j, p] of this.lanternAt) {
+      const d = ((j % n) - cx) ** 2 + (Math.floor(j / n) - cy) ** 2;
+      if (d > Math.min(near, 9) || this.fogTile[j]) continue;
+      near = d;
+      deck = p.district;
+    }
+    if (deck) return { pier: deck };
     return best;
   }
 
@@ -712,7 +755,8 @@ export class WorldRenderer {
         if (Math.floor(t.x) !== vx || Math.floor(t.y) !== vy) continue;
         const x = i % n;
         const y = (i - x) / n;
-        if (this.lanternAt.has(i)) return { kind: "lanterns" };
+        const deck = this.lanternAt.get(i);
+        if (deck) return { kind: "lanterns", district: deck.district };
         const plot = w.plotOf[i];
         // uncharted land: no plot cards under the mist
         if (plot >= 0 && !this.fogTile[i]) return { kind: "plot", plotId: plot };
@@ -898,6 +942,12 @@ export class WorldRenderer {
     if (this.showResidents && this.workers.length) this.drawWorkers(time);
     if (this.showResidents && this.residents.length) this.drawResidents(time);
     const me = this.player;
+    if (this.sitting) {
+      const { px, py } = this.atPoint(this.sitting.x, this.sitting.y);
+      const top = py - 6.6;
+      if (me) drawAvatar(ctx, px, top, s, { style: me.style ?? "drop", hue: me.hue }, time, { size: 0.8, rank: this.myRank });
+      return;
+    }
     if (!me) return;
     let lift = 0;
     let mode: Mode = "walk";
@@ -2210,14 +2260,14 @@ export class WorldRenderer {
     const was = this.dotCam;
     if (cx !== was.cx || cy !== was.cy || scale !== was.scale) this.dotCam = { cx, cy, scale, at: time };
     const a = Math.min(1, 1 - (time - this.dotCam.at - DOT_STAY) / DOT_FADE);
-    if (a <= 0 || this.placeY === null || this.selectedPlot !== null || this.follow) return;
+    if (a <= 0 || this.placeY === null || this.selectedPlot !== null || this.follow || this.sitting) return;
     const place = this.placeHere(this.placeY);
     if (!place) return;
     const { ctx } = this;
     ctx.save();
     ctx.globalAlpha = a;
-    if (place === "pier") {
-      const deck = [...this.lanternAt.keys()].map((t) => this.at(t % this.world.size, Math.floor(t / this.world.size)));
+    if ("pier" in place) {
+      const deck = [...this.lanternAt].filter(([, p]) => p.district === place.pier).map(([t]) => this.at(t % this.world.size, Math.floor(t / this.world.size)));
       ctx.beginPath();
       ctx.moveTo(deck[0].px, deck[0].py);
       ctx.lineTo(deck[deck.length - 1].px, deck[deck.length - 1].py);

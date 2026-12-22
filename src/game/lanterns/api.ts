@@ -24,9 +24,9 @@ export interface Lantern {
 export type LanternError = "session" | "not_owner" | "no_home" | "colour" | "network";
 const KNOWN = new Set(["session", "not_owner", "no_home", "colour"]);
 
-export interface Lanterns { pier: Lantern[]; /** Ribbon of any home whose owner chose one. */ ribbons: Map<number, Ribbon> }
+export interface Lanterns { /** Every lit home of the world, oldest first. */ homes: Lantern[]; /** Ribbon of any home whose owner chose one. */ ribbons: Map<number, Ribbon> }
 
-interface Raw { ok?: boolean; error?: string; now: number; pier: [number, Ribbon | null, number][]; ribbons: [number, Ribbon][] }
+interface Raw { ok?: boolean; error?: string; now: number; pier: [number, Ribbon | null, number][]; homes?: [number, Ribbon | null, number][]; ribbons: [number, Ribbon][] }
 
 const FRESH = 3 * 86400;
 
@@ -38,7 +38,7 @@ const call = async (body: Record<string, unknown>): Promise<{ ok: true; data: La
     return {
       ok: true,
       data: {
-        pier: d.pier.map(([plotId, ribbon, since]) => ({ plotId, ribbon, hex: ribbonHex(ribbon), since, fresh: d.now - since < FRESH })),
+        homes: (d.homes ?? d.pier).map(([plotId, ribbon, since]) => ({ plotId, ribbon, hex: ribbonHex(ribbon), since, fresh: d.now - since < FRESH })),
         ribbons: new Map(d.ribbons ?? []),
       },
     };

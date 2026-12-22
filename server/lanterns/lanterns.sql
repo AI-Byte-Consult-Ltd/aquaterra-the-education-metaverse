@@ -1,4 +1,4 @@
--- The Lantern Pier of Goldgrass Plains (1.7.5): every home of the district with a resident in it keeps one
+-- Lantern Piers (Goldgrass Plains 1.7.5, every coastal district 1.7.6): every home of the district with a resident in it keeps one
 -- lantern burning on the pier, in the order people moved in. The owner picks the colour of its ribbon.
 -- One-off migration, safe to run again. Needs build.sql and the economy tables.
 -- n8n runs this text: no double dollar quotes (use $fn$), no positional parameters.
@@ -51,6 +51,11 @@ BEGIN
   END IF;
 
   RETURN jsonb_build_object('ok', true, 'status', 200, 'now', floor(extract(epoch FROM now()))::bigint,
+    -- every lit home of the world, oldest first (1.7.6 and later); 'pier' stays for 1.7.5
+    'homes', COALESCE((SELECT jsonb_agg(jsonb_build_array(q.id, q.colour, floor(extract(epoch FROM q.since))::bigint) ORDER BY q.since, q.id) FROM (
+      SELECT o.plot_id AS id, aquaterra_lantern_since(o.plot_id) AS since,
+        (SELECT r.colour FROM aquaterra_lantern_ribbons r WHERE r.plot_id = o.plot_id AND r.owner = o.owner) AS colour
+      FROM aquaterra_plot_owners o) q WHERE q.since IS NOT NULL), '[]'::jsonb),
     'pier', COALESCE((SELECT jsonb_agg(jsonb_build_array(q.id, q.colour, floor(extract(epoch FROM q.since))::bigint) ORDER BY q.since, q.id) FROM (
       SELECT p.id, aquaterra_lantern_since(p.id) AS since,
         (SELECT r.colour FROM aquaterra_lantern_ribbons r WHERE r.plot_id = p.id AND r.owner = o.owner) AS colour
