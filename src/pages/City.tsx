@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel } from "lucide-react";
+import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -57,6 +57,8 @@ import { huntStrings } from "@/game/hunt/strings";
 import { seasonStrings } from "@/game/season/strings";
 import { censusStrings } from "@/game/census/strings";
 import { contestStrings } from "@/game/contest/strings";
+import { fetchLandDrive, landDriveShown } from "@/game/landdrive/api";
+import { landDriveStrings } from "@/game/landdrive/strings";
 import { foundersStrings } from "@/game/founders/strings";
 import { decorStrings } from "@/game/decor/strings";
 import { garageStrings } from "@/game/garage/strings";
@@ -155,6 +157,7 @@ const City = () => {
   const tseason = seasonStrings(language);
   const tcensus = censusStrings(language);
   const tcontest = contestStrings(language);
+  const tland = landDriveStrings(language);
   const tfound = foundersStrings(language);
   const tdecor = decorStrings(language);
   const tbonds = bondStrings(language);
@@ -1138,6 +1141,7 @@ const City = () => {
                 { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
                 { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
                 { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
+                ...(landDriveShown() ? [{ to: "/newyear", label: tland.title, icon: Gift, tone: "emerald" as const }] : []),
                 { to: "/contest", label: tcontest.short, icon: Trophy, tone: "amber" },
                 { to: "/founders", label: tfound.short, icon: Gem, tone: "amber" },
                 { to: "/naming", label: tnaming.short, icon: Gavel, tone: "amber" },
@@ -1327,6 +1331,10 @@ const City = () => {
                     else toast.error(te.errors[r.error]);
                   } else {
                     toast.success(te.bought(plot.address));
+                    // New Year Land: the server pays a step together with the purchase
+                    if (landDriveShown()) void fetchLandDrive(session).then(({ data: d }) => {
+                      if (d?.me && r.data.price >= d.minPrice && d.me.paid.includes(d.me.count)) toast.success(tland.reward(d.me.count), { icon: "🎁", action: { label: tland.title, onClick: () => navigate("/newyear") } });
+                    });
                     // walk onto the new land (a boat is never called without asking)
                     if (me && net && me.plotId !== plot.id && boatsFare(tripMoves(city, net, locationPoint(me), [], plot.anchor, me.districtId)) === 0) void go([], plot);
                   }

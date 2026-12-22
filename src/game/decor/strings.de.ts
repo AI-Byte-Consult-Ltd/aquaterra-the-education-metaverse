@@ -13,10 +13,12 @@ export const de: DecorStrings = {
   items: {
     flag: "Fahne", flowerbed: "Blumenbeet", bench: "Bank", lanterns: "Laternen", palms: "Palmen", fountain: "Brunnen",
     gazebo: "Pavillon", statue: "Statue", koipond: "Koiteich", carousel: "Karussell", sculpture: "Lichtskulptur", beacon: "NICS-Leuchtfeuer",
+    snowman: "Schneemann", icerink: "Eisbahn", newyeartree: "Großer Neujahrsbaum",
   } as Record<string, string>,
   emoji: {
     flag: "🚩", flowerbed: "🌷", bench: "🪑", lanterns: "🏮", palms: "🌴", fountain: "⛲",
     gazebo: "🛖", statue: "🗽", koipond: "🎏", carousel: "🎠", sculpture: "💠", beacon: "🗼",
+    snowman: "⛄", icerink: "⛸️", newyeartree: "🎄",
   } as Record<string, string>,
   tiers: ["", "Gewöhnlich", "Fein", "Selten", "Legendär"],
   bonus: (p: number) => `+${p}% Grundstückseinkommen`,

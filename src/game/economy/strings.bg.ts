@@ -31,7 +31,7 @@ export const bg: EconomyStrings = {
   feeNote: (fee: number) => `Таксата за превод от ${fee.toLocaleString("en")} TIDE отива в Държавната хазна.`,
   history: "История",
   noHistory: "Още няма транзакции.",
-  kinds: {
+  kinds: { landdrive: "Новогодишна земя",
     genesis: "Генезис",
     welcome: "Приветствени монети",
     plot_purchase: "Покупка на земя",

@@ -16,8 +16,8 @@ export const de: GarageStrings = {
   intro:
     "Deine eigenen Räder, Segel und Flügel. Bring Waren aus deinem Lager in andere Bezirke und verkaufe sie dort mit einem Aufschlag für die Entfernung, oder melde dich zum heutigen Rennen an und hol dir den Preistopf.",
   tabs: { garage: "Garage", routes: "Handelsrouten", race: "Rennen" } as Record<string, string>,
-  vehicle: { scooter: "Roller", car: "Sportwagen", truck: "Lkw", yacht: "Jacht", jet: "Privatjet" } as Record<string, string>,
-  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️" } as Record<string, string>,
+  vehicle: { scooter: "Roller", car: "Sportwagen", truck: "Lkw", yacht: "Jacht", jet: "Privatjet", sleigh: "Schlitten" } as Record<string, string>,
+  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️", sleigh: "🛷" } as Record<string, string>,
   speed: (v: number) => `${n(v)} Felder/Std.`,
   hold: (v: number) => `Laderaum ${n(v)} Einheiten`,
   noRace: "keine Rennen",

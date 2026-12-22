@@ -16,8 +16,8 @@ export const bg: GarageStrings = {
   intro:
     "Ваши колела, платна и крила. Карайте стоки от склада си до други квартали и ги продавайте там с надбавка за разстояние или се запишете за днешното състезание и вземете наградния фонд.",
   tabs: { garage: "Гараж", routes: "Търговски маршрути", race: "Състезание" } as Record<string, string>,
-  vehicle: { scooter: "Скутер", car: "Спортна кола", truck: "Камион", yacht: "Яхта", jet: "Частен самолет" } as Record<string, string>,
-  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️" } as Record<string, string>,
+  vehicle: { scooter: "Скутер", car: "Спортна кола", truck: "Камион", yacht: "Яхта", jet: "Частен самолет", sleigh: "Шейна" } as Record<string, string>,
+  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️", sleigh: "🛷" } as Record<string, string>,
   speed: (v: number) => `${n(v)} полета/ч`,
   hold: (v: number) => `товар ${n(v)} единици`,
   noRace: "без състезания",

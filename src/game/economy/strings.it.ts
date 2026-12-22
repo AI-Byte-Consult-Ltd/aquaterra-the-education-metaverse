@@ -31,7 +31,7 @@ export const it: EconomyStrings = {
   feeNote: (fee: number) => `La commissione di trasferimento di ${fee.toLocaleString("en")} TIDE va al Tesoro dello Stato.`,
   history: "Cronologia",
   noHistory: "Ancora nessuna transazione.",
-  kinds: {
+  kinds: { landdrive: "Terra di Capodanno",
     genesis: "Genesi",
     welcome: "Monete di benvenuto",
     plot_purchase: "Acquisto di terreno",
