@@ -1,0 +1,144 @@
+<en-US>
+• New Year Land, until 5 January: collect winter rewards for new plots.
+• A snowman, a sleigh, an ice rink and the great New Year tree for your land.
+• The same rewards for everyone, given right after the purchase.
+• The Codex and Titles are now in the game menu; a title and coat of arms show next to a resident's name on the map.
+</en-US>
+<zh-CN>
+• 新年土地活动至1月5日：购置新地块，领取冬季奖励。
+• 用雪人、雪橇、溜冰场和新年大树装点你的土地。
+• 奖励人人相同，购买后立即发放。
+• 法典与头衔现已加入游戏菜单；地图上居民名字旁会显示头衔和纹章。
+</zh-CN>
+<zh-TW>
+• 新年土地活動至1月5日：購置新地塊，領取冬季獎勵。
+• 用雪人、雪橇、溜冰場和新年大樹裝點你的土地。
+• 獎勵人人相同，購買後立即發放。
+• 法典與頭銜現已加入遊戲選單；地圖上居民名字旁會顯示頭銜和紋章。
+</zh-TW>
+<hi-IN>
+• नए साल की ज़मीन, 5 जनवरी तक: नए प्लॉट पर शीतकालीन इनाम पाएँ।
+• आपकी ज़मीन के लिए स्नोमैन, स्लेज, आइस रिंक और नए साल का बड़ा पेड़।
+• इनाम सबके लिए एक जैसे, खरीद के तुरंत बाद।
+• संहिता और उपाधियाँ अब गेम मेनू में हैं; नक्शे पर निवासी के नाम के साथ उपाधि और राजचिह्न दिखते हैं।
+</hi-IN>
+<es-ES>
+• Tierra de Año Nuevo, hasta el 5 de enero: consigue premios de invierno por parcelas nuevas.
+• Un muñeco de nieve, un trineo, una pista de hielo y el gran árbol de Año Nuevo para tu tierra.
+• Los mismos premios para todos, justo después de la compra.
+• El Códice y los títulos ya están en el menú del juego; el título y el escudo se ven junto al nombre en el mapa.
+</es-ES>
+<es-419>
+• Tierra de Año Nuevo, hasta el 5 de enero: consigue premios de invierno por parcelas nuevas.
+• Un muñeco de nieve, un trineo, una pista de hielo y el gran árbol de Año Nuevo para tu tierra.
+• Los mismos premios para todos, justo después de la compra.
+• El Códice y los títulos ya están en el menú del juego; el título y el escudo se ven junto al nombre en el mapa.
+</es-419>
+<ar>
+• أرض رأس السنة حتى 5 يناير: اجمع مكافآت شتوية مقابل القطع الجديدة.
+• رجل ثلج وزلاجة وحلبة تزلج وشجرة رأس السنة الكبرى لأرضك.
+• المكافآت نفسها للجميع، وتُمنح فور الشراء.
+• المدونة والألقاب الآن في قائمة اللعبة، ويظهر اللقب والشعار بجانب اسم المقيم على الخريطة.
+</ar>
+<fr-FR>
+• Terres du Nouvel An, jusqu'au 5 janvier : des récompenses d'hiver pour vos nouvelles parcelles.
+• Un bonhomme de neige, un traîneau, une patinoire et le grand sapin du Nouvel An pour vos terres.
+• Les mêmes récompenses pour tous, juste après l'achat.
+• Le Codex et les titres sont dans le menu du jeu ; le titre et les armoiries s'affichent près du nom sur la carte.
+</fr-FR>
+<bn-BD>
+• নববর্ষের জমি, ৫ জানুয়ারি পর্যন্ত: নতুন প্লটের জন্য শীতের পুরস্কার নিন।
+• আপনার জমির জন্য তুষারমানব, স্লেজ, আইস রিঙ্ক আর নববর্ষের বড় গাছ।
+• সবার জন্য একই পুরস্কার, কেনার সঙ্গে সঙ্গেই।
+• কোডেক্স ও উপাধি এখন গেমের মেনুতে; মানচিত্রে বাসিন্দার নামের পাশে উপাধি ও প্রতীকচিহ্ন দেখা যায়।
+</bn-BD>
+<pt-BR>
+• Terra de Ano Novo, até 5 de janeiro: ganhe prêmios de inverno por novos lotes.
+• Um boneco de neve, um trenó, uma pista de gelo e a grande árvore de Ano Novo para a sua terra.
+• Os mesmos prêmios para todos, logo após a compra.
+• O Códice e os títulos agora estão no menu do jogo; o título e o brasão aparecem ao lado do nome no mapa.
+</pt-BR>
+<pt-PT>
+• Terra de Ano Novo, até 5 de janeiro: receba prémios de inverno por novos lotes.
+• Um boneco de neve, um trenó, uma pista de gelo e a grande árvore de Ano Novo para a sua terra.
+• Os mesmos prémios para todos, logo após a compra.
+• O Códice e os títulos estão agora no menu do jogo; o título e o brasão aparecem ao lado do nome no mapa.
+</pt-PT>
+<ur>
+• نئے سال کی زمین، 5 جنوری تک: نئے پلاٹوں پر سرمائی انعام حاصل کریں۔
+• آپ کی زمین کے لیے سنو مین، سلیج، آئس رنک اور نئے سال کا بڑا درخت۔
+• سب کے لیے ایک جیسے انعام، خریداری کے فوراً بعد۔
+• ضابطہ اور خطابات اب گیم کے مینو میں ہیں؛ نقشے پر رہائشی کے نام کے ساتھ خطاب اور نشان نظر آتے ہیں۔
+</ur>
+<id>
+• Tanah Tahun Baru, sampai 5 Januari: kumpulkan hadiah musim dingin untuk petak baru.
+• Manusia salju, kereta salju, arena es, dan pohon Tahun Baru besar untuk tanah Anda.
+• Hadiah yang sama untuk semua, langsung setelah pembelian.
+• Kodeks dan gelar kini ada di menu game; gelar dan lambang terlihat di samping nama penduduk di peta.
+</id>
+<de-DE>
+• Neujahrsland bis zum 5. Januar: Winterbelohnungen für neue Grundstücke.
+• Schneemann, Schlitten, Eisbahn und der große Neujahrsbaum für dein Land.
+• Gleiche Belohnungen für alle, direkt nach dem Kauf.
+• Kodex und Titel sind jetzt im Spielmenü; Titel und Wappen stehen auf der Karte neben dem Namen.
+</de-DE>
+<ja-JP>
+• 1月5日まで「新年の土地」：新しい区画で冬の報酬をもらおう。
+• 雪だるま、そり、スケートリンク、大きな新年ツリーをあなたの土地に。
+• 報酬は全員同じ。購入後すぐに届きます。
+• 法典と称号がゲームメニューに登場。マップの住民名の横に称号と紋章が表示されます。
+</ja-JP>
+<mr-IN>
+• नवीन वर्षाची जमीन, 5 जानेवारीपर्यंत: नवीन प्लॉटसाठी हिवाळी बक्षिसे मिळवा.
+• तुमच्या जमिनीसाठी स्नोमॅन, स्लेज, आइस रिंक आणि नवीन वर्षाचे मोठे झाड.
+• सर्वांसाठी समान बक्षिसे, खरेदीनंतर लगेच.
+• संहिता आणि पदव्या आता गेम मेनूमध्ये आहेत; नकाशावर रहिवाशाच्या नावाजवळ पदवी आणि राजचिन्ह दिसते.
+</mr-IN>
+<vi>
+• Đất Năm Mới, đến ngày 5 tháng 1: nhận thưởng mùa đông khi mua lô đất mới.
+• Người tuyết, xe trượt tuyết, sân băng và cây Năm Mới lớn cho đất của bạn.
+• Phần thưởng như nhau cho mọi người, nhận ngay sau khi mua.
+• Bộ luật và tước hiệu nay có trong menu trò chơi; tước hiệu và huy hiệu hiện cạnh tên cư dân trên bản đồ.
+</vi>
+<te-IN>
+• నూతన సంవత్సర భూమి, జనవరి 5 వరకు: కొత్త ప్లాట్లకు శీతాకాల బహుమతులు పొందండి.
+• మీ భూమి కోసం స్నోమాన్, స్లెడ్జ్, ఐస్ రింక్, పెద్ద నూతన సంవత్సర చెట్టు.
+• అందరికీ ఒకే బహుమతులు, కొనుగోలు చేసిన వెంటనే.
+• కోడెక్స్, బిరుదులు ఇప్పుడు గేమ్ మెనూలో ఉన్నాయి; మ్యాప్‌లో నివాసి పేరు పక్కన బిరుదు, చిహ్నం కనిపిస్తాయి.
+</te-IN>
+<tr-TR>
+• Yeni Yıl Toprağı, 5 Ocak'a kadar: yeni arsalar için kış ödülleri topla.
+• Toprağın için kardan adam, kızak, buz pisti ve büyük Yeni Yıl ağacı.
+• Herkese aynı ödüller, satın alma sonrası hemen.
+• Kodeks ve unvanlar artık oyun menüsünde; unvan ve arma haritada sakinin adının yanında görünür.
+</tr-TR>
+<ta-IN>
+• புத்தாண்டு நிலம், ஜனவரி 5 வரை: புதிய மனைகளுக்குக் குளிர்காலப் பரிசுகள்.
+• உங்கள் நிலத்திற்குப் பனிமனிதன், பனிச்சறுக்கு வண்டி, பனி வளையம், பெரிய புத்தாண்டு மரம்.
+• அனைவருக்கும் ஒரே பரிசுகள், வாங்கிய உடனே.
+• கோடெக்ஸ், பட்டங்கள் இப்போது விளையாட்டு மெனுவில்; வரைபடத்தில் பெயருக்கு அருகே பட்டமும் சின்னமும் தெரியும்.
+</ta-IN>
+<ko-KR>
+• 1월 5일까지 새해의 땅: 새 부지를 사고 겨울 보상을 받으세요.
+• 내 땅을 꾸밀 눈사람, 썰매, 아이스링크, 커다란 새해 나무.
+• 모두에게 같은 보상, 구매 직후 지급.
+• 법전과 작위가 이제 게임 메뉴에 있으며, 지도에서 주민 이름 옆에 작위와 문장이 표시됩니다.
+</ko-KR>
+<fil>
+• Lupain ng Bagong Taon, hanggang Enero 5: kumuha ng mga gantimpalang taglamig para sa mga bagong lote.
+• Snowman, sled, ice rink, at malaking puno ng Bagong Taon para sa iyong lupa.
+• Pare-parehong gantimpala para sa lahat, agad pagkatapos bumili.
+• Nasa menu na ng laro ang Codex at mga titulo; makikita ang titulo at eskudo sa tabi ng pangalan sa mapa.
+</fil>
+<it-IT>
+• Terra di Capodanno, fino al 5 gennaio: ricompense invernali per i nuovi lotti.
+• Un pupazzo di neve, una slitta, una pista di ghiaccio e il grande albero di Capodanno per la tua terra.
+• Le stesse ricompense per tutti, subito dopo l'acquisto.
+• Il Codice e i titoli sono ora nel menu del gioco; titolo e stemma appaiono accanto al nome sulla mappa.
+</it-IT>
+<bg>
+• Новогодишна земя до 5 януари: зимни награди за нови парцели.
+• Снежен човек, шейна, ледена пързалка и голямата новогодишна елха за вашата земя.
+• Еднакви награди за всички, веднага след покупката.
+• Кодексът и титлите вече са в менюто на играта; титлата и гербът се виждат до името на жителя на картата.
+</bg>
