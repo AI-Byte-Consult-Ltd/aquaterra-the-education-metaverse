@@ -91,7 +91,7 @@ export const de: StateStrings = {
   kindHelp: {
     resolution: "Ein Gesetz in Worten. Versammlung mit Mehrheit, dann der Rat.",
     repeal: "Beendet ein geltendes Gesetz. Versammlung mit Mehrheit, dann der Rat.",
-    set_param: "Ein Steuersatz, eine Schwelle oder eine Frist. Tritt nach Annahme von selbst in Kraft.",
+    set_param: "Ein Steuersatz, eine Schwelle oder eine Frist. Tritt nach Annahme von selbst in Kraft. Stimmt im Rat innerhalb der Frist niemand dagegen, gilt es auch ohne den Rat.",
     budget: "Verschiebt TIDE aus der Staatskasse auf eine Budgetlinie, aus der der Direktor der Finanzen auszahlt.",
     building: "Die Bewohner des Bezirks entscheiden. Bis 10 Etagen braucht es gar keine Abstimmung.",
     skyscraper: "Der Bezirk, dann die Versammlung, dann der Rat.",

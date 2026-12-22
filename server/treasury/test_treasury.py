@@ -113,7 +113,8 @@ check(fl["outstanding"] == 50000 and fl["ratePct"] == 0 and fl["repayPct"] == 10
 check(psql("SELECT count(*) FROM aquaterra_gov_log WHERE kind = 'loan'") == "1", "founder loan in the state journal once")
 check(law("arcade_prize_tax_pct") == 10 and law("rent_tax_pct") == 10, "prize and rent taxes raised to 10%")
 check(psql("SELECT count(*) FROM aquaterra_gov_params WHERE key = 'land_tax_pct'") == "0", "old yearly land tax law removed")
-check("income_tax_pct" in psql("SELECT prosrc FROM pg_proc WHERE proname = 'aquaterra_gov_nics_ai'"), "NICS rule E1 covers income tax")
+# E1 covers every tax by its key ending; server/governance/test_laws_apply.py votes a real income tax change through.
+check("_tax_pct" in psql("SELECT prosrc FROM pg_proc WHERE proname = 'aquaterra_gov_nics_ai'"), "NICS rule E1 covers income tax")
 check(psql("SELECT aquaterra_name('bank:first-light')") == "Bank of First Light", "bank wallet has a name")
 check(psql("SELECT aquaterra_name('market:escrow')") == "Tide Market", "names of other workflows stay")
 
