@@ -95,13 +95,13 @@ const StoreTide = () => {
           type="button"
           disabled={busy !== null || !p.price}
           onClick={() => void buy(p)}
-          className="flex w-full items-center gap-3 rounded-xl border border-amber-300/50 bg-gradient-to-r from-amber-300/15 to-cyan-400/10 p-4 text-left transition hover:border-amber-200 disabled:opacity-50"
+          className="flex w-full items-center gap-3 rounded-xl border border-amber-300/50 bg-gradient-to-r from-amber-300/15 to-cyan-400/10 p-4 text-start transition hover:border-amber-200 disabled:opacity-50"
         >
           <Gift className="h-7 w-7 shrink-0 text-amber-300" />
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold uppercase tracking-wide text-amber-200">{t.starter}</span>
             <span className="font-display text-2xl font-bold tabular-nums">{p.tide.toLocaleString("en")} <span className="text-sm text-cyan-300">TIDE</span></span>
-            {promoBonus(promo, p.tide) > 0 && <span className="ml-2 text-xs font-semibold text-amber-300">{t.bonus(promoBonus(promo, p.tide).toLocaleString("en"))}</span>}
+            {promoBonus(promo, p.tide) > 0 && <span className="block text-xs font-semibold text-amber-300">{t.bonus(promoBonus(promo, p.tide).toLocaleString("en"))}</span>}
             <span className="mt-1 block text-sm font-semibold text-emerald-300">{tp.home}</span>
           </span>
           <span className="shrink-0 rounded-lg bg-amber-300 px-3 py-1.5 text-sm font-bold text-amber-950">{busy === p.sku ? <Loader2 className="h-4 w-4 animate-spin" /> : p.price ?? "—"}</span>
@@ -120,7 +120,7 @@ const StoreTide = () => {
             <span className="min-w-0 flex-1">
               <span className="block text-xs font-semibold uppercase tracking-wide text-sky-200">{tp.winterTitle}</span>
               <span className="font-display text-2xl font-bold tabular-nums">{p.tide.toLocaleString("en")} <span className="text-sm text-cyan-300">TIDE</span></span>
-              {promoBonus(promo, p.tide) > 0 && <span className="ms-2 text-xs font-semibold text-amber-300">{t.bonus(promoBonus(promo, p.tide).toLocaleString("en"))}</span>}
+              {promoBonus(promo, p.tide) > 0 && <span className="block text-xs font-semibold text-amber-300">{t.bonus(promoBonus(promo, p.tide).toLocaleString("en"))}</span>}
               <span className="mt-1 block text-sm font-semibold text-emerald-300">{tp.winterItems}</span>
               <span className="mt-1 block text-xs text-muted-foreground">{tp.winterUntil(lastDay(language))}</span>
             </span>
@@ -136,7 +136,7 @@ const StoreTide = () => {
               type="button"
               disabled={busy !== null || !p.price}
               onClick={() => void buy(p)}
-              className="flex flex-col items-start gap-1 rounded-xl border border-cyan-400/30 bg-background/60 p-4 text-left transition hover:border-cyan-300 disabled:opacity-50"
+              className="flex flex-col items-start gap-1 rounded-xl border border-cyan-400/30 bg-background/60 p-4 text-start transition hover:border-cyan-300 disabled:opacity-50"
             >
               <span className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground"><Coins className="h-3.5 w-3.5" />{p.label}</span>
               <span className="font-display text-2xl font-bold tabular-nums">{p.tide.toLocaleString("en")} <span className="text-sm text-cyan-300">TIDE</span></span>

@@ -1307,7 +1307,7 @@ const City = () => {
           ))}
         </div>
 
-        {player && status !== "guest" && !briefingOpen && !tourOpen && !selection && !plotOpen && (
+        {player && status !== "guest" && !briefingOpen && !tourOpen && !offerOpen && !selection && !plotOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
             <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
               extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
