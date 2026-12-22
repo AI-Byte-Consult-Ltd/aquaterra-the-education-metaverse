@@ -5,6 +5,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import type { Plot } from "@/game/world/generator";
 import type { WorldRenderer } from "@/game/world/renderer";
 import { lanternStrings } from "./strings";
+import { setSeated } from "./seat";
 
 /** Zoomed in with my home out of the screen: a button at the edge on its side. A tap flies there. */
 export function HomeArrow({ home, renderer, onGo }: { home: Plot; renderer: RefObject<WorldRenderer | null>; onGo: () => void }) {
@@ -45,6 +46,10 @@ export function NeighbourPill({ district, onClick }: { district: string; onClick
 export function BenchBar({ lit, home, onStand }: { lit: number; home: boolean; onStand: () => void }) {
   const { language } = useLanguage();
   const t = lanternStrings(language);
+  useEffect(() => {
+    setSeated(true);
+    return () => setSeated(false);
+  }, []);
   return (
     <div className="absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-amber-300/50 bg-background/90 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4">
       <div className="min-w-0 flex-1">

@@ -19,7 +19,7 @@ interface EconomyValue {
 
 const EconomyContext = createContext<EconomyValue | null>(null);
 
-const toOwners = (land: LandInfo | null) => new Map((land?.owned ?? []).map(([id, name, mine]) => [id, { name, mine }]));
+const toOwners = (land: LandInfo | null) => new Map((land?.owned ?? []).map(([id, name, mine]) => [id, { name, mine: !!mine }]));
 
 /** The signed-in resident's wallet and the land registry, refreshed every minute. */
 export const EconomyProvider = ({ children }: { children: ReactNode }) => {
@@ -31,6 +31,9 @@ export const EconomyProvider = ({ children }: { children: ReactNode }) => {
   const refresh = useCallback(async () => {
     if (!session) {
       setWallet(null);
+      // a guest on the map sees which plots are taken too, instead of "Free" on every one
+      const l = await fetchLand(null);
+      if (l.ok) setLand(l.data);
       return;
     }
     const [w, l] = await Promise.all([fetchWallet(session), fetchLand(session)]);

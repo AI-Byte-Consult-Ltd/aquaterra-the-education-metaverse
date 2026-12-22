@@ -1,0 +1,144 @@
+<en-US>
+• Your vehicles on the map now have true sizes, turning wheels and the time left to arrive.
+• Vehicles sent together drive one behind another.
+• Calmer colours: a turquoise outline around your land, blue sea farms.
+• Messages no longer cover the Stand up button on the bench.
+</en-US>
+<zh-CN>
+• 地图上的车辆比例更真实，车轮会转动，还会显示剩余到达时间。
+• 一起出发的车辆会一辆接一辆行驶。
+• 颜色更柔和：你的土地有青绿色边框，海上养殖场是蓝色。
+• 消息不再遮住长椅上的“起身”按钮。
+</zh-CN>
+<zh-TW>
+• 地圖上的車輛比例更真實，車輪會轉動，還會顯示剩餘抵達時間。
+• 一起出發的車輛會一輛接一輛行駛。
+• 顏色更柔和：你的土地有青綠色邊框，海上養殖場是藍色。
+• 訊息不再遮住長椅上的「起身」按鈕。
+</zh-TW>
+<hi-IN>
+• नक्शे पर आपके वाहन अब सही आकार में हैं, पहिए घूमते हैं और पहुँचने का बचा समय दिखता है।
+• साथ भेजे गए वाहन एक के पीछे एक चलते हैं।
+• शांत रंग: आपकी ज़मीन के चारों ओर फ़िरोज़ी रेखा, समुद्री फ़ार्म नीले।
+• संदेश अब बेंच पर उठने का बटन नहीं ढकते।
+</hi-IN>
+<es-ES>
+• Tus vehículos en el mapa tienen ahora su tamaño real, ruedas que giran y el tiempo que falta para llegar.
+• Los vehículos enviados juntos van uno detrás de otro.
+• Colores más suaves: contorno turquesa en tu tierra y granjas marinas azules.
+• Los mensajes ya no tapan el botón de levantarse del banco.
+</es-ES>
+<es-419>
+• Tus vehículos en el mapa ahora tienen su tamaño real, ruedas que giran y el tiempo que falta para llegar.
+• Los vehículos enviados juntos van uno detrás de otro.
+• Colores más suaves: contorno turquesa en tu tierra y granjas marinas azules.
+• Los mensajes ya no tapan el botón para levantarse de la banca.
+</es-419>
+<ar>
+• مركباتك على الخريطة بأحجام صحيحة الآن، وعجلاتها تدور ويظهر الوقت المتبقي للوصول.
+• المركبات المرسلة معًا تسير واحدة خلف الأخرى.
+• ألوان أهدأ: إطار فيروزي حول أرضك ومزارع بحرية زرقاء.
+• لم تعد الرسائل تغطي زر الوقوف عند المقعد.
+</ar>
+<fr-FR>
+• Vos véhicules sur la carte ont leur vraie taille, des roues qui tournent et le temps restant avant l'arrivée.
+• Les véhicules envoyés ensemble roulent l'un derrière l'autre.
+• Couleurs plus douces : un contour turquoise autour de vos terres, des fermes marines bleues.
+• Les messages ne cachent plus le bouton pour se lever du banc.
+</fr-FR>
+<bn-BD>
+• মানচিত্রে আপনার গাড়িগুলো এখন সঠিক মাপের, চাকা ঘোরে আর পৌঁছাতে বাকি সময় দেখা যায়।
+• একসঙ্গে পাঠানো গাড়ি একটির পেছনে আরেকটি চলে।
+• শান্ত রং: আপনার জমির চারপাশে ফিরোজা রেখা, সামুদ্রিক খামার নীল।
+• বার্তা আর বেঞ্চ থেকে ওঠার বোতাম ঢাকে না।
+</bn-BD>
+<pt-BR>
+• Seus veículos no mapa agora têm o tamanho certo, rodas que giram e o tempo que falta para chegar.
+• Veículos enviados juntos andam um atrás do outro.
+• Cores mais suaves: contorno turquesa na sua terra e fazendas marinhas azuis.
+• As mensagens não cobrem mais o botão de levantar do banco.
+</pt-BR>
+<pt-PT>
+• Os seus veículos no mapa têm agora o tamanho certo, rodas que giram e o tempo que falta para chegar.
+• Os veículos enviados juntos andam um atrás do outro.
+• Cores mais suaves: contorno turquesa na sua terra e quintas marinhas azuis.
+• As mensagens já não tapam o botão para se levantar do banco.
+</pt-PT>
+<ur>
+• نقشے پر آپ کی گاڑیاں اب درست سائز میں ہیں، پہیے گھومتے ہیں اور پہنچنے کا باقی وقت نظر آتا ہے۔
+• ایک ساتھ بھیجی گئی گاڑیاں ایک کے پیچھے ایک چلتی ہیں۔
+• پرسکون رنگ: آپ کی زمین کے گرد فیروزی لکیر، سمندری فارم نیلے۔
+• پیغامات اب بینچ سے اٹھنے کا بٹن نہیں ڈھانپتے۔
+</ur>
+<id>
+• Kendaraanmu di peta kini berukuran tepat, rodanya berputar, dan sisa waktu tiba terlihat.
+• Kendaraan yang dikirim bersama berjalan beriringan.
+• Warna lebih lembut: garis toska di sekeliling tanahmu, tambak laut biru.
+• Pesan tidak lagi menutupi tombol berdiri di bangku.
+</id>
+<de-DE>
+• Deine Fahrzeuge auf der Karte haben jetzt die richtige Größe, drehende Räder und zeigen die Restzeit bis zur Ankunft.
+• Gemeinsam losgeschickte Fahrzeuge fahren hintereinander.
+• Ruhigere Farben: türkiser Rand um dein Land, blaue Meeresfarmen.
+• Meldungen verdecken den Knopf zum Aufstehen auf der Bank nicht mehr.
+</de-DE>
+<ja-JP>
+• 地図上の乗り物が正しい大きさになり、車輪が回り、到着までの時間も表示されます。
+• 一緒に出発した乗り物は一列に並んで走ります。
+• 落ち着いた色に：自分の土地はターコイズの枠、海の養殖場は青に。
+• ベンチの「立つ」ボタンがメッセージで隠れなくなりました。
+</ja-JP>
+<mr-IN>
+• नकाशावरील तुमची वाहने आता योग्य आकारात, फिरणारी चाके आणि पोहोचण्यास उरलेला वेळ दिसतो.
+• एकत्र पाठवलेली वाहने एकामागे एक चालतात.
+• शांत रंग: तुमच्या जमिनीभोवती फिरोजी रेषा, समुद्री शेती निळी.
+• संदेश आता बाकावरून उठण्याचे बटण झाकत नाहीत.
+</mr-IN>
+<vi>
+• Xe của bạn trên bản đồ nay đúng tỉ lệ, bánh xe quay và hiện thời gian còn lại đến nơi.
+• Các xe gửi cùng lúc chạy nối đuôi nhau.
+• Màu dịu hơn: viền ngọc lam quanh đất của bạn, trại biển màu xanh dương.
+• Thông báo không còn che nút đứng dậy ở ghế.
+</vi>
+<te-IN>
+• మ్యాప్‌లో మీ వాహనాలు ఇప్పుడు సరైన పరిమాణంలో ఉన్నాయి, చక్రాలు తిరుగుతాయి, చేరడానికి మిగిలిన సమయం కనిపిస్తుంది.
+• కలిసి పంపిన వాహనాలు ఒకదాని వెనుక ఒకటి వెళ్తాయి.
+• ప్రశాంతమైన రంగులు: మీ భూమి చుట్టూ నీలి ఆకుపచ్చ గీత, నీలి సముద్ర ఫారాలు.
+• బెంచీపై లేచే బటన్‌ను సందేశాలు ఇక కప్పవు.
+</te-IN>
+<tr-TR>
+• Haritadaki araçların artık doğru boyutta, tekerlekleri dönüyor ve varışa kalan süre görünüyor.
+• Birlikte gönderilen araçlar arka arkaya gidiyor.
+• Daha sakin renkler: arazinin çevresinde turkuaz çizgi, mavi deniz çiftlikleri.
+• Mesajlar artık banktaki kalkma düğmesini kapatmıyor.
+</tr-TR>
+<ta-IN>
+• வரைபடத்தில் உங்கள் வாகனங்கள் சரியான அளவில், சுழலும் சக்கரங்களுடன், சேர மீதமுள்ள நேரத்துடன் தெரியும்.
+• ஒன்றாக அனுப்பிய வாகனங்கள் ஒன்றன் பின் ஒன்றாகச் செல்லும்.
+• மென்மையான நிறங்கள்: உங்கள் நிலத்தைச் சுற்றி நீலப்பச்சைக் கோடு, நீல கடல் பண்ணைகள்.
+• இருக்கையில் எழும் பொத்தானைச் செய்திகள் இனி மறைக்காது.
+</ta-IN>
+<ko-KR>
+• 지도 위 차량이 올바른 크기로 보이고, 바퀴가 돌며, 도착까지 남은 시간이 표시됩니다.
+• 함께 보낸 차량은 줄지어 달립니다.
+• 더 차분한 색: 내 땅에는 청록색 테두리, 바다 양식장은 파란색.
+• 메시지가 벤치의 일어나기 버튼을 더 이상 가리지 않습니다.
+</ko-KR>
+<fil>
+• Tama na ang laki ng mga sasakyan mo sa mapa, umiikot ang gulong at kita ang natitirang oras bago dumating.
+• Magkakasunod na tumatakbo ang mga sasakyang sabay na ipinadala.
+• Mas banayad na kulay: turkesang guhit sa paligid ng lupa mo, asul na bukid sa dagat.
+• Hindi na natatakpan ng mga mensahe ang button para tumayo sa bangko.
+</fil>
+<it-IT>
+• I tuoi veicoli sulla mappa hanno ora la giusta dimensione, ruote che girano e il tempo che manca all'arrivo.
+• I veicoli inviati insieme viaggiano uno dietro l'altro.
+• Colori più tenui: un contorno turchese attorno alla tua terra, allevamenti marini blu.
+• I messaggi non coprono più il pulsante per alzarsi dalla panchina.
+</it-IT>
+<bg>
+• Превозните ви средства на картата вече са с верен размер, с въртящи се колела и оставащо време до пристигане.
+• Изпратените заедно се движат едно зад друго.
+• По-спокойни цветове: тюркоазен контур около вашата земя, сини морски ферми.
+• Съобщенията вече не закриват бутона за ставане от пейката.
+</bg>
