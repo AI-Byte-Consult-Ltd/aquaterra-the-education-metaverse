@@ -17,11 +17,13 @@ CREATE TABLE IF NOT EXISTS aquaterra_tide_promos (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
--- The event running now (the latest started one), or NULL.
+-- The event running now, or NULL: the latest started one sets the bonus. When events with that same bonus
+-- overlap, the one that ends last is told to players, so "last 24 hours" is never said while it goes on.
 CREATE OR REPLACE FUNCTION aquaterra_tide_promo_now() RETURNS jsonb LANGUAGE sql STABLE AS $fn$
   SELECT jsonb_build_object('id', id, 'title', title, 'bonusPct', bonus_pct, 'startsAt', starts_at, 'endsAt', ends_at)
   FROM aquaterra_tide_promos WHERE starts_at <= now() AND ends_at > now()
-  ORDER BY starts_at DESC, id DESC LIMIT 1
+    AND bonus_pct = (SELECT bonus_pct FROM aquaterra_tide_promos WHERE starts_at <= now() AND ends_at > now() ORDER BY starts_at DESC, id DESC LIMIT 1)
+  ORDER BY ends_at DESC, id DESC LIMIT 1
 $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_tide_promo_on_ledger() RETURNS trigger LANGUAGE plpgsql AS $fn$

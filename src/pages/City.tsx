@@ -373,6 +373,11 @@ const City = () => {
     ownedRef.current = new Map([...economy.owners].map(([id, o]) => [id, o.mine]));
     if (rendererRef.current) rendererRef.current.owned = ownedRef.current;
   }, [economy.owners]);
+  // residents get the land registry with their wallet; a guest asks for it here
+  const { refresh: refreshLand } = economy;
+  useEffect(() => {
+    if (status === "guest") void refreshLand();
+  }, [status, refreshLand]);
   const city = useMemo(() => generateWorld(DEFAULT_WORLD), []);
   // a veiled land opens by itself once its city project is done (the Bridge charts Terra Incognita):
   // the mist lifts, its districts are named on the map and its plots can be picked and bought
