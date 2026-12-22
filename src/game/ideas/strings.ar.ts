@@ -50,6 +50,7 @@ export const ar: IdeaStrings = {
     governance: "الحكم", play: "الألعاب والفعاليات", nics: "NICS AI", other: "أخرى",
   } as Record<IdeaTopic, string>,
   errors: {
+    voting: "يصوّت السكان الآن على هذه الفكرة.",
     session: "يُرجى تسجيل الدخول مرة أخرى.",
     title: "اكتب الفكرة في 5 أحرف على الأقل.",
     body: "أخبرنا المزيد قليلًا: 20 حرفًا على الأقل.",

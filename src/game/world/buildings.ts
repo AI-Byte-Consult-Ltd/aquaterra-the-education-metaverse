@@ -1,7 +1,8 @@
-import type { Plot, World } from "./generator";
+import { kindName, type Plot, type World } from "./generator";
 import { region } from "./regions";
 import type { RGB } from "./palette";
 import { cottageDesign, designCottages, type Cottage } from "./cottages";
+import { kitchenFace } from "./kitchenHouse";
 import { eraCottage, eraOf, eraTowerLook, ERA_BASE } from "./eras";
 
 export type Roof = "flat" | "gable" | "dome" | "cone" | "pagoda" | "factory" | "mansion" | "deco";
@@ -309,11 +310,14 @@ export interface Built {
 /** Floors of each skyscraper level. */
 export const LEVEL_FLOORS = [0, 10, 30, 60] as const;
 
+const WATER_KINDS = new Set<string>(["deep", "ocean", "shallow", "lake", "river"]);
+
 /** A resident's cottage of a given design. */
 export function designCottage(world: World, plot: Plot, design: number): Building {
   const biome = plot.district >= 0 ? world.districts[plot.district].biome : "temperate";
   const era = eraOf(design);
   const c = era ? eraCottage(plot, cottageDesign(plot, biome, design % ERA_BASE), era, design % ERA_BASE) : cottageDesign(plot, biome, design);
+  if (c.kitchen !== undefined) c.kitchen = kitchenFace(world, plot, (i) => WATER_KINDS.has(kindName(world, i)));
   const style = STYLES.cottage;
   return { style, floors: c.floors, ...looks(style, hash(plot.id + design), c.floors), wall: c.wall, roofColor: c.roofColor, cottage: c };
 }

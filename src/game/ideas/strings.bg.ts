@@ -50,6 +50,7 @@ export const bg: IdeaStrings = {
     governance: "Управление", play: "Игри и събития", nics: "NICS AI", other: "Друго",
   } as Record<IdeaTopic, string>,
   errors: {
+    voting: "Жителите гласуват за тази идея в момента.",
     session: "Моля, влезте отново.",
     title: "Опишете идеята с поне 5 знака.",
     body: "Разкажете малко повече: поне 20 знака.",

@@ -14,7 +14,7 @@ export type IdeaFilter = IdeaStatus | "all" | "mine";
 
 export type IdeaError =
   | "session" | "title" | "body" | "limit" | "duplicate" | "category" | "not_found" | "own" | "closed"
-  | "council" | "status" | "note" | "action" | "network";
+  | "council" | "voting" | "status" | "note" | "action" | "network";
 
 export interface Idea {
   id: number;

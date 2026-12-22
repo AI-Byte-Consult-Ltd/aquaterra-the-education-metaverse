@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Brain, Crown, Heart, Lightbulb, Loader2, Send } from "lucide-react";
+import { Bot, Brain, Crown, Heart, Lightbulb, Loader2, Send, Vote } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -11,6 +11,9 @@ import {
   type Idea, type IdeaError, type IdeaFilter, type IdeaStatus, type IdeaTopic, type IdeasBoard,
 } from "@/game/ideas/api";
 import { ideaStrings, type IdeaStrings } from "@/game/ideas/strings";
+import { openVote, useVotes, type IdeaVote, type Votes } from "@/game/ideas/votes";
+import { voteStrings } from "@/game/ideas/voteStrings";
+import { VoteCard } from "@/game/ideas/VoteCard";
 import { Choice } from "@/components/Choice";
 
 const errOf = (r: unknown) => (r as { error: IdeaError }).error;
@@ -37,6 +40,7 @@ const Ideas = () => {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<Idea | null>(null);
 
+  const { votes, reload: reloadVotes, replace: replaceVote } = useVotes(session, language);
   const fail = useCallback((e: IdeaError) => (e === "session" ? signOut() : toast.error(t.errors[e])), [signOut, t]);
   const load = useCallback(async () => {
     const r = await fetchIdeas(session, filter);
@@ -74,6 +78,7 @@ const Ideas = () => {
     <Shell title={t.title} icon={Lightbulb} back={{ to: "/world", label: t.backToWorld }} accent="text-cyan-300">
       <p className="mb-5 max-w-2xl text-sm text-muted-foreground">{t.intro}</p>
       <div className="space-y-6">
+        <Voting votes={votes} onVoted={replaceVote} />
         <Panel title={t.formTitle} icon={Send}>
           {!session ? (
             <Link to="/login?next=/ideas" className={btnMain}>{t.signIn}</Link>
@@ -157,7 +162,7 @@ const Ideas = () => {
           {board && board.ideas.length === 0 && <p className="text-sm text-muted-foreground">{t.empty}</p>}
           <ul className="space-y-3">
             {board?.ideas.map((i) => (
-              <IdeaCard key={i.id} i={i} t={t} council={board.council} session={session} onChange={replace} onGone={load} fail={fail} />
+              <IdeaCard key={i.id} i={i} t={t} council={board.council} session={session} voting={!!votes?.open.some((v) => v.id === i.id)} onVoteOpened={() => { void reloadVotes(); void load(); }} onChange={replace} onGone={load} fail={fail} />
             ))}
           </ul>
         </Panel>
@@ -166,12 +171,43 @@ const Ideas = () => {
   );
 };
 
-function IdeaCard({ i, t, council, session, onChange, onGone, fail }: {
-  i: Idea; t: IdeaStrings; council: boolean; session: string | null;
+/** The open votes and what was decided in the last two weeks. */
+function Voting({ votes, onVoted }: { votes: Votes | null; onVoted: (v: IdeaVote) => void }) {
+  const { language } = useLanguage();
+  const t = voteStrings(language);
+  const list = [...(votes?.open ?? []), ...(votes?.results ?? [])];
+  if (!list.length) return null;
+  return (
+    <Panel title={t.title} icon={Vote}>
+      <ul className="space-y-3">
+        {list.map((v) => (
+          <li key={v.id} className="rounded-xl border border-cyan-300/40 bg-background/40 p-3">
+            <VoteCard vote={v} onVoted={onVoted} />
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function IdeaCard({ i, t, council, session, voting, onVoteOpened, onChange, onGone, fail }: {
+  i: Idea; t: IdeaStrings; council: boolean; session: string | null; voting: boolean; onVoteOpened: () => void;
   onChange: (i: Idea) => void; onGone: () => void; fail: (e: IdeaError) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(i.councilNote ?? "");
+  const { language } = useLanguage();
+  const tv = voteStrings(language);
+  const toVote = async () => {
+    if (!session) return;
+    setBusy(true);
+    const r = await openVote(session, i.id, language);
+    setBusy(false);
+    if (r.ok) {
+      toast.success(tv.opened);
+      onVoteOpened();
+    } else toast.error(tv.errors[r.error]);
+  };
   const run = async <T,>(p: Promise<{ ok: true; data: T } | { ok: false; error: IdeaError }>, done: (d: T) => void) => {
     setBusy(true);
     const r = await p;
@@ -222,9 +258,15 @@ function IdeaCard({ i, t, council, session, onChange, onGone, fail }: {
           </button>
         )}
       </div>
-      {session && council && (
+      {session && council && !voting && (
         <div className="mt-3 space-y-2 rounded-lg border border-amber-400/40 p-2">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-300"><Crown className="h-3.5 w-3.5" />{t.decide}</p>
+          {i.status === "open" && (
+            <button className={btnMain} disabled={busy} onClick={() => void toVote()}>
+              <Vote className="h-4 w-4" />
+              {tv.open}
+            </button>
+          )}
           <input className={input} value={note} maxLength={400} placeholder={t.notePh} onChange={(e) => setNote(e.target.value)} />
           <div className="flex flex-wrap gap-1.5">
             {IDEA_STATUSES.filter((s) => s !== i.status).map((s) => (

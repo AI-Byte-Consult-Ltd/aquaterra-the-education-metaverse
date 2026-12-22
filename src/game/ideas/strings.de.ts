@@ -50,6 +50,7 @@ export const de: IdeaStrings = {
     governance: "Regierung", play: "Spiele und Events", nics: "NICS AI", other: "Sonstiges",
   } as Record<IdeaTopic, string>,
   errors: {
+    voting: "Über diese Idee stimmen die Bewohner gerade ab.",
     session: "Bitte melde dich erneut an.",
     title: "Schreib die Idee in mindestens 5 Zeichen.",
     body: "Erzähl etwas mehr: mindestens 20 Zeichen.",

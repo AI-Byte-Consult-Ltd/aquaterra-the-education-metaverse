@@ -9,6 +9,7 @@
 import { drawLights, snowed } from "../winter/draw";
 import type { Plot } from "./generator";
 import type { Biome } from "./regions";
+import { drawKitchenHouse, KITCHEN_DESIGN } from "./kitchenHouse";
 import { shade, type RGB } from "./palette";
 
 export const COTTAGE_FORMS = ["cube", "long", "ell", "split", "cantilever", "pavilion", "barn", "twin"] as const;
@@ -65,6 +66,8 @@ export interface Cottage {
   wall: RGB;
   wall2: RGB;
   roofColor: RGB;
+  /** The Harbour Kitchen house (kitchenHouse.ts): which way its kitchen window looks, in quarter turns. */
+  kitchen?: number;
   /** Era of the city technology tree (eras.ts): its ornament is drawn on top. */
   era?: number;
 }
@@ -113,7 +116,13 @@ function candidate(plot: Plot, biome: Biome, attempt: number): Cottage {
 }
 
 /** The cottage design number `design` for one plot (the designs a resident chooses from). */
-export const cottageDesign = (plot: Plot, biome: Biome, design: number): Cottage => candidate(plot, biome, design);
+export const cottageDesign = (plot: Plot, biome: Biome, design: number): Cottage => (design === KITCHEN_DESIGN ? kitchenCottage() : candidate(plot, biome, design));
+
+/** The Harbour Kitchen house is the same on every plot; `kitchen` is set where the world is known (buildings.ts). */
+const kitchenCottage = (): Cottage => ({
+  form: "long", roof: "gable", floors: 2, material: "cedar", glazing: "panes", flip: false, pool: false, deck: true, solar: false,
+  chimney: true, shrubs: true, wall: [184, 122, 78], wall2: [246, 243, 234], roofColor: [58, 62, 72], kitchen: 0,
+});
 
 /**
  * A distinct cottage for each plot, in plot order. `biomeOf` gives the plot's climate;
@@ -167,6 +176,7 @@ export interface CottagePalette {
   shrubDark: string;
   shadow: string;
   night: boolean;
+  day: number;
 }
 
 /** `winter`: snow on the roof, the garden and the frozen pool. */
@@ -200,6 +210,7 @@ export function cottagePalette(c: Cottage, day: number, winter = false): Cottage
     shrubDark: shade([46, 104, 52], day, 1),
     shadow: "rgba(10,16,30,0.22)",
     night,
+    day,
   };
 }
 
@@ -267,7 +278,8 @@ const FP = 5.5;
  * `turn` is the map's view rotation in quarter turns (see view.ts): the cottage turns with
  * the land, so its pool, deck and wings face the same way in the world from every side.
  */
-export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: number, c: Cottage, pal: CottagePalette, tw: number, th: number, turn = 0, winter = false) {
+export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: number, c: Cottage, pal: CottagePalette, tw: number, th: number, turn = 0, winter = false, ribbon?: string) {
+  if (c.kitchen !== undefined) return drawKitchenHouse(ctx, px, py, tw, th, turn + c.kitchen, pal.day, winter, ribbon);
   const hw = tw / 2;
   const hh = th / 2;
   // Ocean era homes stand on stilts above the water line
