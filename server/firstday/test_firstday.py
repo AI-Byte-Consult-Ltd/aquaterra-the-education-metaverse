@@ -22,10 +22,10 @@ test_decor.passed = 0
 n = lambda sql: int(psql("SELECT " + sql))
 day = lambda who, **k: call(who, action="firstday", **k)
 
-# a district with land: 3000 is dear, 3001 fits, 3002 is smaller, 3003 is taken, 3004 cannot be built on
-for i, pr in enumerate((1200, 900, 600, 950, 940)):
+# a district with land: 3000 is dear, 3005 is dear with the 2% duty on top of 1,050, 3001 fits, 3002 is smaller, 3003 is taken, 3004 cannot be built on
+for i, pr in enumerate((1200, 900, 600, 950, 940, 1040)):
     plot(3000 + i, "Zeta", price=pr)
-psql("UPDATE aquaterra_plots SET isle = 0, ax = 1, ay = 1, tiles = price / 50 WHERE id BETWEEN 3000 AND 3004")
+psql("UPDATE aquaterra_plots SET isle = 0, ax = 1, ay = 1, tiles = price / 50 WHERE id BETWEEN 3000 AND 3005")
 psql("UPDATE aquaterra_build_sites SET buildable = false WHERE plot_id = 3004")
 psql("INSERT INTO aquaterra_districts (id, name, biome, land) VALUES (900, 'Zeta', 'plains', 'main')")
 for p in ("amy", "bob2", "cyd"):
@@ -36,12 +36,13 @@ start = total()
 
 check(fn("aquaterra_farm", None, action="firstday")["error"] == "session", "signed in only")
 r = day("amy")
-check(r["stage"] == "plot" and r["plot"]["id"] == 3001 and r["plot"]["price"] == 900 and r["gift"] is True, f"the largest plot the wallet pays for {r}")
+check(r["stage"] == "plot" and r["plot"]["id"] == 3001 and r["plot"]["price"] == 918 and r["gift"] is True, f"the largest plot the wallet pays for {r}")
 check(day("amy", plots="3001")["plot"]["id"] == 3002, "another one")
 check(day("amy", plots="3001,3002")["plot"]["id"] == 3001, "from the start again")
 check(day("amy", plots="1,,2; DROP")["plot"]["id"] == 3001, "a broken list is no list")
 
-check(fn("aquaterra_economy", "amy", action="buy", plotId=3001)["ok"], "the usual purchase")
+b = bal("amy@x")
+check(fn("aquaterra_economy", "amy", action="buy", plotId=3001)["ok"] and b - bal("amy@x") == 918, "the usual purchase, at the price on the card")
 r = day("amy")
 check(r["paid"] == 100 and day("amy")["paid"] == 0, f"the bonus of the step pays for the seeds, once {r['paid']}")
 check(r["stage"] == "plant" and r["plant"]["plotId"] == 3001 and r["plant"]["crop"] == "rice" and r["plant"]["minutes"] == 5 and r["plant"]["bonus"] == 200, f"plant {r}")

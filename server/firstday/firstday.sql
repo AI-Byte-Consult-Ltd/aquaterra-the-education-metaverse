@@ -72,13 +72,15 @@ CREATE TRIGGER aquaterra_chest_gift AFTER INSERT ON aquaterra_daily_chests
 -- ------------------------------------------------------------------ what a newcomer does next
 
 -- The plot NICS shows: free, on land, good for a field, in the district where the resident stands (land is sold only
--- there), the largest the wallet pays for. skip: plots already looked at.
+-- there), the largest the wallet pays for. price here is all the buyer pays: the land and the deal duty. skip: plots already looked at.
 CREATE OR REPLACE FUNCTION aquaterra_first_plot(who text, skip int[]) RETURNS jsonb LANGUAGE sql STABLE AS $fn$
-  SELECT jsonb_build_object('id', p.id, 'address', p.address, 'district', p.district, 'tiles', p.tiles, 'price', p.price)
+  SELECT jsonb_build_object('id', p.id, 'address', p.address, 'district', p.district, 'tiles', p.tiles, 'price', p.price + t.duty)
   FROM aquaterra_locations l
   JOIN aquaterra_districts d ON d.id = l.district_id
   JOIN aquaterra_plots p ON p.district = d.name
-  WHERE l.email = who AND p.isle >= 0 AND p.price <= aquaterra_balance(who) AND NOT (p.id = ANY (skip))
+  CROSS JOIN LATERAL (SELECT CASE WHEN aquaterra_fisc('deal_duty_pct') > 0
+    THEN greatest(1, round(p.price * aquaterra_fisc('deal_duty_pct') / 100.0))::bigint ELSE 0 END AS duty) t
+  WHERE l.email = who AND p.isle >= 0 AND p.price + t.duty <= aquaterra_balance(who) AND NOT (p.id = ANY (skip))
     AND NOT EXISTS (SELECT 1 FROM aquaterra_plot_owners o WHERE o.plot_id = p.id)
     AND NOT aquaterra_farm_water(p.id) AND aquaterra_farm_block(p.id) IS NULL
   ORDER BY p.price DESC, p.id LIMIT 1
