@@ -8,6 +8,7 @@ import { cottagePalette, drawCottage, type CottagePalette } from "./cottages";
 import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } from "./palette";
 import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./view";
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
+import { STELES, drawStele } from "../founders/steles";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
 import { drawVehicle, flightHeight, isVehicle } from "../travel/vehicles";
 import type { Mode } from "../travel/network";
@@ -1218,8 +1219,9 @@ export class WorldRenderer {
   private drawCivicBuildings(ctx: CanvasRenderingContext2D) {
     const c = this.world.center;
     const night = this.isNight;
-    const spots = CIVIC.map((b) => ({ b, ...this.at(c + b.dx, c + b.dy) })).sort((p, q) => p.py - q.py);
-    for (const { b, px, py } of spots) drawCivic(ctx, b.id, px, py, night, this.selectedCivic === b.id, this.busyCivic.has(b.id));
+    const spots = CIVIC.map((b) => ({ ...this.at(c + b.dx, c + b.dy), draw: (x: number, y: number) => drawCivic(ctx, b.id, x, y, night, this.selectedCivic === b.id, this.busyCivic.has(b.id)) }));
+    for (const s of STELES) spots.push({ ...this.atPoint(c + s.dx, c + s.dy), draw: (x, y) => drawStele(ctx, s.id, x, y, night) });
+    spots.sort((p, q) => p.py - q.py).forEach((s) => s.draw(s.px, s.py));
   }
 
   private visibleRange() {
