@@ -32,7 +32,8 @@ export interface CodexStrings {
   title: string;
   subtitle: string;
   motto: string;
-  facts: { citizens: string; districts: string; laws: string; treasury: string };
+  /** players: everyone who signed up; citizens: with a name and a home district, they vote. */
+  facts: { players: string; citizens: string; districts: string; laws: string; treasury: string; reserve: string };
   open: string;
   next: string;
   chapters: Record<Chapter, { title: string; about: string }>;
@@ -85,7 +86,7 @@ export const en: CodexStrings = {
   title: "Codex of AquaTerra",
   subtitle: "How this world is governed, and how you can govern it.",
   motto: "Built by its citizens",
-  facts: { citizens: "Citizens", districts: "Districts", laws: "Laws in force", treasury: "Treasury" },
+  facts: { players: "Residents", citizens: "With a home district", districts: "Districts", laws: "Laws in force", treasury: "Treasury", reserve: "The Reserve" },
   open: "Open",
   next: "Next chapter",
   chapters: {

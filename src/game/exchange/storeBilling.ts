@@ -33,6 +33,10 @@ declare global {
 
 /** starter: the Starter Pack (one per resident), listed only while this resident may still buy it. */
 export interface StorePack { sku: string; tide: number; label: string; price: string | null; starter?: boolean }
+/** The Winter Pack (server/packs/packs.sql): one per resident, during the holidays. */
+export const WINTER_SKU = "winter_pack";
+/** Sent with every store_packs call: packs this version can show (the server lists the Winter Pack from 173). */
+const APP_V = 173;
 export type StoreError = "unavailable" | "store_off" | "cancelled" | "daily_limit" | "session" | "network" | "token" | "pack" | "pending" | "starter_used";
 
 let service: Promise<DigitalGoodsService | null> | null = null;
@@ -67,7 +71,7 @@ const call = async (body: Record<string, unknown>) => {
 };
 
 export const loadStorePacks = async (session: string): Promise<{ enabled: boolean; packs: StorePack[]; locked: number | null; note: string | null; promo: TidePromo | null } | StoreError> => {
-  const [svc, r] = await Promise.all([storeService(), call({ action: "store_packs", session, store: storeKind ?? "msstore" })]);
+  const [svc, r] = await Promise.all([storeService(), call({ action: "store_packs", session, v: APP_V, store: storeKind ?? "msstore" })]);
   if (!r || !r.ok) return "network";
   const packs = (r.packs as { sku: string; tide: number; label: string; starter?: boolean }[]) ?? [];
   let prices = new Map<string, string>();

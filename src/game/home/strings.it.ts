@@ -37,8 +37,6 @@ export const it: HomeStrings = {
   goalFrom: "Prossimo obiettivo da NICS",
   fold: "Riduci",
   firstSteps: "Primi passi",
-  offerTitle: "La tua prima casa è pronta!",
-  offerText: (tide: number) => `Cresci più in fretta: lo Starter Pack dà ${n(tide)} TIDE per il tuo prossimo lotto, una barca o un negozio. Una volta per residente.`,
   offerBuy: "Prendi lo Starter Pack",
   offerLater: "Non ora",
   stepBonus: (v: number) => `+${n(v)} TIDE di bonus da NICS`,

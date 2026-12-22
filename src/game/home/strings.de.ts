@@ -37,8 +37,6 @@ export const de: HomeStrings = {
   goalFrom: "Nächstes Ziel von NICS",
   fold: "Einklappen",
   firstSteps: "Erste Schritte",
-  offerTitle: "Dein erstes Haus steht!",
-  offerText: (tide: number) => `Wachse schneller: Das Starter-Paket gibt ${n(tide)} TIDE für dein nächstes Grundstück, ein Boot oder einen Laden. Einmal pro Bewohner.`,
   offerBuy: "Starter-Paket holen",
   offerLater: "Jetzt nicht",
   stepBonus: (v: number) => `+${n(v)} TIDE Bonus von NICS`,

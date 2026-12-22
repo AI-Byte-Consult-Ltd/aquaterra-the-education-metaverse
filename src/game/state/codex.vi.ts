@@ -4,7 +4,7 @@ export const vi: CodexStrings = {
   title: "Bộ luật AquaTerra",
   subtitle: "Thế giới này được điều hành ra sao, và bạn có thể điều hành nó thế nào.",
   motto: "Do công dân xây nên",
-  facts: { citizens: "Công dân", districts: "Quận", laws: "Luật hiệu lực", treasury: "Ngân khố" },
+  facts: { players: "Cư dân", citizens: "Có quận quê nhà", districts: "Quận", laws: "Luật hiệu lực", treasury: "Ngân khố", reserve: "Quỹ Dự trữ" },
   open: "Mở",
   next: "Chương tiếp theo",
   chapters: {

@@ -99,6 +99,7 @@ import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import NextGoal from "@/game/home/NextGoal";
 import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
+import { packStrings } from "@/game/exchange/packs";
 import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
 import VisitPanel from "@/game/home/VisitPanel";
 import { nextGoal, visitedToday, type GoalKey } from "@/game/home/goals";
@@ -270,6 +271,9 @@ const City = () => {
   const builtRef = useRef(built);
   const [buildRules, setBuildRules] = useState<BuildRules | null>(null);
   const [myBuildings, setMyBuildings] = useState<MyBuilding[]>([]);
+  const [buildingsKnown, setBuildingsKnown] = useState(false);
+  // the home of the Starter Pack, paid and not built yet
+  const [freeHome, setFreeHome] = useState(false);
   const [plotOpen, setPlotOpen] = useState<Plot | null>(null);
   // first-visit tour, once per resident on this device; the Tour button replays it
   const tTour = tourStrings(language);
@@ -283,6 +287,7 @@ const City = () => {
   }, [player?.email]);
   // the Bridge to Terra Incognita (City Projects): drawn across the strait with its progress
   const tp = projectStrings(language);
+  const tpack = packStrings(language);
   const [bridgePct, setBridgePct] = useState<number | null>(null);
   const bridgeRef = useRef<WorldRenderer["bridge"]>(null);
   // morning briefing of NICS AI: opening the world counts the day streak; the card shows once a day
@@ -310,7 +315,11 @@ const City = () => {
       setBuildRules(m.data.rules);
       rendererRef.current?.setBuilt(next);
     }
-    if (mine?.ok) setMyBuildings(mine.data.mine);
+    if (mine?.ok) {
+      setMyBuildings(mine.data.mine);
+      setFreeHome(!!mine.data.freeHome);
+      setBuildingsKnown(true);
+    }
   }, [session]);
   useEffect(() => {
     void loadBuilt();
@@ -928,6 +937,7 @@ const City = () => {
     guest: status === "guest" || !player,
     plots: myPlotIds.length,
     buildings: myBuildings.length,
+    freeHome,
     pending: pendingIncome,
     fields: myFields.length,
     ripe: myFields.filter((x) => x.ready <= Date.now() / 1000).length,
@@ -945,8 +955,6 @@ const City = () => {
     void syncFirstSteps(session).then((r) => {
       if (!live || !r) return;
       setFirstSteps(r);
-      // the Starter Pack offer comes once, right after the first home (the house step is paid)
-      if (r.paidNow.some((x) => x.step === "house") && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
       const paid = r.paidNow.reduce((a, x) => a + x.amount, 0);
       if (paid > 0) {
         toast.success(r.finished ? th.stepsDone(r.steps.reduce((a, x) => a + x.amount, 0)) : th.stepPaid(paid));
@@ -958,7 +966,32 @@ const City = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, player?.email, status, goal, myPlotIds.length, myFields.length, myBuildings.length, myBoats]);
+  // the Starter Pack offer comes once, to residents with land and no home of their own yet
+  const wantsHome = buildingsKnown && myPlotIds.length > 0 && myBuildings.length === 0 && !freeHome;
+  useEffect(() => {
+    if (wantsHome && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
+  }, [wantsHome, player?.email]);
+  /** The paid home goes on the first plot of mine that can take it (clearing the starter home of the map). */
+  const buildFreeHome = async () => {
+    if (!session) return;
+    const own = new Set(myBuildings.map((b) => b.plotId));
+    const plots = [myHome, ...myPlotIds.map((id) => city.plots[id])].filter((p, i, a) => p && !p.water && !own.has(p.id) && a.indexOf(p) === i);
+    for (const p of plots) {
+      const r = await buildOn(session, p!.id, "cottage", 0, true);
+      if (r.ok) {
+        await Promise.all([loadBuilt(), economy.refresh()]);
+        select({ kind: "plot", plot: p! }, true);
+        return;
+      }
+      if (r.error !== "not_buildable" && r.error !== "auction" && r.error !== "building") break;
+    }
+    if (myHome) {
+      select({ kind: "plot", plot: myHome });
+      setPlotOpen(myHome);
+    }
+  };
   const onGoal = (g: GoalKey) => {
+    if (g === "house" && freeHome) return void buildFreeHome();
     const openHome = () => {
       if (!myHome) return;
       select({ kind: "plot", plot: myHome });
@@ -1274,15 +1307,20 @@ const City = () => {
           ))}
         </div>
 
-        {player && status !== "guest" && !briefingOpen && !tourOpen && !selection && !plotOpen && (
+        {player && status !== "guest" && !briefingOpen && !tourOpen && !offerOpen && !selection && !plotOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
-            <NextGoal key={goal} goal={goal} steps={firstSteps} extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
+            <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
+              extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
           </div>
         )}
 
         {briefingOpen && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} onClose={closeBriefing} />}
-        {offerOpen && session && player?.email && !briefingOpen && !tourOpen && (
-          <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)} />
+        {offerOpen && session && player?.email && !briefingOpen && !tourOpen && !selection && !plotOpen && (
+          <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)}
+            onBought={() => {
+              toast(tpack.homeReady);
+              void loadBuilt();
+            }} />
         )}
 
         {tourOpen && player && !selection && !plotOpen && (
@@ -1493,6 +1531,7 @@ const City = () => {
           plot={plotOpen}
           built={built}
           rules={buildRules}
+          freeHome={freeHome}
           mine={myBuildings.find((m) => m.plotId === plotOpen.id) ?? null}
           owner={economy.owners.get(plotOpen.id) ?? null}
           session={session}

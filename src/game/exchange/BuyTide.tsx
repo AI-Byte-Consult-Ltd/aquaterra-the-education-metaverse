@@ -1,3 +1,5 @@
+import { packStrings } from "./packs";
+import PackArt from "./PackArt";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Bitcoin, Copy, CreditCard, Gift, Landmark, Loader2, Store, Wallet as WalletIcon } from "lucide-react";
@@ -13,7 +15,7 @@ import {
 } from "./api";
 import { exchangeStrings } from "./strings";
 import { isStoreBuild } from "@/lib/storeBuild";
-import StoreTide from "./StoreTide";
+import StoreTide, { lastDay } from "./StoreTide";
 import TidePromoBanner, { promoBonus, readPromo } from "./TidePromo";
 import { isFirstResident } from "@/game/account/FirstResidentBadge";
 import { uiStrings } from "@/game/ui/strings";
@@ -49,6 +51,7 @@ const CopyLine = ({ label, value }: { label: string; value: string }) => {
 /** "Get Tide" on the wallet page: card, crypto, the resident market and (later) the Cronos token. */
 const BuyTidePanel = () => {
   const { language } = useLanguage();
+  const tp = packStrings(language);
   const t = exchangeStrings(language);
   const { session, signOut, player } = useAccount();
   const { refresh } = useEconomy();
@@ -138,7 +141,7 @@ const BuyTidePanel = () => {
     setBusy(key);
     const r = await p;
     setBusy(null);
-    if (!r.ok) return fail(r.error);
+    if (!r.ok) return key === "pack6" && r.error === "starter_used" ? void toast.error(tp.winterUsed.web) : fail(r.error);
     done?.(r.data);
     void load();
     void refresh();
@@ -217,10 +220,31 @@ const BuyTidePanel = () => {
         <div className="flex items-center gap-1.5 text-sm font-semibold text-amber-200"><Gift className="h-4 w-4" />{t.starterTitle}</div>
         <div className="mt-1 font-display text-2xl font-bold">{starter.tide.toLocaleString("en")} <span className="text-xs font-normal text-muted-foreground">TIDE</span></div>
         {promoBonus(promo, starter.tide) > 0 && <div className="text-xs font-semibold text-amber-300">{t.store.bonus(promoBonus(promo, starter.tide).toLocaleString("en"))}</div>}
+        <div className="mt-1 text-sm font-semibold text-emerald-300">{tp.home}</div>
         <div className="mt-1 text-xs text-muted-foreground">{t.starterNote}</div>
         <div className="mt-3 flex items-center justify-between">
           <span className="font-semibold text-cyan-300">{busy === `pack${starter.pack}` ? <Loader2 className="h-4 w-4 animate-spin" /> : label ?? "—"}</span>
           {starterSave > 0 && <span className="text-xs text-emerald-400">{t.save(starterSave)}</span>}
+        </div>
+      </button>
+    );
+  };
+
+  const winter = info?.winter && info.winter.open ? info.winter : null;
+  const WinterOffer = ({ price, action }: { price: (p: Pack) => string | null; action: (p: Pack) => void }) => {
+    if (!winter) return null;
+    const label = price(winter);
+    return (
+      <button type="button" disabled={!label || busy !== null} onClick={() => action(winter)}
+        className="w-full overflow-hidden rounded-xl border border-sky-300/60 bg-gradient-to-b from-sky-300/20 to-background/60 text-start transition hover:border-sky-200 disabled:opacity-50">
+        <PackArt className="block h-28 w-full" />
+        <div className="p-4 pt-2">
+          <div className="text-sm font-semibold text-sky-200">{tp.winterTitle}</div>
+          <div className="mt-1 font-display text-2xl font-bold">{winter.tide.toLocaleString("en")} <span className="text-xs font-normal text-muted-foreground">TIDE</span></div>
+          {promoBonus(promo, winter.tide) > 0 && <div className="text-xs font-semibold text-amber-300">{t.store.bonus(promoBonus(promo, winter.tide).toLocaleString("en"))}</div>}
+          <div className="mt-1 text-sm font-semibold text-emerald-300">{tp.winterItems}</div>
+          <div className="mt-1 text-xs text-muted-foreground">{tp.winterUntil(lastDay(language, new Date(winter.endsAt).getTime()))}</div>
+          <div className="mt-3 font-semibold text-cyan-300">{busy === `pack${winter.pack}` ? <Loader2 className="h-4 w-4 animate-spin" /> : label ?? "—"}</div>
         </div>
       </button>
     );
@@ -297,6 +321,7 @@ const BuyTidePanel = () => {
           <TabsContent value="card" className="space-y-3">
             <p className="text-sm text-muted-foreground">{info.card ? t.cardNote : t.cardOff}</p>
             <StarterOffer price={(p) => (info.card ? eur(p.eurCents) : null)} action={payCard} />
+            <WinterOffer price={(p) => (info.card ? eur(p.eurCents) : null)} action={payCard} />
             <PackGrid price={(p) => (info.card ? eur(p.eurCents) : null)} action={payCard} />
           </TabsContent>
 
@@ -315,6 +340,10 @@ const BuyTidePanel = () => {
             )}
             {openCrypto.map((o) => <OrderBox key={o.id} o={o} />)}
             <StarterOffer
+              price={(p) => (!info.crypto ? null : coin === "usdt" ? `${usdt(p.usdtMicro)} USDT` : p.croMicro ? `${(p.croMicro / 1e6).toFixed(3)} CRO` : null)}
+              action={(p) => void run(`pack${p.pack}`, buyByCrypto(session, p.pack, coin))}
+            />
+            <WinterOffer
               price={(p) => (!info.crypto ? null : coin === "usdt" ? `${usdt(p.usdtMicro)} USDT` : p.croMicro ? `${(p.croMicro / 1e6).toFixed(3)} CRO` : null)}
               action={(p) => void run(`pack${p.pack}`, buyByCrypto(session, p.pack, coin))}
             />

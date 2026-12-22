@@ -1,0 +1,144 @@
+<en-US>
+• The Starter Pack now includes a home for your plot.
+• Winter Pack until 5 January: a frosted fir and a garland arch for your land.
+• Tide from packs now pays for homes, boats, vehicles and decor too.
+• The Codex shows all residents and the Reserve.
+</en-US>
+<zh-CN>
+• 新手礼包现在包含一栋可建在你地块上的房子。
+• 冬季礼包至1月5日：用雪松和彩灯拱门装点你的土地。
+• 礼包中的 Tide 现在也可用于房屋、船只、车辆和装饰。
+• 法典现在显示所有居民人数和储备金。
+</zh-CN>
+<zh-TW>
+• 新手禮包現在包含一棟可蓋在你地塊上的房子。
+• 冬季禮包至1月5日：用雪松和彩燈拱門裝點你的土地。
+• 禮包中的 Tide 現在也可用於房屋、船隻、車輛和裝飾。
+• 法典現在顯示所有居民人數和儲備金。
+</zh-TW>
+<hi-IN>
+• स्टार्टर पैक में अब आपके प्लॉट के लिए घर भी है।
+• विंटर पैक, 5 जनवरी तक: आपकी ज़मीन के लिए बर्फ़ीला फ़र पेड़ और रोशनी वाला मेहराब।
+• पैक के Tide से अब घर, नाव, वाहन और सजावट भी ले सकते हैं।
+• संहिता में अब सभी निवासी और रिज़र्व दिखते हैं।
+</hi-IN>
+<es-ES>
+• El Paquete inicial ahora incluye una casa para tu parcela.
+• Paquete de invierno hasta el 5 de enero: un abeto nevado y un arco de guirnaldas para tu tierra.
+• Los Tide de los paquetes ahora también pagan casas, barcos, vehículos y decoración.
+• El Códice muestra a todos los residentes y la Reserva.
+</es-ES>
+<es-419>
+• El Paquete inicial ahora incluye una casa para tu parcela.
+• Paquete de invierno hasta el 5 de enero: un abeto nevado y un arco de guirnaldas para tu tierra.
+• Los Tide de los paquetes ahora también pagan casas, barcos, vehículos y decoración.
+• El Códice muestra a todos los residentes y la Reserva.
+</es-419>
+<ar>
+• حزمة البداية تتضمن الآن منزلاً لقطعة أرضك.
+• حزمة الشتاء حتى 5 يناير: شجرة تنوب مثلجة وقوس أضواء لأرضك.
+• يمكنك الآن استخدام Tide من الحزم للمنازل والقوارب والمركبات والزينة أيضاً.
+• تعرض المدونة جميع السكان والاحتياطي.
+</ar>
+<fr-FR>
+• Le Pack de départ comprend désormais une maison pour votre parcelle.
+• Pack d'hiver jusqu'au 5 janvier : un sapin enneigé et une arche de guirlandes pour vos terres.
+• Les Tide des packs paient aussi maisons, bateaux, véhicules et décorations.
+• Le Codex affiche tous les résidents et la Réserve.
+</fr-FR>
+<bn-BD>
+• স্টার্টার প্যাকে এখন আপনার প্লটের জন্য একটি বাড়িও আছে।
+• উইন্টার প্যাক, ৫ জানুয়ারি পর্যন্ত: আপনার জমির জন্য তুষারঢাকা ফার গাছ ও আলোর তোরণ।
+• প্যাকের Tide দিয়ে এখন বাড়ি, নৌকা, যানবাহন ও সাজসজ্জাও কেনা যায়।
+• কোডেক্সে এখন সব বাসিন্দা ও রিজার্ভ দেখা যায়।
+</bn-BD>
+<pt-BR>
+• O Pacote Inicial agora inclui uma casa para o seu lote.
+• Pacote de Inverno até 5 de janeiro: um abeto nevado e um arco de luzes para a sua terra.
+• Os Tide dos pacotes agora também pagam casas, barcos, veículos e decoração.
+• O Códice mostra todos os residentes e a Reserva.
+</pt-BR>
+<pt-PT>
+• O Pacote Inicial inclui agora uma casa para o seu lote.
+• Pacote de Inverno até 5 de janeiro: um abeto nevado e um arco de luzes para a sua terra.
+• Os Tide dos pacotes também pagam agora casas, barcos, veículos e decoração.
+• O Códice mostra todos os residentes e a Reserva.
+</pt-PT>
+<ur>
+• اسٹارٹر پیک میں اب آپ کے پلاٹ کے لیے گھر بھی شامل ہے۔
+• ونٹر پیک، 5 جنوری تک: آپ کی زمین کے لیے برفیلا صنوبر اور روشنیوں کی محراب۔
+• پیک کے Tide سے اب گھر، کشتیاں، گاڑیاں اور سجاوٹ بھی لے سکتے ہیں۔
+• ضابطے میں اب تمام رہائشی اور ریزرو نظر آتے ہیں۔
+</ur>
+<id>
+• Paket Pemula kini berisi rumah untuk petak Anda.
+• Paket Musim Dingin sampai 5 Januari: cemara bersalju dan gapura lampu untuk tanah Anda.
+• Tide dari paket kini juga bisa untuk rumah, perahu, kendaraan, dan dekorasi.
+• Kodeks menampilkan semua penduduk dan Cadangan.
+</id>
+<de-DE>
+• Das Starter-Paket enthält jetzt ein Haus für dein Grundstück.
+• Winterpaket bis zum 5. Januar: verschneite Tanne und Lichterbogen für dein Land.
+• Tide aus Paketen bezahlen jetzt auch Häuser, Boote, Fahrzeuge und Deko.
+• Der Kodex zeigt alle Einwohner und die Reserve.
+</de-DE>
+<ja-JP>
+• スターターパックに、あなたの区画に建てられる家が加わりました。
+• ウィンターパック（1月5日まで）：雪のモミの木とイルミネーションアーチで土地を飾ろう。
+• パックのTideで、家、船、乗り物、装飾も購入できるようになりました。
+• 法典に全住民数と準備金が表示されます。
+</ja-JP>
+<mr-IN>
+• स्टार्टर पॅकमध्ये आता तुमच्या प्लॉटसाठी घरही आहे.
+• विंटर पॅक, 5 जानेवारीपर्यंत: तुमच्या जमिनीसाठी बर्फाळ फर झाड आणि दिव्यांची कमान.
+• पॅकमधील Tide ने आता घरे, बोटी, वाहने आणि सजावटही घेता येते.
+• संहितेत आता सर्व रहिवासी आणि राखीव निधी दिसतो.
+</mr-IN>
+<vi>
+• Gói khởi đầu nay có thêm một ngôi nhà cho lô đất của bạn.
+• Gói mùa đông đến ngày 5 tháng 1: cây thông phủ tuyết và cổng đèn cho đất của bạn.
+• Tide trong gói nay dùng được cho cả nhà, thuyền, xe và đồ trang trí.
+• Bộ luật hiển thị toàn bộ cư dân và Quỹ Dự trữ.
+</vi>
+<te-IN>
+• స్టార్టర్ ప్యాక్‌లో ఇప్పుడు మీ ప్లాట్ కోసం ఒక ఇల్లు కూడా ఉంది.
+• వింటర్ ప్యాక్, జనవరి 5 వరకు: మీ భూమి కోసం మంచు ఫర్ చెట్టు, దీపాల తోరణం.
+• ప్యాక్‌లలోని Tide తో ఇప్పుడు ఇళ్లు, పడవలు, వాహనాలు, అలంకరణ కూడా కొనవచ్చు.
+• కోడెక్స్‌లో ఇప్పుడు నివాసులందరూ, రిజర్వ్ కనిపిస్తాయి.
+</te-IN>
+<tr-TR>
+• Başlangıç Paketi artık arsan için bir ev de içeriyor.
+• Kış Paketi, 5 Ocak'a kadar: toprağın için karlı köknar ve ışıklı kemer.
+• Paketlerdeki Tide artık ev, tekne, araç ve dekor için de geçerli.
+• Kodeks tüm sakinleri ve Rezervi gösteriyor.
+</tr-TR>
+<ta-IN>
+• ஸ்டார்ட்டர் பேக்கில் இப்போது உங்கள் மனைக்கு ஒரு வீடும் உண்டு.
+• விண்டர் பேக், ஜனவரி 5 வரை: உங்கள் நிலத்திற்குப் பனி ஃபிர் மரமும் விளக்கு வளைவும்.
+• பேக்குகளின் Tide மூலம் இப்போது வீடுகள், படகுகள், வாகனங்கள், அலங்காரங்களையும் வாங்கலாம்.
+• கோடெக்ஸ் இப்போது அனைத்து குடியிருப்பாளர்களையும் இருப்பு நிதியையும் காட்டுகிறது.
+</ta-IN>
+<ko-KR>
+• 스타터 팩에 이제 내 부지에 지을 집이 포함됩니다.
+• 1월 5일까지 윈터 팩: 눈 덮인 전나무와 조명 아치로 내 땅을 꾸미세요.
+• 팩의 Tide로 이제 집, 배, 탈것, 장식도 살 수 있습니다.
+• 법전에 전체 주민 수와 준비금이 표시됩니다.
+</ko-KR>
+<fil>
+• May kasama nang bahay para sa lote mo ang Starter Pack.
+• Winter Pack hanggang Enero 5: punong fir na may niyebe at arkong may ilaw para sa iyong lupa.
+• Magagamit na rin ang Tide mula sa mga pack sa bahay, bangka, sasakyan, at dekorasyon.
+• Ipinapakita ng Codex ang lahat ng residente at ang Reserba.
+</fil>
+<it-IT>
+• Lo Starter Pack ora include una casa per il tuo lotto.
+• Pacchetto invernale fino al 5 gennaio: un abete innevato e un arco di ghirlande per la tua terra.
+• I Tide dei pacchetti ora pagano anche case, barche, veicoli e decorazioni.
+• Il Codice mostra tutti i residenti e la Riserva.
+</it-IT>
+<bg>
+• Стартовият пакет вече включва дом за вашия парцел.
+• Зимен пакет до 5 януари: заснежена ела и арка с гирлянди за вашата земя.
+• С Tide от пакетите вече се плащат и домове, лодки, превозни средства и декорация.
+• Кодексът показва всички жители и Резерва.
+</bg>

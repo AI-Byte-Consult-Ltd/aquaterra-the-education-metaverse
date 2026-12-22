@@ -1,3 +1,4 @@
+import { packStrings } from "@/game/exchange/packs";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { Anchor, Box, Building2, Car, Coins, Factory, Hammer, Home, Loader2, RotateCcw, RotateCw, Scale, Sprout, Trash2, Users, X, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -73,6 +74,8 @@ interface Props {
   plot: Plot;
   built: Map<number, Built>;
   rules: BuildRules | null;
+  /** The home of the Starter Pack waits: the next cottage costs nothing. */
+  freeHome?: boolean;
   mine: MyBuilding | null;
   owner: PlotOwner | null;
   session: string | null;
@@ -125,7 +128,7 @@ function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
 }
 
 /** The plot opened on (almost) the whole screen: the main place where residents build. */
-export default function PlotView({ world, plot, built, rules, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, things = [], home, arrangeStart, onArrange, onHomeChanged, hue = 200 }: Props) {
+export default function PlotView({ world, plot, built, rules, freeHome, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, things = [], home, arrangeStart, onArrange, onHomeChanged, hue = 200 }: Props) {
   const [pierPreview, setPierPreview] = useState<number | null>(null);
   const { language } = useLanguage();
   const ui = uiStrings(language);
@@ -540,12 +543,18 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
                   <div className="space-y-1.5 rounded-lg border border-cyan-400/40 bg-cyan-400/5 p-3">
                     {(() => {
                       const cost = choice.kind === "cottage" ? p.cottage_cost : p.tower_cost_0;
-                      const total = withPermit(cost, rules) + (has ? p.demolish_cost : 0) - (cat ? materialsSaving(cat, cat.store ?? {}, choice.kind, cost) : 0);
+                      const free = freeHome && choice.kind === "cottage";
+                      // the starter home of the map is cleared for it, a building of mine is not
+                      const total = free ? (has && b ? p.demolish_cost : 0) : withPermit(cost, rules) + (has ? p.demolish_cost : 0) - (cat ? materialsSaving(cat, cat.store ?? {}, choice.kind, cost) : 0);
                       return (
                         <>
                           <p className="text-sm font-medium">{choice.kind === "cottage" ? t.buildCottage : t.buildTower}</p>
-                          <p className="text-xs text-muted-foreground">{t.cost(cost, withPermit(cost, rules) - cost, choice.kind === "cottage" ? p.hours_cottage : p.hours_0)}</p>
-                          <Materials cat={cat} kind={choice.kind} cost={cost} />
+                          {free ? <p className="text-xs font-semibold text-emerald-300">{packStrings(language).homeFree}</p> : (
+                            <>
+                              <p className="text-xs text-muted-foreground">{t.cost(cost, withPermit(cost, rules) - cost, choice.kind === "cottage" ? p.hours_cottage : p.hours_0)}</p>
+                              <Materials cat={cat} kind={choice.kind} cost={cost} />
+                            </>
+                          )}
                           {has && <p className="text-xs text-amber-300">{t.replaceNote}</p>}
                           <button
                             disabled={busy}
@@ -553,7 +562,7 @@ export default function PlotView({ world, plot, built, rules, mine, owner, sessi
                             className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-cyan-400 text-sm font-semibold text-black hover:bg-cyan-300 disabled:opacity-50"
                           >
                             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Hammer className="h-4 w-4" />}
-                            {arm === "build" ? t.confirm : t.pay(total)}
+                            {arm === "build" ? t.confirm : free && total === 0 ? packStrings(language).buildHome : t.pay(total)}
                           </button>
                         </>
                       );

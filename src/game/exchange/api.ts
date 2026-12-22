@@ -99,6 +99,8 @@ export interface ExchangeInfo {
   packs: Pack[];
   /** the one-per-resident Starter Pack (added by n8n [68]); open: this resident may still buy it */
   starter?: (Pack & { open: boolean }) | null;
+  /** the Winter Pack while it is on sale (added by n8n [68]); open: this resident may still buy it */
+  winter?: (Pack & { open: boolean; endsAt: string }) | null;
   market_offers: MarketOffer[];
   /** a Tide bonus event running now (added by n8n [68]), or null */
   promo?: unknown;

@@ -37,8 +37,6 @@ export const bg: HomeStrings = {
   goalFrom: "Следваща цел от NICS",
   fold: "Свий",
   firstSteps: "Първи стъпки",
-  offerTitle: "Първият ви дом е построен!",
-  offerText: (tide: number) => `Растете по-бързо: Стартовият пакет дава ${n(tide)} TIDE за следващия ви парцел, лодка или магазин. Веднъж на жител.`,
   offerBuy: "Вземи Стартовия пакет",
   offerLater: "Не сега",
   stepBonus: (v: number) => `+${n(v)} TIDE бонус от NICS`,

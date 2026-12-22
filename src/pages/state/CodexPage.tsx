@@ -24,10 +24,12 @@ export const CodexPage = () => {
   const laws = useLoad(fetchLaws, []);
   const s = state.data;
   const facts: [string, string][] = [
+    [c.facts.players, s ? nf(s.citizens) : "–"],
     [c.facts.citizens, s ? nf(s.residents) : "–"],
     [c.facts.districts, s ? nf(s.districts) : "–"],
     [c.facts.laws, laws.data ? nf(laws.data.laws.filter((l) => l.inForce).length) : "–"],
     [c.facts.treasury, s ? nf(s.treasury) : "–"],
+    [c.facts.reserve, s?.reserve !== undefined ? nf(s.reserve) : "–"],
   ];
   return (
     <Shell title={c.title} back={{ to: "/state", label: t.backToState }}>
@@ -35,7 +37,7 @@ export const CodexPage = () => {
         <Seal className="mx-auto h-28 w-28" />
         <p className="mt-4 font-display text-xl font-bold text-amber-200">{c.motto}</p>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{c.subtitle}</p>
-        <dl className="mt-5 grid grid-cols-2 gap-y-4 sm:grid-cols-4">
+        <dl className="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
           {facts.map(([k, v]) => (
             <div key={k} className="flex flex-col-reverse">
               <dt className="text-xs text-muted-foreground">{k}</dt>
