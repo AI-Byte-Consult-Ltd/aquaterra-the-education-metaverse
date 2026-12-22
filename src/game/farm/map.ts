@@ -4,6 +4,8 @@
  * sea farms show net pens on buoys, with fish or shells showing as they grow.
  */
 
+import { drawFir } from "../winter/draw";
+
 /** One field on the map: crop, planted and ripe times (unix seconds). */
 export interface MapField {
   crop: string;
@@ -40,6 +42,7 @@ const RIPE: Record<string, string> = {
   rice: "#e3b93c",
   tea: "#2f8f4a",
   coffee: "#b3262e",
+  pine: "#1f7a45",
   mussel: "#3a3f66",
   shrimp: "#ff8a7a",
   fish: "#c8d8e6",
@@ -83,6 +86,7 @@ export function drawFieldTile(
   ctx.globalAlpha = dim;
   if (water) drawPen(ctx, P, i, f, stage, time);
   else if (f.crop === "rice") drawPaddy(ctx, P, i, stage, time);
+  else if (f.crop === "pine") drawPines(ctx, P, i, stage, night);
   else drawRows(ctx, P, i, f, stage);
   ctx.restore();
 }
@@ -160,6 +164,24 @@ function drawRows(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { 
         }
       }
     }
+  }
+}
+
+/** Fir trees in snow: seedlings first, decorated when they are ready. */
+function drawPines(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { x: number; y: number }, i: number, s: { grow: number; stage: FieldStage }, night: boolean) {
+  const a = P(0.06, 0.06), b = P(0.94, 0.06), c = P(0.94, 0.94), d = P(0.06, 0.94);
+  ctx.fillStyle = night ? "#8fa0bd" : "#e6eef8";
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.lineTo(c.x, c.y);
+  ctx.lineTo(d.x, d.y);
+  ctx.closePath();
+  ctx.fill();
+  const h = 2.6 + 7.4 * s.grow;
+  for (const [u, v] of [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]]) {
+    const q = P(u, v);
+    drawFir(ctx, q.x, q.y, h, { night, lit: s.stage === "ripe", green: s.stage === "wilted" ? DRY : undefined, snow: s.stage !== "sprout", seed: i + Math.round(u * 10) });
   }
 }
 

@@ -218,7 +218,7 @@ const Farm = () => {
                           onClick={() => void act("reserve:" + b.crop, () => sellToReserve(session, b.crop), (d) => t.sold(d.sold ?? 0, name(b.crop), d.tide ?? 0, Number(d.carry ?? 0)))}>
                           {busy === "reserve:" + b.crop ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coins className="h-4 w-4" />}{t.reserve}
                         </button>
-                        <Link to={`/market?good=${b.crop}&side=sell&qty=${b.units}&goods=${crops.find((c) => c.key === b.crop)?.source ?? "farm"}`} className={btnSoft}>
+                        <Link to={`/market?good=${b.crop}&side=sell&qty=${b.units}&goods=${crops.find((c) => c.key === b.crop)?.source?.replace("season", "farm") ?? "farm"}`} className={btnSoft}>
                           <Store className="h-4 w-4" />{t.market}
                         </Link>
                       </li>

@@ -16,6 +16,8 @@ import { farmStrings, goodName } from "@/game/farm/strings";
 import { marketStrings } from "@/game/market/strings";
 import Barter from "@/game/agency/Barter";
 
+/** A holiday crop out of its season is still sold with the harvest. */
+const sectionOf = (c: Crop) => (c.source === "season" ? "farm" : c.source ?? "farm");
 const fmt = (v: number | null | undefined) => (v === null || v === undefined ? "–" : v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
 
 /** Colour of each part of the market: chips, cards and the selected ring. */
@@ -91,9 +93,9 @@ const Market = () => {
     void refresh();
   };
 
-  const sections = Object.entries(fs.sections).filter(([k]) => crops.some((c) => (c.source ?? "farm") === k));
+  const sections = Object.entries(fs.sections).filter(([k]) => crops.some((c) => sectionOf(c) === k));
   const q = query.trim().toLowerCase();
-  const shown = crops.filter((c) => (section === "all" || (c.source ?? "farm") === section) && (!q || name(c.key).toLowerCase().includes(q) || c.key.includes(q)));
+  const shown = crops.filter((c) => (section === "all" || sectionOf(c) === section) && (!q || name(c.key).toLowerCase().includes(q) || c.key.includes(q)));
   const live = crops.filter((c) => c.bid !== null || c.ask !== null).length;
   const traded = crops.reduce((s, c) => s + (c.volume || 0), 0);
   const selCrop: Crop | undefined = crops.find((c) => c.key === sel);

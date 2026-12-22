@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronDown, ChevronUp, Globe, LayoutGrid } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { worldStrings } from "./strings";
+import { Garland, WinterMenuHead } from "@/game/winter/Festive";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 /** Colour family of a tile; matches the chips the top bar used before. */
@@ -106,9 +107,11 @@ const WorldMenu = ({
           <div className="relative shrink-0 overflow-hidden border-b border-border/60 py-4 pl-4 pr-12">
             <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-primary/25 blur-3xl" />
             <div className="pointer-events-none absolute -left-12 top-2 h-28 w-28 rounded-full bg-violet-500/20 blur-3xl" />
+            <Garland className="top-0" />
             <SheetTitle className="relative font-display text-lg">{title}</SheetTitle>
             <SheetDescription className="relative text-xs">{subtitle}</SheetDescription>
             {top && <div className="relative mt-3 flex flex-wrap items-center gap-2">{top}</div>}
+            <WinterMenuHead />
           </div>
           <nav className="flex shrink-0 flex-col gap-4 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {shown.map((s) => (

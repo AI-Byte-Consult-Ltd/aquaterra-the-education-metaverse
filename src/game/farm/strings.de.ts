@@ -35,7 +35,7 @@ export const de: FarmStrings = {
     rose: "Rosen", tulip: "Tulpen", sunflower: "Sonnenblumen", lavender: "Lavendel",
     strawberry: "Erdbeeren", grape: "Trauben", apple: "Äpfel", orange: "Orangen",
     carrot: "Karotten", potato: "Kartoffeln", tomato: "Tomaten", pumpkin: "Kürbisse",
-    wheat: "Weizen", rice: "Reis", tea: "Tee", coffee: "Kaffee", mussel: "Muscheln", shrimp: "Garnelen", fish: "Fisch",
+    pine: "Tannenbaum", wheat: "Weizen", rice: "Reis", tea: "Tee", coffee: "Kaffee", mussel: "Muscheln", shrimp: "Garnelen", fish: "Fisch",
     saffron: "Safran", truffle: "Trüffel", vanilla: "Vanille", pearl: "Perlen",
     wood: "Holz", clay: "Lehm", stone: "Stein", sand: "Sand", iron: "Eisenerz", copper: "Kupfererz", gold: "Gold", oil: "Rohöl",
     bricks: "Ziegel", steel: "Stahl", glass: "Glas", concrete: "Beton", materials: "Baumaterialien",
@@ -44,7 +44,7 @@ export const de: FarmStrings = {
   } as Record<string, string>,
   icons: {
     rose: "🌹", tulip: "🌷", sunflower: "🌻", lavender: "💜", strawberry: "🍓", grape: "🍇", apple: "🍎", orange: "🍊",
-    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", rice: "🍚", tea: "🍵", coffee: "☕️", mussel: "🦪", shrimp: "🦐", fish: "🐟",
+    carrot: "🥕", potato: "🥔", tomato: "🍅", pumpkin: "🎃", wheat: "🌾", pine: "🎄", rice: "🍚", tea: "🍵", coffee: "☕️", mussel: "🦪", shrimp: "🦐", fish: "🐟",
     saffron: "🌸", truffle: "🍄", vanilla: "🌼", pearl: "⚪",
     wood: "🪵", clay: "🟫", stone: "🪨", sand: "⏳", iron: "⛏️", copper: "🟠", gold: "🥇", oil: "🛢️",
     bricks: "🧱", steel: "🔩", glass: "🪟", concrete: "🏗️", materials: "📦",
