@@ -107,4 +107,15 @@ check(int(psql("SELECT aquaterra_x_free('ann@x')")) == 500, "earned Tide stays f
 psql("UPDATE aquaterra_store_settings SET value = 2 WHERE key = 'store_daily_claims'")
 check(st("ann", action="store_claim", sku="tide_1000", token="B" * 40)["ok"], "second claim ok")
 check(st("ann", action="store_claim", sku="tide_1000", token="C" * 40)["error"] == "daily_limit", "daily cap")
+
+# welcome coins spent on the deal duty and on travel are gone, not "still locked": what a newcomer earns next is free
+player("dan@x", "dan")
+psql("INSERT INTO aquaterra_plots (id, address, district, tiles, price) VALUES (9901, '1 Newcomer Lane', 'First Light City', 4, 600) ON CONFLICT DO NOTHING")
+psql("SELECT aquaterra_move('dan@x', 'treasury', 600, 'plot_purchase', 9901, 'land', 'dan@x')")
+psql("SELECT aquaterra_move('dan@x', 'state:treasury', 20, 'fare', NULL, 'ride', 'dan@x')")
+check(bal("dan") == 1000 - 600 - 12 - 20 and locked("dan") == bal("dan"), f"locked {locked('dan')} is exactly what is left {bal('dan')}")
+psql("SELECT aquaterra_move('treasury', 'dan@x', 50, 'grant', NULL, 'test', NULL)")
+check(int(psql("SELECT aquaterra_x_free('dan@x')")) == 50, "the first 50 Tide earned are all free")
+psql("SELECT aquaterra_move('dan@x', 'state:treasury', 10, 'farm_seed', NULL, 'seeds', 'dan@x')")
+check(int(psql("SELECT aquaterra_x_free('dan@x')")) == 40, "other spending comes from free Tide and unlocks nothing")
 print(f"OK {passed} checks")

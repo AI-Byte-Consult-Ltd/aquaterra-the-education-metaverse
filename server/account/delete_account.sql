@@ -22,6 +22,18 @@ CREATE TABLE IF NOT EXISTS aquaterra_account_deletions (
   deleted_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Land belongs to a wallet. When the wallet gets its anonymous id, the land must follow, or an owner of land
+-- cannot delete the account at all.
+DO $do$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'aquaterra_plot_owners'::regclass
+                 AND conname = 'aquaterra_plot_owners_owner_fkey' AND confupdtype = 'c') THEN
+    ALTER TABLE aquaterra_plot_owners DROP CONSTRAINT IF EXISTS aquaterra_plot_owners_owner_fkey;
+    ALTER TABLE aquaterra_plot_owners ADD CONSTRAINT aquaterra_plot_owners_owner_fkey
+      FOREIGN KEY (owner) REFERENCES aquaterra_wallets(account) ON UPDATE CASCADE;
+  END IF;
+END $do$;
+
 CREATE OR REPLACE FUNCTION aquaterra_delete_account(p_session text, p_confirm text, p_via text DEFAULT 'app')
 RETURNS jsonb LANGUAGE plpgsql AS $fn$
 DECLARE
@@ -58,6 +70,9 @@ BEGIN
   SELECT (jsonb_populate_record(NULL::aquaterra_players,
             to_jsonb(p) || jsonb_build_object('email', anon, 'display_name', NULL, 'handle', NULL, 'avatar', NULL, 'role', 'citizen', 'on_map', false))).*
   FROM aquaterra_players p WHERE p.email = me;
+
+  -- The wallet goes first: land points to it, and the plots follow by themselves (ON UPDATE CASCADE).
+  UPDATE aquaterra_wallets SET account = anon WHERE account = me;
 
   -- 3. Every other AquaTerra column that holds the email (owner, seller, ledger account, memo text...): swap in the id.
   FOR r IN

@@ -147,6 +147,18 @@ check(r["ok"], f"claim works: {r}")
 gross = 28  # 1% a day of 2,800
 check(bal("info@aibyteconsult.com") - before == gross - 3 - 3, f"claim {gross}: tax 3, loan 3 ({bal('info@aibyteconsult.com') - before})")
 check(bal("state:treasury") - tr == 3, "income tax to the treasury")
+# a claim takes only the TIDE it paid off the clock: claiming often costs nothing
+plot(40, 330, "Ben", 3)
+psql("UPDATE aquaterra_plot_owners SET income_from = now() - interval '1 day' WHERE plot_id = 40")
+claim = lambda who: J(f"SELECT aquaterra_economy({lit(json.dumps({'action': 'claim', 'session': S[who]}))}::jsonb)")
+check(claim("Ben")["amount"] == 3, "3.3 TIDE a day: 3 paid")
+kept = float(psql("SELECT extract(epoch FROM now() - income_from) / 86400 * 3.3 FROM aquaterra_plot_owners WHERE plot_id = 40"))
+check(0.29 < kept < 0.32, f"the other 0.3 keeps waiting ({kept})")
+psql("UPDATE aquaterra_plot_owners SET income_from = now() - interval '30 days' WHERE plot_id = 40")
+check(claim("Ben")["amount"] == 23, "still at most 7 days of income")
+kept = float(psql("SELECT extract(epoch FROM now() - income_from) / 86400 * 3.3 FROM aquaterra_plot_owners WHERE plot_id = 40"))
+check(kept < 0.2, f"time over the cap is not kept ({kept})")
+psql("DELETE FROM aquaterra_plot_owners WHERE plot_id = 40")
 
 # --- deal duty on plot purchases, paid by the buyer
 plot(10, 1000)
@@ -241,6 +253,60 @@ tick()
 check(psql("SELECT count(*) FROM aquaterra_plot_owners WHERE plot_id = 10") == "0", "no bids: the Reserve buys it back")
 check(bal("bank:first-light") - bk == 300 and bal("ben@x") - b0 == 700, "bank gets what is owed, Ben the rest")
 check(psql(f"SELECT status FROM aquaterra_bank_loans WHERE id = {lid}") == "defaulted", "loan closed as defaulted")
+
+# --- a debt paid before the hammer stops the auction; prices and buildings at settlement
+def overdue_loan(pid, amount=300):
+    r = bank("Ben", action="borrow", plotId=pid, amount=amount, days=30)
+    check(r["ok"], f"loan against {pid}: {r}")
+    psql(f"UPDATE aquaterra_bank_loans SET due_at = now() - interval '1 day' WHERE id = {r['loanId']}")
+    new_day(); tick()
+    return r["loanId"], J(f"SELECT row_to_json(a) FROM aquaterra_land_auctions a WHERE status = 'open' AND plot_id = {pid}")
+
+
+hammer = "UPDATE aquaterra_land_auctions SET ends_at = now() - interval '1 minute' WHERE status = 'open'"
+psql("UPDATE aquaterra_wallets SET balance = 20000 WHERE account IN ('ben@x', 'cleo@x')")
+plot(30, 1000, "Ben", 3)
+lid, au = overdue_loan(30)
+c0 = bal("cleo@x")
+check(bank("Cleo", action="bid", auctionId=au["id"], amount=600)["ok"], "Cleo bids on the pledged plot")
+check(bank("Ben", action="repay", loanId=lid)["ok"], "Ben repays the loan during the auction")
+check(psql(f"SELECT status FROM aquaterra_land_auctions WHERE id = {au['id']}") == "cancelled", "repaid: the auction is cancelled")
+check(bal("cleo@x") == c0 and bal("state:escrow") == 0, "the bidder gets the bid and the duty back")
+check(psql("SELECT owner FROM aquaterra_plot_owners WHERE plot_id = 30") == "ben@x", "Ben keeps the plot")
+
+lid, au = overdue_loan(30)
+psql(f"UPDATE aquaterra_bank_loans SET outstanding = 100 WHERE id = {lid}")  # 20% of income repaid part of it meanwhile
+check(bank("Cleo", action="bid", auctionId=au["id"], amount=5000)["ok"], "Cleo bids five times the registry price")
+b0, bk = bal("ben@x"), bal("bank:first-light")
+psql(hammer); psql("SELECT aquaterra_fisc_debts()"); psql(f"SELECT aquaterra_auction_settle({au['id']})")
+check(bal("bank:first-light") - bk == 100 and bal("ben@x") - b0 == 4900, "the bank takes what is owed now, not what was owed when the auction opened")
+check(psql("SELECT owner || '|' || price_paid FROM aquaterra_plot_owners WHERE plot_id = 30") == "cleo@x|1000", "land income counts from the registry price, not from an inflated bid")
+
+plot(31, 1000, "Ben", 3)
+psql("INSERT INTO aquaterra_buildings (plot_id, kind, level, invested) VALUES (31, 'tower', 0, 4000)")
+sell = int(psql("SELECT floor(4000 * aquaterra_build_param('sell_back_pct') / 100.0)"))
+lid, au = overdue_loan(31)
+check(au["min_bid"] == (1000 + sell) // 2, f"starting bid counts the building: {au['min_bid']}")
+r = J(f"SELECT aquaterra_build({lit(json.dumps({'action': 'sell', 'plotId': 31, 'session': S['Ben']}))}::jsonb)")
+check(r.get("error") == "auction", f"the building cannot be sold away during the auction: {r}")
+owed = int(psql(f"SELECT outstanding FROM aquaterra_bank_loans WHERE id = {lid}"))
+b0 = bal("ben@x")
+psql(hammer); psql(f"SELECT aquaterra_auction_settle({au['id']})")
+check(bal("ben@x") - b0 == 1000 + sell - owed, "no bids: the Reserve pays for the land and the building")
+check(psql("SELECT kind FROM aquaterra_buildings WHERE plot_id = 31") == "empty", "and the next buyer gets bare land")
+
+plot(32, 1000, "Ben", 3)
+plot(33, 1000, "Ben", 3)
+psql("UPDATE aquaterra_wallets SET balance = 0 WHERE account = 'ben@x'")
+did = int(psql("INSERT INTO aquaterra_debts (email, kind, amount, reason, created_at) VALUES ('ben@x', 'land_tax', 40, 'test week', now() - interval '31 days') RETURNING id").split("\n")[0])
+psql("SELECT aquaterra_fisc_debts()")
+check(psql(f"SELECT status FROM aquaterra_debts WHERE id = {did}") == "auction", "land tax debt: a plot is at auction")
+psql("UPDATE aquaterra_wallets SET balance = 1000 WHERE account = 'ben@x'")
+check(bank("Ben", action="pay_debts")["ok"], "the owner can still pay")
+check(psql(f"SELECT status FROM aquaterra_debts WHERE id = {did}") == "paid", "debt paid")
+check(psql("SELECT count(*) FROM aquaterra_land_auctions WHERE status = 'open'") == "0", "and the auction is cancelled")
+check(psql("SELECT count(*) FROM aquaterra_plot_owners WHERE plot_id IN (32, 33) AND owner = 'ben@x'") == "2", "both plots stay")
+psql("DELETE FROM aquaterra_plot_owners WHERE plot_id IN (32, 33)")
 
 # --- the Founder repays by hand; fines; civic bonus; mortgages
 f = J("SELECT aquaterra_loan_json(l) FROM aquaterra_bank_loans l WHERE kind = 'founder'")
