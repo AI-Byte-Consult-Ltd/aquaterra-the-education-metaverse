@@ -500,68 +500,11 @@ BEGIN
   END IF;
 END $do$;
 
-CREATE OR REPLACE FUNCTION aquaterra_delete_account(p_session text, p_confirm text, p_via text DEFAULT 'app')
-RETURNS jsonb LANGUAGE plpgsql AS $fn$
-DECLARE
-  me text; anon text; pat text; r record;
+DO $do$
+DECLARE src text; old text := '  FOR r IN'; add text := '  UPDATE aquaterra_wallets SET account = anon WHERE account = me;';
 BEGIN
-  IF coalesce(p_confirm, '') <> 'DELETE' THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'confirm', 'status', 400);
-  END IF;
-  SELECT s.email INTO me FROM aquaterra_sessions s
-  WHERE s.token_hash = encode(sha256(convert_to(coalesce(p_session, ''), 'UTF8')), 'hex') AND s.expires_at > now();
-  IF me IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401); END IF;
-  IF (SELECT role FROM aquaterra_players WHERE email = me) = 'founder' THEN
-    RETURN jsonb_build_object('ok', false, 'error', 'founder', 'status', 403);
-  END IF;
-
-  pat := '(^|[^A-Za-z0-9._%+@-])' || regexp_replace(me, '([.+*?^$(){}|\[\]\\])', '\\\1', 'g') || '($|[^A-Za-z0-9._%+@-])';
-  anon := 'former-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 16) || '@deleted.invalid';
-
-  -- 1. Personal data that the world does not need: delete.
-  DELETE FROM aquaterra_sessions WHERE email = me;
-  DELETE FROM aquaterra_login_codes WHERE email = me;
-  DELETE FROM aquaterra_wallet_links WHERE email = me;
-  DELETE FROM aquaterra_wallet_challenges WHERE email = me;
-  DELETE FROM aquaterra_nics_dialogs WHERE resident = me;
-  DELETE FROM aquaterra_nics_consent WHERE email = me;
-  DELETE FROM aquaterra_nics_idea_support WHERE email = me;
-  DELETE FROM aquaterra_nics_ideas WHERE email = me;
-  DELETE FROM aquaterra_notices WHERE email = me;
-  DELETE FROM aquaterra_presence WHERE email = me;
-  DELETE FROM aquaterra_council WHERE email = me AND kind = 'human';
-
-  -- 2. The anonymous record that keeps the world consistent (no name, no handle, no avatar).
-  INSERT INTO aquaterra_players
-  SELECT (jsonb_populate_record(NULL::aquaterra_players,
-            to_jsonb(p) || jsonb_build_object('email', anon, 'display_name', NULL, 'handle', NULL, 'avatar', NULL, 'role', 'citizen', 'on_map', false))).*
-  FROM aquaterra_players p WHERE p.email = me;
-
-  -- The wallet goes first: land points to it, and the plots follow by themselves (ON UPDATE CASCADE).
-  UPDATE aquaterra_wallets SET account = anon WHERE account = me;
-
-  -- 3. Every other AquaTerra column that holds the email (owner, seller, ledger account, memo text...): swap in the id.
-  FOR r IN
-    SELECT c.table_name, c.column_name, c.data_type
-    FROM information_schema.columns c
-    JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name AND t.table_type = 'BASE TABLE'
-    WHERE c.table_schema = 'public' AND c.table_name LIKE 'aquaterra%'
-      AND c.table_name NOT IN ('aquaterra_players', 'aquaterra_account_deletions')
-      AND c.data_type IN ('text', 'character varying', 'jsonb')
-  LOOP
-    -- Exact value, or the email as a whole word inside free text (never part of a longer email).
-    IF r.data_type = 'jsonb' THEN
-      EXECUTE format('UPDATE %I SET %I = replace(%I::text, $1, $2)::jsonb WHERE strpos(%I::text, $1) > 0',
-                     r.table_name, r.column_name, r.column_name, r.column_name) USING to_jsonb(me)::text, to_jsonb(anon)::text;
-    ELSE
-      EXECUTE format('UPDATE %I SET %I = CASE WHEN %I = $1 THEN $2 ELSE regexp_replace(%I, $3, ''\1'' || $2 || ''\2'', ''g'') END WHERE %I = $1 OR %I ~ $3',
-                     r.table_name, r.column_name, r.column_name, r.column_name, r.column_name, r.column_name) USING me, anon, pat;
-    END IF;
-  END LOOP;
-
-  -- 4. The account itself.
-  DELETE FROM aquaterra_players WHERE email = me;
-  INSERT INTO aquaterra_account_deletions (anon_id, via) VALUES (anon, CASE WHEN p_via = 'web' THEN 'web' ELSE 'app' END);
-
-  RETURN jsonb_build_object('ok', true, 'status', 200, 'deleted', true);
-END $fn$;
+  src := pg_get_functiondef('aquaterra_delete_account(text,text,text)'::regprocedure);
+  IF strpos(src, add) > 0 THEN RETURN; END IF;
+  IF (length(src) - length(replace(src, old, ''))) / length(old) <> 1 THEN RAISE EXCEPTION 'aquaterra_delete_account: anchor not found'; END IF;
+  EXECUTE replace(src, old, add || chr(10) || old);
+END $do$;
