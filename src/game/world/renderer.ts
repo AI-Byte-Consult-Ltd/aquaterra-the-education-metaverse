@@ -87,6 +87,11 @@ function snowShare(k: Kind, biome: string, i: number): number {
 }
 
 /** Isometric renderer for an AquaTerra World on a 2D canvas. */
+export const OWNED_LOOK: Record<"mine" | "others", { fill: string | null; edge: string | null; width: number }> = {
+  mine: { fill: "rgba(120,255,225,0.12)", edge: "rgba(150,255,235,0.95)", width: 1.6 },
+  others: { fill: null, edge: "rgba(255,255,255,0.38)", width: 1 },
+};
+
 export class WorldRenderer {
   private ctx: CanvasRenderingContext2D;
   private ground: HTMLCanvasElement;
@@ -157,6 +162,7 @@ export class WorldRenderer {
   tripLeft: ((seconds: number) => string) | null = null;
   /** Things that can be picked on the map (off in the plot window, where the panel lists them). */
   pickThings = true;
+  private ownedCache: { owned: Map<number, boolean>; rot: Rotation; mine: { fill: Path2D; edge: Path2D; inner: Path2D }; others: { fill: Path2D; edge: Path2D; inner: Path2D } } | null = null;
   private liftNow = { id: null as number | null, h: 0 };
   /** NPC workers walking between the homes and workplaces of their owner (server/city). */
   workers: Walker[] = [];
@@ -802,7 +808,7 @@ export class WorldRenderer {
     if (s > 0.55 && this.pierAt.size) this.drawMoored();
     // a plot is open: only that one is marked, not every plot of its owner
     if (!(this.focusSelected && this.selectedPlot !== null))
-      for (const [id, mine] of this.owned) this.highlight(id, mine ? "rgba(255,196,60,0.42)" : "rgba(255,110,90,0.24)", null);
+      this.drawOwned();
     this.highlight(this.hoverPlot, "rgba(255,255,255,0.28)", null);
     this.liftNow = { id: null, h: 0 };
     if (this.liftSelected && this.selectedPlot !== null && s > 0.3) this.drawLifted(time);
@@ -2231,6 +2237,69 @@ export class WorldRenderer {
     ctx.moveTo(px - u[0] * 0.3, py + TH / 2 - u[1] * 0.3);
     ctx.lineTo(px + u[0] * 0.3, py + TH / 2 + u[1] * 0.3);
     ctx.stroke();
+  }
+
+  /** Owned plots: tiles and borders of mine and of others, as paths kept until the owners or the view change. */
+  private ownedShapes() {
+    const have = this.ownedCache;
+    if (have && have.owned === this.owned && have.rot === this.rot) return have;
+    const n = this.world.size;
+    const shape = () => ({ fill: new Path2D(), edge: new Path2D(), inner: new Path2D() });
+    const next = { owned: this.owned, rot: this.rot, mine: shape(), others: shape() };
+    for (const [id, mine] of this.owned) {
+      const plot = this.world.plots[id];
+      if (!plot) continue;
+      const to = mine ? next.mine : next.others;
+      const own = new Set(plot.tiles.map((t) => this.wmap[t]));
+      for (const t of plot.tiles) {
+        const v = this.wmap[t];
+        const x = v % n;
+        const y = (v - x) / n;
+        const px = ((x - y) * TW) / 2;
+        const py = ((x + y) * TH) / 2 - this.elev[t];
+        const top = [px, py], right = [px + TW / 2, py + TH / 2], bottom = [px, py + TH], left = [px - TW / 2, py + TH / 2];
+        to.fill.moveTo(px, py);
+        for (const [cx, cy] of [right, bottom, left]) to.fill.lineTo(cx, cy);
+        to.fill.closePath();
+        const side = (next: number, a: number[], b: number[]) => {
+          if (own.has(next)) return;
+          // my plots side by side read as one estate: only a faint line between them
+          const beside = mine && next >= 0 && next < n * n ? this.world.plotOf[this.vmap[next]] : -1;
+          const line = beside >= 0 && this.owned.get(beside) ? to.inner : to.edge;
+          line.moveTo(a[0], a[1]);
+          line.lineTo(b[0], b[1]);
+        };
+        side(v - n, top, right);
+        side(v + 1, right, bottom);
+        side(v + n, bottom, left);
+        side(v - 1, left, top);
+      }
+    }
+    return (this.ownedCache = next);
+  }
+
+  private drawOwned() {
+    const { ctx } = this;
+    const { mine, others } = this.ownedShapes();
+    const k = 1 / Math.max(this.camera.scale, 0.35);
+    const L = OWNED_LOOK;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    for (const [shape, look] of [[others, L.others], [mine, L.mine]] as const) {
+      if (look.fill) {
+        ctx.fillStyle = look.fill;
+        ctx.fill(shape.fill);
+      }
+      if (look.edge) {
+        ctx.strokeStyle = look.edge;
+        ctx.lineWidth = look.width * k;
+        ctx.stroke(shape.edge);
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 0.8 * k;
+        ctx.stroke(shape.inner);
+        ctx.globalAlpha = 1;
+      }
+    }
   }
 
   private highlight(id: number | null, fill: string, stroke: string | null) {
