@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXPANSIONS, LATE_FROM } from "./expansions";
-import { DEFAULT_WORLD, KINDS, WATER_CELL, findPlotByAddress, generateWorld, type Kind } from "./generator";
+import { DEFAULT_WORLD, KINDS, WATER_CELL, findPlotByAddress, findStreet, generateWorld, type Kind } from "./generator";
 import { buildingsFor } from "./buildings";
 import { region } from "./regions";
 
@@ -118,6 +118,17 @@ describe("world generator", () => {
     expect(findPlotByAddress(world, p.address)?.id).toBe(100);
     expect(findPlotByAddress(world, `  ${p.address.toUpperCase()} `)?.id).toBe(100);
     expect(findPlotByAddress(world, "99999 Nowhere Street")).toBeUndefined();
+  });
+
+  it("finds a street without a house number, and a place as the map writes it", () => {
+    expect(findPlotByAddress(world, "Opal Parkway")).toBeUndefined();
+    const s = findStreet(world, " opal parkway ")!;
+    expect(s.name).toBe("Opal Parkway");
+    expect(s.plots.map((p) => p.address)).toContain("4 Opal Parkway");
+    expect(findStreet(world, "Goldgrass Plains › Opal Parkway")?.name).toBe("Opal Parkway");
+    expect(findStreet(world, "Opal Parkway", () => false)).toBeUndefined();
+    expect(findStreet(world, "op")).toBeUndefined();
+    expect(findPlotByAddress(world, "Verdant Canopy › Lot 8")?.address).toBe("Lot 8, Verdant Canopy");
   });
 
   it("only grows: new lands leave every existing tile, district, road and address as it was", () => {

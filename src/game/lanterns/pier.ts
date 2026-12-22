@@ -9,8 +9,14 @@ import { shade, type RGB } from "../world/palette";
 import type { Lantern } from "./api";
 
 export const PIER_DISTRICT = "Goldgrass Plains";
+/** Its name on the map, in search and in links (/world?at=Lantern Pier). */
+export const PIER_NAME = "Lantern Pier";
 /** The shore tile it starts from, the way it runs, and its length in tiles. */
 const SITE = { x: 48, y: 224, dx: 0, dy: 1, len: 6 };
+/** The middle of the deck, for the camera. */
+export const PIER_MIDDLE = { x: SITE.x + SITE.dx * Math.ceil(SITE.len / 2), y: SITE.y + SITE.dy * Math.ceil(SITE.len / 2) };
+/** "Lantern Pier" as typed in search or carried by a link. */
+export const isPierName = (q: string) => q.split("›").pop()!.trim().toLowerCase() === PIER_NAME.toLowerCase();
 /** Whose idea the pier and the Harbour Kitchen house were; the resident agreed to be named. */
 export const IDEA_BY = "Solo";
 /** The deck tile that carries the name plate. */

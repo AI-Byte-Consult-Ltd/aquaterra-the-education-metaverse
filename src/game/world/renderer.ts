@@ -59,6 +59,9 @@ const FLOOR_PX = 5;
 const PLACE_SCALE = 0.55;
 /** How far from the middle of the screen (tiles) a plot still names the place. */
 const PLACE_REACH = 9;
+/** The dot in the middle of the map: how long it stays after the map stops, and how long it fades (ms). */
+const DOT_STAY = 900;
+const DOT_FADE = 900;
 /** Skyscrapers use the First Light Tower's scale: 108 floors = TOWER_HEIGHT. */
 const TOWER_FLOOR_PX = TOWER_HEIGHT / 108;
 /** The Second Light Tower on the same scale of floors. */
@@ -112,6 +115,9 @@ export class WorldRenderer {
   /** District and street names over the map (off on the start screen). */
   showLabels = true;
   selectedPlot: number | null = null;
+  /** Where on the screen the place line reads the map, and when the map last moved there. */
+  private placeY: number | null = null;
+  private dotCam = { cx: 0, cy: 0, scale: 0, at: -Infinity };
   /** The selected plot rises out of the map like a tile (off in close-up views such as the plot window). */
   liftSelected = true;
   private lift = { id: null as number | null, start: 0 };
@@ -637,19 +643,20 @@ export class WorldRenderer {
    * Where the map is looking, for the line "district › street": the chosen plot, else the plot nearest to the middle
    * of the screen (or to the height sy, when a card covers a part of the map). Null while the whole land is in view, over open water and under the mist.
    */
-  placeHere(sy = this.height / 2): Plot | null {
+  placeHere(sy = this.height / 2): Plot | "pier" | null {
+    this.placeY = sy;
     if (this.camera.scale <= PLACE_SCALE || this.turning) return null;
     const w = this.world;
     const n = w.size;
     if (this.selectedPlot !== null && w.plots[this.selectedPlot]?.district >= 0) return w.plots[this.selectedPlot];
     const { wx, wy } = this.screenToWorld(this.width / 2, sy);
-    let e = 0;
-    let t = this.worldToTile(wx, wy);
-    for (let k = 0; k < 2; k++) {
-      e = this.elev[this.vmap[clamp(Math.floor(t.y), 0, n - 1) * n + clamp(Math.floor(t.x), 0, n - 1)]];
-      t = this.worldToTile(wx, wy + e);
+    // from the highest ground down: the first tile that reaches up to the line of sight is the one seen there, its cliff included
+    let i = 0;
+    for (let e = 12 * TH; e >= 0; e -= 2) {
+      const t = this.worldToTile(wx, wy + e);
+      i = this.vmap[clamp(Math.floor(t.y), 0, n - 1) * n + clamp(Math.floor(t.x), 0, n - 1)];
+      if (this.elev[i] >= e) break;
     }
-    const i = this.vmap[clamp(Math.floor(t.y), 0, n - 1) * n + clamp(Math.floor(t.x), 0, n - 1)];
     const cx = i % n;
     const cy = (i - cx) / n;
     let best: Plot | null = null;
@@ -664,6 +671,8 @@ export class WorldRenderer {
         best = p;
       }
     }
+    // the Lantern Pier reaches out to the shore of the next district: on its deck the pier names the place, not a plot across the water
+    for (const j of this.lanternAt.keys()) if (((j % n) - cx) ** 2 + (Math.floor(j / n) - cy) ** 2 <= Math.min(near, 9)) return "pier";
     return best;
   }
 
@@ -759,6 +768,7 @@ export class WorldRenderer {
     if (this.showLabels) this.drawLabels();
     this.drawTraveller(time);
     this.drawAttractions(time);
+    this.drawPlaceDot(time);
     if (this.turning) this.drawTurn(time);
     if (this.winter && this.snowfall) {
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -2192,6 +2202,39 @@ export class WorldRenderer {
       ctx.arc(px, py - 30 * k, 6 * k, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  /** While the map moves: a dot on the spot the place line names, and a light on the plot it took the name from. */
+  private drawPlaceDot(time: number) {
+    const { cx, cy, scale } = this.camera;
+    const was = this.dotCam;
+    if (cx !== was.cx || cy !== was.cy || scale !== was.scale) this.dotCam = { cx, cy, scale, at: time };
+    const a = Math.min(1, 1 - (time - this.dotCam.at - DOT_STAY) / DOT_FADE);
+    if (a <= 0 || this.placeY === null || this.selectedPlot !== null || this.follow) return;
+    const place = this.placeHere(this.placeY);
+    if (!place) return;
+    const { ctx } = this;
+    ctx.save();
+    ctx.globalAlpha = a;
+    if (place === "pier") {
+      const deck = [...this.lanternAt.keys()].map((t) => this.at(t % this.world.size, Math.floor(t / this.world.size)));
+      ctx.beginPath();
+      ctx.moveTo(deck[0].px, deck[0].py);
+      ctx.lineTo(deck[deck.length - 1].px, deck[deck.length - 1].py);
+      ctx.strokeStyle = "rgba(120,240,255,0.45)";
+      ctx.lineWidth = TH;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    } else this.highlight(place.id, "rgba(120,240,255,0.5)", null);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.beginPath();
+    ctx.arc(this.width / 2, this.placeY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(6,40,56,0.85)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
   }
 
   private drawTower(time: number) {
