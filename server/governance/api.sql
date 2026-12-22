@@ -215,6 +215,9 @@ DECLARE
 BEGIN
   IF req ? 'session' THEN me := aquaterra_gov_session(req->>'session'); END IF;
 
+  -- titles and coats of arms: server/nobility/nobility.sql
+  IF act IN ('titles', 'title_buy', 'title_arms') THEN RETURN aquaterra_nobility(req, me); END IF;
+
   -- public reading
   IF act = 'state' THEN RETURN aquaterra_gov_state(); END IF;
   IF act = 'districts' THEN

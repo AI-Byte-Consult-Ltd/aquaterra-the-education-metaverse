@@ -1,5 +1,8 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Building2, Crown, Dices, Gavel, HandCoins, Landmark, Lock, MapPin, PenLine, ScrollText, Shield, Sprout, Vote, type LucideIcon } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { Arms } from "@/game/nobility/Arms";
+import { titleStrings } from "@/game/nobility/strings";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchDistricts, fetchLaws, fetchProposals, fetchState } from "@/game/state/api";
 import { CHAPTERS, type Chapter, type CodexNumbers, type GrowthStep, type Office } from "@/game/state/codex";
@@ -15,6 +18,7 @@ const cta = "inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-pr
 /** /state/codex: the cover of the Codex. */
 export const CodexPage = () => {
   const c = useCodex();
+  const titles = titleStrings(useLanguage().language);
   const { t } = useStateT();
   const state = useLoad(fetchState, []);
   const laws = useLoad(fetchLaws, []);
@@ -53,6 +57,13 @@ export const CodexPage = () => {
             </Link>
           );
         })}
+        <Link to="/titles" className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 hover:border-amber-300/60">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-300/10"><Arms arms={{ field: "waves", a: "blue", b: "sea", charge: "sun", c: "gold" }} rank="count" className="h-10" /></span>
+          <span className="min-w-0">
+            <span className="block font-display text-lg font-bold leading-tight">{titles.title}</span>
+            <span className="block text-sm text-muted-foreground">{titles.about}</span>
+          </span>
+        </Link>
       </nav>
     </Shell>
   );
