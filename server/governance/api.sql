@@ -19,6 +19,7 @@ LANGUAGE sql STABLE AS $fn$
     || CASE WHEN p.payload ? 'into' THEN jsonb_build_object('intoName', aquaterra_gov_admin_name((p.payload->>'into')::int)) ELSE '{}'::jsonb END
     || CASE WHEN p.payload ? 'key' THEN jsonb_build_object('label', (SELECT label FROM aquaterra_gov_params WHERE key = p.payload->>'key'),
          'current', aquaterra_gov_param(p.payload->>'key')) ELSE '{}'::jsonb END
+    || CASE WHEN p.payload ? 'guild' THEN jsonb_build_object('guildName', aquaterra_gov_guild_name((p.payload->>'guild')::int)) ELSE '{}'::jsonb END
 $fn$;
 
 -- One proposal as the site shows it. me: the viewer's email or NULL. full: add roll call and candidates.
@@ -81,10 +82,11 @@ BEGIN
         FROM aquaterra_council c LEFT JOIN aquaterra_players pl ON pl.email = c.email
         WHERE c.kind = 'ai' OR (c.email IS NOT NULL AND (c.term_ends IS NULL OR c.term_ends > now()))), '[]'::jsonb)),
     'assembly', jsonb_build_object('total', total, 'districtSeats', total - 2 * round(total * 0.2)::int, 'districtSeatsOpen', dseats,
-      'guildSeats', round(total * 0.2)::int, 'lotSeats', round(total * 0.2)::int, 'lotDrawn', (SELECT count(*) FROM aquaterra_gov_seats WHERE kind = 'lot' AND holder_email IS NOT NULL),
+      'guildSeats', round(total * 0.2)::int, 'guildSeatsOpen', (SELECT count(*) FROM aquaterra_gov_seats WHERE kind = 'guild'),
+      'guildSeatMembers', aquaterra_gov_param('guild_seat_members'), 'lotSeats', round(total * 0.2)::int, 'lotDrawn', (SELECT count(*) FROM aquaterra_gov_seats WHERE kind = 'lot' AND holder_email IS NOT NULL),
       'seated', aquaterra_gov_deputies(), 'founding', aquaterra_gov_founding(), 'foundingUntil', aquaterra_gov_param('founding_deputies'),
       'members', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', aquaterra_gov_name(s.holder_email), 'kind', s.kind,
-         'district', CASE WHEN s.district_id IS NOT NULL THEN aquaterra_gov_admin_name(s.district_id) END, 'termEnds', s.term_ends) ORDER BY s.kind, s.id)
+         'district', CASE WHEN s.district_id IS NOT NULL THEN aquaterra_gov_admin_name(s.district_id) END, 'guild', aquaterra_gov_guild_name(s.guild_id), 'termEnds', s.term_ends) ORDER BY s.kind, s.id)
         FROM aquaterra_gov_seats s WHERE s.holder_email IS NOT NULL), '[]'::jsonb)),
     'directorate', (SELECT jsonb_agg(jsonb_build_object('post', d.post, 'title', d.title,
         'holder', CASE WHEN d.holder_email IS NOT NULL AND d.term_ends > now() THEN aquaterra_gov_name(d.holder_email) END, 'termEnds', d.term_ends)
@@ -109,7 +111,7 @@ LANGUAGE sql STABLE AS $fn$
         SELECT jsonb_build_object('office', 'council', 'title', title, 'seat', seat, 'termEnds', term_ends) AS o FROM aquaterra_council
           WHERE email = me AND (term_ends IS NULL OR term_ends > now())
         UNION ALL SELECT jsonb_build_object('office', 'deputy', 'seat', id, 'kind', kind,
-            'title', CASE WHEN district_id IS NOT NULL THEN 'Deputy for ' || aquaterra_gov_admin_name(district_id) ELSE 'Deputy (drawn by lot)' END, 'termEnds', term_ends)
+            'title', CASE WHEN district_id IS NOT NULL THEN 'Deputy for ' || aquaterra_gov_admin_name(district_id) WHEN kind = 'guild' THEN 'Deputy of the guild ' || COALESCE(aquaterra_gov_guild_name(guild_id), '?') ELSE 'Deputy (drawn by lot)' END, 'termEnds', term_ends)
           FROM aquaterra_gov_seats WHERE holder_email = me AND (term_ends IS NULL OR term_ends > now())
         UNION ALL SELECT jsonb_build_object('office', 'mayor', 'title', 'Mayor of ' || aquaterra_gov_admin_name(id), 'district', id, 'termEnds', mayor_term_ends)
           FROM aquaterra_districts WHERE mayor_email = me AND mayor_term_ends > now()
@@ -250,8 +252,10 @@ BEGIN
   END IF;
   IF act = 'laws' THEN
     RETURN jsonb_build_object('ok', true,
-      'laws', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', id, 'proposal', proposal_id, 'kind', kind, 'title', title, 'body', body,
-        'inForce', in_force, 'enactedAt', enacted_at, 'endedAt', ended_at) ORDER BY id DESC) FROM aquaterra_gov_laws), '[]'::jsonb),
+      'laws', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', l.id, 'proposal', l.proposal_id, 'kind', l.kind, 'title', l.title, 'body', l.body,
+        'inForce', l.in_force, 'enactedAt', l.enacted_at, 'endedAt', l.ended_at, 'source', l.source, 'code', l.code, 'key', l.param_key,
+        'value', CASE WHEN l.param_key IS NOT NULL AND l.in_force THEN aquaterra_gov_param(l.param_key) ELSE (p2.payload->>'value')::numeric END)
+        ORDER BY l.enacted_at DESC, l.id DESC) FROM aquaterra_gov_laws l LEFT JOIN aquaterra_gov_proposals p2 ON p2.id = l.proposal_id AND p2.kind = 'set_param'), '[]'::jsonb),
       'projects', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', pr.id, 'proposal', pr.proposal_id, 'kind', pr.kind, 'title', pr.title, 'status', pr.status,
         'district', CASE WHEN pr.payload ? 'district' THEN aquaterra_gov_admin_name((pr.payload->>'district')::int) END,
         'floors', pr.payload->'floors', 'address', pr.payload->'address', 'approvedAt', pr.approved_at, 'builtAt', pr.built_at) ORDER BY pr.id DESC) FROM aquaterra_gov_projects pr), '[]'::jsonb),
@@ -336,10 +340,12 @@ BEGIN
       IF (SELECT display_name FROM aquaterra_players WHERE email = me) IS NULL THEN RETURN aquaterra_gov_err('no_name'); END IF;
       IF p.payload->>'office' IN ('deputy', 'mayor') AND NOT EXISTS (SELECT 1 FROM aquaterra_gov_district_voters(aquaterra_gov_scope(p.payload)) WHERE voter = me) THEN
         RETURN aquaterra_gov_err('not_eligible'); END IF;
+      IF p.payload->>'office' = 'guild' AND NOT EXISTS (SELECT 1 FROM aquaterra_gov_guild_voters((p.payload->>'guild')::int) WHERE voter = me) THEN
+        RETURN aquaterra_gov_err('not_eligible'); END IF;
       IF p.payload->>'office' = 'council' AND (NOT EXISTS (SELECT 1 FROM aquaterra_residents WHERE email = me)
           OR EXISTS (SELECT 1 FROM aquaterra_council WHERE email = me AND (term_ends IS NULL OR term_ends > now() + interval '7 days'))) THEN
         RETURN aquaterra_gov_err('not_eligible'); END IF;
-      IF p.payload->>'office' = 'deputy' AND EXISTS (SELECT 1 FROM aquaterra_gov_seats WHERE holder_email = me AND id <> (p.payload->>'seat')::int AND term_ends > now()) THEN
+      IF p.payload->>'office' IN ('deputy', 'guild') AND EXISTS (SELECT 1 FROM aquaterra_gov_seats WHERE holder_email = me AND id <> (p.payload->>'seat')::int AND term_ends > now()) THEN
         RETURN aquaterra_gov_err('not_eligible'); END IF;
       INSERT INTO aquaterra_gov_candidates (proposal_id, email, statement) VALUES (p.id, me, left(btrim(COALESCE(req->>'statement', '')), 280))
         ON CONFLICT (proposal_id, email) DO UPDATE SET statement = EXCLUDED.statement;
@@ -396,9 +402,18 @@ BEGIN
   END IF;
   IF act = 'repeal_law' THEN
     IF NOT EXISTS (SELECT 1 FROM aquaterra_players WHERE email = me AND role = 'founder') THEN RETURN aquaterra_gov_err('forbidden'); END IF;
-    IF NOT COALESCE(req->>'law', '') ~ '^\d{1,6}\Z' OR NOT EXISTS (SELECT 1 FROM aquaterra_gov_laws WHERE id = (req->>'law')::int AND in_force AND kind IN ('resolution', 'strategy'))
+    IF NOT COALESCE(req->>'law', '') ~ '^\d{1,6}\Z' OR NOT EXISTS (SELECT 1 FROM aquaterra_gov_laws WHERE id = (req->>'law')::int AND in_force AND kind IN ('resolution', 'strategy', 'founder'))
       THEN RETURN aquaterra_gov_err('law'); END IF;
     RETURN jsonb_build_object('ok', true, 'outcome', aquaterra_gov_repeal((req->>'law')::int, 'by the Founder'));
+  END IF;
+  -- a decision of the Founder goes into the statute book at once and is marked as such
+  IF act = 'founder_law' THEN
+    IF NOT EXISTS (SELECT 1 FROM aquaterra_players WHERE email = me AND role = 'founder') THEN RETURN aquaterra_gov_err('forbidden'); END IF;
+    IF length(btrim(COALESCE(req->>'title', ''))) NOT BETWEEN 5 AND 120 THEN RETURN aquaterra_gov_err('title'); END IF;
+    IF length(btrim(COALESCE(req->>'body', ''))) NOT BETWEEN 20 AND 4000 THEN RETURN aquaterra_gov_err('body'); END IF;
+    INSERT INTO aquaterra_gov_laws (kind, title, body, source) VALUES ('founder', btrim(req->>'title'), btrim(req->>'body'), 'founder');
+    PERFORM aquaterra_gov_log_add('founder', NULL, format('Decision of the Founder: "%s".', btrim(req->>'title')));
+    RETURN jsonb_build_object('ok', true);
   END IF;
   IF act = 'announce' THEN
     IF NOT (aquaterra_gov_can_act(me, 'civic') OR aquaterra_gov_can_act(me, 'president')) THEN RETURN aquaterra_gov_err('forbidden'); END IF;

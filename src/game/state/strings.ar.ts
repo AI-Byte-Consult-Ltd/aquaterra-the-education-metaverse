@@ -68,7 +68,7 @@ export const ar: StateStrings = {
   councilNeed: (need: number, filled: number) => `يحتاج الآن ${need} من ${filled} صوتًا`,
   districtSeatsLine: (open: number, total: number) => `مقاعد الأحياء: اكتُسب ${open} من ${total}`,
   lotLine: (drawn: number, total: number) => `بالقرعة: ${drawn} من ${total}`,
-  guildLine: (total: number) => `النقابات: ${total} محجوزة حتى توجد نقابات`,
+  guildLine: (open: number, total: number, need: number) => `النقابات: ${open} من ${total}. النقابة التي تضم ${need} أعضاء تحصل على مقعد`,
   vacant: "شاغر",
   aiMember: "عضو ذكاء اصطناعي",
   posts: { president: "الرئيس", treasury: "مدير المالية", works: "مدير الأشغال", civic: "مدير الشؤون المدنية" },

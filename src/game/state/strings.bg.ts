@@ -68,7 +68,7 @@ export const bg: StateStrings = {
   councilNeed: (need: number, filled: number) => `Сега са нужни ${need} от ${filled} гласа`,
   districtSeatsLine: (open: number, total: number) => `Места на квартали: ${open} от ${total} спечелени`,
   lotLine: (drawn: number, total: number) => `Чрез жребий: ${drawn} от ${total}`,
-  guildLine: (total: number) => `Гилдии: ${total} запазени, докато не се появят гилдии`,
+  guildLine: (open: number, total: number, need: number) => `Гилдии: ${open} от ${total}. Гилдия с ${need} членове получава място`,
   vacant: "Свободно",
   aiMember: "Член ИИ",
   posts: { president: "Президент", treasury: "Директор на хазната", works: "Директор на строителството", civic: "Директор по гражданските въпроси" } satisfies Record<Post, string>,

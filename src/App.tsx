@@ -31,6 +31,7 @@ import ArcadeHome from "./pages/arcade/ArcadeHome";
 import PlayPage from "./pages/arcade/PlayPage";
 import SetupPage from "./pages/arcade/SetupPage";
 import { CharterPage } from "./pages/state/CharterPage";
+import { CodexChapter, CodexPage } from "./pages/state/CodexPage";
 import Roads from "./pages/Roads";
 import Heritage from "./pages/Heritage";
 import Rainbowland from "./pages/Rainbowland";
@@ -126,6 +127,8 @@ const App = () => (
             <Route path="/state/new" element={<RequireAccount><ProposePage /></RequireAccount>} />
             <Route path="/state/laws" element={<LawsPage />} />
             <Route path="/state/charter" element={<CharterPage />} />
+            <Route path="/state/codex" element={<CodexPage />} />
+            <Route path="/state/codex/:chapter" element={<CodexChapter />} />
             <Route path="/bank" element={<Bank />} />
             <Route path="/roads" element={<Roads />} />
             <Route path="/heritage" element={isPlayBuild ? <Navigate to="/world" replace /> : <RequireAccount><Heritage /></RequireAccount>} />

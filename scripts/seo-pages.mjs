@@ -16,6 +16,8 @@ const pages = [
   ["/map", "World map of AquaTerra: districts, islands and ocean", "Explore the AquaTerra World map: more than 30 districts, islands, ocean plots and the fogged lands of Terra Incognita."],
   ["/state", "AquaTerra Commonwealth: council, assembly and laws", "How AquaTerra is governed: the Council, the Assembly, elections by resident count and laws residents propose and vote on."],
   ["/state/laws", "Laws of AquaTerra", "Every law in force in AquaTerra World, who proposed it and how residents voted."],
+  ["/state/codex", "Codex of AquaTerra", "The constitution of AquaTerra World, how to win office, how a law is made, the budget and how districts grow."],
+  ["/state/codex/constitution", "Constitution of AquaTerra", "Twelve articles: citizens, the Assembly, the Council, laws, guilds, the Tide and the Founder."],
   ["/state/charter", "Citizens' Charter of AquaTerra", "The Citizens' Charter: land tax, salaries, income tax and the rights of AquaTerra residents."],
   ["/tech", "Technology tree of AquaTerra", "From the Stone Age to NICS: how each land of AquaTerra World advances through the ages."],
   ["/career", "Career in AquaTerra: ranks and ventures", "Grow from a newcomer to a tycoon: 25 ranks, inventions and business upgrades in AquaTerra World."],
@@ -54,7 +56,7 @@ const SHOTS = [
   ["/screens/7.webp", "Islands, sea and harbours: more than 6,500 land and water plots"],
 ];
 const SHOTS_FOR = { "/": [0, 1, 2, 3, 4, 5, 6], "/world": [0, 1, 2, 3, 4, 5, 6], "/start": [1, 0], "/map": [6, 4],
-  "/state": [3, 2], "/state/laws": [3], "/state/charter": [3], "/tech": [5, 0], "/farm": [1, 5], "/career": [5, 1], "/quests": [3, 2],
+  "/state": [3, 2], "/state/laws": [3], "/state/charter": [3], "/state/codex": [3], "/state/codex/constitution": [3], "/tech": [5, 0], "/farm": [1, 5], "/career": [5, 1], "/quests": [3, 2],
   "/arcade": [2, 1], "/mind": [3], "/rich": [1, 2], "/rainbowland": [6, 0], "/prism-hills": [6, 0] };
 const shots = (route) =>
   (SHOTS_FOR[route] ?? []).length
