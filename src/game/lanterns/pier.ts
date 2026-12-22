@@ -11,6 +11,10 @@ import type { Lantern } from "./api";
 export const PIER_DISTRICT = "Goldgrass Plains";
 /** The shore tile it starts from, the way it runs, and its length in tiles. */
 const SITE = { x: 48, y: 224, dx: 0, dy: 1, len: 6 };
+/** Whose idea the pier and the Harbour Kitchen house were; the resident agreed to be named. */
+export const IDEA_BY = "Solo";
+/** The deck tile that carries the name plate. */
+const PLATE_TILE = 4;
 const PER_TILE = 3;
 export const PIER_SLOTS = SITE.len * PER_TILE;
 const WATER = new Set(["deep", "ocean", "shallow", "lake", "river"]);
@@ -152,6 +156,27 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
     line(P(-w, v, Z), P(w, v, Z), "rgba(62,40,24,0.55)", 0.28);
   }
   if (winter) for (const u of [-half + 0.02, half - 0.02]) if (!tile.last) line(P(u, -0.5, Z + 0.2), P(u, 0.5, Z + 0.2), c([246, 250, 255]), 0.9);
+
+  // the name plate hangs on the long side of the deck that faces the viewer
+  if (tile.index === PLATE_TILE) {
+    const u = depth(1, 0) > 0 ? half + 0.01 : -half - 0.01;
+    const [a, b] = [P(u, -0.47, 0), P(u, 0.47, 0)].sort((p, q) => p[0] - q[0]);
+    const up = (p: Pt, z: number): Pt => [p[0], p[1] - z];
+    poly([up(a, 0.1), up(b, 0.1), up(b, Z - 0.5), up(a, Z - 0.5)], c(FRAME, 0.8));
+    const inset = 0.35;
+    const k = (b[1] - a[1]) / (b[0] - a[0]);
+    const a2: Pt = [a[0] + inset, a[1] + inset * k];
+    const b2: Pt = [b[0] - inset, b[1] - inset * k];
+    poly([up(a2, 0.45), up(b2, 0.45), up(b2, Z - 0.85), up(a2, Z - 0.85)], night ? "rgb(214,190,146)" : c([246, 232, 200]));
+    ctx.save();
+    ctx.transform(1, k, 0, 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - Z / 2 + 0.2);
+    ctx.fillStyle = "rgb(62,40,24)";
+    ctx.font = "700 2.7px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`idea by ${IDEA_BY}`, 0, 0, 13.4);
+    ctx.restore();
+  }
 
   /** A lantern on its post: lit, with the ribbon of its home, or dark and waiting for a neighbour. */
   const lantern = (l: Lantern | null, u: number, v: number) => {

@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { RIBBONS, ribbonHex, setRibbon, type Lanterns, type Ribbon } from "./api";
-import { PIER_DISTRICT } from "./pier";
+import { IDEA_BY, PIER_DISTRICT } from "./pier";
+import { voteStrings } from "@/game/ideas/voteStrings";
 import { lanternStrings } from "./strings";
 
 /** The colours a home owner can tie on the lantern. */
@@ -59,6 +60,7 @@ export default function LanternCard({ data, mine, owner, address, onPlot, onSave
       <div className="pr-6">
         <h2 className="font-display text-lg font-bold">{t.pier}</h2>
         <p className="text-sm text-muted-foreground">{t.pierText(PIER_DISTRICT)}</p>
+        <p className="mt-1 text-xs text-amber-200">{voteStrings(language).by(IDEA_BY)}</p>
       </div>
       <p className="text-sm font-semibold text-amber-200">{data.pier.length ? t.lit(data.pier.length) : t.none}</p>
       {own.map((l) => <RibbonPicker key={l.plotId} plotId={l.plotId} value={l.ribbon} onSaved={onSaved} />)}

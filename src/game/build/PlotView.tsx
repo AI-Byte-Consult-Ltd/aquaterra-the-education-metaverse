@@ -1,6 +1,8 @@
 import { RibbonPicker } from "@/game/lanterns/LanternCard";
 import type { Lanterns } from "@/game/lanterns/api";
 import { lanternStrings } from "@/game/lanterns/strings";
+import { IDEA_BY } from "@/game/lanterns/pier";
+import { voteStrings } from "@/game/ideas/voteStrings";
 import { drawKitchenHouse, KITCHEN_DESIGN } from "@/game/world/kitchenHouse";
 import { packStrings } from "@/game/exchange/packs";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
@@ -187,7 +189,8 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
   const yours = !!owner?.mine;
   const canBuild = hasHouse(plot);
   // a ribbon hangs on the pier for homes of its district, and at the door of the Harbour Kitchen house anywhere
-  const homeLit = !!lanterns?.pier.some((l) => l.plotId === plot.id) || (b?.kind === "cottage" && b.design === KITCHEN_DESIGN && b.readyAt * 1000 <= now);
+  const kitchenHome = b?.kind === "cottage" && b.design === KITCHEN_DESIGN;
+  const homeLit = !!lanterns?.pier.some((l) => l.plotId === plot.id) || (kitchenHome && b!.readyAt * 1000 <= now);
   const towerOk = towerSite(plot);
   const centre = isCentre(world, plot);
   const building = !!b && b.kind !== "empty" && b.readyAt * 1000 > now;
@@ -341,6 +344,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                 {standing.cottage ? ` · ${tw.cottageMaterials[standing.cottage.material]} ${tw.cottageForms[standing.cottage.form]}, ${t.floors(standing.floors)}` : ""}
               </p>
             )}
+            {kitchenHome && <p className="text-xs text-amber-200">{tl.house} · {voteStrings(language).by(IDEA_BY)}</p>}
             {building && b && <p className="text-xs font-medium text-amber-300">{t.underConstruction(t.readyIn(b.readyAt * 1000 - now))}{b.kind === "tower" && b.level > 0 ? ` · ${t.floors(LEVEL_FLOORS[b.level])}` : ""}</p>}
             {building && b && yours && session && rushFee(b, rules, now) > 0 && (
               <div className="mt-1 space-y-1">
@@ -480,6 +484,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{tl.house}</span>
                     <span className="block text-xs leading-snug text-muted-foreground">{tl.houseText}</span>
+                    <span className="mt-1 block text-xs text-amber-200">{voteStrings(language).by(IDEA_BY)}</span>
                   </span>
                 </button>
                 <div className="grid grid-cols-3 gap-1.5">
