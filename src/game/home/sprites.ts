@@ -4,11 +4,13 @@
  * facing right. Sized to the world so a car takes about half a tile, never smaller than a few
  * pixels on screen.
  */
+import { BULBS, drawFir } from "../winter/draw";
+
 type C = CanvasRenderingContext2D;
 
-export const VEHICLE_KINDS = ["scooter", "car", "truck", "jet"] as const;
+export const VEHICLE_KINDS = ["scooter", "car", "truck", "jet", "sleigh"] as const;
 export const BOAT_KINDS = ["yacht", "dinghy", "trawler", "explorer"] as const;
-export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon"] as const;
+export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree"] as const;
 
 /** World units of one sprite unit at zoom `scale`. */
 export const thingUnit = (scale: number) => Math.max(0.5, 0.62 / scale);
@@ -570,6 +572,128 @@ const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number>
     ctx.fill();
     ctx.shadowBlur = 0;
     return -30;
+  },
+  // rewards of New Year Land (server/landdrive)
+  sleigh(ctx, _t, { hue }) {
+    shadow(ctx, 18);
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-16, -1);
+    ctx.lineTo(13, -1);
+    ctx.quadraticCurveTo(20, -1, 19, -7);
+    ctx.stroke();
+    for (const x of [-9, 6]) {
+      ctx.beginPath();
+      ctx.moveTo(x, -1);
+      ctx.lineTo(x, -5);
+      ctx.stroke();
+    }
+    // presents behind the seat
+    for (const [x, y, w, c] of [[-13, -17, 7, "#22c55e"], [-7, -16, 6, "#38bdf8"], [-11, -21, 5, "#facc15"]] as const) {
+      ctx.fillStyle = c;
+      ctx.fillRect(x, y, w, 6);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x + w / 2 - 0.5, y, 1, 6);
+    }
+    ctx.fillStyle = body(ctx, hue, -15, -4);
+    ctx.beginPath();
+    ctx.moveTo(-17, -16);
+    ctx.quadraticCurveTo(-17, -4, -9, -4);
+    ctx.lineTo(9, -4);
+    ctx.quadraticCurveTo(16, -5, 15, -14);
+    ctx.quadraticCurveTo(10, -9, 3, -10);
+    ctx.lineTo(-8, -10);
+    ctx.quadraticCurveTo(-13, -11, -14, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+    return -22;
+  },
+  snowman(ctx) {
+    shadow(ctx, 7, 2);
+    for (const [y, r] of [[-5, 5.2], [-12, 3.9], [-17.6, 2.9]] as const) {
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(0, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(100,130,170,0.55)";
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-3.6, -13);
+    ctx.lineTo(-9, -16.5);
+    ctx.moveTo(3.6, -13);
+    ctx.lineTo(9, -16.5);
+    ctx.stroke();
+    ctx.fillStyle = "#dc2626";
+    ctx.fillRect(-3.2, -15.6, 6.4, 1.5);
+    ctx.fillRect(1.2, -15, 1.6, 4);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(-3.8, -20.6, 7.6, 1.1);
+    ctx.fillRect(-2.4, -24.4, 4.8, 4);
+    for (const [x, y] of [[-1.1, -18.4], [1.1, -18.4], [0, -12.8], [0, -10.8]]) ctx.fillRect(x - 0.4, y - 0.4, 0.8, 0.8);
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(3.8, -17.2);
+    ctx.lineTo(0, -16.8);
+    ctx.fill();
+    return -25;
+  },
+  icerink(ctx, time) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath();
+    ctx.ellipse(0, -1.5, 17, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#cfeffd";
+    ctx.beginPath();
+    ctx.ellipse(0, -2.2, 15.4, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.ellipse(-3, -2.4, 7, 2.1, 0.1, 0.4, 5);
+    ctx.stroke();
+    // two skaters
+    for (const [k, c] of [[0, "#ef4444"], [Math.PI, "#7c3aed"]] as const) {
+      const a = time / 1100 + k;
+      const x = Math.cos(a) * 10;
+      const y = -2.2 + Math.sin(a) * 2.8;
+      ctx.fillStyle = "#1f2937";
+      ctx.fillRect(x - 0.9, y - 3, 0.8, 3);
+      ctx.fillRect(x + 0.3, y - 3, 0.8, 3);
+      ctx.fillStyle = c;
+      ctx.fillRect(x - 1.5, y - 7, 3, 4.2);
+      ctx.fillStyle = "#f5d0b0";
+      ctx.beginPath();
+      ctx.arc(x, y - 8.4, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.lineWidth = 0.5;
+    for (let k = 0; k < 7; k++) {
+      ctx.fillStyle = BULBS[(k + Math.floor(time / 600)) % BULBS.length];
+      ctx.beginPath();
+      ctx.arc(-15 + k * 5, 0.6 + (1 - ((k - 3) / 3.4) ** 2) * 3.4, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return -13;
+  },
+  newyeartree(ctx, time) {
+    shadow(ctx, 13, 3);
+    drawFir(ctx, 0, 0, 38, { lit: true, snow: true, seed: Math.floor(time / 500) });
+    for (const [x, c] of [[-9, "#ef4444"], [6, "#38bdf8"], [10, "#22c55e"]] as const) {
+      ctx.fillStyle = c;
+      ctx.fillRect(x - 2.2, -4, 4.4, 4);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x - 0.4, -4, 0.8, 4);
+    }
+    return -43;
   },
 };
 

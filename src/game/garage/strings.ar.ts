@@ -16,8 +16,8 @@ export const ar: GarageStrings = {
   intro:
     "عجلاتك وأشرعتك وأجنحتك الخاصة. انقل البضائع من مخزنك إلى أحياء أخرى وبعها هناك بعلاوة على المسافة، أو شارك في سباق اليوم واربح الجائزة.",
   tabs: { garage: "المرآب", routes: "الطرق التجارية", race: "السباق" } as Record<string, string>,
-  vehicle: { scooter: "دراجة نارية صغيرة", car: "سيارة رياضية", truck: "شاحنة", yacht: "يخت", jet: "طائرة خاصة" } as Record<string, string>,
-  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️" } as Record<string, string>,
+  vehicle: { scooter: "دراجة نارية صغيرة", car: "سيارة رياضية", truck: "شاحنة", yacht: "يخت", jet: "طائرة خاصة", sleigh: "زلاجة" } as Record<string, string>,
+  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️", sleigh: "🛷" } as Record<string, string>,
   speed: (v: number) => `${n(v)} خانة/ساعة`,
   hold: (v: number) => `السعة ${n(v)} وحدة`,
   noRace: "لا تشارك في السباقات",

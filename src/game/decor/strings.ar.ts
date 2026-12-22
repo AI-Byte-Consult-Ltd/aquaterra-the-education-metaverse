@@ -13,10 +13,12 @@ export const ar: DecorStrings = {
   items: {
     flag: "علم", flowerbed: "حوض زهور", bench: "مقعد", lanterns: "فوانيس", palms: "نخيل", fountain: "نافورة",
     gazebo: "عريشة", statue: "تمثال", koipond: "بركة أسماك كوي", carousel: "دوّامة خيل", sculpture: "منحوتة ضوئية", beacon: "منارة NICS",
+    snowman: "رجل الثلج", icerink: "حلبة تزلج", newyeartree: "شجرة رأس السنة الكبرى",
   } as Record<string, string>,
   emoji: {
     flag: "🚩", flowerbed: "🌷", bench: "🪑", lanterns: "🏮", palms: "🌴", fountain: "⛲",
     gazebo: "🛖", statue: "🗽", koipond: "🎏", carousel: "🎠", sculpture: "💠", beacon: "🗼",
+    snowman: "⛄", icerink: "⛸️", newyeartree: "🎄",
   } as Record<string, string>,
   tiers: ["", "عادي", "أنيق", "نادر", "أسطوري"],
   bonus: (p: number) => `+${p}% من دخل القطعة`,

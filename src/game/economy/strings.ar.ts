@@ -31,7 +31,7 @@ export const ar: EconomyStrings = {
   feeNote: (fee: number) => `رسوم التحويل ${fee.toLocaleString("en")} TIDE تذهب إلى خزينة الدولة.`,
   history: "السجل",
   noHistory: "لا معاملات بعد.",
-  kinds: {
+  kinds: { landdrive: "أرض رأس السنة",
     genesis: "التكوين",
     welcome: "عملات ترحيبية",
     plot_purchase: "شراء أرض",

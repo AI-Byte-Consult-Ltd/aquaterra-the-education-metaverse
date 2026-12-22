@@ -31,7 +31,7 @@ export const de: EconomyStrings = {
   feeNote: (fee: number) => `Die Überweisungsgebühr von ${fee.toLocaleString("en")} TIDE geht an die Staatskasse.`,
   history: "Verlauf",
   noHistory: "Noch keine Transaktionen.",
-  kinds: {
+  kinds: { landdrive: "Neujahrsland",
     genesis: "Genesis",
     welcome: "Willkommensmünzen",
     plot_purchase: "Landkauf",

@@ -17,10 +17,12 @@ const en = {
   items: {
     flag: "Flag", flowerbed: "Flowerbed", bench: "Bench", lanterns: "Lanterns", palms: "Palms", fountain: "Fountain",
     gazebo: "Gazebo", statue: "Statue", koipond: "Koi pond", carousel: "Carousel", sculpture: "Light sculpture", beacon: "NICS beacon",
+    snowman: "Snowman", icerink: "Ice rink", newyeartree: "Great New Year Tree",
   } as Record<string, string>,
   emoji: {
     flag: "🚩", flowerbed: "🌷", bench: "🪑", lanterns: "🏮", palms: "🌴", fountain: "⛲",
     gazebo: "🛖", statue: "🗽", koipond: "🎏", carousel: "🎠", sculpture: "💠", beacon: "🗼",
+    snowman: "⛄", icerink: "⛸️", newyeartree: "🎄",
   } as Record<string, string>,
   tiers: ["", "Common", "Fine", "Rare", "Legendary"],
   bonus: (p: number) => `+${p}% plot income`,
@@ -117,6 +119,7 @@ const vi: DecorStrings = {
   items: {
     flag: "Lá cờ", flowerbed: "Bồn hoa", bench: "Ghế băng", lanterns: "Đèn lồng", palms: "Hàng cọ", fountain: "Đài phun nước",
     gazebo: "Chòi nghỉ", statue: "Tượng", koipond: "Hồ cá Koi", carousel: "Vòng quay ngựa gỗ", sculpture: "Tượng ánh sáng", beacon: "Đèn hiệu NICS",
+    snowman: "Người tuyết", icerink: "Sân trượt băng", newyeartree: "Cây thông Năm mới lớn",
   },
   emoji: en.emoji,
   tiers: ["", "Thường", "Đẹp", "Hiếm", "Huyền thoại"],
@@ -211,6 +214,7 @@ const zh: DecorStrings = {
   items: {
     flag: "旗幟", flowerbed: "花圃", bench: "長椅", lanterns: "燈籠", palms: "棕櫚樹", fountain: "噴泉",
     gazebo: "涼亭", statue: "雕像", koipond: "錦鯉池", carousel: "旋轉木馬", sculpture: "光之雕塑", beacon: "NICS 燈塔",
+    snowman: "雪人", icerink: "溜冰場", newyeartree: "新年大樹",
   },
   emoji: en.emoji,
   tiers: ["", "普通", "精緻", "稀有", "傳說"],
@@ -306,6 +310,7 @@ const id: DecorStrings = {
   items: {
     flag: "Bendera", flowerbed: "Taman bunga", bench: "Bangku", lanterns: "Lampion", palms: "Pohon palem", fountain: "Air mancur",
     gazebo: "Gazebo", statue: "Patung", koipond: "Kolam koi", carousel: "Komidi putar", sculpture: "Patung cahaya", beacon: "Mercusuar NICS",
+    snowman: "Manusia salju", icerink: "Arena seluncur es", newyeartree: "Pohon Tahun Baru Agung",
   },
   emoji: en.emoji,
   tiers: ["", "Biasa", "Bagus", "Langka", "Legendaris"],
@@ -400,10 +405,12 @@ const fr: DecorStrings = {
   items: {
     flag: "Drapeau", flowerbed: "Parterre de fleurs", bench: "Banc", lanterns: "Lanternes", palms: "Palmiers", fountain: "Fontaine",
     gazebo: "Kiosque", statue: "Statue", koipond: "Bassin à koï", carousel: "Carrousel", sculpture: "Sculpture lumineuse", beacon: "Balise NICS",
+    snowman: "Bonhomme de neige", icerink: "Patinoire", newyeartree: "Grand sapin du Nouvel An",
   },
   emoji: {
     flag: "🚩", flowerbed: "🌷", bench: "🪑", lanterns: "🏮", palms: "🌴", fountain: "⛲",
     gazebo: "🛖", statue: "🗽", koipond: "🎏", carousel: "🎠", sculpture: "💠", beacon: "🗼",
+    snowman: "⛄", icerink: "⛸️", newyeartree: "🎄",
   },
   tiers: ["", "Commun", "Raffiné", "Rare", "Légendaire"],
   bonus: (p) => `+${p} % de revenu de la parcelle`,

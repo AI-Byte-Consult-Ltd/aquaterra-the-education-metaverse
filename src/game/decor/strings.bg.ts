@@ -13,10 +13,12 @@ export const bg: DecorStrings = {
   items: {
     flag: "Знаме", flowerbed: "Цветна леха", bench: "Пейка", lanterns: "Фенери", palms: "Палми", fountain: "Фонтан",
     gazebo: "Беседка", statue: "Статуя", koipond: "Езерце с кои", carousel: "Въртележка", sculpture: "Светлинна скулптура", beacon: "Фар на NICS",
+    snowman: "Снежен човек", icerink: "Ледена пързалка", newyeartree: "Голямата новогодишна елха",
   } as Record<string, string>,
   emoji: {
     flag: "🚩", flowerbed: "🌷", bench: "🪑", lanterns: "🏮", palms: "🌴", fountain: "⛲",
     gazebo: "🛖", statue: "🗽", koipond: "🎏", carousel: "🎠", sculpture: "💠", beacon: "🗼",
+    snowman: "⛄", icerink: "⛸️", newyeartree: "🎄",
   } as Record<string, string>,
   tiers: ["", "Обикновен", "Изящен", "Рядък", "Легендарен"],
   bonus: (p: number) => `+${p}% доход от парцела`,

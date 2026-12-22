@@ -16,8 +16,8 @@ export const it: GarageStrings = {
   intro:
     "Le tue ruote, vele e ali. Porta merci dal tuo deposito ad altri quartieri e vendile lì con un sovrapprezzo per la distanza, oppure partecipa alla gara di oggi e prenditi il montepremi.",
   tabs: { garage: "Garage", routes: "Rotte commerciali", race: "Gara" } as Record<string, string>,
-  vehicle: { scooter: "Scooter", car: "Auto sportiva", truck: "Camion", yacht: "Yacht", jet: "Jet privato" } as Record<string, string>,
-  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️" } as Record<string, string>,
+  vehicle: { scooter: "Scooter", car: "Auto sportiva", truck: "Camion", yacht: "Yacht", jet: "Jet privato", sleigh: "Slitta" } as Record<string, string>,
+  emoji: { scooter: "🛵", car: "🏎️", truck: "🚚", yacht: "🛥️", jet: "🛩️", sleigh: "🛷" } as Record<string, string>,
   speed: (v: number) => `${n(v)} caselle/h`,
   hold: (v: number) => `stiva ${n(v)} unità`,
   noRace: "niente gare",
