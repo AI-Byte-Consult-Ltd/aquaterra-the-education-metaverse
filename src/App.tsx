@@ -56,6 +56,7 @@ import Garage from "./pages/Garage";
 import Freight from "./pages/Freight";
 import News from "./pages/News";
 import Guilds from "./pages/Guilds";
+import Titles from "./pages/Titles";
 import Estates from "./pages/Estates";
 import Storm from "./pages/Storm";
 import Bonds from "./pages/Bonds";
@@ -127,6 +128,7 @@ const App = () => (
             <Route path="/state/new" element={<RequireAccount><ProposePage /></RequireAccount>} />
             <Route path="/state/laws" element={<LawsPage />} />
             <Route path="/state/charter" element={<CharterPage />} />
+            <Route path="/titles" element={<Titles />} />
             <Route path="/state/codex" element={<CodexPage />} />
             <Route path="/state/codex/:chapter" element={<CodexChapter />} />
             <Route path="/bank" element={<Bank />} />

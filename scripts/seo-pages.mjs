@@ -18,6 +18,7 @@ const pages = [
   ["/state/laws", "Laws of AquaTerra", "Every law in force in AquaTerra World, who proposed it and how residents voted."],
   ["/state/codex", "Codex of AquaTerra", "The constitution of AquaTerra World, how to win office, how a law is made, the budget and how districts grow."],
   ["/state/codex/constitution", "Constitution of AquaTerra", "Twelve articles: citizens, the Assembly, the Council, laws, guilds, the Tide and the Founder."],
+  ["/titles", "Titles and coats of arms of AquaTerra", "Seven titles in nine traditions of the world, from knight to duke. Put together your own coat of arms. A title is an honour and gives no votes."],
   ["/state/charter", "Citizens' Charter of AquaTerra", "The Citizens' Charter: land tax, salaries, income tax and the rights of AquaTerra residents."],
   ["/tech", "Technology tree of AquaTerra", "From the Stone Age to NICS: how each land of AquaTerra World advances through the ages."],
   ["/career", "Career in AquaTerra: ranks and ventures", "Grow from a newcomer to a tycoon: 25 ranks, inventions and business upgrades in AquaTerra World."],

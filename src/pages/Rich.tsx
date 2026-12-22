@@ -6,6 +6,8 @@ import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { fetchRichList, type RichList } from "@/game/rich/api";
 import { richStrings } from "@/game/rich/strings";
+import { NobleMark } from "@/game/nobility/NobleMark";
+import { useNobles } from "@/game/nobility/hooks";
 
 const medal = ["text-amber-300", "text-slate-200", "text-orange-400"];
 
@@ -14,6 +16,7 @@ const Rich = () => {
   const { language } = useLanguage();
   const t = richStrings(language);
   const { session } = useAccount();
+  const nobles = useNobles();
   const [list, setList] = useState<RichList | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
 
@@ -55,6 +58,7 @@ const Rich = () => {
                       <span className="truncate">{r.name || t.unnamed}</span>
                       {r.handle && <span className="shrink-0 text-xs font-normal text-cyan-300/80">@{r.handle}</span>}
                     </p>
+                    {r.handle && nobles.has(r.handle) && <NobleMark noble={nobles.get(r.handle)!} />}
                     <p className="text-xs text-muted-foreground">
                       {[
                         `${t.tide_} ${r.tide.toLocaleString("en")}`,
