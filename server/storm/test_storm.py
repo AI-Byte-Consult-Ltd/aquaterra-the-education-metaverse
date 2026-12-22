@@ -143,4 +143,15 @@ call(action="storm")
 r = dict(x.split("|") for x in psql("SELECT email, tide FROM aquaterra_storm_rewards WHERE storm_id = 2").split())
 check(int(r["bob@x"]) == 730 and int(r["ann@x"]) == 20, f"half back {r}")
 check(J("SELECT aquaterra_storm('{\"action\": \"stormfund\"}'::jsonb)")["error"] == "session", "session")
+
+# the goal grows with residents who come back, not with everyone who ever signed up
+for i in range(30):
+    psql(f"INSERT INTO aquaterra_players (email, display_name) VALUES ('look{i}@x', 'Look {i}')")
+psql("DELETE FROM aquaterra_ledger WHERE actor IS NOT NULL")
+psql("INSERT INTO aquaterra_ledger (kind, from_account, to_account, amount, actor, at) SELECT 'fare', 'look' || i || '@x', 'treasury', 1, 'look' || i || '@x', now() FROM generate_series(0, 29) i")
+check(psql("SELECT aquaterra_storm_active()") == "0", "one visit does not count")
+psql("INSERT INTO aquaterra_ledger (kind, from_account, to_account, amount, actor, at) SELECT 'fare', 'look' || i || '@x', 'treasury', 1, 'look' || i || '@x', now() - interval '2 days' FROM generate_series(0, 9) i")
+check(psql("SELECT aquaterra_storm_active()") == "10", "ten residents came back")
+psql("UPDATE aquaterra_storm_params SET value = value - 3 * 86400 WHERE key = 'first_start'")
+check(call(action="storm")["storm"]["target"] == 6000, "goal of 10 active residents")
 print(f"OK {passed} checks")

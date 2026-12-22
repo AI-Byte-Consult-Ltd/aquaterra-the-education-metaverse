@@ -126,7 +126,7 @@ DECLARE staff jsonb;
 BEGIN
   PERFORM aquaterra_farm_jobs_make(who);
   IF to_regprocedure('aquaterra_city_people(text)') IS NOT NULL THEN
-    staff := jsonb_build_object('people', aquaterra_city_people(who), 'jobs', aquaterra_city_jobs_total(who), 'output', aquaterra_farm_staff(who));
+    staff := jsonb_build_object('people', aquaterra_city_people(who), 'jobs', aquaterra_city_jobs_total(who), 'output', aquaterra_farm_harvest_staff(who));
   END IF;
   RETURN jsonb_build_object(
     'groupPct', aquaterra_farm_law('farm_group_pct'), 'groupMaxPct', aquaterra_farm_law('farm_group_max_pct'),

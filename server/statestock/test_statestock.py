@@ -173,9 +173,9 @@ pl = city("ann", action="plant", plotId=4, crop="mussel")
 check(pl["ok"], f"mussels planted {pl}")
 psql("UPDATE aquaterra_farm_fields SET ready_at = now() - interval '1 minute' WHERE plot_id = 4")
 units = int(psql("SELECT units FROM aquaterra_farm_fields WHERE plot_id = 4"))
-law("workforce_cottage", 2)   # 2 people for 7 jobs, base 50 -> 50 + 50*2/7
+law("workforce_cottage", 2)   # 2 people for 7 jobs, farm base 70 -> 70 + 30*2/7
 law("workforce_base_pct", 50)
-m = 0.5 + 0.5 * 2 / 7
+m = 0.7 + 0.3 * 2 / 7
 h = city("ann", action="harvest", plotId=4)
 check(h["ok"] and h["units"] == max(1, int(units * round(m, 4))), f"harvest {h['units']} of {units} at {m}")
 law("workforce_starter", 3); law("workforce_cottage", 4)
