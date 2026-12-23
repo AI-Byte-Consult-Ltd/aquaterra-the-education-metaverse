@@ -1,9 +1,10 @@
 /**
- * The three steles of the founders on the First Light plaza (Alexander, 2026-12-23: Egypt, Washington and Rome).
+ * The three steles of the founders on the First Light plaza (Alexander, 2026-12-23: Egypt, Washington and Rome)
+ * and the French arch of the first friends, for the residents who supported the world before the sets existed.
  * Every founder set has its own stele, and the names of its owners are carved on it: tap one to read them.
  * Vector drawing in map pixels, so the same code serves the map and the big picture on the card.
  */
-export type SteleId = "rome" | "egypt" | "washington";
+export type SteleId = "rome" | "egypt" | "washington" | "arch";
 
 export interface Stele {
   id: SteleId;
@@ -12,12 +13,15 @@ export interface Stele {
   dy: number;
   /** Height in map pixels, for taps and pictures. */
   height: number;
+  /** Half width for taps, in map pixels (14 when left out). */
+  half?: number;
 }
 
 export const STELES: Stele[] = [
   { id: "rome", dx: 1.5, dy: 4, height: 104 },
-  { id: "egypt", dx: 3.4, dy: -3.4, height: 104 },
+  { id: "egypt", dx: -1.5, dy: 4, height: 104 },
   { id: "washington", dx: 4, dy: 1.5, height: 124 },
+  { id: "arch", dx: 3.4, dy: -3.9, height: 56, half: 20 },
 ];
 
 type Pt = [number, number];
@@ -28,7 +32,7 @@ const HH = 8;
 
 const rgb = (c: Tone, k = 1, a = 1) => `rgba(${c.map((v) => Math.min(255, Math.round(v * k))).join(",")},${a})`;
 
-export const steleHit = (s: Stele, wx: number, wy: number, px: number, py: number) => Math.abs(wx - px) < 14 && wy < py + 9 && wy > py - s.height - 4;
+export const steleHit = (s: Stele, wx: number, wy: number, px: number, py: number) => Math.abs(wx - px) < (s.half ?? 14) && wy < py + 9 && wy > py - s.height - 4;
 
 /** Draws a stele whose foot stands at (px, py). */
 export function drawStele(ctx: CanvasRenderingContext2D, id: SteleId, px: number, py: number, night: boolean, selected = false) {
@@ -96,7 +100,198 @@ export function drawStele(ctx: CanvasRenderingContext2D, id: SteleId, px: number
   };
   const GOLD: Tone = [240, 194, 84];
 
-  if (id === "egypt") {
+  if (id === "arch") {
+    // a triumphal arch in the manner of Paris: one great vault, a lower one across it, reliefs on the piers, the tricolour inside
+    const LIME: Tone = [236, 222, 192];
+    const A = 0.8;
+    const B = 0.4;
+    const [Z0, Z1] = [3, 50];
+    const ink = (a: number) => (night ? `rgba(92,58,26,${a})` : `rgba(120,98,66,${a})`);
+    const pale = (a: number) => (night ? `rgba(255,226,164,${a})` : `rgba(255,250,234,${a})`);
+    /** A block of half sizes a (along the wide side) and b, from z0 to z1. */
+    const slab = (a: number, b: number, z0: number, z1: number, c: Tone, k = 1) => {
+      poly([P(-a, b, z0), P(a, b, z0), P(a, b, z1), P(-a, b, z1)], stone(c, k));
+      poly([P(a, b, z0), P(a, -b, z0), P(a, -b, z1), P(a, b, z1)], stone(c, 0.76 * k));
+      poly([P(-a, -b, z1), P(a, -b, z1), P(a, b, z1), P(-a, b, z1)], rgb(c, 1.08 * dim * k));
+    };
+    /** A point of the wide face (0) or the narrow face (1): s runs -1..1 across, z is the height. */
+    const F = (side: 0 | 1, s: number, z: number, back = 0): Pt => (side === 0 ? P(s * A, B - back, z) : P(A - back, -s * B, z));
+    /** The outline of a vault: half width w across the face, springing at spring, crown at crown. */
+    const vault = (side: 0 | 1, w: number, spring: number, crown: number, back = 0): Pt[] => {
+      const out: Pt[] = [F(side, -w, Z0, back)];
+      for (let i = 0; i <= 16; i++) {
+        const t = Math.PI * (1 - i / 16);
+        out.push(F(side, Math.cos(t) * w, spring + Math.sin(t) * (crown - spring), back));
+      }
+      out.push(F(side, w, Z0, back));
+      return out;
+    };
+    const trace = (pts: Pt[]) => {
+      pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.closePath();
+    };
+    if (night) glow(0, 1, 46, [255, 206, 120], 0.5, 0.5);
+    else {
+      ctx.fillStyle = "rgba(20,28,52,0.2)";
+      ctx.beginPath();
+      trace([P(-A - 0.05, -B, 0), P(A + 0.34, -B - 0.12, 0), P(A + 0.34, B + 0.02, 0), P(A, B + 0.08, 0), P(-A - 0.05, B + 0.08, 0)]);
+      ctx.fill();
+    }
+    slab(A + 0.12, B + 0.12, 0, 1.5, LIME, 0.92);
+    slab(A + 0.05, B + 0.05, 1.5, Z0, LIME, 0.97);
+    const great = vault(0, 0.36, 21, 31);
+    const far = vault(0, 0.36, 21, 31, 2 * B);
+    // inside the great vault: the far wall of the passage, open to whatever stands behind
+    ctx.save();
+    ctx.beginPath();
+    trace(great);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.rect(-60, -80, 120, 100);
+    trace(far);
+    const inside = ctx.createLinearGradient(0, -34, 0, 2);
+    inside.addColorStop(0, night ? "rgb(214,150,74)" : "rgb(140,120,90)");
+    inside.addColorStop(1, night ? "rgb(250,196,110)" : "rgb(186,166,130)");
+    ctx.fillStyle = inside;
+    ctx.fill("evenodd");
+    // the floor of the passage
+    poly([P(-0.36 * A, B, Z0), P(0.36 * A, B, Z0), P(0.36 * A, -B, Z0), P(-0.36 * A, -B, Z0)], night ? "rgba(255,210,130,0.9)" : "rgb(206,190,156)");
+    // coffers of the vault
+    for (let k = 1; k < 5; k++) path(vault(0, 0.36, 21, 31, (2 * B * k) / 5).slice(1, 12), ink(0.4), 0.35);
+    ctx.restore();
+    // the wide face with its opening
+    ctx.beginPath();
+    trace([F(0, -1, Z0), F(0, 1, Z0), F(0, 1, Z1 - 4), F(0, -1, Z1 - 4)]);
+    trace(great);
+    ctx.fillStyle = stone(LIME, 1);
+    ctx.fill("evenodd");
+    // the narrow face, its smaller vault in shade
+    poly([F(1, -1, Z0), F(1, 1, Z0), F(1, 1, Z1 - 4), F(1, -1, Z1 - 4)], stone(LIME, 0.76));
+    const low = vault(1, 0.4, 15, 20);
+    const deep = ctx.createLinearGradient(0, -24, 0, 0);
+    deep.addColorStop(0, night ? "rgb(120,74,34)" : "rgb(96,82,64)");
+    deep.addColorStop(1, night ? "rgb(214,150,74)" : "rgb(132,114,88)");
+    poly(low, deep);
+    // the arch rings, their keystones and the lines the vaults spring from
+    path(great.slice(1, -1), pale(0.9), 1);
+    path(vault(0, 0.41, 21, 32.6).slice(1, -1), ink(0.5), 0.35);
+    path(low.slice(1, -1), pale(0.55), 0.7);
+    for (const side of [0, 1] as const) for (const [z, w] of [[21, 0.4], [33.6, 0]] as const) {
+      if (side === 1 && z === 21) continue;
+      for (const sign of [-1, 1]) {
+        path([F(side, sign * w, z), F(side, sign, z)], pale(side ? 0.5 : 0.85), 0.9);
+        path([F(side, sign * w, z - 0.9), F(side, sign, z - 0.9)], ink(0.45), 0.35);
+      }
+    }
+    // winged figures over the vault
+    for (const sign of [-1, 1]) {
+      const [x, y] = F(0, sign * 0.36, 29.4);
+      const wing = -sign;
+      ctx.fillStyle = pale(0.85);
+      ctx.beginPath();
+      ctx.moveTo(x + wing * 2.6, y - 1.6); ctx.quadraticCurveTo(x, y - 2.6, x - wing * 2.2, y - 1.2);
+      ctx.quadraticCurveTo(x - wing * 1.2, y + 0.4, x - wing * 0.6, y + 2.2); ctx.quadraticCurveTo(x + wing * 0.6, y, x + wing * 2.6, y - 1.6);
+      ctx.fill();
+      path([[x - wing * 1.8, y - 1], [x + wing * 1.6, y - 1.3]], ink(0.4), 0.3);
+    }
+    /** A group of figures in high relief on a pier: s is its middle across the face. */
+    const group = (side: 0 | 1, s: number, z: number, r: number) => {
+      const [x, y] = F(side, s, z);
+      const slope = side === 0 ? 0.5 : -0.5;
+      const light = pale(side ? 0.6 : 0.95);
+      const dark = ink(side ? 0.6 : 0.5);
+      for (const [dx, h, lean] of [[-2.3, 7.4, 0.4], [2.2, 7, -0.4], [-0.2, 10.6, 0.1]] as const) {
+        const bx = x + dx * r;
+        const by = y + dx * r * slope;
+        ctx.fillStyle = dark;
+        ctx.beginPath();
+        ctx.ellipse(bx + 0.5, by - h * 0.36 * r, 1.5 * r, h * 0.42 * r, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = light;
+        ctx.beginPath();
+        ctx.moveTo(bx - 1.3 * r, by); ctx.quadraticCurveTo(bx - 1.2 * r, by - h * 0.5 * r, bx + (lean - 0.6) * r, by - h * 0.78 * r);
+        ctx.lineTo(bx + (lean + 0.6) * r, by - h * 0.78 * r); ctx.quadraticCurveTo(bx + 1.3 * r, by - h * 0.4 * r, bx + 1.2 * r, by + 1.1 * r * slope);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(bx + lean * r, by - h * 0.86 * r, 0.75 * r, 0, Math.PI * 2);
+        ctx.fill();
+        path([[bx - 0.3 * r, by - 0.6], [bx + (lean - 0.1) * r, by - h * 0.6 * r]], dark, 0.35);
+      }
+      // the wings above the middle figure
+      path([[x - 2.6 * r, y - 10.6 * r], [x - 0.4 * r, y - 8.2 * r], [x + 2.1 * r, y - 11.2 * r]], light, 0.8 * r);
+    };
+    for (const sign of [-1, 1]) {
+      // pedestal, relief, and the framed panel above it
+      const s = sign * 0.69;
+      poly([F(0, s - 0.25, Z0), F(0, s + 0.25, Z0), F(0, s + 0.25, 7), F(0, s - 0.25, 7)], stone(LIME, 1.06));
+      path([F(0, s - 0.25, 7), F(0, s + 0.25, 7)], pale(0.9), 0.6);
+      group(0, s, 7, 0.86);
+      const panel = [F(0, s - 0.2, 24), F(0, s + 0.2, 24), F(0, s + 0.2, 31), F(0, s - 0.2, 31)];
+      poly(panel, ink(0.16));
+      path([...panel, panel[0]], ink(0.5), 0.4);
+      for (let k = 0; k < 4; k++) {
+        const [x, y] = F(0, s - 0.14 + k * 0.095, 25.4);
+        path([[x, y], [x, y - 2.6 - (k % 2)]], pale(0.9), 0.75);
+      }
+    }
+    for (let k = 0; k < 4; k++) path([F(1, -0.62, 30.8 - k * 1.9), F(1, 0.62, 30.8 - k * 1.9)], ink(0.4), 0.35);
+    // the frieze: a long procession of small figures
+    for (const side of [0, 1] as const) {
+      const count = side ? 11 : 22;
+      poly([F(side, -1, 34), F(side, 1, 34), F(side, 1, 38.4), F(side, -1, 38.4)], ink(side ? 0.3 : 0.2));
+      for (let k = 0; k < count; k++) {
+        const [x, y] = F(side, -0.94 + (1.88 * k) / (count - 1), 34.4);
+        const h = 2 + ((k * 7) % 3) * 0.35;
+        path([[x, y], [x + (k % 2 ? 0.25 : -0.2), y - h]], pale(side ? 0.6 : 0.92), 0.6);
+        ctx.fillStyle = pale(side ? 0.6 : 0.92);
+        ctx.beginPath();
+        ctx.arc(x + (k % 2 ? 0.25 : -0.2), y - h - 0.55, 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    slab(A + 0.07, B + 0.07, 38.6, 40.4, LIME, 1.04);
+    for (let k = 0; k <= 26; k++) path([[P(-A - 0.07 + ((2 * A + 0.14) * k) / 26, B + 0.07, 38.6)[0], P(-A - 0.07 + ((2 * A + 0.14) * k) / 26, B + 0.07, 38.6)[1]], P(-A - 0.07 + ((2 * A + 0.14) * k) / 26, B + 0.07, 39.4)], ink(0.4), 0.3);
+    // the attic with its row of shields: here the names are carved
+    slab(A * 0.97, B * 0.95, 40.4, 47.6, LIME, 1);
+    const Q = (side: 0 | 1, s: number, z: number): Pt => (side === 0 ? P(s * A * 0.97, B * 0.95, z) : P(A * 0.97, -s * B * 0.95, z));
+    for (const side of [0, 1] as const) {
+      const count = side ? 4 : 8;
+      for (let k = 0; k < count; k++) {
+        const s = -0.86 + (1.72 * k) / (count - 1);
+        const [x, y] = Q(side, s, 44);
+        ctx.fillStyle = rgb(GOLD, (side ? 0.74 : 1) * (night ? 0.95 : 1));
+        ctx.beginPath();
+        ctx.ellipse(x, y, 1.05, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        path([[x - 0.45, y + (side ? 0.2 : -0.2)], [x + 0.45, y + (side ? -0.2 : 0.2)]], ink(0.75), 0.35);
+        if (k < count - 1) {
+          const m = s + 0.86 / (count - 1);
+          path([Q(side, m, 41.6), Q(side, m, 46.4)], ink(0.35), 0.4);
+        }
+      }
+    }
+    slab(A + 0.03, B + 0.03, 47.6, 49, LIME, 1.04);
+    slab(A - 0.06, B - 0.05, 49, Z1, LIME, 0.96);
+    // the tricolour under the vault
+    const top = 29.4;
+    const cloth: [number, number, string][] = [[-0.17, -0.057, night ? "#2f56b4" : "#2350b0"], [-0.057, 0.057, night ? "#f4e6cf" : "#fbfaf5"], [0.057, 0.17, night ? "#cf3a3a" : "#d8323c"]];
+    for (const [a, b, fill] of cloth) {
+      const [x0, y0] = F(0, a, top);
+      const [x1, y1] = F(0, b, top);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.bezierCurveTo(x1 + 0.5, y1 + 5, x1 - 0.5, y1 + 9, x1 + 0.2, y1 + 14);
+      ctx.lineTo(x0 + 0.2, y0 + 14);
+      ctx.bezierCurveTo(x0 - 0.5, y0 + 9, x0 + 0.5, y0 + 5, x0, y0);
+      ctx.fill();
+    }
+    path([F(0, -0.2, top), F(0, 0.2, top)], rgb(GOLD, night ? 0.9 : 0.85), 0.6);
+    if (night) for (const sign of [-1, 1]) {
+      const [x, y] = F(0, sign * 0.69, 2);
+      glow(x, y, 13, [255, 214, 130], 0.4);
+    }
+  } else if (id === "egypt") {
     // rose granite obelisk with carved columns of signs, royal rings in lapis and gold, and a gilded point
     const ROSE: Tone = [218, 158, 116];
     const SAND: Tone = [226, 198, 148];
