@@ -1,6 +1,6 @@
 /**
  * The three steles of the founders on the First Light plaza (Alexander, 2026-12-23: Egypt, Washington and Rome)
- * and the French arch of the first friends, for the residents who supported the world before the sets existed.
+ * and the French arch of the first friends, sold beside the sets.
  * Every founder set has its own stele, and the names of its owners are carved on it: tap one to read them.
  * Vector drawing in map pixels, so the same code serves the map and the big picture on the card.
  */

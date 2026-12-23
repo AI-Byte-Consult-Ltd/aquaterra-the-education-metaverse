@@ -147,7 +147,7 @@ const call = async <T>(body: Record<string, unknown>): Promise<Result<T>> => {
 
 export const fetchExchange = (session: string | null) => call<ExchangeInfo>({ action: "offers", session: session ?? "" });
 /** The founder sets (server/founders/sets.sql); the numbered seats #1-100 belong to sets 2 and 3. */
-export interface FounderSet extends Pack { tier: 1 | 2 | 3; open: boolean }
+export interface FounderSet extends Pack { tier: 1 | 2 | 3 | 4; open: boolean }
 export interface FoundersOffer extends Pack {
   enabled: boolean;
   seats: number;
@@ -160,7 +160,9 @@ export interface FoundersOffer extends Pack {
   /** this resident's set, 0 for none */
   tier?: number;
   /** the Arch of the First Friends: may this resident carve their name there? null for everyone else */
-  arch?: "invited" | "agreed" | null;
+  /** My name on the arch: null when I do not have it, hidden when I took it off. */
+  arch?: "hidden" | "agreed" | null;
+  archSet?: FounderSet;
   sets?: FounderSet[];
 }
 export interface FounderSeat { n: number; name: string; handle: string | null; at: string }

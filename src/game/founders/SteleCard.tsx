@@ -50,7 +50,7 @@ export default function SteleCard({ id, session }: { id: SteleId; session: strin
       {!data ? (
         failed ? <p className="text-sm text-muted-foreground">{t.failed}</p> : <Loader2 className="h-5 w-5 animate-spin text-amber-200" />
       ) : names.length === 0 ? (
-        id !== "arch" && <p className="text-sm text-muted-foreground">{t.nobody}</p>
+        <p className="text-sm text-muted-foreground">{t.nobody}</p>
       ) : (
         <ol className="flex flex-wrap gap-1.5">
           {names.map((x) => (
@@ -61,7 +61,7 @@ export default function SteleCard({ id, session }: { id: SteleId; session: strin
           ))}
         </ol>
       )}
-      {arch === "invited" && (
+      {arch === "hidden" && (
         <div className="space-y-2 rounded-lg border border-amber-300/40 p-3">
           <p className="text-sm">{t.archAsk}</p>
           <button disabled={busy} onClick={() => void carve(true)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-amber-300 px-3 text-sm font-semibold text-black hover:bg-amber-200 disabled:opacity-60">
@@ -73,7 +73,7 @@ export default function SteleCard({ id, session }: { id: SteleId; session: strin
       {arch === "agreed" && (
         <button disabled={busy} onClick={() => void carve(false)} className="min-h-10 text-xs text-muted-foreground underline hover:text-foreground">{t.archNo}</button>
       )}
-      {id !== "arch" && (
+      {!arch && (
         <Link to="/founders" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-amber-400 px-3 text-sm font-semibold text-black hover:bg-amber-300">
           <Gem className="h-4 w-4" />
           {t.toSets}
