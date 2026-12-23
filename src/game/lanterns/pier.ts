@@ -312,11 +312,11 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
       ctx.fillRect(x - 1.15, y + 0.6, 2.3, 0.4);
     }
   };
-  /** The name under the lantern of a Keeper of the Light. */
+  /** The name on top of the post of a Keeper of the Light, drawn last so that no lantern in front hides it. */
   const named = (l: Lantern | null, u: number, v: number) => {
     if (l?.founder?.tier !== 3) return;
     const [x, y] = P(u, v, Z + 10.4);
-    drawFounderPlate(ctx, x + 2.1, y + 7.4, l.founder.name, 1.5);
+    drawFounderPlate(ctx, x + 1.2, y - 2.7, l.founder.name, 1.9);
   };
   /** The bench for two at the end: its back to the sea, looking at the lit homes on the slope. */
   const bench = () => {
@@ -328,7 +328,8 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
     };
     if (depth(0, 1) > 0) { seat(); back(); } else { back(); seat(); }
   };
-  const items = spots.map((s) => ({ d: depth(s.u, s.v), f: () => { lantern(s.l, s.u, s.v); named(s.l, s.u, s.v); } }));
+  const items = spots.map((s) => ({ d: depth(s.u, s.v), f: () => lantern(s.l, s.u, s.v) }));
   if (tile.last) items.push({ d: depth(0, 0.3), f: bench });
   items.sort((a, b) => a.d - b.d).forEach((i) => i.f());
+  spots.forEach((s) => named(s.l, s.u, s.v));
 }
