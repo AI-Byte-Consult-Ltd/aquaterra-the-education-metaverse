@@ -43,6 +43,7 @@ const pages = [
   ["/contest", "Season Cup of AquaTerra: free to enter", "Farm, fish, travel and build. Every finished season mission is XP, and the three residents with the most XP win Tide and plots of land."],
   ["/newyear", "New Year Land in AquaTerra World", "Buy new plots from the city and collect winter things for your land: every step has a reward, the same for everyone."],
   ["/decor", "Decor and Atelier of AquaTerra", "Make your land beautiful, design your own decor in the Atelier and earn a royalty on every copy."],
+  ["/plus", "Resident+ of AquaTerra World", "A small monthly subscription for comfort and beauty: a bigger storehouse, a colour for your name and a new decoration every month. No extra income, no extra votes."],
   ["/kitchen", "Forest and Kitchen of AquaTerra", "Gather mushrooms, berries and nuts in the forest, cook them with your own harvest and take a plate to a neighbour. Idea by Bex."],
   ["/nft", "NFT Homes in AquaTerra World", "Link your NFT profile and the houses, vehicles and decor of the AquaTerra collection come into the world on your plot."],
   ["/garage", "Garage and Routes of AquaTerra", "Your own wheels, sails and wings: carry goods to other districts, sell them with a premium for distance, or enter today's race."],

@@ -91,6 +91,7 @@ export const bg: ExchangeStrings = {
     network: "Проблем с връзката. Проверете интернета и опитайте отново.",
     starter_used: "Вече имате Стартовия пакет.",
     founder_closed: "Вече имате място на Гражданин основател или отворена поръчка за такова, или всички места са заети.",
+    plus_closed: "Вече имате Жител+. Можете да добавите дни през последната седмица.",
   } satisfies Record<ExchangeError, string>,
   store: {
     title: "Вземи Tide",

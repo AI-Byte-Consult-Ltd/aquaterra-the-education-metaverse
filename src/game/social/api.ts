@@ -10,7 +10,7 @@ const KNOWN = new Set<string>(SOCIAL_ERRORS);
 
 export interface SocialPlot { id: number; address: string; district: string; tiles: number; owner: string; mine: boolean; likes: number; liked: boolean;
   visits: number; signedToday: boolean }
-export interface ChatMsg { id: number; name: string; msg: string; at: number; mine: boolean; reported: boolean }
+export interface ChatMsg { id: number; name: string; color?: string | null; msg: string; at: number; mine: boolean; reported: boolean }
 export interface Social {
   rules: { signTide: number; signsPerDay: number; noteMax: number; msgMax: number; chatGap: number };
   room: string;
@@ -20,7 +20,7 @@ export interface Social {
   visit: SocialPlot[];
   now: number;
   me: null | { name: string; here: { id: number; name: string } | null; signsToday: number;
-    guestbook: { id: number; plot: string; visitor: string; note: string | null; at: number }[]; visitors: number; likes: number; myPlots: SocialPlot[] };
+    guestbook: { id: number; plot: string; visitor: string; color?: string | null; note: string | null; at: number }[]; visitors: number; likes: number; myPlots: SocialPlot[] };
   signed?: number; liked?: number; unliked?: number; sent?: number; reported?: number; deleted?: number;
 }
 export type SocialResult = { ok: true; data: Social; error?: undefined } | { ok: false; data?: undefined; error: SocialError };

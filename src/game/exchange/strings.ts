@@ -104,6 +104,7 @@ const en = {
     network: "Connection problem. Check your internet and try again.",
     starter_used: "You already have the Starter Pack.",
     founder_closed: "You already have a Founding Citizen seat or an open order for one, or all seats are taken.",
+    plus_closed: "You already have Resident+. You can buy more days in its last week.",
   } satisfies Record<ExchangeError, string>,
   // packs paid through the app store (Google Play / Microsoft Store): StoreTide
   store: {
@@ -394,6 +395,7 @@ const fr: ExchangeStrings = {
     network: "Problème de connexion. Vérifiez votre internet et réessayez.",
     starter_used: "Vous avez déjà le Pack de départ.",
     founder_closed: "Vous avez déjà une place de Citoyen fondateur ou une commande ouverte pour une place, ou toutes les places sont prises.",
+    plus_closed: "Vous avez déjà Résident+. Vous pourrez ajouter des jours pendant la dernière semaine.",
   },
   store: {
     title: "Obtenir des Tide",

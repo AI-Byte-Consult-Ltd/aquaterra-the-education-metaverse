@@ -90,6 +90,7 @@ export const pt: ExchangeStrings = {
     network: "Problema de conexão. Verifique sua internet e tente de novo.",
     starter_used: "Você já tem o Pacote inicial.",
     founder_closed: "Você já tem um lugar de Cidadão Fundador ou um pedido aberto, ou todos os lugares foram ocupados.",
+    plus_closed: "Você já tem o Morador+. Dá para adicionar dias na última semana.",
   },
   store: {
     title: "Obter Tide",

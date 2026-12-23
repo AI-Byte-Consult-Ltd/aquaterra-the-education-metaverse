@@ -91,6 +91,7 @@ export const de: ExchangeStrings = {
     network: "Verbindungsproblem. Prüfe dein Internet und versuch es erneut.",
     starter_used: "Du hast das Starter-Paket schon.",
     founder_closed: "Du hast schon einen Gründungsbürger-Platz oder einen offenen Auftrag dafür, oder alle Plätze sind vergeben.",
+    plus_closed: "Du hast Bewohner+ schon. In der letzten Woche kannst du weitere Tage kaufen.",
   },
   store: {
     title: "Tide holen",

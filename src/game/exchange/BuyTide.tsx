@@ -18,6 +18,7 @@ import { isStoreBuild } from "@/lib/storeBuild";
 import StoreTide, { lastDay } from "./StoreTide";
 import TidePromoBanner, { promoBonus, readPromo } from "./TidePromo";
 import { isFirstResident } from "@/game/account/FirstResidentBadge";
+import { plusStrings } from "@/game/plus/strings";
 import { uiStrings } from "@/game/ui/strings";
 
 const eur = (cents: number) => `€${(cents / 100).toFixed(2)}`;
@@ -114,7 +115,8 @@ const BuyTidePanel = () => {
       const r = await fetchOrder(session, id);
       tries += 1;
       if (r.ok && r.data.order.status === "credited") {
-        toast.success(t.credited(r.data.order.tide));
+        // an order without Tide is Resident+
+        toast.success(r.data.order.tide ? t.credited(r.data.order.tide) : plusStrings(language).thanks);
         void refresh();
         void load();
       } else if (r.ok && r.data.order.status === "failed") {
@@ -445,7 +447,7 @@ const BuyTidePanel = () => {
           <ul className="space-y-1 text-xs">
             {info!.orders!.map((o) => (
               <li key={o.id} className="flex justify-between gap-2 text-muted-foreground">
-                <span>{o.tide.toLocaleString("en")} TIDE · {o.method === "card" ? eur(o.amount) : `${micro(o.amount)} ${o.currency}`}</span>
+                <span>{o.tide ? `${o.tide.toLocaleString("en")} TIDE` : plusStrings(language).title} · {o.method === "card" ? eur(o.amount) : `${micro(o.amount)} ${o.currency}`}</span>
                 <span className={o.status === "credited" ? "text-emerald-400" : ""}>{t.statuses[o.status]}</span>
               </li>
             ))}

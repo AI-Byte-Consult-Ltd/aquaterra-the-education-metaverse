@@ -13,11 +13,11 @@ export const EXCHANGE_ENDPOINT = (import.meta.env.VITE_EXCHANGE_ENDPOINT as stri
 export type ExchangeError =
   | "session" | "disabled" | "pack" | "coin" | "limit" | "too_many" | "no_rate" | "busy" | "not_found" | "self"
   | "amount" | "price" | "address" | "insufficient" | "treasury_empty" | "provider" | "forbidden" | "param" | "action" | "network"
-  | "starter_used" | "founder_closed";
+  | "starter_used" | "founder_closed" | "plus_closed";
 const KNOWN = new Set<ExchangeError>([
   "session", "disabled", "pack", "coin", "limit", "too_many", "no_rate", "busy", "not_found", "self",
   "amount", "price", "address", "insufficient", "treasury_empty", "provider", "forbidden", "param", "action",
-  "starter_used", "founder_closed",
+  "starter_used", "founder_closed", "plus_closed",
 ]);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: ExchangeError };

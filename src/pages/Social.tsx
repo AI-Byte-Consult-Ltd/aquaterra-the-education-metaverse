@@ -7,6 +7,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { deleteChat, fetchSocial, likePlot, reportChat, sendChat, signGuestbook, type Social as S, type SocialError, type SocialPlot, type SocialResult } from "@/game/social/api";
+import { nameColor } from "@/game/plus/colors";
 import { socialStrings } from "@/game/social/strings";
 
 const TABS = ["chat", "visit", "mine"] as const;
@@ -115,7 +116,7 @@ export default function Social() {
             {data.messages.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">{t.noMessages}</p> : data.messages.map((m) => (
               <div key={m.id} className={`group flex ${m.mine ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.mine ? "rounded-br-sm bg-teal-600/80 text-white" : "rounded-bl-sm bg-muted"}`}>
-                  {!m.mine && <p className="text-[11px] font-semibold text-teal-300">{m.name}</p>}
+                  {!m.mine && <p className="text-[11px] font-semibold text-teal-300" style={{ color: nameColor(m.color) }}>{m.name}</p>}
                   <p className="whitespace-pre-wrap break-words">{m.msg}</p>
                   <div className="mt-0.5 flex items-center justify-end gap-2 text-[10px] opacity-70">
                     <span>{t.ago(now - m.at)}</span>
@@ -171,7 +172,7 @@ export default function Social() {
                 {me.guestbook.map((g) => (
                   <li key={g.id} className="rounded-xl border border-border bg-card/60 p-3 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">✍️ {g.visitor}</span>
+                      <span className="font-semibold" style={{ color: nameColor(g.color) }}>✍️ {g.visitor}</span>
                       <span className="text-xs text-muted-foreground">{g.plot}</span>
                       <span className="ml-auto text-xs text-muted-foreground">{t.ago(now - g.at)}</span>
                     </div>
