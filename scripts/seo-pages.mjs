@@ -1,7 +1,7 @@
 // Runs after `vite build`. GitHub Pages has no SPA fallback: a deep link such as /map
 // is served from 404.html with HTTP 404, so Google never indexes it. For every public
 // page we write dist/<route>/index.html (HTTP 200) with its own title, description and
-// canonical, plus dist/sitemap.xml. Pages behind sign-in are left out on purpose.
+// canonical, plus dist/sitemap.xml. Pages behind sign-in get a file too, marked noindex and left out of the sitemap.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -29,10 +29,65 @@ const pages = [
   ["/rich", "Richest residents of AquaTerra", "The honest rich list of AquaTerra World residents by Tide and land."],
   ["/rainbowland", "Rainbowland continent", "Rainbowland, the continent of the original LAND NFTs, rebuilt inside AquaTerra World."],
   ["/prism-hills", "Prism Hills", "Prism Hills, the AquaTerra home of the Polygon LAND holders."],
+  ["/founders", "Founder sets of AquaTerra World: your name in stone", "Four founder sets with a name on the monuments of First Light plaza: the Roman column, the Egyptian obelisk, the White obelisk and the Arch of the First Friends. Beauty only, no votes and no income."],
+  ["/bank", "Bank of First Light: deposits and loans in AquaTerra", "The bank of the AquaTerra Commonwealth keeps Tide deposits, lends against land and finances building. Its rates are laws of the Council."],
+  ["/roads", "Roads of AquaTerra: own a road and earn its fares", "Every road between two districts can be owned. The owner earns the fare of every car trip on it and keeps it in repair."],
+  ["/orbit", "Orbit: mine the Solar System above AquaTerra", "Planets, moons and asteroids above AquaTerra World hold 10,000 mining claims. Bring a claim home and mine its resource every day."],
+  ["/market", "City Market of AquaTerra", "Harvest, sea food, resources, building materials and crafted goods in one market. Residents set their own prices."],
+  ["/industry", "Industry of AquaTerra: camps, mines and works", "Set up a company on your land: timber camps, quarries, mines and oil wells take what the ground holds, and works turn it into brick, steel and glass."],
+  ["/workshop", "Workshop: discover recipes in AquaTerra", "Turn simple goods into complex ones: timber and iron into furniture, steel and copper into an engine, an engine into a car or a boat."],
+  ["/sea", "Sea and Finds: fishing in AquaTerra World", "Send your boat to the fishing grounds, bring home fish, shrimp and mussels, and collect shipwreck treasures for the Museum of the Sea."],
+  ["/hunt", "NICS Treasure Hunt in AquaTerra", "NICS has hidden a treasure on one plot of the city. Travel, dig, and follow the clues to the prize pool."],
+  ["/season", "Seasons of AquaTerra", "Every season of AquaTerra World brings missions and rewards on the season pass."],
+  ["/census", "District Rating of AquaTerra", "Which district of AquaTerra is the most alive? A weekly census of residents and jobs, with a prize for the landowners of the best districts."],
+  ["/contest", "Season Cup of AquaTerra: free to enter", "Farm, fish, travel and build. Every finished season mission is XP, and the three residents with the most XP win Tide and plots of land."],
+  ["/newyear", "New Year Land in AquaTerra World", "Buy new plots from the city and collect winter things for your land: every step has a reward, the same for everyone."],
+  ["/decor", "Decor and Atelier of AquaTerra", "Make your land beautiful, design your own decor in the Atelier and earn a royalty on every copy."],
+  ["/nft", "NFT Homes in AquaTerra World", "Link your NFT profile and the houses, vehicles and decor of the AquaTerra collection come into the world on your plot."],
+  ["/garage", "Garage and Routes of AquaTerra", "Your own wheels, sails and wings: carry goods to other districts, sell them with a premium for distance, or enter today's race."],
+  ["/freight", "City Freight of AquaTerra", "Every day the districts post freight contracts. Ship bulk cargo by train, ferry or road and earn more than the Reserve price."],
+  ["/news", "News and prices of AquaTerra World", "Droughts, storms, ore finds and building booms move the prices of goods in AquaTerra World for one to three days."],
+  ["/guilds", "Guilds of AquaTerra", "Build something bigger together: a guild has its own treasury, runs joint factories and pays its members dividends by their stake."],
+  ["/estates", "Estates and Levels of AquaTerra", "Raise your buildings level by level and grow your district from a frontier to a metropolis."],
+  ["/storm", "Storm Watch in AquaTerra", "When a storm rolls in from the ocean, the whole city prepares together: sandbags, seawalls and lighthouses."],
+  ["/bonds", "Offices and Bonds of AquaTerra", "Lend Tide to a district you believe in, or open an office there and earn from the life of the district."],
+  ["/naming", "Name Auction of AquaTerra", "Streets, islands and ports of AquaTerra World go under the hammer. The highest bid gives the place its honorary name."],
+  ["/square", "City Square of AquaTerra", "Meet your neighbours: talk in the city chat, visit plots, sign guestbooks and like the places you love."],
+  ["/orders", "City Orders of AquaTerra", "Orders of the city for goods that residents make on their land."],
+  ["/projects", "City Projects of AquaTerra", "Some things no resident can build alone. Give materials, food and Tide, and watch the work of the whole city grow on the map."],
+  ["/caravan", "Star Caravan of AquaTerra", "The merchant Zahir al-Najm comes through the Star Gate a few times a day, buys goods and sells rare lots."],
+  ["/ideas", "Ideas for NICS: shape AquaTerra", "Tell NICS AI how AquaTerra World should grow. The Council of First Light takes the best ideas into development."],
+  ["/agency", "First Light Realty: land and homes of AquaTerra", "The real estate agency of AquaTerra: residents list plots, houses, roads and apartments at their own price."],
+  ["/state/council", "Council of First Light", "The Council of AquaTerra: its seats, its members and the decisions it votes on together with NICS AI."],
+  ["/state/assembly", "Assembly of AquaTerra", "The Assembly of AquaTerra: deputies of the residents and the proposals they vote on."],
+  ["/state/mayors", "Mayors of AquaTerra", "The mayors of the districts of AquaTerra World and their chamber."],
+  ["/state/directorate", "Directorate of AquaTerra", "The Directorate carries out the laws of the AquaTerra Commonwealth."],
+  ["/state/referendums", "Referendums of AquaTerra", "Questions that every resident of AquaTerra World votes on."],
+  ["/state/elections", "Elections in AquaTerra", "How residents of AquaTerra World stand for office, and the ballots open now."],
+  ["/state/districts", "Districts of AquaTerra and how they are governed", "The districts of AquaTerra World, their votes and their mayors."],
+  ["/state/journal", "Journal of the AquaTerra Commonwealth", "The public record of laws, votes and appointments in AquaTerra World."],
+  ["/state/codex/power", "How to win office in AquaTerra", "Deputy, Mayor, Councillor, Director: how a resident of AquaTerra World wins office."],
+  ["/state/codex/making", "How a law is made in AquaTerra", "From the idea of a resident to a rule of the game, step by step."],
+  ["/state/codex/laws", "Laws in force in AquaTerra", "Votes of the citizens and decisions of the Founder that are in force now."],
+  ["/state/codex/budget", "Budget of AquaTerra", "What the State Treasury of AquaTerra earns and pays."],
+  ["/state/codex/growth", "How districts of AquaTerra grow", "How a district of AquaTerra World gets its Mayor and its voice."],
   ["/terms", "Terms of use: AquaTerra World", "Terms of use of AquaTerra World by AI Byte Consult Ltd."],
   ["/privacy", "Privacy policy: AquaTerra World", "How AquaTerra World handles your data."],
   ["/delete-account", "Delete your AquaTerra account", "How to delete your AquaTerra World account and data."],
 ];
+
+// Pages for signed-in residents: they answer 200 too, so that links and previews work, but stay out of search.
+const PRIVATE = [
+  ["/login", "Sign in to AquaTerra World"], ["/profile", "Your profile in AquaTerra World"], ["/wallet", "Your wallet in AquaTerra World"],
+  ["/plots", "Your plots in AquaTerra World"], ["/heritage", "Heritage Port of AquaTerra World"], ["/museum", "Museum of AquaTerra World"],
+  ["/state/new", "Propose a law in AquaTerra World"], ["/admin", "AquaTerra World"],
+  ["/council", "Council of First Light"], ["/city", "AquaTerra World"], // old addresses, the app sends them on
+].map(([r, t]) => [r, t, "AquaTerra World is a free browser life simulation game, co-run by residents and NICS AI.", true]);
+
+// A new page of the app without its own file here would answer 404 again: stop the build and say which one.
+const known = new Set([...pages, ...PRIVATE].map(([r]) => r));
+const missing = [...fs.readFileSync("src/App.tsx", "utf8").matchAll(/<Route path="(\/[^":*]*)"/g)].map((m) => m[1]).filter((r) => !known.has(r));
+if (missing.length) throw new Error(`seo-pages: add a title for ${missing.join(", ")}`);
 
 // Crawlers and game directories often read the HTML without running JavaScript, and the
 // app's <div id="root"> is empty until React mounts. Each page gets a short, real text
@@ -118,7 +173,7 @@ const LANG_LINKS = `<nav>${[["en", "/", "English"], ["es", "/es/", "Español"], 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const today = new Date().toISOString().slice(0, 10);
 
-for (const [route, title, desc] of pages) {
+for (const [route, title, desc, hidden] of [...pages, ...PRIVATE]) {
   const url = SITE + (route === "/" ? "/" : route + "/");
   const t = esc(title), d = esc(desc);
   let html = base
@@ -133,6 +188,7 @@ for (const [route, title, desc] of pages) {
     .replace('<div id="root"></div>', `<div id="root">${body(route, t, d)}</div>`)
     .replace("</head>", `<script type="application/ld+json">${LD}</script>\n  </head>`);
   if (route === "/") html = html.replace("</head>", `  ${HREFLANG}\n  </head>`).replace("</main>", `${LANG_LINKS}</main>`);
+  if (hidden) html = html.replace('<meta name="robots" content="index, follow" />', '<meta name="robots" content="noindex" />');
   const dir = route === "/" ? dist : path.join(dist, route);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), html);
@@ -173,4 +229,4 @@ const urls = [...pages, ...LANGS.map(([l]) => [`/${l}`])].map(([r], i) =>
   `  <url><loc>${SITE}${r === "/" ? "/" : r + "/"}</loc><lastmod>${today}</lastmod><priority>${i === 0 ? "1.0" : "0.7"}</priority></url>`);
 fs.writeFileSync(path.join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
-console.log(`seo-pages: ${pages.length} pages, ${LANGS.length} languages + sitemap.xml`);
+console.log(`seo-pages: ${pages.length} pages, ${PRIVATE.length} for residents, ${LANGS.length} languages + sitemap.xml`);
