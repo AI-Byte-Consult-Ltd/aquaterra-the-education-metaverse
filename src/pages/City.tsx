@@ -8,11 +8,15 @@ import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
 import { toast } from "sonner";
 import { fetchLanterns, type Lanterns } from "@/game/lanterns/api";
-import { hasPier, pierDistrict, pierMiddle } from "@/game/lanterns/pier";
+import { PIER_DISTRICT, hasPier, pierDistrict, pierMiddle } from "@/game/lanterns/pier";
 import { homesOf, neighboursOf, newNeighbour } from "@/game/lanterns/neighbours";
 import { BenchBar, HomeArrow, NeighbourPill } from "@/game/lanterns/MapExtras";
 import { lanternStrings } from "@/game/lanterns/strings";
 import LanternCard from "@/game/lanterns/LanternCard";
+import { useStory, longNight, waitingScene, type SceneKind } from "@/game/story/useStory";
+import { PierStory, StoryPill, TowerStory, useLight } from "@/game/story/Panels";
+import Scene, { Book, type Shot } from "@/game/story/Scene";
+import { storyStrings } from "@/game/story/strings";
 import SteleCard from "@/game/founders/SteleCard";
 import type { SteleId } from "@/game/founders/steles";
 import PlaceLine from "@/game/world/PlaceLine";
@@ -1077,7 +1081,52 @@ const City = () => {
     if (hasPier(arrived.district)) showPier(arrived.district);
     else select({ kind: "lanterns", district: arrived.district });
   };
-  const mapFree = !bench && !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
+  // chapter 1 of the story: the Guest at the end of every Lantern Pier (src/game/story)
+  const tstory = storyStrings(language);
+  const { story, take: takeStory } = useStory(session);
+  const [scene, setScene] = useState<{ kind: SceneKind; pier: string } | null>(null);
+  const [bookAt, setBookAt] = useState<string | null>(null);
+  const [shot, setShot] = useState<Shot | null>(null);
+  const homeDistrict = myHome ? city.districts[myHome.district]?.name : undefined;
+  const myPier = hasPier(homeDistrict) ? homeDistrict : PIER_DISTRICT;
+  const lightAt = scene?.pier ?? bench ?? (selection?.kind === "lanterns" && hasPier(selection.district) ? selection.district : myPier);
+  const light = useLight({ story, session, take: takeStory, onLight: (sign) => rendererRef.current?.sendLight(lightAt, sign), onSignIn: () => settleIn() });
+  const openScene = (kind: SceneKind, pier: string) => {
+    select(null);
+    setBench(null);
+    setScene({ kind, pier });
+    rendererRef.current?.shoot(pier, kind !== "count");
+  };
+  const closeScene = () => {
+    setScene(null);
+    setShot(null);
+    rendererRef.current?.shoot(null);
+  };
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (!r) return;
+    const me = story?.me;
+    const talks = me?.talks ?? 0;
+    const awake = !!me?.started && scene?.kind !== "count";
+    r.setStory(story && {
+      boat: { asleep: !awake, signing: shot ? shot.signing : talks >= 5, flower: shot?.flower ?? talks >= 6 },
+      guest: awake, cat: shot?.cat ?? talks >= 3, neda: shot?.neda ?? !awake,
+      second: shot?.second || !!me?.ended,
+    });
+    r.setBeam(story?.tower.litAt ? 1 : 0);
+    r.setLongNight(longNight(story));
+  }, [story, scene, shot, city, language]);
+  // neighbours who wished me a good night: each one is told once
+  useEffect(() => {
+    const seen = Number(localStorage.getItem("aquaterra-good-night")) || 0;
+    const fresh = story?.me?.greetings.filter((g) => g.id > seen) ?? [];
+    if (!fresh.length) return;
+    localStorage.setItem("aquaterra-good-night", String(fresh[0].id));
+    for (const g of fresh.slice(0, 3)) toast(tstory.greeting(g.name), { icon: "🏮" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [story]);
+  const waiting = waitingScene(story);
+  const mapFree = !scene && !bookAt && !bench && !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
   useEffect(() => {
     if (!mapFree || !votes || voteAsked.current || quietRef.current) return;
     const v = nextVote(votes);
@@ -1085,6 +1134,18 @@ const City = () => {
     voteAsked.current = true;
     setVoteOpen(v);
   }, [mapFree, votes]);
+  // from a notification: straight to the pier, or to the burning tower
+  const storyLink = params.get("story");
+  useEffect(() => {
+    if (!storyLink || !story) return;
+    const next = new URLSearchParams(params);
+    next.delete("story");
+    setParams(next, { replace: true });
+    if (storyLink === "tower") select({ kind: "tower" }, true);
+    else if (waiting) openScene(waiting, myPier);
+    else showPier(myPier);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyLink, !!story]);
   const waitingVote = votes?.signedIn ? votes.open.find((v) => !v.myVote) ?? null : null;
   /** The paid home goes on the first plot of mine that can take it (clearing the starter home of the map). */
   const buildFreeHome = async () => {
@@ -1384,8 +1445,9 @@ const City = () => {
           <div className="hidden md:block">{t.hint}</div>
         </PlaceLine>
         <div className="absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2">
-          <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
-          <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
+          <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!scene || !!bookAt} onPaid={() => void economy.refresh()} />
+          <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!scene || !!bookAt} />
+          {mapFree && !voteOpen && waiting && <StoryPill kind={waiting} onClick={() => openScene(waiting, myPier)} />}
           {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}
           {mapFree && !voteOpen && waitingVote && <VotePill onClick={() => setVoteOpen(waitingVote)} />}
         </div>
@@ -1399,7 +1461,20 @@ const City = () => {
             ))}
           </div>
         )}
-        {bench && <BenchBar lit={homesOf(city, lanterns.homes, bench).length} home={!!benchHome} onStand={standUp} />}
+        {bench && (
+          <BenchBar lit={homesOf(city, lanterns.homes, bench).length} home={!!benchHome} onStand={standUp} text={story?.me?.started && !waiting && story.me.talks < 7 ? tstory.tomorrow : undefined}>
+            {waiting === "talk" ? (
+              <button onClick={() => openScene("talk", bench)} className="h-11 shrink-0 rounded-md border border-amber-300/60 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-300/10">{tstory.names.guest}</button>
+            ) : story?.me && !light.done && (
+              <button onClick={() => void light.send()} disabled={light.busy} className="h-11 shrink-0 rounded-md border border-amber-300/60 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50">{tstory.blink}</button>
+            )}
+          </BenchBar>
+        )}
+        {scene && session && story?.me && (
+          <Scene key={scene.kind + scene.pier} kind={scene.kind} story={{ ...story, me: story.me }} session={session} pier={scene.pier} homes={homesOf(city, lanterns.homes, scene.pier).length}
+            take={takeStory} onShot={setShot} onLight={(sign) => rendererRef.current?.sendLight(scene.pier, sign)} onNext={(k) => openScene(k, scene.pier)} onClose={closeScene} />
+        )}
+        {bookAt && story?.me && <Book me={story.me} pier={bookAt} onClose={() => setBookAt(null)} />}
         {mapFree && voteOpen && (
           <VoteWindow
             vote={voteOpen}
@@ -1411,7 +1486,7 @@ const City = () => {
           />
         )}
 
-        {me && (
+        {me && !scene && (
           <button
             onClick={findMe}
             title={tt.findMe}
@@ -1422,7 +1497,7 @@ const City = () => {
           </button>
         )}
 
-        {crowd && (
+        {crowd && !scene && (
           <button
             onClick={() => setShowCrowd((v) => !v)}
             title={showCrowd ? tres.hideResidents : tres.showResidents}
@@ -1461,21 +1536,21 @@ const City = () => {
           ))}
         </div>
 
-        {session && firstOn && first.data && !tourOpen && !offerOpen && !selection && !plotOpen && (
+        {session && !scene && !bookAt && firstOn && first.data && !tourOpen && !offerOpen && !selection && !plotOpen && (
           <div className="absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex justify-center md:inset-x-auto md:right-3">
             <FirstDayCard session={session} name={player?.displayName ?? undefined} data={first.data} reload={first.reload} onShow={showFirst} onChanged={() => { setFieldsKey((k) => k + 1); setLandKey((k) => k + 1); void economy.refresh(); }}
               onSessionEnd={signOut} finale={finale} onFinale={setFinale} onClose={() => setFinale(null)} />
           </div>
         )}
-        {!bench && player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && (
+        {!scene && !bookAt && !bench && player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
             <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
               extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
           </div>
         )}
 
-        {briefingShown && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} gift={first.data?.gotGift ? "got" : first.data?.gift ? "next" : undefined} onClose={closeBriefing} />}
-        {offerOpen && session && player?.email && !briefingShown && !tourOpen && !selection && !plotOpen && (
+        {briefingShown && briefing && !scene && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} gift={first.data?.gotGift ? "got" : first.data?.gift ? "next" : undefined} onClose={closeBriefing} />}
+        {offerOpen && !scene && !bookAt && session && player?.email && !briefingShown && !tourOpen && !selection && !plotOpen && (
           <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)}
             onBought={() => {
               toast(tpack.homeReady);
@@ -1483,11 +1558,11 @@ const City = () => {
             }} />
         )}
 
-        {tourOpen && player && !selection && !plotOpen && (
+        {tourOpen && !scene && player && !selection && !plotOpen && (
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />
         )}
 
-        {status === "guest" && !bench && !selection && !plotOpen && (
+        {status === "guest" && !bench && !scene && !selection && !plotOpen && (
           <div className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-cyan-400/50 bg-background/90 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4">
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold text-cyan-100">{ta.guestTitle}</div>
@@ -1600,6 +1675,12 @@ const City = () => {
                 onSaved={takeLanterns}
                 onSit={() => sitDown(selection.district)}
                 onSignIn={settleIn}
+                extra={story ? tstory.extra : undefined}
+                story={story && (
+                  <PierStory story={story} light={light} onScene={(k) => openScene(k, selection.district)} onSignIn={settleIn}
+                    onBook={() => { setBookAt(selection.district); select(null); }} />
+                )}
+                blink={story?.me && !light.done ? { label: tstory.blinkTo, send: (id) => void light.send(id), busy: light.busy } : undefined}
               />
             ) : selection.kind === "hub" ? (
               (() => {
@@ -1699,6 +1780,7 @@ const City = () => {
               <TowerPanel tower={selection.id ?? "first-light"} session={session} language={language}>
                 {(selection.id ?? "first-light") === "first-light" && (
                   <>
+                    {story && <TowerStory story={story} session={session} take={takeStory} />}
                     <p className="text-xs text-muted-foreground">
                       {t.aiStatus}: {t.aiStatusValue}
                     </p>

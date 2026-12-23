@@ -180,7 +180,7 @@ BEGIN
   slot := date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' + make_interval(hours => aquaterra_story_param('push_hour')::int);
   FOR r IN
     SELECT DISTINCT ON (q.email) q.email, q.kind, q.path FROM (
-      SELECT d.email, 1 AS rank, 'story_lit' AS kind, '/world?at=First%20Light%20Tower' AS path
+      SELECT d.email, 1 AS rank, 'story_lit' AS kind, '/world?story=tower' AS path
       FROM aquaterra_push_devices d
       WHERE EXISTS (SELECT 1 FROM aquaterra_story_towers WHERE chapter = 1
         AND lit_at > now() - make_interval(hours => aquaterra_story_param('night_hours')::int))

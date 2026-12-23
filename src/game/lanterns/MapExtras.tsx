@@ -1,5 +1,5 @@
 /** Small things over the map: the way home, the news of a neighbour, and the view from the bench on the pier. */
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import { ChevronRight, Home, Lamp } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { Plot } from "@/game/world/generator";
@@ -43,7 +43,7 @@ export function NeighbourPill({ district, onClick }: { district: string; onClick
   );
 }
 
-export function BenchBar({ lit, home, onStand }: { lit: number; home: boolean; onStand: () => void }) {
+export function BenchBar({ lit, home, text, children, onStand }: { lit: number; home: boolean; /** Instead of the usual line. */ text?: string; children?: ReactNode; onStand: () => void }) {
   const { language } = useLanguage();
   const t = lanternStrings(language);
   useEffect(() => {
@@ -54,8 +54,9 @@ export function BenchBar({ lit, home, onStand }: { lit: number; home: boolean; o
     <div className="absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-amber-300/50 bg-background/90 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4">
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold text-amber-100">{lit ? t.lit(lit) : t.none}</div>
-        <div className="text-xs leading-snug text-muted-foreground">{home ? t.sitHome : t.sitText}</div>
+        <div className="text-xs leading-snug text-muted-foreground">{text ?? (home ? t.sitHome : t.sitText)}</div>
       </div>
+      {children}
       <button onClick={onStand} className="h-11 shrink-0 rounded-md bg-amber-300 px-4 text-sm font-semibold text-black hover:bg-amber-200">{t.stand}</button>
     </div>
   );

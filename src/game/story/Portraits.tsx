@@ -1,4 +1,5 @@
-/** The faces of chapter 1 in the talk window: the Guest, Neda and NICS. Plain SVG, no files to load. */
+/** The faces of chapter 1 in the talk window: the Guest, Neda and NICS. The Guest is the man on the cover of the novel. */
+import guest from "@/assets/story/guest.webp";
 
 export type Speaker = "guest" | "neda" | "nics";
 
@@ -15,34 +16,8 @@ const Night = ({ id }: { id: string }) => (
   </>
 );
 
-const Guest = () => (
-  <svg viewBox="0 0 160 160" className="h-full w-full" aria-hidden>
-    <defs>
-      <linearGradient id="g-coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4f8a86" /><stop offset="1" stopColor="#244f55" /></linearGradient>
-      <radialGradient id="g-face" cx=".4" cy=".35" r=".8"><stop offset="0" stopColor="#efc39a" /><stop offset=".7" stopColor="#d49a6c" /><stop offset="1" stopColor="#b27650" /></radialGradient>
-      <linearGradient id="g-turban" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fffaf0" /><stop offset="1" stopColor="#d9c8a6" /></linearGradient>
-      <linearGradient id="g-beard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a3226" /><stop offset="1" stopColor="#2b1c17" /></linearGradient>
-    </defs>
-    <Night id="g" />
-    <path d="M14 160c2-32 22-46 44-50h44c22 4 42 18 44 50z" fill="url(#g-coat)" />
-    <path d="M58 110l22 34 22-34-8-6H66z" fill="#f2e7cf" /><path d="M58 110l22 38-14 12H44c-2-20 4-40 14-50zM102 110l-22 38 14 12h22c2-20-4-40-14-50z" fill="#8a2140" /><path d="M58 110l22 38M102 110l-22 38" stroke="#d9a94e" strokeWidth="1.6" fill="none" />
-    <path d="M62 92h36v20c-8 10-28 10-36 0z" fill="#b9805a" />
-    <path d="M46 70c-6 0-7 14 1 18M114 70c6 0 7 14-1 18" fill="#cc9166" stroke="#a56a45" strokeWidth="1" />
-    <path d="M48 62c0-22 64-22 64 0 0 34-12 58-32 58S48 96 48 62z" fill="url(#g-face)" />
-    <path d="M48 78c1 28 14 46 32 46s31-18 32-46c-3 9-7 13-13 14-6-3-12-4-19-4s-13 1-19 4c-6-1-10-5-13-14z" fill="url(#g-beard)" />
-    <path d="M54 100c4 8 9 14 15 18M106 100c-4 8-9 14-15 18M80 110v12M69 108c1 5 3 9 5 12M91 108c-1 5-3 9-5 12" stroke="#5b3d2c" strokeWidth="1" fill="none" strokeLinecap="round" opacity=".7" />
-    <path d="M61 94c6-5 13-6 19-3 6-3 13-2 19 3-6 2-13 2-19 0-6 2-13 2-19 0z" fill="#33221b" /><path d="M71 98c6 4 13 4 18-1-3 7-15 8-18 1z" fill="#b4584a" /><path d="M71 98c6 4 13 4 18-1" stroke="#7a342c" strokeWidth="1" fill="none" strokeLinecap="round" />
-    <path d="M57 66c5-4 11-4 16-1M87 64c5-4 12-3 16 1" stroke="#33221b" strokeWidth="3" fill="none" strokeLinecap="round" />
-    <path d="M57 76c4-6 12-6 16 0-4 5-12 5-16 0zM87 76c4-6 12-6 16 0-4 5-12 5-16 0z" fill="#fffaf2" />
-    <circle cx="65.5" cy="75.5" r="3.7" fill="#5a3c22" /><circle cx="95.5" cy="75.5" r="3.7" fill="#5a3c22" /><circle cx="65.5" cy="75.5" r="1.7" fill="#1e130c" /><circle cx="95.5" cy="75.5" r="1.7" fill="#1e130c" /><circle cx="67" cy="74" r="1.2" fill="#fff" /><circle cx="97" cy="74" r="1.2" fill="#fff" />
-    <path d="M56 76c4-7 13-7 17 0M87 76c4-7 13-7 17 0" stroke="#3a2419" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-    <path d="M80 76c-1 5-5 8-3 11 2 2 5 2 7 0" fill="none" stroke="#a96d48" strokeWidth="1.5" strokeLinecap="round" />
-    <ellipse cx="58" cy="87" rx="5" ry="3" fill="#d9785a" opacity=".3" /><ellipse cx="102" cy="87" rx="5" ry="3" fill="#d9785a" opacity=".3" />
-    <path d="M38 56C34 28 58 10 82 10s46 16 41 44c-5 9-14 6-22 4-16-4-30-4-44 1-8 3-16 4-19-3z" fill="url(#g-turban)" />
-    <path d="M38 54c14-20 44-32 74-32M42 44c14-16 36-26 58-26M48 61c18-18 46-26 74-19M66 58c14-10 34-14 56-8M56 18c22 4 48 14 64 30" stroke="#bfa97f" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity=".85" />
-    <path d="M112 54c10 8 8 22 14 36 2 6-8 8-11 2-4-12-2-26-9-34z" fill="#eadcbe" stroke="#bfa97f" strokeWidth="1.1" />
-  </svg>
-);
+/** From the cover of "The Appearance": Alexander gave it as the face of the Guest. */
+const Guest = () => <img src={guest} alt="" width={400} height={400} className="h-full w-full object-cover" />;
 
 const Neda = () => (
   <svg viewBox="0 0 160 160" className="h-full w-full" aria-hidden>

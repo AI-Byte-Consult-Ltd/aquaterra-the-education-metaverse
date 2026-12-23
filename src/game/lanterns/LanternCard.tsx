@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Armchair, Check, Hand, Loader2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Armchair, Check, Hand, Lamp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -52,9 +52,11 @@ export function RibbonPicker({ plotId, value, onSaved }: { plotId: number; value
 }
 
 /** The card of a district's neighbours: its Lantern Pier where there is a shore, the ribbon of mine, and who lives here. */
-export default function LanternCard({ district, list, ribbons, address, session, onVisit, onSaved, onSit, onSignIn }: {
+export default function LanternCard({ district, list, ribbons, address, session, onVisit, onSaved, onSit, onSignIn, extra, story, blink }: {
   district: string; list: Neighbour[]; ribbons: Lanterns["ribbons"]; address: (plotId: number) => string; session: string | null;
   onVisit: (plotId: number) => void; onSaved: (l: Lanterns) => void; onSit: () => void; onSignIn: () => void;
+  /** The current chapter of the story: a line under the count, its panel, and today's light for a neighbour while it is still there. */
+  extra?: string; story?: ReactNode; blink?: { label: (name: string) => string; send: (plotId: number) => void; busy: boolean };
 }) {
   const { language } = useLanguage();
   const t = lanternStrings(language);
@@ -81,7 +83,8 @@ export default function LanternCard({ district, list, ribbons, address, session,
         {pier && <p className="text-sm text-muted-foreground">{t.pierText(district)}</p>}
         {pier && <p className="mt-1 text-xs text-amber-200">{voteStrings(language).by(IDEA_BY)}</p>}
       </div>
-      {pier && <p className="text-sm font-semibold text-amber-200">{lit ? t.lit(lit) : t.none}</p>}
+      {pier && <p className="text-sm font-semibold text-amber-200">{lit ? t.lit(lit) : t.none}{extra && <span className="block font-normal text-amber-100/80">{extra}</span>}</p>}
+      {pier && story}
       {pier && (
         <button onClick={onSit} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-amber-300 px-3 text-sm font-semibold text-black hover:bg-amber-200">
           <Armchair className="h-4 w-4" />
@@ -109,6 +112,11 @@ export default function LanternCard({ district, list, ribbons, address, session,
                   </span>
                 </span>
               </button>
+              {!x.mine && blink && (
+                <button onClick={() => blink.send(first.plotId)} disabled={blink.busy} aria-label={blink.label(x.name)} title={blink.label(x.name)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-amber-300/50 text-amber-200 hover:bg-amber-300/10 disabled:opacity-50">
+                  <Lamp className="h-4 w-4" />
+                </button>
+              )}
               {!x.mine && (greeted.has(first.plotId) ? (
                 <span className="flex shrink-0 items-center gap-1 px-2 text-xs text-emerald-300"><Check className="h-3.5 w-3.5" />{t.helloDone}</span>
               ) : (

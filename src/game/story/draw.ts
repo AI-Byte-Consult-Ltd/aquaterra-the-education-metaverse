@@ -84,10 +84,14 @@ const kit = (ctx: CanvasRenderingContext2D, v: PierView) => {
   return { rot, P, c, lit, poly, ell, path, glow, depth };
 };
 
-const BORDEAUX: RGB = [128, 28, 52];
-const COAT: RGB = [58, 104, 104];
+// the Guest as on the cover of the novel: dark wavy hair, a cream coat with a gold edge, a bordeaux scarf, navy trousers, high boots
+const BORDEAUX: RGB = [142, 26, 44];
+const COAT: RGB = [232, 212, 172];
+const GOLD: RGB = [206, 158, 78];
+const NAVY: RGB = [44, 56, 104];
+const BOOT: RGB = [122, 48, 38];
+const HAIR: RGB = [52, 36, 32];
 const SKIN: RGB = [214, 168, 128];
-const LINEN: RGB = [246, 238, 220];
 
 /** The side of the pier on which the boat lies: the one nearer to the viewer, so that the deck never hides it. */
 const boatSide = (depth: (a: number, b: number) => number) => (depth(1, 0) > 0 ? 1 : -1);
@@ -96,6 +100,62 @@ const boatSide = (depth: (a: number, b: number) => number) => (depth(1, 0) > 0 ?
 export function boatAt(v: PierView): Pt {
   const { P, depth } = kit({} as CanvasRenderingContext2D, v);
   return P(boatSide(depth) * 0.86, 0.1, 4);
+}
+
+/** A resident's light from the end of the pier: before the fifth day one long soft light, then the whole sign. 0 when it is over. */
+export function myLight(t: number, sign: boolean): number {
+  if (sign) return t < SIGN_MS ? signLight(t) - 0.12 : 0;
+  return t < 2400 ? Math.sin((Math.PI * t) / 2400) : 0;
+}
+
+/** That light on the screen: a warm glow at the bench and its path on the water. */
+export function drawMyLight(ctx: CanvasRenderingContext2D, v: PierView, k: number) {
+  if (k <= 0) return;
+  const { P, glow, ell } = kit(ctx, v);
+  const [x, y] = P(0.36, 0.42, Z + 9);
+  for (let i = 1; i <= 5; i++) {
+    const [a, b] = P(0.36, 0.42 + i * 0.55, 0);
+    glow(a, b, 9 + i * 2, (0.5 - i * 0.07) * k, 0.4);
+  }
+  glow(x, y, 26, k);
+  ell(x, y, 1.1, 1.4, `rgba(255,251,228,${k})`);
+}
+
+/** The second boat, far out: a small light that moves, three people and a very large chest. */
+export function drawSecondBoat(ctx: CanvasRenderingContext2D, v: PierView) {
+  const { P, lit: c, path, ell, glow } = kit(ctx, v);
+  // out at sea beyond the bench, on the screen side the pier points to, so that a talk keeps it in the picture
+  const out = P(0, 1, 0);
+  const x = v.px + Math.sign(out[0] - v.px) * (21 + Math.sin(v.time / 9000) * 3);
+  const y = v.py + Math.sign(out[1] - v.py) * 17;
+  ctx.save();
+  ctx.translate(x, y + Math.sin(v.time / 1000) * 0.4);
+  glow(5.6, -8, 20, v.day < 0.5 ? 0.9 : 0.55);
+  glow(2, 1, 16, 0.32, 0.35);
+  ell(0, 0.6, 9, 2, "rgba(6,22,40,0.28)");
+  // the chest, then the three of them, then the side of the boat in front
+  path("M-6.6 -1.5 v-3.6 q0 -1.7 1.8 -1.7 h3.4 q1.8 0 1.8 1.7 v3.6Z", c([150, 96, 48]));
+  path("M-6.6 -4.4 h7 v0.6 h-7Z M-3.6 -4.9 h1 v1.7 h-1Z", c([226, 186, 96]));
+  const man = (dx: number, coat: RGB, hat: RGB) => {
+    path(`M${dx - 1.2} -1 C${dx - 1.4} -4.6 ${dx + 1.4} -4.6 ${dx + 1.2} -1Z`, c(coat));
+    ell(dx, -5, 0.95, 1.05, c(SKIN));
+    path(`M${dx - 1.05} -5.3 q1.05 -2.6 2.1 0Z`, c(hat));
+  };
+  man(1.6, [120, 60, 48], [186, 48, 54]);
+  man(4, [60, 82, 126], [236, 226, 200]);
+  // whoever sits behind the chest shows only a hat
+  path("M-4.6 -6.8 q1.2 -2.2 2.4 0Z", c([84, 112, 72]));
+  path("M-9.4 -3 C-8 0.8 -5.6 1.5 0 1.5 C5.6 1.5 7.4 0.8 8.4 -2.6 C5 -1.3 -6 -1.3 -9.4 -3Z", c([128, 74, 50]));
+  path("M-9.4 -3 C-6 -1.3 5 -1.3 8.4 -2.6 L8.3 -2 C5 -0.7 -6 -0.7 -9.1 -2.4Z", c([232, 198, 128]));
+  ctx.strokeStyle = c([84, 56, 40]);
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  ctx.moveTo(6.4, -1.8);
+  ctx.lineTo(6.4, -9.6);
+  ctx.lineTo(5.6, -9.6);
+  ctx.stroke();
+  ell(5.6, -8, 0.8, 1.2, "rgb(255,236,170)");
+  ctx.restore();
 }
 
 export interface BoatLook {
@@ -151,7 +211,7 @@ export function drawBoat(ctx: CanvasRenderingContext2D, v: PierView, look: BoatL
   ctx.stroke();
 
   if (look.asleep) {
-    // on his back: velvet shoes over the bow, the coat as a blanket, the turban near the stern
+    // on his back: high boots over the bow, the coat as a blanket, the dark head near the stern
     const breath = Math.sin(v.time / 900) * 0.35;
     const [hx, hy] = at(0, 0.24, 3.4);
     const [mx, my] = at(0, 0, 3.4);
@@ -172,14 +232,14 @@ export function drawBoat(ctx: CanvasRenderingContext2D, v: PierView, look: BoatL
     ctx.lineCap = "butt";
     for (const a of [-0.045, 0.045]) {
       const [x, y] = at(a, -0.33, 4.6);
-      ell(x, y + 0.2, 0.95, 1.1, warm(BORDEAUX, 0.8));
-      ell(x + (fx - mx) * 0.06, y - 1, 0.8, 1.15, warm(BORDEAUX), 0.3);
-      ell(x + (fx - mx) * 0.1, y - 1.6, 0.3, 0.45, warm(BORDEAUX, 1.6));
+      ell(x, y + 0.2, 0.95, 1.1, warm(BOOT, 0.8));
+      ell(x + (fx - mx) * 0.06, y - 1, 0.8, 1.15, warm(BOOT), 0.3);
+      ell(x + (fx - mx) * 0.1, y - 1.6, 0.3, 0.45, warm(BOOT, 1.6));
     }
-    ell(hx, hy - 0.9, 1.75, 1.7, warm(SKIN));
-    ell(hx, hy + 0.3, 1.4, 1.2, warm([62, 42, 34]));
-    ell(hx + (hx - mx) * 0.16, hy - 1.7 + (hy - my) * 0.1, 2.35, 1.7, warm(LINEN));
-    ell(hx + (hx - mx) * 0.16, hy - 2 + (hy - my) * 0.1, 1.5, 1, warm([255, 250, 238]));
+    ell(hx, hy - 1.3, 2.05, 1.9, warm(HAIR));
+    ell(hx - (hx - mx) * 0.06, hy - 0.8, 1.45, 1.5, warm(SKIN));
+    ell(hx + (hx - mx) * 0.1, hy - 2.2, 1.7, 0.95, warm(HAIR, 1.2));
+    ell(hx - (hx - mx) * 0.16, hy + 1, 1.7, 0.7, warm(BORDEAUX));
     // he snores
     for (let i = 0; i < 3; i++) {
       const t = (v.time / 2600 + i / 3) % 1;
@@ -254,44 +314,51 @@ export function drawGuest(ctx: CanvasRenderingContext2D, v: PierView, o: { cat: 
   if (behind) {
     // only what rises over the back of the bench
     path("M-2.5 -1.6 C-2.8 -4.6 -1.6 -6 0 -6 C1.6 -6 2.8 -4.6 2.5 -1.6 Z", c(COAT));
-    path("M-0.2 -6 L0.2 -6 L0.25 -1.7 L-0.25 -1.7 Z", c(COAT, 0.8));
+    path("M-1.7 -5.6 C-0.8 -4.7 0.8 -4.7 1.7 -5.6 L1.3 -6.5 L-1.3 -6.5Z", c(BORDEAUX));
   } else {
-    // shoes, robe over the knees, coat, hands with the two stones
+    // coat tails, wide navy trousers, high laced boots
+    path("M-2.7 -1.2 C-3.3 0.4 -3.1 1.6 -2.8 2.4 L2.8 2.4 C3.1 1.6 3.3 0.4 2.7 -1.2 Z", c(COAT, 0.86));
     for (const x of [-1.05, 1.05]) {
-      path(`M${x - 0.75} 3 q0 -1 0.75 -1 q0.9 0 1.05 0.75 q0.15 0.5 -0.35 0.5 h-1.3 q-0.2 0 -0.15 -0.25Z`, c(BORDEAUX));
-      ell(x - 0.1, 2.35, 0.3, 0.16, c(BORDEAUX, 1.6));
+      path(`M${x - 0.75} 0.9 h1.5 v1.9 q0.5 0.2 0.5 0.6 h-2 Z`, c(BOOT));
+      path(`M${x - 0.75} 0.9 h1.5 v0.35 h-1.5Z`, c(BOOT, 1.35));
     }
-    path("M-2.3 -1.2 C-2.8 0.4 -2.4 1.6 -2 2.3 L2 2.3 C2.4 1.6 2.8 0.4 2.3 -1.2 Z", c([196, 176, 142]));
-    path("M-2.2 -0.6 C-2.6 -4.6 -1.5 -6 0 -6 C1.5 -6 2.6 -4.6 2.2 -0.6 Z", c(COAT));
-    path("M-0.75 -5.9 L0 -3.4 L0.75 -5.9 Z", c(LINEN));
-    path("M-2.35 -1.7 h4.7 v0.75 h-4.7Z", c(BORDEAUX));
-    path("M-2.1 -4.6 C-3.1 -2.8 -2.6 -1 -0.8 -0.5 L-0.4 -1.3 C-1.5 -1.8 -1.7 -2.8 -1.3 -4Z", c(COAT, 0.86));
-    path("M2.1 -4.6 C3.1 -2.8 2.6 -1 0.8 -0.5 L0.4 -1.3 C1.5 -1.8 1.7 -2.8 1.3 -4Z", c(COAT, 0.86));
+    path("M-2.1 -1 C-2.6 0.2 -2.2 1.3 -1.7 1.5 L-0.4 1.4 L0 0.2 L0.4 1.4 L1.7 1.5 C2.2 1.3 2.6 0.2 2.1 -1 Z", c(NAVY));
+    // white shirt, belt, the open coat with its gold edge
+    path("M-1.4 -5.9 h2.8 v4.7 h-2.8Z", c([250, 246, 236]));
+    path("M-1.5 -2 h3 v0.95 h-3Z", c([124, 72, 42]));
+    ell(0, -1.5, 0.3, 0.3, c(GOLD));
+    path("M-0.9 -5.9 C-2 -5.8 -2.7 -3.6 -2.5 -0.4 L-1.2 -0.5 C-1.4 -2.6 -1.2 -4 -0.6 -5.2Z", c(COAT), c(GOLD), 0.28);
+    path("M0.9 -5.9 C2 -5.8 2.7 -3.6 2.5 -0.4 L1.2 -0.5 C1.4 -2.6 1.2 -4 0.6 -5.2Z", c(COAT), c(GOLD), 0.28);
+    // the strap of the bag, the arms, the two stones in his hands
+    path("M-1.5 -5.2 L1.6 -1.6 L1.3 -1.3 L-1.8 -4.8Z", c([112, 62, 36]));
+    path("M-2.1 -4.6 C-3.2 -2.8 -2.7 -1 -0.8 -0.5 L-0.4 -1.3 C-1.5 -1.8 -1.7 -2.8 -1.3 -4Z", c(COAT, 0.92));
+    path("M2.1 -4.6 C3.2 -2.8 2.7 -1 0.8 -0.5 L0.4 -1.3 C1.5 -1.8 1.7 -2.8 1.3 -4Z", c(COAT, 0.92));
     ell(-0.6, -0.75, 0.55, 0.42, c(SKIN));
     ell(0.6, -0.75, 0.55, 0.42, c(SKIN));
-    ell(-0.55, -1.15, 0.36, 0.28, "rgb(34,34,42)");
-    ell(0.55, -1.15, 0.36, 0.28, c([246, 246, 242]));
+    path("M-1 -0.95 L-0.55 -1.65 L-0.1 -0.95Z", "rgb(30,30,38)");
+    path("M0.1 -0.95 L0.55 -1.65 L1 -0.95Z", c([250, 250, 246]));
+    // the scarf: round the neck, one end over the shoulder
+    path("M-1.7 -5.5 C-0.9 -4.6 0.9 -4.6 1.7 -5.5 L1.3 -6.4 L-1.3 -6.4Z", c(BORDEAUX));
+    path("M0.8 -5.4 L1.95 -5.5 L2.05 -2.7 L1.05 -2.6Z", c(BORDEAUX, 0.88));
+    path("M1.03 -3.3 L2.03 -3.4 L2.04 -3.05 L1.04 -2.95Z", c(GOLD));
   }
   ctx.translate(0, breath);
-  ell(0, -7.4, 1.6, 1.75, c(SKIN, behind ? 0.86 : 1));
-  if (!behind) {
-    path("M-1.6 -7.5 C-1.6 -6.1 -0.9 -5.3 0 -5.25 C0.9 -5.3 1.6 -6.1 1.6 -7.5 C1.1 -6.7 0.6 -6.85 0 -6.85 C-0.6 -6.85 -1.1 -6.7 -1.6 -7.5Z", c([62, 42, 34]));
-    for (const x of [-0.6, 0.6]) ell(x, -7.75, 0.17, 0.21, "rgb(42,32,30)");
-    ell(0, -7.2, 0.28, 0.34, c(SKIN, 0.88));
+  if (behind) {
+    ell(0, -8.2, 1.9, 2, c(HAIR));
+    for (const [x, y] of [[-1.5, -8.9], [1.5, -8.9], [-0.6, -10], [0.7, -10]] as Pt[]) ell(x, y, 0.8, 0.75, c(HAIR, 1.2));
+  } else {
+    ell(0, -8.9, 2, 1.9, c(HAIR));
+    ell(0, -7.95, 1.5, 1.85, c(SKIN));
+    // wavy hair over the forehead and the ears
+    path("M-1.75 -7.7 C-2.4 -9.6 -1.4 -11 0.1 -11 C1.7 -11 2.4 -9.6 1.75 -7.8 C1.6 -8.6 1.4 -9 1 -9.3 C0.2 -8.9 -0.5 -9.3 -0.8 -9.6 C-1.2 -9.1 -1.6 -8.7 -1.75 -7.7Z", c(HAIR));
+    for (const [x, y] of [[-1.75, -9.3], [-1.1, -10.5], [0.2, -10.9], [1.4, -10.3], [1.85, -9.2]] as Pt[]) ell(x, y, 0.62, 0.55, c(HAIR, 1.25));
+    for (const x of [-0.6, 0.6]) {
+      ell(x, -7.95, 0.18, 0.23, "rgb(42,32,30)");
+      path(`M${x - 0.42} -8.5 h0.84 v0.2 h-0.84Z`, c(HAIR));
+    }
+    ell(0, -7.4, 0.22, 0.3, c(SKIN, 0.86));
+    path("M-0.42 -6.75 h0.84 v0.17 h-0.84Z", c([164, 84, 72]));
   }
-  // the turban: three folds and a loose end
-  ell(0, -9.3, 2.35, 1.45, c(LINEN, 0.92));
-  ell(-0.2, -9.9, 2, 1.25, c(LINEN));
-  ell(0.15, -10.6, 1.3, 0.85, c([255, 251, 240]));
-  ctx.strokeStyle = c([204, 188, 158]);
-  ctx.lineWidth = 0.22;
-  ctx.beginPath();
-  ctx.moveTo(-2.1, -9);
-  ctx.quadraticCurveTo(0, -8.6 - (behind ? 0 : 0.9), 2, -10);
-  ctx.moveTo(-1.8, -10.2);
-  ctx.quadraticCurveTo(0, -9.6, 1.5, -10.9);
-  ctx.stroke();
-  if (behind) path("M0.4 -8.7 C1 -7.6 0.7 -6.4 1.1 -5.2 L0.2 -5.4 C0 -6.6 0 -7.8 -0.2 -8.6Z", c(LINEN, 0.9));
   ctx.restore();
   if (o.cat) {
     const [x, y] = P(0.02, 0.29, Z + 2.1);
