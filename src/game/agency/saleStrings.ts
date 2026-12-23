@@ -17,6 +17,11 @@ const en = {
   sure: "Buy now?",
   yes: "Yes, buy",
   no: "Not now",
+  /** On the Decor page. */
+  residents: "Sold by residents",
+  none: "Nobody sells decorations now.",
+  sellPiece: "Sell",
+  stay: "Tide you get for decorations stays in the world: it buys everything the world sells, but it cannot be sent or withdrawn.",
 };
 export type SaleStrings = typeof en;
 

@@ -30,9 +30,11 @@ export interface AgencyLaws {
   barterTaxPct: number;
   maxOffers: number;
 }
+/** A decoration of a resident: its key, and name and colour when it is an Atelier design. */
+export interface PieceInfo { item: string; name: string | null; color: string | null; bonusPct: number }
 export interface Listing {
   id: number;
-  kind: AssetKind;
+  kind: AssetKind | "decor";
   ref: string;
   title: string;
   place: string | null;
@@ -44,9 +46,10 @@ export interface Listing {
   duty: number;
   /** Decorations sold with the plot (keys of server/decor items). */
   decor?: string[] | null;
+  piece?: PieceInfo | null;
 }
 export interface Asset {
-  kind: AssetKind;
+  kind: AssetKind | "decor";
   ref: string;
   title: string;
   place: string | null;
@@ -74,9 +77,9 @@ export interface Appraisal {
 export interface AgencyView {
   laws: AgencyLaws;
   listings: Listing[];
-  sold?: { kind: AssetKind; title: string; price: number; at: string }[];
+  sold?: { kind: AssetKind | "decor"; title: string; price: number; at: string }[];
   assets?: Asset[];
-  history?: { kind: AssetKind; title: string; price: number; fee: number; tax: number; side: "sold" | "bought"; at: string }[];
+  history?: { kind: AssetKind | "decor"; title: string; price: number; fee: number; tax: number; side: "sold" | "bought"; at: string }[];
   balance?: number;
   free?: number;
   appraisal?: Appraisal;
@@ -116,12 +119,12 @@ async function call<T>(body: Record<string, unknown>): Promise<Result<T>> {
   }
 }
 
-export const fetchListings = (session?: string | null, kind?: AssetKind) =>
+export const fetchListings = (session?: string | null, kind?: AssetKind | "decor") =>
   call<AgencyView>({ action: "list", ...(session ? { session } : {}), ...(kind ? { kind } : {}) });
 export const fetchMine = (session: string) => call<AgencyView>({ action: "mine", session });
 export const appraise = (session: string, plotId: number) => call<AgencyView>({ action: "appraise", session, plotId });
 export const sellToState = (session: string, plotId: number) => call<AgencyView>({ action: "sell_state", session, plotId });
-export const addListing = (session: string, kind: AssetKind, ref: string, price: number, withDecor = false) =>
+export const addListing = (session: string, kind: AssetKind | "decor", ref: string, price: number, withDecor = false) =>
   call<AgencyView & { listingId: number }>({ action: "list_add", session, kind, ref, price, ...(withDecor ? { decor: true } : {}) });
 export const cancelListing = (session: string, id: number) => call<AgencyView>({ action: "list_cancel", session, id });
 export const buyListing = (session: string, id: number) => call<AgencyView & { price: number; duty: number }>({ action: "buy", session, id });

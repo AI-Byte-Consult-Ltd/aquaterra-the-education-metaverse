@@ -1551,11 +1551,11 @@ const City = () => {
         )}
         {/* selection card: bottom sheet on phones, side card on desktop */}
         {selection && !plotOpen && (
-          <aside className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 max-h-[50dvh] overflow-auto rounded-xl border border-border bg-background/95 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4 md:inset-x-auto md:bottom-auto md:right-16 md:top-3 md:max-h-[calc(100%-1.5rem)] md:w-80 md:p-4 md:slide-in-from-right-4 md:slide-in-from-bottom-0">
+          <aside className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 max-h-[58dvh] overflow-auto rounded-xl border border-border bg-background/95 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4 md:inset-x-auto md:bottom-auto md:right-16 md:top-3 md:max-h-[calc(100%-1.5rem)] md:w-80 md:p-4 md:slide-in-from-right-4 md:slide-in-from-bottom-0">
             <button onClick={() => select(null)} aria-label={t.close} className="absolute right-4 top-4 z-10 rounded-md bg-background/80 p-0.5 text-muted-foreground hover:text-foreground md:right-5 md:top-5">
               <X className="h-4 w-4" />
             </button>
-            {selection.kind === "plot" && <PlotPreview world={city} plot={selection.plot} built={built} className="mb-2 h-[72px] md:mb-2.5 md:h-36" />}
+            {selection.kind === "plot" && <PlotPreview world={city} plot={selection.plot} built={built} things={things} hue={hue} className="mb-2 h-36 md:mb-2.5 md:h-44" />}
             {selection.kind === "plot" ? (
               <>
               {lanterns.founders.has(selection.plot.id) && (

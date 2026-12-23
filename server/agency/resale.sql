@@ -9,7 +9,7 @@
 --    Without it nothing changes: decorations go back to the storeroom of the seller.
 --  * kind decor (ref: id of the piece): one decoration, from the storeroom or from a plot. Same commission and sales tax as
 --    any asset of First Light Realty, no deal duty.
---  * Prizes of New Year Land are not sold (aquaterra_decor_items.resale).
+--  * Prizes of New Year Land and the gift of the second day are not sold (aquaterra_decor_items.resale).
 --  * Tide from decorations stays in the world: it buys everything the world sells, but it cannot be sent, sold or
 --    withdrawn (like Store Tide). Otherwise a pack or Store Tide could be turned into free Tide through a decoration.
 --    For a plot with decorations this is the shop price of the decorations, never more than the price of the lot.
@@ -20,7 +20,7 @@ ALTER TABLE aquaterra_agency_listings ADD CONSTRAINT aquaterra_agency_listings_k
   CHECK (kind IN ('plot', 'road', 'apartment', 'planet', 'companion', 'decor'));
 
 ALTER TABLE aquaterra_decor_items ADD COLUMN IF NOT EXISTS resale boolean NOT NULL DEFAULT true;
-UPDATE aquaterra_decor_items SET resale = false WHERE key IN ('snowman', 'icerink', 'newyeartree') AND resale;
+UPDATE aquaterra_decor_items SET resale = false WHERE key IN ('snowman', 'icerink', 'newyeartree', 'fireflytree') AND resale;
 
 -- ------------------------------------------------------------------ Tide from decorations
 

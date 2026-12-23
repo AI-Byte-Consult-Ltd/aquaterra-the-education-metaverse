@@ -579,6 +579,24 @@ export class WorldRenderer {
     this.camera = { cx: px, cy: py, scale: clamp(scale, MIN_SCALE, MAX_SCALE) };
   }
 
+  /** Show a whole plot, lifted, with everything that stands on it, inside the canvas. */
+  focusPlot(plot: Plot, maxScale = 3) {
+    const n = this.world.size;
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const t of plot.tiles) {
+      const { px, py } = this.at(t % n, Math.floor(t / n));
+      x0 = Math.min(x0, px - TW / 2);
+      x1 = Math.max(x1, px + TW / 2);
+      y0 = Math.min(y0, py - TH / 2);
+      y1 = Math.max(y1, py + TH / 2);
+    }
+    const b = this.buildings[plot.id];
+    const floors = b?.tower ? Math.max(...b.tower.heights) : 0;
+    y0 -= LIFT_PX + (floors ? floors * TOWER_FLOOR_PX + 24 : 28);
+    const scale = Math.min(this.width / (x1 - x0 + 16), this.height / (y1 - y0 + 8), maxScale);
+    this.camera = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, scale: clamp(scale, MIN_SCALE, MAX_SCALE) };
+  }
+
   /** Centre on the First Light Tower, a little above it so the whole tower shows from any side. */
   focusTower(scale = 0.6) {
     const c = this.world.center;

@@ -109,7 +109,7 @@ export default function PlotSale({ plotId, mine, listing, laws, free, decor, ses
       {decor > 0 && (
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" checked={withDecor} onChange={(e) => setWithDecor(e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-300" />
-          <span>{s.withDecor(decor)}{!withDecor && <span className="block text-[11px] text-muted-foreground">{s.decorOut}</span>}</span>
+          <span>{s.withDecor(decor)}<span className="block text-[11px] leading-snug text-muted-foreground">{withDecor ? s.stay : s.decorOut}</span></span>
         </label>
       )}
       <p className="text-[11px] leading-snug text-muted-foreground">{s.hint} {s.house}</p>
