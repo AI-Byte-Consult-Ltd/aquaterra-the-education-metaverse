@@ -1,0 +1,50 @@
+import type { MindStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const millions = (p: number) => `${(p / 1e6).toFixed(1)} M`;
+
+export const es: MindStrings = {
+  title: "Mente de la Ciudad",
+  short: "Mente",
+  backToWorld: "Volver al mundo",
+  intro:
+    "NICS AI tiene una sola mente: NICS Language, un modelo creado desde cero en el laboratorio NICS, con su propia arquitectura, su propio tokenizador y sus propios pesos. Crece en el laboratorio. AquaTerra recibe versiones numeradas y te responde con ellas en su propio servidor (los pesos nunca salen de él), y lo que los ciudadanos le enseñan aquí (con su consentimiento) vuelve a su entrenamiento.",
+  liveTitle: "Versión en la ciudad",
+  noLive: "Ninguna versión ha aprobado aún el examen de la ciudad. Hasta entonces, NICS AI responde con frases preparadas con cifras en vivo, nunca con texto sin revisar.",
+  version: (v) => `Versión ${v}`,
+  step: (s) => `${n(s)} pasos de entrenamiento`,
+  params: (p) => `${millions(p)} de parámetros`,
+  exam: (passed, total) => `examen: ${n(passed)} de ${n(total)} respuestas aprobadas`,
+  examNone: "aún sin examinar",
+  experimental: "Versión experimental, todavía aprendiendo",
+  experimentalNote: "Esta versión se activó antes de aprobar el examen, a propósito: el experimento es que los ciudadanos vean crecer la mente. Sus respuestas pueden ser torpes o salirse del tema. La ciudad sigue quitando toda frase con cifras propias, enlaces o código.",
+  experimentalTry: "Versión experimental, todavía aprendiendo: las respuestas pueden ser torpes o salirse del tema.",
+  failedExperimental: "Esta vez no hay nada seguro que mostrar: todas las frases tenían cifras propias, enlaces o código, así que la ciudad las retuvo.",
+  busy: "La Mente de la Ciudad está respondiendo a otros ciudadanos ahora mismo. Inténtalo de nuevo en un minuto.",
+  examRule: (min) => `Una versión se activa solo cuando al menos el ${Math.round(min * 100)}% de sus respuestas del examen pasa los controles de la ciudad: solo las etiquetas de los datos, sin cifras propias, sin enlaces.`,
+  releasesTitle: "Versiones del laboratorio",
+  noReleases: "El laboratorio aún no ha enviado ninguna versión.",
+  status: { shadow: "en la sombra", live: "activa", retired: "retirada", experimental: "activa, experimental" } as Record<string, string>,
+  dataTitle: "Lo que devuelve la ciudad",
+  dataNote:
+    "Solo se comparten las líneas de ciudadanos que aceptaron, sin nombres ni correos. Las líneas marcadas con 👎, las preguntas repetidas y las avalanchas de un mismo residente se retienen, para que nadie pueda envenenar la mente.",
+  consenting: "Ciudadanos que comparten",
+  lines: "Líneas de diálogo",
+  week: "Esta semana",
+  sent: "Enviadas al laboratorio",
+  dropped: "Retenidas por las reglas de seguridad",
+  lastFetch: (d) => (d ? `El laboratorio recogió datos por última vez el ${new Date(d).toUTCString()}` : "El laboratorio aún no ha recogido datos."),
+  tryTitle: "Habla con la versión activa",
+  tryNote: "La Mente de la Ciudad piensa en el servidor de la ciudad y solo devuelve su respuesta revisada.",
+  signIn: "Inicia sesión para hablar con la Mente de la Ciudad.",
+  ready: "Elige una pregunta y envíala.",
+  ask: "Preguntar",
+  thinking: "Pensando",
+  tooMany: "Ya son bastantes preguntas por esta hora. Vuelve más tarde.",
+  failedCheck: "Esta respuesta no pasó los controles de la ciudad, así que no se muestra. El laboratorio verá que esta versión aún debe aprender.",
+  loadError: "La Mente de la Ciudad no pudo responder ahora. Inténtalo más tarde.",
+  sample: "Aquí se usan cifras de ejemplo, no tus registros.",
+  growTitle: "Cómo crece la mente",
+  grow: ["El laboratorio entrena NICS Language en sus propias computadoras y envía aquí una versión numerada.", "El juego examina cada versión con sus propios controles antes de que un ciudadano vea una sola palabra.", "Tus conversaciones, leyes y misiones (con consentimiento) vuelven al laboratorio para la próxima versión.", "Próximamente: minería de la Mente. Tu dispositivo ayudará al laboratorio a entrenar el mismo modelo y ganará Tide por el trabajo verificado."],
+  offline: "Los registros de la Mente de la Ciudad no están disponibles ahora.",
+};

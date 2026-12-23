@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const es: RoadsStrings = {
+  tide,
+  pct,
+  title: "Carreteras",
+  backToWorld: "Volver al mundo",
+  intro:
+    "Toda carretera entre dos distritos puede tener dueño. El dueño gana la tarifa de cada viaje en auto por ella, menos el impuesto de viaje. Las carreteras se desgastan con el tiempo y el tráfico: mantén la tuya en buen estado o First Light Transit la reparará a tu costa.",
+  company: "First Light Transit",
+  companyIntro: "La empresa estatal de transporte. Posee las carreteras que nadie ha comprado, cobra sus peajes y hace todas las reparaciones.",
+  companyBalance: "Cuenta de la empresa",
+  companyRoads: (k, sold) => `${n(k)} ${k === 1 ? "carretera propia" : "carreteras propias"}, ${n(sold)} ${sold === 1 ? "vendida" : "vendidas"}`,
+  tolls: "Peajes cobrados",
+  repairsPaid: "Pagado en reparaciones",
+  sales: "Venta de carreteras",
+  rulesTitle: "Cómo funcionan las carreteras",
+  rules: (l) => [
+`Precio: ${tide(l.road_price_base)} más ${tide(l.road_price_per_tile)} por casilla de longitud. Se compra con TIDE ganado mientras estás en uno de sus dos distritos, como máximo ${n(l.road_max_per_citizen)} por residente.`,
+`Cada viaje en auto: ${pct(l.travel_tax_pct)} de impuesto de viaje al Tesoro del Estado, el resto al dueño. En tu propia carretera solo pagas el impuesto.`,
+`Desgaste: ${pct(l.road_decay_day_pct)} al día y ${pct(l.road_wear_trip_pct)} por viaje. Una reparación completa de 0 a 100% cuesta el ${pct(l.road_repair_full_pct)} del precio, o menos en proporción.`,
+`Por debajo de ${pct(l.road_full_income_pct)} el dueño recibe una parte menor de cada tarifa y el resto va a First Light Transit.`,
+`Por debajo de ${pct(l.road_auto_repair_pct)} First Light Transit repara la carretera a costa del dueño. Si el dueño no puede pagar, la carretera vuelve al Estado y el dueño recibe el ${pct(l.road_takeover_refund_pct)} del precio menos la reparación.`,
+"Estos números son leyes del Consejo.",
+],
+  roadsHere: "Carreteras de este distrito",
+  yoursShort: "tú",
+  allRoads: "Todas las carreteras y las reglas →",
+  mine: "Mis carreteras",
+  all: "Todas las carreteras",
+  noMine: "Aún no tienes ninguna carretera.",
+  filterForSale: "Solo en venta",
+  length: (d) => `${n(d)} casillas`,
+  condition: "Estado",
+  owner: "Dueño",
+  stateOwned: "First Light Transit",
+  price: "Precio",
+  tripsRevenue: (trips, rev) => `${n(trips)} viajes · ganó ${tide(rev)}`,
+  buy: (p) => `Comprar por ${tide(p)}`,
+  buyHere: "Ve a uno de sus distritos para comprarla",
+  priceAway: (p) => `En venta: ${tide(p)}. Viaja a uno de sus distritos para comprarla.`,
+  bought: (name) => `${name} es tuya`,
+  repair: (c) => `Reparar al 100% por ${tide(c)}`,
+  repaired: (c) => `Reparada por ${tide(c)}`,
+  fullRepair: "En perfecto estado",
+  worn: "Desgastada: recibes una parte menor de cada tarifa",
+  critical: "Cerca del límite de reparación",
+  spendable: (v) => `Puedes gastar ${tide(v)} en carreteras.`,
+  signIn: "Inicia sesión para comprar una carretera.",
+  errors: {
+    session: "Tu sesión ha terminado. Vuelve a iniciar sesión.",
+    not_found: "Esta carretera no existe.",
+    taken: "Esta carretera ya tiene dueño.",
+    not_here: "Ve a uno de los dos distritos de la carretera para comprarla.",
+    road_limit: "Ya tienes el máximo de carreteras por residente.",
+    insufficient: "No tienes suficiente Tide ganado para esto.",
+    not_owner: "Esta carretera no es tuya.",
+    repaired: "Esta carretera no necesita reparación.",
+    amount: "Escribe un número válido.",
+    action: "Solicitud desconocida.",
+    network: "Problema de conexión. Revisa tu internet e inténtalo de nuevo.",
+  } satisfies Record<RoadsError, string>,
+};

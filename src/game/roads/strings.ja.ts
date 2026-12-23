@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const ja: RoadsStrings = {
+  tide,
+  pct,
+  title: "道路",
+  backToWorld: "世界に戻る",
+  intro:
+    "地区と地区を結ぶ道路はすべて所有できます。所有者は、旅行税を引いた後の車の通行料を受け取ります。道路は時間と交通量で傷むので、きちんと補修しましょう。放っておくとFirst Light Transitが所有者の費用で補修します。",
+  company: "First Light Transit",
+  companyIntro: "国営の交通会社です。誰も買っていない道路を所有して通行料を受け取り、すべての補修を行います。",
+  companyBalance: "会社の口座",
+  companyRoads: (k, sold) => `自社の道路${n(k)}本、売却済み${n(sold)}本`,
+  tolls: "受け取った通行料",
+  repairsPaid: "補修費",
+  sales: "道路の売却",
+  rulesTitle: "道路の仕組み",
+  rules: (l) => [
+`価格: ${tide(l.road_price_base)}に、長さ1マスごとに${tide(l.road_price_per_tile)}を加えた額。両端どちらかの地区にいるときに、稼いだTIDEで購入できます。1人${n(l.road_max_per_citizen)}本まで。`,
+`車での移動ごとに、旅行税${pct(l.travel_tax_pct)}が国庫へ、残りが所有者へ入ります。自分の道路では税だけを払います。`,
+`傷み: 1日に${pct(l.road_decay_day_pct)}、移動1回ごとに${pct(l.road_wear_trip_pct)}。0から100%までの補修費は価格の${pct(l.road_repair_full_pct)}で、少ない分は割合に応じて安くなります。`,
+`${pct(l.road_full_income_pct)}を下回ると所有者の取り分が減り、残りはFirst Light Transitに入ります。`,
+`${pct(l.road_auto_repair_pct)}を下回ると、First Light Transitが所有者の費用で補修します。支払えない場合、道路は国に戻り、所有者は価格の${pct(l.road_takeover_refund_pct)}から補修費を引いた額を受け取ります。`,
+"これらの数値は評議会の法律です。",
+],
+  roadsHere: "この地区の道路",
+  yoursShort: "あなた",
+  allRoads: "すべての道路とルール →",
+  mine: "自分の道路",
+  all: "すべての道路",
+  noMine: "まだ道路を持っていません。",
+  filterForSale: "販売中のみ",
+  length: (d) => `${n(d)}マス`,
+  condition: "状態",
+  owner: "所有者",
+  stateOwned: "First Light Transit",
+  price: "価格",
+  tripsRevenue: (trips, rev) => `通行${n(trips)}回 · 収入${tide(rev)}`,
+  buy: (p) => `${tide(p)}で購入`,
+  buyHere: "購入するには両端どちらかの地区へ行ってください",
+  priceAway: (p) => `販売中: ${tide(p)}。両端どちらかの地区へ移動すると購入できます。`,
+  bought: (name) => `${name}があなたのものになりました`,
+  repair: (c) => `${tide(c)}で100%まで補修`,
+  repaired: (c) => `${tide(c)}で補修しました`,
+  fullRepair: "良好な状態",
+  worn: "傷んでいます: 通行料の取り分が減っています",
+  critical: "補修ラインに近づいています",
+  spendable: (v) => `道路に使えるのは${tide(v)}です。`,
+  signIn: "道路を購入するにはサインインしてください。",
+  errors: {
+    session: "セッションが終了しました。もう一度サインインしてください。",
+    not_found: "この道路は存在しません。",
+    taken: "この道路にはすでに所有者がいます。",
+    not_here: "購入するには、道路の両端どちらかの地区へ行ってください。",
+    road_limit: "1人が所有できる道路の上限に達しています。",
+    insufficient: "稼いだTideが足りません。",
+    not_owner: "あなたの道路ではありません。",
+    repaired: "この道路に補修は必要ありません。",
+    amount: "正しい数字を入力してください。",
+    action: "不明なリクエストです。",
+    network: "接続に問題があります。インターネットを確認して、もう一度お試しください。",
+  } satisfies Record<RoadsError, string>,
+};

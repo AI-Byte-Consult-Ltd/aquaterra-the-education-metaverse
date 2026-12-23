@@ -158,6 +158,62 @@ const ar: TitleStrings = {
   errors: { session: "يرجى تسجيل الدخول من جديد.", name: "اختر أولًا اسمك كمواطن في الملف الشخصي.", rank: "لا يمكن الحصول على هذا اللقب الآن.", price: "تغير السعر. انظر مرة أخرى.", insufficient: "لا يوجد ما يكفي من TIDE المتاحة.", district: "اختر أولًا حيّك.", taken: "لهذا الحي دوق بالفعل.", arms: "لا يمكن حفظ هذا الشعار.", action: "لم ينجح ذلك. يرجى المحاولة مرة أخرى.", network: "لا يوجد اتصال. يرجى المحاولة مرة أخرى." },
 };
 
-const registry: Record<Language, TitleStrings> = { en, vi, zh, id, fr, de, bg, it, ar } as Record<Language, TitleStrings>;
+const es: TitleStrings = {
+  title: "Títulos y escudos", about: "Un honor para quien lo desee", intro: "Un título es un honor. No da votos ni ingresos. Lo que pagas vuelve a la Reserva.",
+  seen: "Así te ven los demás", yourName: "Tu nombre", tradition: "Tradición", field: "Campo", charge: "Figura", colours: "Colores", colour: (i) => ["Campo", "Patrón", "Figura"][i],
+  ladder: "Elige un título", matched: "Los rangos se corresponden por su orden en cada tradición. El precio es el mismo en todas.",
+  tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE para ascender`, yours: "Tu título", passed: "Por debajo de tu título", onePerDistrict: "Uno por distrito", duchyTaken: "Tu distrito ya tiene duque",
+  buy: "Tomar este título", ask: (title) => `¿Tomar el título de ${title}?`, askText: (cost, left) => `Pagas ${n(cost)} TIDE y te quedan ${n(left)}. El TIDE no se devuelve. Tu escudo y tu tradición se pueden cambiar gratis cuando quieras.`,
+  cancel: "Ahora no", short: (v) => `Te faltan ${n(v)} TIDE`, save: "Guardar el escudo", saved: "Tu escudo está guardado.", welcome: (title) => `Ahora tienes el título de ${title}.`, signIn: "Inicia sesión para tomar un título",
+  roll: "Registro de la nobleza", empty: "Nadie tiene título todavía. El primer nombre puede ser el tuyo.",
+  traditions: { europe: "Europa", china: "China", japan: "Japón", vietnam: "Vietnam", india: "India", ottoman: "Otomana", arab: "Árabe", java: "Java", ethiopia: "Etiopía" },
+  ranks: { knight: ["Caballero", "Dama"], baronet: ["Baronet", "Baronetesa"], baron: ["Barón", "Baronesa"], viscount: ["Vizconde", "Vizcondesa"], count: ["Conde", "Condesa"], marquis: ["Marqués", "Marquesa"], duke: ["Duque", "Duquesa"] },
+  retry: "Reintentar",
+  errors: { session: "Vuelve a iniciar sesión.", name: "Primero elige tu nombre de ciudadano en el perfil.", rank: "Ahora no se puede tomar este título.", price: "El precio cambió. Míralo de nuevo.", insufficient: "No tienes suficiente TIDE libre.", district: "Primero elige tu distrito de residencia.", taken: "Este distrito ya tiene duque.", arms: "No se puede guardar este escudo.", action: "No funcionó. Inténtalo de nuevo.", network: "Sin conexión. Inténtalo de nuevo." },
+};
+
+const pt: TitleStrings = {
+  title: "Títulos e brasões", about: "Uma honra para quem quiser", intro: "Um título é uma honra. Não dá votos nem renda. O que você paga volta para a Reserva.",
+  seen: "É assim que os outros veem você", yourName: "Seu nome", tradition: "Tradição", field: "Campo", charge: "Figura", colours: "Cores", colour: (i) => ["Campo", "Padrão", "Figura"][i],
+  ladder: "Escolha um título", matched: "Os graus correspondem pela ordem em cada tradição. O preço é o mesmo em todas.",
+  tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE para subir`, yours: "Seu título", passed: "Abaixo do seu título", onePerDistrict: "Um por distrito", duchyTaken: "Seu distrito já tem duque",
+  buy: "Assumir este título", ask: (title) => `Assumir o título de ${title}?`, askText: (cost, left) => `Você paga ${n(cost)} TIDE e fica com ${n(left)}. O TIDE não é devolvido. Seu brasão e sua tradição podem ser mudados de graça quando quiser.`,
+  cancel: "Agora não", short: (v) => `Faltam ${n(v)} TIDE`, save: "Salvar o brasão", saved: "Seu brasão foi salvo.", welcome: (title) => `Agora você tem o título de ${title}.`, signIn: "Entre para assumir um título",
+  roll: "Registro da nobreza", empty: "Ninguém tem título ainda. O primeiro nome aqui pode ser o seu.",
+  traditions: { europe: "Europa", china: "China", japan: "Japão", vietnam: "Vietnã", india: "Índia", ottoman: "Otomana", arab: "Árabe", java: "Java", ethiopia: "Etiópia" },
+  ranks: { knight: ["Cavaleiro", "Dama"], baronet: ["Baronete", "Baronetesa"], baron: ["Barão", "Baronesa"], viscount: ["Visconde", "Viscondessa"], count: ["Conde", "Condessa"], marquis: ["Marquês", "Marquesa"], duke: ["Duque", "Duquesa"] },
+  retry: "Tentar de novo",
+  errors: { session: "Entre novamente.", name: "Escolha primeiro seu nome de cidadão no perfil.", rank: "Este título não pode ser assumido agora.", price: "O preço mudou. Veja de novo.", insufficient: "TIDE livre insuficiente.", district: "Escolha primeiro seu distrito de residência.", taken: "Este distrito já tem duque.", arms: "Este brasão não pode ser salvo.", action: "Não deu certo. Tente de novo.", network: "Sem conexão. Tente de novo." },
+};
+
+const ja: TitleStrings = {
+  title: "称号と紋章", about: "望む人のための栄誉", intro: "称号は栄誉であり、票も収入も得られません。支払った額はリザーブに戻ります。",
+  seen: "ほかの人にはこう見えます", yourName: "あなたの名前", tradition: "伝統", field: "畑", charge: "図柄", colours: "色", colour: (i) => ["地", "模様", "図柄"][i],
+  ladder: "称号を選ぶ", matched: "位はそれぞれの伝統の順序に合わせて対応しています。価格はどこでも同じです。",
+  tide: (v) => `${n(v)} TIDE`, toRise: (v) => `昇格まで${n(v)} TIDE`, yours: "あなたの称号", passed: "現在の称号より下", onePerDistrict: "1地区に1人", duchyTaken: "あなたの地区にはすでに公爵がいます",
+  buy: "この称号を得る", ask: (title) => `「${title}」の称号を得ますか?`, askText: (cost, left) => `${n(cost)} TIDEを支払い、残りは${n(left)}です。TIDEは返却されません。紋章と伝統はいつでも無料で変更できます。`,
+  cancel: "今はしない", short: (v) => `あと${n(v)} TIDE必要です`, save: "紋章を保存", saved: "紋章を保存しました。", welcome: (title) => `「${title}」の称号を得ました。`, signIn: "称号を得るにはサインインしてください",
+  roll: "貴族名簿", empty: "まだ誰も称号を持っていません。最初の名前はあなたかもしれません。",
+  traditions: { europe: "ヨーロッパ", china: "中国", japan: "日本", vietnam: "ベトナム", india: "インド", ottoman: "オスマン", arab: "アラブ", java: "ジャワ", ethiopia: "エチオピア" },
+  ranks: { knight: ["騎士", "女騎士"], baronet: ["準男爵", "女準男爵"], baron: ["男爵", "女男爵"], viscount: ["子爵", "女子爵"], count: ["伯爵", "女伯爵"], marquis: ["侯爵", "女侯爵"], duke: ["公爵", "女公爵"] },
+  retry: "もう一度試す",
+  errors: { session: "もう一度サインインしてください。", name: "先にプロフィールで市民名を決めてください。", rank: "この称号は今は得られません。", price: "価格が変わりました。もう一度ご確認ください。", insufficient: "自由に使えるTIDEが足りません。", district: "先に居住地区を選んでください。", taken: "この地区にはすでに公爵がいます。", arms: "この紋章は保存できません。", action: "うまくいきませんでした。もう一度お試しください。", network: "接続できません。もう一度お試しください。" },
+};
+
+const ko: TitleStrings = {
+  title: "칭호와 문장", about: "원하는 이를 위한 영예", intro: "칭호는 영예입니다. 표도 수입도 주지 않습니다. 낸 금액은 리저브로 돌아갑니다.",
+  seen: "다른 사람에게 보이는 모습", yourName: "내 이름", tradition: "전통", field: "밭", charge: "도안", colours: "색", colour: (i) => ["바탕", "무늬", "도안"][i],
+  ladder: "칭호 고르기", matched: "단계는 각 전통의 순서에 맞춰 대응합니다. 가격은 어디서나 같습니다.",
+  tide: (v) => `${n(v)} TIDE`, toRise: (v) => `승급에 ${n(v)} TIDE`, yours: "내 칭호", passed: "내 칭호보다 아래", onePerDistrict: "구역마다 한 명", duchyTaken: "내 구역에는 이미 공작이 있습니다",
+  buy: "이 칭호 받기", ask: (title) => `${title} 칭호를 받을까요?`, askText: (cost, left) => `${n(cost)} TIDE를 내고 ${n(left)}이(가) 남습니다. TIDE는 돌려받지 못합니다. 문장과 전통은 언제든 무료로 바꿀 수 있습니다.`,
+  cancel: "나중에", short: (v) => `${n(v)} TIDE가 더 필요합니다`, save: "문장 저장", saved: "문장을 저장했습니다.", welcome: (title) => `이제 ${title} 칭호를 가집니다.`, signIn: "칭호를 받으려면 로그인하세요",
+  roll: "귀족 명부", empty: "아직 칭호를 가진 사람이 없습니다. 첫 이름이 내 것이 될 수 있습니다.",
+  traditions: { europe: "유럽", china: "중국", japan: "일본", vietnam: "베트남", india: "인도", ottoman: "오스만", arab: "아랍", java: "자바", ethiopia: "에티오피아" },
+  ranks: { knight: ["기사", "여기사"], baronet: ["준남작", "여준남작"], baron: ["남작", "여남작"], viscount: ["자작", "여자작"], count: ["백작", "여백작"], marquis: ["후작", "여후작"], duke: ["공작", "여공작"] },
+  retry: "다시 시도",
+  errors: { session: "다시 로그인하세요.", name: "먼저 프로필에서 시민 이름을 정하세요.", rank: "지금은 이 칭호를 받을 수 없습니다.", price: "가격이 바뀌었습니다. 다시 확인하세요.", insufficient: "자유 TIDE가 부족합니다.", district: "먼저 거주 구역을 정하세요.", taken: "이 구역에는 이미 공작이 있습니다.", arms: "이 문장은 저장할 수 없습니다.", action: "처리하지 못했습니다. 다시 시도하세요.", network: "연결되지 않았습니다. 다시 시도하세요." },
+};
+
+const registry: Record<Language, TitleStrings> = { en, vi, zh, id, fr, de, bg, it, ar, es, pt, ja, ko } as Record<Language, TitleStrings>;
 export const titleStrings = (lang: Language): TitleStrings => registry[lang] ?? en;
 export const rankName = (t: TitleStrings, rank: Rank, form: Form) => t.ranks[rank][form === "f" ? 1 : 0];

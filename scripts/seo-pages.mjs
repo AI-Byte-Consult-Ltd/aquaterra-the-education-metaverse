@@ -96,14 +96,22 @@ const LANGS = [
     "Besitze ein Grundstück mit eigener Adresse, baue Reis, Gemüse, Blumen und Obst an, züchte Garnelen und Fische im Meer und verkaufe die Ernte auf dem Stadtmarkt. Jeder neue Bewohner erhält 1.000 Tide für das erste Grundstück. Die Stadt wird von den Bewohnern gemeinsam mit NICS AI geführt.", "Jetzt spielen"],
   ["it", "it_IT", "AquaTerra World: gioco gratuito di fattoria e costruzione di città", "Coltiva riso, costruisci case, pesca e commercia in un mondo di 640 × 640. Gratis nel browser o su Android, in italiano.",
     "Possiedi un lotto con il suo indirizzo, coltiva riso, ortaggi, fiori e frutta, alleva gamberi e pesci in mare e vendi il raccolto al mercato cittadino. Ogni nuovo residente riceve 1.000 Tide per il primo lotto. La città è gestita dai residenti insieme a NICS AI.", "Gioca ora"],
+  ["es", "es_419", "AquaTerra World: juego gratis de granja y construcción de ciudades", "Cultiva arroz, construye casas, pesca y comercia en un mundo de 640 × 640. Gratis en el navegador o en Android, en español.",
+    "Ten una parcela con su propia dirección, cultiva arroz, verduras, flores y frutas, cría camarones y peces en el mar y vende la cosecha en el Mercado de la ciudad. Cada nuevo residente recibe 1,000 Tide para su primera parcela. La ciudad la gobiernan sus residentes junto con NICS AI.", "Jugar ahora"],
+  ["pt", "pt_BR", "AquaTerra World: jogo grátis de fazenda e construção de cidades", "Plante arroz, construa casas, pesque e negocie em um mundo de 640 × 640. Grátis no navegador ou no Android, em português do Brasil.",
+    "Tenha um lote com endereço próprio, plante arroz, verduras, flores e frutas, crie camarões e peixes no mar e venda a colheita no Mercado da cidade. Todo novo morador recebe 1.000 Tide para o primeiro lote. A cidade é governada pelos moradores junto com a NICS AI.", "Jogar agora"],
+  ["ja", "ja_JP", "AquaTerra World: 稲作と街づくりの無料シミュレーションゲーム", "640 × 640マスの世界で、稲を育て、家を建て、漁に出て、取引しましょう。ブラウザでもAndroidでも無料、日本語対応。",
+    "専用の住所を持つ区画を手に入れ、米、野菜、花、果物を育て、海でエビや魚を養殖し、収穫物をシティマーケットで売りましょう。新しい住民は全員、最初の区画のために1,000 Tideを受け取ります。街は住民とNICS AIが共に治めています。", "今すぐプレイ"],
+  ["ko", "ko_KR", "AquaTerra World: 벼농사와 도시 건설 무료 시뮬레이션 게임", "640 × 640칸의 세계에서 벼를 기르고, 집을 짓고, 물고기를 잡고, 거래하세요. 브라우저와 Android에서 무료, 한국어 지원.",
+    "나만의 주소가 있는 부지를 갖고 쌀, 채소, 꽃, 과일을 기르고, 바다에서 새우와 물고기를 키워 도시 마켓에서 수확물을 파세요. 새 주민은 모두 첫 부지를 위한 1,000 Tide를 받습니다. 도시는 주민들이 NICS AI와 함께 다스립니다.", "지금 플레이"],
   ["bg", "bg_BG", "AquaTerra World: безплатна игра с ферми и строеж на град", "Отглеждайте ориз, стройте къщи, ловете риба и търгувайте в свят 640 × 640. Безплатно в браузъра или на Android, на български.",
     "Притежавайте парцел със собствен адрес, отглеждайте ориз, зеленчуци, цветя и плодове, развъждайте скариди и риба в морето и продавайте реколтата на градския пазар. Всеки нов жител получава 1 000 Tide за първия си парцел. Градът се управлява от жителите заедно с NICS AI.", "Играй"],
   ["ar", "ar_AR", "AquaTerra World: لعبة مجانية للزراعة وبناء المدن", "ازرع الأرز وابنِ المنازل واصطد السمك وتاجر في عالم مساحته 640 × 640. مجانًا في المتصفح أو على Android وباللغة العربية.",
     "امتلك قطعة أرض بعنوانها الخاص، وازرع الأرز والخضار والزهور والفاكهة، وربِّ الروبيان والأسماك في البحر، ثم بع المحصول في سوق المدينة. يحصل كل مقيم جديد على 1,000 Tide لشراء قطعته الأولى. يدير السكان المدينة مع NICS AI.", "العب الآن"],
 ];
-const HREFLANG = [["en", "/"], ...LANGS.map(([l]) => [l === "zh" ? "zh-Hant" : l, `/${l}/`]), ["x-default", "/"]]
+const HREFLANG = [["en", "/"], ...LANGS.map(([l]) => [l === "zh" ? "zh-Hant" : l === "pt" ? "pt-BR" : l, `/${l}/`]), ["x-default", "/"]]
   .map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${h}" />`).join("\n    ");
-const LANG_LINKS = `<nav>${[["en", "/", "English"], ["vi", "/vi/", "Tiếng Việt"], ["id", "/id/", "Bahasa Indonesia"], ["zh", "/zh/", "繁體中文"], ["fr", "/fr/", "Français"],
+const LANG_LINKS = `<nav>${[["en", "/", "English"], ["es", "/es/", "Español"], ["pt", "/pt/", "Português (Brasil)"], ["ja", "/ja/", "日本語"], ["ko", "/ko/", "한국어"], ["vi", "/vi/", "Tiếng Việt"], ["id", "/id/", "Bahasa Indonesia"], ["zh", "/zh/", "繁體中文"], ["fr", "/fr/", "Français"],
   ["de", "/de/", "Deutsch"], ["it", "/it/", "Italiano"], ["bg", "/bg/", "Български"], ["ar", "/ar/", "العربية"]]
   .map(([l, h, t]) => `<a href="${h}" hreflang="${l}" style="color:#7fd4ff;margin-right:14px">${t}</a>`).join("")}</nav>`;
 

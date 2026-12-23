@@ -100,5 +100,41 @@ const bg: VoteStrings = {
   errors: { session: "Моля, влезте отново.", closed: "Гласуването приключи.", voted: "Вече сте гласували.", voting: "Гласуването вече е отворено.", council: "Само членове на Съвета откриват гласуване.", not_found: "Това гласуване вече го няма.", network: "Няма връзка. Опитайте отново." },
 };
 
-export const voteRegistry: Partial<Record<Language, VoteStrings>> = { en, vi, zh, id, fr, it, de, ar, bg };
+const es: VoteStrings = {
+  title: "Votación de residentes", question: "¿Debería llegar esto a AquaTerra?", rule: "Un residente, un voto. Si la mayoría vota a favor, lo construimos.",
+  yes: "A favor", no: "En contra", later: "Más adelante", until: (d) => `La votación termina ${d}`, by: (a) => `Idea de ${a}`,
+  thanks: "Tu voto cuenta. ¡Gracias!", tally: (y, a) => `${n(y)} a favor · ${n(a)} en contra`,
+  resultTitle: "Los residentes decidieron", passed: "La mayoría votó a favor. Lo estamos construyendo.", failed: "No hubo mayoría a favor, así que no se construirá.",
+  pill: "Vota una idea", close: "Cerrar", all: "Todas las ideas", signIn: "Inicia sesión para votar", open: "Someter a votación 7 días", opened: "Los residentes ya pueden votar.",
+  errors: { session: "Vuelve a iniciar sesión.", closed: "Esta votación terminó.", voted: "Ya votaste.", voting: "La votación ya está abierta.", council: "Solo los miembros del Consejo abren una votación.", not_found: "Esta votación ya no existe.", network: "Sin conexión. Inténtalo de nuevo." },
+};
+
+const pt: VoteStrings = {
+  title: "Votação dos moradores", question: "Isto deve chegar a AquaTerra?", rule: "Um morador, um voto. Se a maioria votar a favor, nós construímos.",
+  yes: "A favor", no: "Contra", later: "Mais tarde", until: (d) => `A votação termina ${d}`, by: (a) => `Ideia de ${a}`,
+  thanks: "Seu voto conta. Obrigado!", tally: (y, a) => `${n(y)} a favor · ${n(a)} contra`,
+  resultTitle: "Os moradores decidiram", passed: "A maioria votou a favor. Estamos construindo.", failed: "Não houve maioria a favor, então não será construído.",
+  pill: "Vote em uma ideia", close: "Fechar", all: "Todas as ideias", signIn: "Entre para votar", open: "Colocar em votação por 7 dias", opened: "Os moradores já podem votar.",
+  errors: { session: "Entre novamente.", closed: "Esta votação terminou.", voted: "Você já votou.", voting: "A votação já está aberta.", council: "Só membros do Conselho abrem uma votação.", not_found: "Esta votação não existe mais.", network: "Sem conexão. Tente de novo." },
+};
+
+const ja: VoteStrings = {
+  title: "住民の投票", question: "これをAquaTerraに取り入れますか?", rule: "住民1人につき1票。賛成が多ければ作ります。",
+  yes: "賛成", no: "反対", later: "今後", until: (d) => `投票終了: ${d}`, by: (a) => `${a}のアイデア`,
+  thanks: "投票を受け付けました。ありがとうございます!", tally: (y, a) => `賛成${n(y)} · 反対${n(a)}`,
+  resultTitle: "住民が決めました", passed: "賛成多数でした。現在制作中です。", failed: "賛成が多数に届かなかったため、作りません。",
+  pill: "アイデアに投票", close: "閉じる", all: "すべてのアイデア", signIn: "投票するにはサインインしてください", open: "7日間の投票にかける", opened: "住民が投票できるようになりました。",
+  errors: { session: "もう一度サインインしてください。", closed: "この投票は終了しました。", voted: "すでに投票済みです。", voting: "投票はすでに始まっています。", council: "投票を始められるのは評議会のメンバーだけです。", not_found: "この投票はもうありません。", network: "接続できません。もう一度お試しください。" },
+};
+
+const ko: VoteStrings = {
+  title: "주민 투표", question: "이것을 AquaTerra에 들여올까요?", rule: "주민 한 명에 한 표. 찬성이 많으면 만듭니다.",
+  yes: "찬성", no: "반대", later: "나중에", until: (d) => `투표 종료: ${d}`, by: (a) => `${a}의 아이디어`,
+  thanks: "투표가 반영되었습니다. 고맙습니다!", tally: (y, a) => `찬성 ${n(y)} · 반대 ${n(a)}`,
+  resultTitle: "주민들이 결정했습니다", passed: "다수가 찬성했습니다. 지금 만들고 있습니다.", failed: "찬성이 과반이 되지 않아 만들지 않습니다.",
+  pill: "아이디어 투표", close: "닫기", all: "모든 아이디어", signIn: "투표하려면 로그인하세요", open: "7일간 투표에 부치기", opened: "이제 주민들이 투표할 수 있습니다.",
+  errors: { session: "다시 로그인하세요.", closed: "이 투표는 끝났습니다.", voted: "이미 투표했습니다.", voting: "투표가 이미 열려 있습니다.", council: "평의회 구성원만 투표를 열 수 있습니다.", not_found: "이 투표는 더 이상 없습니다.", network: "연결되지 않았습니다. 다시 시도하세요." },
+};
+
+export const voteRegistry: Partial<Record<Language, VoteStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko };
 export const voteStrings = (lang: Language): VoteStrings => voteRegistry[lang] ?? en;

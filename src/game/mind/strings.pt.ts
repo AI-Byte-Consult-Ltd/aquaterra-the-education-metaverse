@@ -1,0 +1,50 @@
+import type { MindStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const millions = (p: number) => `${(p / 1e6).toFixed(1)} mi`;
+
+export const pt: MindStrings = {
+  title: "Mente da Cidade",
+  short: "Mente",
+  backToWorld: "Voltar ao mundo",
+  intro:
+    "A NICS AI tem uma só mente: NICS Language, um modelo criado do zero no laboratório NICS, com arquitetura, tokenizador e pesos próprios. Ela cresce no laboratório. AquaTerra recebe versões numeradas e responde com elas no próprio servidor (os pesos nunca saem de lá), e o que os cidadãos ensinam aqui (com consentimento) volta para o treinamento.",
+  liveTitle: "Versão na cidade",
+  noLive: "Nenhuma versão passou ainda no exame da cidade. Até lá, a NICS AI responde com frases prontas preenchidas com números ao vivo, nunca com texto não verificado.",
+  version: (v) => `Versão ${v}`,
+  step: (s) => `${n(s)} passos de treinamento`,
+  params: (p) => `${millions(p)} de parâmetros`,
+  exam: (passed, total) => `exame: ${n(passed)} de ${n(total)} respostas aprovadas`,
+  examNone: "ainda não examinada",
+  experimental: "Versão experimental, ainda aprendendo",
+  experimentalNote: "Esta versão entrou no ar antes de passar no exame, de propósito: o experimento é deixar os cidadãos verem a mente crescer. As respostas podem ser desajeitadas ou fugir do assunto. A cidade continua removendo toda frase com números próprios, links ou marcação.",
+  experimentalTry: "Versão experimental, ainda aprendendo: as respostas podem ser desajeitadas ou fugir do assunto.",
+  failedExperimental: "Nada seguro para mostrar desta vez: todas as frases tinham números próprios, links ou marcação, então a cidade as reteve.",
+  busy: "A Mente da Cidade está respondendo a outros cidadãos agora. Tente de novo em um minuto.",
+  examRule: (min) => `Uma versão só entra no ar quando pelo menos ${Math.round(min * 100)}% das respostas do exame passam nas verificações da cidade: só os rótulos dos próprios fatos, sem números próprios, sem links.`,
+  releasesTitle: "Versões do laboratório",
+  noReleases: "O laboratório ainda não enviou nenhuma versão.",
+  status: { shadow: "em teste oculto", live: "no ar", retired: "aposentada", experimental: "no ar, experimental" } as Record<string, string>,
+  dataTitle: "O que a cidade devolve",
+  dataNote:
+    "Só são compartilhadas as linhas de cidadãos que concordaram, sem nomes nem e-mails. Linhas marcadas com 👎, perguntas repetidas e enxurradas de um mesmo morador são retidas, para que ninguém envenene a mente.",
+  consenting: "Cidadãos que compartilham",
+  lines: "Linhas de diálogo",
+  week: "Esta semana",
+  sent: "Enviadas ao laboratório",
+  dropped: "Retidas pelas regras de segurança",
+  lastFetch: (d) => (d ? `O laboratório coletou pela última vez em ${new Date(d).toUTCString()}` : "O laboratório ainda não coletou dados."),
+  tryTitle: "Converse com a versão no ar",
+  tryNote: "A Mente da Cidade pensa no servidor da cidade e devolve só a resposta verificada.",
+  signIn: "Entre para conversar com a Mente da Cidade.",
+  ready: "Escolha uma pergunta e envie.",
+  ask: "Perguntar",
+  thinking: "Pensando",
+  tooMany: "Já são perguntas suficientes por esta hora. Volte mais tarde.",
+  failedCheck: "Esta resposta não passou nas verificações da cidade, então não é exibida. O laboratório verá que esta versão ainda precisa aprender.",
+  loadError: "A Mente da Cidade não conseguiu responder agora. Tente mais tarde.",
+  sample: "Aqui são usados números de exemplo, não os seus registros.",
+  growTitle: "Como a mente cresce",
+  grow: ["O laboratório treina o NICS Language nos próprios computadores e envia uma versão numerada para cá.", "O jogo examina cada versão com suas próprias verificações antes que um cidadão veja uma palavra dela.", "Suas conversas, leis e missões (com consentimento) voltam ao laboratório para a próxima versão.", "Em seguida: mineração da Mente. Seu aparelho vai ajudar o laboratório a treinar o mesmo modelo e ganhar Tide por trabalho verificado."],
+  offline: "Os registros da Mente da Cidade estão fora do ar agora.",
+};

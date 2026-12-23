@@ -1,6 +1,10 @@
 import type { Language } from "@/i18n/translations";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
+import { es } from "./strings.es";
+import { pt } from "./strings.pt";
+import { ja } from "./strings.ja";
+import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
 
@@ -21,6 +25,6 @@ const id: SoundStrings = { sound: "Suara", on: "Suara aktif", off: "Suara mati",
 
 const fr: SoundStrings = { sound: "Son", on: "Son activé", off: "Son coupé", music: "Musique & mer", effects: "Effets", hint: "La musique du monde est créée en direct par votre navigateur : plus lumineuse le jour, plus calme la nuit." };
 
-const registry: Partial<Record<Language, SoundStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
+const registry: Partial<Record<Language, SoundStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
 
 export const soundStrings = (lang: Language): SoundStrings => registry[lang] ?? en;

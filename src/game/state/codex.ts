@@ -5,6 +5,10 @@ import { de } from "./codex.de";
 import { fr } from "./codex.fr";
 import { id } from "./codex.id";
 import { it } from "./codex.it";
+import { es } from "./codex.es";
+import { pt } from "./codex.pt";
+import { ja } from "./codex.ja";
+import { ko } from "./codex.ko";
 import { vi } from "./codex.vi";
 import { zh } from "./codex.zh";
 
@@ -178,5 +182,5 @@ export const en: CodexStrings = {
   findNumber: "Find a number",
 };
 
-const ALL: Partial<Record<Language, CodexStrings>> = { en, fr, it, de, id, vi, zh, ar, bg };
+const ALL: Partial<Record<Language, CodexStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko };
 export const codexStrings = (language: Language): CodexStrings => ALL[language] ?? en;
