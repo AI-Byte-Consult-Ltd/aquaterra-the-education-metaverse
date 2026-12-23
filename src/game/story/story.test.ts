@@ -15,9 +15,13 @@ const vote = { line: { who: null, text: "" }, note: "", a: { title: "", text: ""
 
 describe("chapter 1", () => {
   it("has words for every beat of every scene", () => {
-    const t = storyStrings("ru");
-    expect(t.titles).toHaveLength(SCENES.length);
-    SCENES.forEach((s, i) => expect(t.scenes[i], t.titles[i]).toHaveLength(s.beats.length));
+    for (const l of ["en", "ru", "vi", "zh", "id", "fr", "bg", "it", "de", "ar", "es", "pt", "ja", "ko"] as const) {
+      const t = storyStrings(l);
+      expect(t.titles).toHaveLength(SCENES.length);
+      SCENES.forEach((s, i) => expect(t.scenes[i], `${l} ${t.titles[i]}`).toHaveLength(s.beats.length));
+      expect([t.page(3, 6), t.count(5, 80), t.votes(7)].join(), l).toMatch(/3.*6.*5.*80.*7|6.*3.*5.*80.*7/);
+      if (l !== "en") expect(t.scenes[0][1], l).not.toBe(storyStrings("en").scenes[0][1]);
+    }
   });
 
   it("puts the resident's words on the button and the memory only before old residents", () => {
@@ -73,8 +77,8 @@ describe("chapter 1", () => {
   });
 
   it("lets NICS say only that it does not know", () => {
-    for (const q of ["What is on floor 109?", "что на 109 этаже", "кто вырвал страницу", "who is the man at the piano", "кто такая Тесса", "что за журнал", "Who wrote the journal?"]) expect(asksAboutStory(q), q).toBe(true);
-    for (const q of ["How do I buy land", "сколько стоит участок 1090", "что такое Tide", "how do I earn 2,109 tide", "last lesson"]) expect(asksAboutStory(q), q).toBe(false);
+    for (const q of ["What is on floor 109?", "что на 109 этаже", "кто вырвал страницу", "who is the man at the piano", "кто такая Тесса", "что за журнал", "Who wrote the journal?", "¿Quién escribió el diario?", "o que diz o diário"]) expect(asksAboutStory(q), q).toBe(true);
+    for (const q of ["How do I buy land", "сколько стоит участок 1090", "что такое Tide", "how do I earn 2,109 tide", "last lesson", "¿cuándo llega el cofre diario?", "baú diário"]) expect(asksAboutStory(q), q).toBe(false);
     expect(storyAnswer("ru")).toBe("Я не знаю.");
   });
 });

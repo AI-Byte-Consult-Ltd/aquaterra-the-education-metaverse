@@ -12,9 +12,9 @@ const DONT_KNOW: Record<Language, string> = {
 const ABOUT = [
   /(?:^|[^\d.,]|[^\d][.,])109(?!\d|[.,]\d)/,
   /\b(?:extra|hidden|secret) floor\b|лишн\S* этаж|тайн\S* этаж/,
-  /\bjournal\b|\btagebuch\b|\bdiario\b|\bdiário\b|\bjurnal\b|nhật ký|журнал|дневник|日記|日誌|日志|航海日|일지|يوميات|دفتر/,
+  /\bjournal\b|\btagebuch\b|(?<![a-zà-ÿ])(?:el|del|al|il|nel|sul|dal|o|do|no|ao|um|un) di[aá]rio(?![a-z])|\bjurnal\b|nhật ký|журнал|дневник|日記|日誌|日志|航海日|일지|يوميات|دفتر/,
   /\b(?:torn|missing|last) page\b|вырва\S* страниц|последн\S* страниц|обрыв(?:ок|к)/,
-  /\bpiano\b|\bpianist|pianofort|klavier|пиан/,
+  /\bpiano\b|\bpianist|pianofort|klavier|пиан|鋼琴|钢琴|ピアノ|피아노|بيانو/,
   /\b(?:marisol|amara|tessa|nils|samir)\b|марисол|амар[аыуе](?![а-я])|тесс[аыуе](?![а-я])|нильс|самир/,
   /\bsix (?:chairs|worlds)\b|шесть (?:кресел|миров)/,
 ];
