@@ -7,6 +7,7 @@ import { btnMain, btnSoft, input } from "@/game/bank/ui";
 import { heritageAdmin, type HeritageAdmin, type Kind } from "./api";
 import { heritageStrings, shortAddr } from "./strings";
 import { Choice } from "@/components/Choice";
+import { FOLDED_ROWS, ShowAll } from "@/components/ShowAll";
 
 const KINDS: Kind[] = ["land", "house", "car", "asset", "tower"];
 const blank = { chain: "cronos", contract: "", name: "", kind: "land" as Kind, swapTide: 500, allowPlot: true, enabled: false };
@@ -21,6 +22,7 @@ const AdminHeritage = ({ founder }: { founder: boolean }) => {
   const [busy, setBusy] = useState(false);
   const [vault, setVault] = useState("");
   const [f, setF] = useState(blank);
+  const [allSwaps, setAllSwaps] = useState(false);
 
   const send = useCallback(async (extra: Record<string, unknown> = {}) => {
     if (!session) return;
@@ -94,10 +96,11 @@ const AdminHeritage = ({ founder }: { founder: boolean }) => {
         <div>
           <p className="mb-1 text-sm font-semibold">{a.swaps}</p>
           <ul className="space-y-1 text-xs">
-            {v.swaps.map((s) => (
+            {(allSwaps ? v.swaps : v.swaps.slice(0, FOLDED_ROWS)).map((s) => (
               <li key={s.id}>{s.resident} · {s.collection} #{s.tokenId} · {s.choice} · {t.status[s.status]}{s.plotAddress ? ` · ${s.plotAddress}` : ""}{s.tide ? ` · ${t.tide(s.tide)}` : ""}</li>
             ))}
           </ul>
+          <ShowAll total={v.swaps.length} open={allSwaps} onToggle={() => setAllSwaps(!allSwaps)} />
         </div>
       )}
     </div>

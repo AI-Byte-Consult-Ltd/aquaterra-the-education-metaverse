@@ -24,6 +24,7 @@ const AdminEconomy = ({ founder }: { founder: boolean }) => {
   const [memo, setMemo] = useState("");
   const [busy, setBusy] = useState(false);
   const [allHolders, setAllHolders] = useState(false);
+  const [allLedger, setAllLedger] = useState(false);
   const [draft, setDraft] = useState<Partial<Record<keyof EconomyParams, string>>>({});
 
   const handle = useCallback(
@@ -192,7 +193,7 @@ const AdminEconomy = ({ founder }: { founder: boolean }) => {
               </tr>
             </thead>
             <tbody>
-              {data.ledger.map((l) => (
+              {(allLedger ? data.ledger : data.ledger.slice(0, FOLDED_ROWS)).map((l) => (
                 <tr key={l.id} className="border-t border-border">
                   <td className="px-3 py-2 text-muted-foreground">{when(l.at)}</td>
                   <td className="px-3 py-2">{t.kinds[l.kind] ?? l.kind}{l.memo ? <span className="text-muted-foreground"> · {l.memo}</span> : null}</td>
@@ -204,6 +205,7 @@ const AdminEconomy = ({ founder }: { founder: boolean }) => {
             </tbody>
           </table>
         </div>
+        <ShowAll total={data.ledger.length} open={allLedger} onToggle={() => setAllLedger(!allLedger)} />
       </div>
     </div>
   );
