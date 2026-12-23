@@ -44,7 +44,7 @@ export default function AwayCard({ data, world, built, things, hue, onSee, onClo
             <span className="flex items-center gap-3 border-b border-white/10 bg-white/[0.04] px-4 py-3">
               <Home className="h-5 w-5 shrink-0 text-amber-300" />
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{(home.kind === "tower" ? t.tower : t.built)(home.owner)}</span>
+                <span className="block text-sm font-semibold">{({ land: t.settled, cottage: t.built, tower: t.tower })[home.kind](home.owner)}</span>
                 <span className="block truncate text-xs text-muted-foreground">{world.plots[home.plotId].address}</span>
               </span>
               <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-cyan-300 group-hover:underline"><MapPin className="h-3.5 w-3.5" />{t.see}</span>
@@ -52,13 +52,13 @@ export default function AwayCard({ data, world, built, things, hue, onSee, onClo
           </button>
         )}
         <div className="space-y-2 p-4">
-          {more > 0 && home && <p className="px-1 text-xs text-muted-foreground">{t.more(more, home.district)}</p>}
+          {more > 0 && home && <p className="px-1 text-xs text-muted-foreground">{t.more(more)}</p>}
           {data.votes.map((v) => (
             <Link key={v.title} to="/state" className={row}>
               <Vote className={`h-5 w-5 shrink-0 ${v.passed ? "text-emerald-300" : "text-slate-400"}`} />
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 font-medium">{v.title}</span>
-                <span className="text-xs text-muted-foreground">{t.votes(v.yes, v.no)}</span>
+                <span className="line-clamp-2 font-medium">{v.i18n?.[language]?.title ?? v.title}</span>
+                {v.yes !== null && v.no !== null && <span className="text-xs text-muted-foreground">{t.votes(v.yes, v.no)}</span>}
               </span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${v.passed ? "bg-emerald-400/15 text-emerald-200" : "bg-white/10 text-slate-300"}`}>{v.passed ? t.passed : t.rejected}</span>
             </Link>

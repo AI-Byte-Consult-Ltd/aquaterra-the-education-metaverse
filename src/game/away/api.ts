@@ -1,14 +1,14 @@
 import { FARM_ENDPOINT } from "@/game/farm/api";
 
-export interface AwayHome { plotId: number; owner: string; kind: "cottage" | "tower"; level: number; district: string }
-export interface AwayVote { title: string; passed: boolean; yes: number; no: number }
+export interface AwayHome { plotId: number; owner: string; kind: "land" | "cottage" | "tower"; district: string }
+export interface AwayVote { title: string; i18n?: Record<string, { title?: string }> | null; passed: boolean; yes: number | null; no: number | null }
 export interface AwayPrice { good: string; was: number; now: number }
 
 /** What changed around a resident since their last visit (server/away/away.sql). */
 export interface Away {
   /** Hours since the last visit. */
   hours: number;
-  /** Homes that rose in the district of the resident, the nearest first, and how many more there are. */
+  /** New neighbours and new homes in the districts of the resident, the nearest first, and how many more there are. */
   homes: AwayHome[];
   moreHomes: number;
   votes: AwayVote[];
