@@ -1,0 +1,144 @@
+<en-US>
+• Sell your plot with everything on it, right from the plot, or sell decorations one by one.
+• Forest and kitchen: find berries, mushrooms and nuts, cook 12 dishes, share them with neighbours. Idea by Bex.
+• “What changed while you were away”: new neighbours, votes, ripe fields.
+• Resident+: more storehouse space, a coloured name and a decoration to keep every month.
+</en-US>
+<zh-CN>
+• 直接在地块上出售整块土地和上面的一切，也可以单独出售装饰。
+• 森林与厨房：采集浆果、蘑菇和坚果，烹饪 12 道菜，与邻居分享。创意来自 Bex。
+• “你离开期间的变化”：新邻居、投票、成熟的田地。
+• 居民+：更大的仓库空间、彩色名字，每月一件永久保留的装饰。
+</zh-CN>
+<zh-TW>
+• 直接在地塊上出售整塊土地和上面的一切，也可以單獨出售裝飾。
+• 森林與廚房：採集漿果、蘑菇和堅果，烹煮 12 道菜，與鄰居分享。創意來自 Bex。
+• 「你離開期間的變化」：新鄰居、投票、成熟的田地。
+• 居民+：更大的倉庫空間、彩色名字，每月一件永久保留的裝飾。
+</zh-TW>
+<hi-IN>
+• अपना प्लॉट उस पर मौजूद हर चीज़ के साथ सीधे प्लॉट से बेचें, या सजावट अलग-अलग बेचें।
+• जंगल और रसोई: बेरी, मशरूम और मेवे खोजें, 12 व्यंजन पकाएँ, पड़ोसियों के साथ बाँटें। विचार: Bex.
+• “आपके पीछे क्या बदला”: नए पड़ोसी, मतदान, पके खेत।
+• Resident+: गोदाम में ज़्यादा जगह, रंगीन नाम और हर महीने एक सजावट जो हमेशा आपकी रहेगी।
+</hi-IN>
+<es-ES>
+• Vende tu parcela con todo lo que tiene, desde la propia parcela, o vende las decoraciones por separado.
+• Bosque y cocina: encuentra bayas, setas y nueces, cocina 12 platos y compártelos. Idea de Bex.
+• «Qué ha cambiado mientras no estabas»: vecinos nuevos, votaciones, campos maduros.
+• Residente+: más espacio en el almacén, nombre de color y una decoración para siempre cada mes.
+</es-ES>
+<es-419>
+• Vende tu parcela con todo lo que tiene, desde la propia parcela, o vende las decoraciones por separado.
+• Bosque y cocina: encuentra bayas, hongos y nueces, cocina 12 platos y compártelos. Idea de Bex.
+• «Qué cambió mientras no estabas»: vecinos nuevos, votaciones, campos maduros.
+• Residente+: más espacio en el almacén, nombre de color y una decoración para siempre cada mes.
+</es-419>
+<ar>
+• بع أرضك بكل ما عليها من الأرض نفسها مباشرة، أو بع الزينة قطعة قطعة.
+• الغابة والمطبخ: اجمع التوت والفطر والمكسرات، واطبخ 12 طبقًا، وشاركها مع الجيران. فكرة Bex.
+• «ما الذي تغيّر في غيابك»: جيران جدد وتصويتات وحقول ناضجة.
+• مقيم+: مساحة أكبر في المخزن، واسم ملوّن، وقطعة زينة تبقى لك كل شهر.
+</ar>
+<fr-FR>
+• Vendez votre parcelle avec tout ce qu'elle porte, directement sur place, ou vendez les décorations une par une.
+• Forêt et cuisine : trouvez baies, champignons et noix, cuisinez 12 plats, partagez-les. Idée de Bex.
+• « Ce qui a changé en votre absence » : nouveaux voisins, votes, champs mûrs.
+• Résident+ : plus de place à l'entrepôt, un nom en couleur et une décoration à garder chaque mois.
+</fr-FR>
+<bn-BD>
+• আপনার প্লট তার উপরের সবকিছুসহ সরাসরি প্লট থেকেই বিক্রি করুন, অথবা সাজসজ্জা আলাদা করে বিক্রি করুন।
+• বন ও রান্নাঘর: বেরি, মাশরুম ও বাদাম খুঁজুন, ১২টি পদ রাঁধুন, প্রতিবেশীদের সঙ্গে ভাগ করুন। ভাবনা: Bex।
+• “আপনার অনুপস্থিতিতে যা বদলেছে”: নতুন প্রতিবেশী, ভোট, পাকা খেত।
+• Resident+: গুদামে বেশি জায়গা, রঙিন নাম এবং প্রতি মাসে একটি সাজসজ্জা, চিরদিনের জন্য।
+</bn-BD>
+<pt-BR>
+• Venda seu terreno com tudo o que há nele, direto no próprio terreno, ou venda as decorações uma a uma.
+• Floresta e cozinha: encontre frutas silvestres, cogumelos e nozes, prepare 12 pratos e compartilhe. Ideia de Bex.
+• “O que mudou enquanto você esteve fora”: novos vizinhos, votações, campos maduros.
+• Morador+: mais espaço no armazém, nome colorido e uma decoração para sempre a cada mês.
+</pt-BR>
+<pt-PT>
+• Venda o seu terreno com tudo o que tem, diretamente no próprio terreno, ou venda as decorações uma a uma.
+• Floresta e cozinha: encontre bagas, cogumelos e nozes, prepare 12 pratos e partilhe-os. Ideia de Bex.
+• «O que mudou enquanto esteve fora»: novos vizinhos, votações, campos maduros.
+• Morador+: mais espaço no armazém, nome a cores e uma decoração para sempre todos os meses.
+</pt-PT>
+<ur>
+• اپنا پلاٹ اس پر موجود ہر چیز سمیت براہِ راست پلاٹ سے بیچیں، یا سجاوٹ الگ الگ بیچیں۔
+• جنگل اور باورچی خانہ: بیریاں، کھمبیاں اور میوے ڈھونڈیں، 12 کھانے پکائیں، پڑوسیوں کو دیں۔ خیال: Bex۔
+• ”آپ کی غیر موجودگی میں کیا بدلا“: نئے پڑوسی، ووٹنگ، پکے کھیت۔
+• Resident+: گودام میں زیادہ جگہ، رنگین نام اور ہر ماہ ایک سجاوٹ جو ہمیشہ آپ کی رہے گی۔
+</ur>
+<id>
+• Jual lahanmu beserta semua isinya langsung dari lahannya, atau jual dekorasi satu per satu.
+• Hutan dan dapur: temukan beri, jamur, dan kacang, masak 12 hidangan, bagikan ke tetangga. Ide dari Bex.
+• “Yang berubah selama kamu pergi”: tetangga baru, pemungutan suara, ladang siap panen.
+• Penghuni+: ruang gudang lebih besar, nama berwarna, dan satu dekorasi untuk selamanya tiap bulan.
+</id>
+<de-DE>
+• Verkaufe dein Grundstück mit allem darauf direkt vor Ort, oder verkaufe Dekorationen einzeln.
+• Wald und Küche: Finde Beeren, Pilze und Nüsse, koche 12 Gerichte und teile sie. Idee von Bex.
+• „Was sich in deiner Abwesenheit geändert hat“: neue Nachbarn, Abstimmungen, reife Felder.
+• Bewohner+: mehr Lagerplatz, ein farbiger Name und jeden Monat eine Dekoration, die dir bleibt.
+</de-DE>
+<ja-JP>
+• 区画を、その上にあるものすべてと一緒に、その場で売れるようになりました。飾りだけでも売れます。
+• 森とキッチン：ベリー、きのこ、木の実を見つけ、12の料理を作って隣人におすそ分け。アイデア：Bex。
+• 「留守のあいだの変化」：新しい隣人、投票、実った畑。
+• 住民+：広い倉庫、色つきの名前、毎月ずっと残る飾りが1つ。
+</ja-JP>
+<mr-IN>
+• तुमचा प्लॉट त्यावरील सर्व गोष्टींसह थेट प्लॉटवरूनच विका, किंवा सजावट वेगवेगळी विका.
+• जंगल आणि स्वयंपाकघर: बेरी, मशरूम आणि सुकामेवा शोधा, 12 पदार्थ बनवा, शेजाऱ्यांना द्या. कल्पना: Bex.
+• “तुम्ही नसताना काय बदलले”: नवे शेजारी, मतदान, पिकलेली शेते.
+• Resident+: गोदामात जास्त जागा, रंगीत नाव आणि दर महिन्याला कायमची एक सजावट.
+</mr-IN>
+<vi>
+• Bán lô đất cùng mọi thứ trên đó ngay tại lô đất, hoặc bán từng món trang trí.
+• Rừng và bếp: tìm quả mọng, nấm và hạt, nấu 12 món, chia sẻ với hàng xóm. Ý tưởng của Bex.
+• “Điều gì đã thay đổi khi bạn vắng mặt”: hàng xóm mới, bỏ phiếu, ruộng đã chín.
+• Cư dân+: kho rộng hơn, tên có màu và mỗi tháng một món trang trí giữ mãi.
+</vi>
+<te-IN>
+• మీ ప్లాట్‌ను దానిపై ఉన్న అన్నిటితో సహా నేరుగా ప్లాట్ నుంచే అమ్మండి, లేదా అలంకరణలను విడిగా అమ్మండి.
+• అడవి, వంటగది: బెర్రీలు, పుట్టగొడుగులు, గింజలు వెతకండి, 12 వంటకాలు చేయండి, పొరుగువారితో పంచుకోండి. ఆలోచన: Bex.
+• “మీరు లేనప్పుడు ఏం మారింది”: కొత్త పొరుగువారు, ఓటింగ్, పండిన పొలాలు.
+• Resident+: గిడ్డంగిలో ఎక్కువ స్థలం, రంగు పేరు, ప్రతి నెలా ఎప్పటికీ మీదయ్యే ఒక అలంకరణ.
+</te-IN>
+<tr-TR>
+• Arsanı üzerindeki her şeyle birlikte doğrudan arsadan sat ya da süsleri tek tek sat.
+• Orman ve mutfak: böğürtlen, mantar ve kuruyemiş bul, 12 yemek pişir, komşularınla paylaş. Fikir: Bex.
+• “Sen yokken neler değişti”: yeni komşular, oylamalar, olgun tarlalar.
+• Resident+: daha geniş depo, renkli isim ve her ay sonsuza dek senin olan bir süs.
+</tr-TR>
+<ta-IN>
+• உங்கள் மனையை அதிலுள்ள அனைத்துடனும் மனையிலிருந்தே விற்கலாம், அல்லது அலங்காரங்களைத் தனித்தனியாக விற்கலாம்.
+• காடும் சமையலறையும்: பெர்ரி, காளான், கொட்டைகளைத் தேடுங்கள், 12 உணவுகள் சமைத்துப் பகிருங்கள். யோசனை: Bex.
+• “நீங்கள் இல்லாதபோது மாறியவை”: புதிய அயலவர்கள், வாக்கெடுப்புகள், விளைந்த வயல்கள்.
+• Resident+: கிடங்கில் கூடுதல் இடம், வண்ணப் பெயர், மாதந்தோறும் நிரந்தர அலங்காரம்.
+</ta-IN>
+<ko-KR>
+• 땅 위의 모든 것과 함께 땅을 그 자리에서 바로 팔거나, 장식을 하나씩 따로 팔 수 있어요.
+• 숲과 주방: 베리, 버섯, 견과를 찾아 12가지 요리를 만들고 이웃과 나누세요. 아이디어: Bex.
+• “자리를 비운 사이 달라진 것”: 새 이웃, 투표, 다 익은 밭.
+• 주민+: 더 넓은 창고, 색깔 이름, 매달 영원히 간직하는 장식 하나.
+</ko-KR>
+<fil>
+• Ibenta ang lote mo kasama ang lahat ng naroon, mula mismo sa lote, o ibenta nang isa-isa ang mga dekorasyon.
+• Gubat at kusina: maghanap ng berries, kabute at mani, magluto ng 12 putahe, ibahagi sa kapitbahay. Ideya ni Bex.
+• “Ano ang nagbago habang wala ka”: mga bagong kapitbahay, botohan, hinog na bukid.
+• Resident+: mas malaking bodega, may kulay na pangalan at isang dekorasyong iyo na bawat buwan.
+</fil>
+<it-IT>
+• Vendi il tuo lotto con tutto ciò che contiene, direttamente dal lotto, o vendi le decorazioni una a una.
+• Bosco e cucina: trova bacche, funghi e noci, cucina 12 piatti e condividili. Idea di Bex.
+• «Cosa è cambiato mentre non c'eri»: nuovi vicini, votazioni, campi maturi.
+• Residente+: più spazio in magazzino, nome colorato e ogni mese una decorazione da tenere per sempre.
+</it-IT>
+<bg>
+• Продай парцела си с всичко върху него направо от самия парцел или продавай украсите една по една.
+• Гора и кухня: намирай горски плодове, гъби и ядки, сготви 12 ястия и ги сподели. Идея на Bex.
+• „Какво се промени, докато те нямаше“: нови съседи, гласувания, узрели ниви.
+• Жител+: повече място в склада, цветно име и всеки месец украса, която остава твоя.
+</bg>
