@@ -40,9 +40,18 @@ export function pierMiddle(district: string) {
 }
 
 /** The seat of the bench at the outer end, in tile units like a traveller's place. */
-export function pierBench(district: string) {
+export function pierBench(district: string, across = 0) {
   const [x, y, dx, dy] = PIER_SITES[district];
-  return { x: x + dx * (LEN + 0.27), y: y + dy * (LEN + 0.27) };
+  return { x: x + dx * (LEN + 0.27) + dy * across, y: y + dy * (LEN + 0.27) - dx * across };
+}
+
+/** Quarter turns from "runs down the world's y axis" to the way a pier runs. */
+const pierWay = (dx: number, dy: number) => (dy === 1 ? 0 : dx === -1 ? 1 : dy === -1 ? 2 : 3);
+
+/** The last deck tile, where the bench stands and the boat of the story is moored. */
+export function pierEnd(district: string) {
+  const [x, y, dx, dy] = PIER_SITES[district];
+  return { x: x + dx * LEN, y: y + dy * LEN, way: pierWay(dx, dy) };
 }
 
 export interface PierTile {
@@ -88,7 +97,7 @@ export function lanternTiles(world: World, homes: Lantern[], mine: (plotId: numb
     const tiles = lanternPierTiles(world, district);
     tiles.forEach((t, k) => out.set(t, {
       district, index: k, last: k === tiles.length - 1, plate: k === PLATE_TILE && district === PIER_DISTRICT,
-      way: dy === 1 ? 0 : dx === -1 ? 1 : dy === -1 ? 2 : 3,
+      way: pierWay(dx, dy),
       lanterns: Array.from({ length: PER_TILE }, (_, j) => lit[PIER_SLOTS - 1 - k * PER_TILE - j] ?? null),
     }));
   }

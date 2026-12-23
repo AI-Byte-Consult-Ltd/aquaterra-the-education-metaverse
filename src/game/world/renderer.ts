@@ -2,7 +2,8 @@ import type { MapTitle } from "@/game/nobility/hooks";
 import { KINDS, type Kind, type Plot, type World } from "./generator";
 import { landmarkFor, SECOND_TOWER } from "./landmarks";
 import { builtBuilding, buildingsFor, type Building, type BuildingStyle, type Built, type Tower } from "./buildings";
-import { drawLanternPier, drawLanternShine, lanternShine, lanternTiles, pierBench, type PierTile } from "../lanterns/pier";
+import { drawBeam, drawBoat, drawGuest, drawNeda, type BoatLook, type PierView } from "../story/draw";
+import { drawLanternPier, drawLanternShine, lanternShine, lanternTiles, pierBench, pierEnd, type PierTile } from "../lanterns/pier";
 import { ribbonHex, type Lantern, type Ribbon } from "../lanterns/api";
 import { cottagePalette, drawCottage, type CottagePalette } from "./cottages";
 import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } from "./palette";
@@ -22,6 +23,9 @@ import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
 import { convoys, thingAt, type Thing } from "../home/things";
 import { winterOn } from "../winter/season";
 import { drawFir, drawLights, drawSnowfall, snowed } from "../winter/draw";
+
+/** What stands at the end of a pier in the current chapter. */
+export interface StoryScene { district: string; boat: BoatLook | null; guest: boolean; cat: boolean; neda: boolean }
 
 export const TW = 32;
 export const TH = 16;
@@ -125,6 +129,12 @@ export class WorldRenderer {
   /** Where on the screen the place line reads the map, and when the map last moved there. */
   private placeY: number | null = null;
   private sitting: { x: number; y: number } | null = null;
+  /** The chapter of the story on one pier (src/game/story): each resident sees their own. */
+  private story: StoryScene | null = null;
+  /** The view of the resident before the close shot of a talk. */
+  private before: { rot: Rotation; camera: Camera } | null = null;
+  /** 0 = the lighthouse is dark, 1 = its beam sweeps the sea. */
+  private beam = 0;
   private dotCam = { cx: 0, cy: 0, scale: 0, at: -Infinity };
   /** The selected plot rises out of the map like a tile (off in close-up views such as the plot window). */
   liftSelected = true;
@@ -350,9 +360,73 @@ export class WorldRenderer {
     this.refreshDaylight();
   }
 
+  setStory(scene: StoryScene | null) {
+    this.story = scene;
+  }
+
+  setBeam(strength: number) {
+    this.beam = strength;
+  }
+
+  /** The end of a pier on the screen, for the figures of the story. */
+  private storyView(district: string, time: number): PierView {
+    const e = pierEnd(district);
+    const { px, py } = this.atPoint(e.x, e.y);
+    return { px, py, tw: TW, th: TH, turn: this.rot + e.way, day: this.day, time };
+  }
+
+  /**
+   * The close shot of a talk at the end of a pier: evening, the faces towards the viewer, the scene in the upper part of
+   * the screen so that the talk window below does not cover it. `null` gives back the view from before.
+   */
+  shoot(district: string | null) {
+    if (!district) {
+      if (!this.before) return;
+      const { rot, camera } = this.before;
+      this.before = null;
+      this.sitting = null;
+      this.setView(rot);
+      this.camera = camera;
+    } else {
+      this.before ??= { rot: this.rot, camera: { ...this.camera } };
+      this.follow = false;
+      this.sitting = pierBench(district, 0.2);
+      const way = pierEnd(district).way;
+      // both quarter turns that show the bench from the front will do: take the one that is already on, else the first
+      if (![1, 2].includes((this.rot + way) % 4)) this.setView(((5 - way) % 4) as Rotation);
+      const { px, py } = this.storyView(district, 0);
+      const scale = clamp(this.width / 74, 4.4, 7);
+      this.camera = { cx: px, cy: py + (this.height * 0.2) / scale, scale };
+    }
+    this.refreshDaylight();
+    this.groundKey = "";
+  }
+
+  /** The other side of the map at once, without the turn. */
+  private setView(rot: Rotation) {
+    if (rot === this.rot) return;
+    this.rot = rot;
+    ({ toWorld: this.vmap, toView: this.wmap } = viewMaps(this.world.size, rot));
+    this.overview = null;
+    this.prevOverview = null;
+    this.turning = null;
+    this.hoverPlot = null;
+  }
+
+  private drawStory(time: number) {
+    if (!this.story || this.camera.scale <= 0.55) return;
+    const v = this.storyView(this.story.district, time);
+    if (!this.onScreen(v.px, v.py, 60)) return;
+    const { boat, guest, cat, neda } = this.story;
+    if (neda) drawNeda(this.ctx, v);
+    if (guest) drawGuest(this.ctx, v, { cat });
+    if (boat) drawBoat(this.ctx, v, boat);
+  }
+
   /** Sitting on the bench of a pier: my avatar is there, it is evening, and the camera looks back at the shore. */
   sit(district: string | null, home: Plot | null = null) {
-    this.sitting = district ? pierBench(district) : null;
+    // with the Guest on the bench, the resident takes the other half
+    this.sitting = district ? pierBench(district, this.story?.guest && this.story.district === district ? 0.2 : 0) : null;
     this.follow = false;
     this.refreshDaylight();
     this.groundKey = "";
@@ -832,7 +906,12 @@ export class WorldRenderer {
     if (this.showLabels) this.drawLabels();
     // my vehicles on the road go over the street names, like the traveller
     if (things) this.drawThings(time, things.filter((p) => p.spot));
+    this.drawStory(time);
     this.drawTraveller(time);
+    if (this.beam > 0) {
+      const { px, py } = this.at(this.world.center, this.world.center);
+      drawBeam(ctx, px, py + TH / 2 - TOWER_HEIGHT - 50, this.world.size * TW * 0.5, time, this.beam);
+    }
     this.drawAttractions(time);
     this.drawPlaceDot(time);
     if (this.turning) this.drawTurn(time);
