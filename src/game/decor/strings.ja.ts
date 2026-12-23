@@ -9,7 +9,7 @@ export const ja: DecorStrings = {
   short: "デコレーションとアトリエ",
   intro:
     "土地を美しく飾りましょう。区画に置いたデコレーションは区画収入に上乗せをもたらします。アトリエで自分の作品をデザインして1点売れるごとにロイヤリティを得たり、複数の区画をセットでまとめて売ることもできます。",
-  tabs: { shop: "デコショップ", atelier: "アトリエ", plots: "自分の区画", bundles: "セット販売" } as Record<string, string>,
+  tabs: { shop: "デコショップ", atelier: "アトリエ", plots: "自分の区画", mine: "自分の飾り", bundles: "セット販売" } as Record<string, string>,
   items: {
     flag: "旗", flowerbed: "花壇", bench: "ベンチ", lanterns: "ランタン", palms: "ヤシの木", fountain: "噴水",
     gazebo: "あずまや", statue: "彫像", koipond: "鯉の池", carousel: "メリーゴーラウンド", sculpture: "光の彫刻", beacon: "NICSビーコン",

@@ -32,7 +32,7 @@ export default function Decor() {
   const t = decorStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<D | null>(null);
-  const [tab, setTab] = useState<Tab>("shop");
+  const [chosen, setTab] = useState<Tab | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [form, setForm] = useState({ item: "fountain", name: "", color: "teal", price: 300 });
   const [pick, setPick] = useState<number[]>([]);
@@ -68,6 +68,9 @@ export default function Decor() {
   };
 
   const me = data?.me ?? null;
+  // pieces that stand nowhere yet (a gift, a pack) are what a resident comes here for
+  const waiting = me?.owned.filter((o) => !o.plotId).length ?? 0;
+  const tab: Tab = chosen ?? (waiting > 0 ? "plots" : "shop");
   const items = useMemo(() => Object.fromEntries((data?.items ?? []).map((i) => [i.key, i])), [data]);
   const plotName = useMemo(() => Object.fromEntries((me?.plots ?? []).map((p) => [p.id, p.address])), [me]);
   const base = items[form.item];
@@ -95,7 +98,7 @@ export default function Decor() {
         {TABS.map((k) => (
           <button key={k} type="button" onClick={() => setTab(k)}
             className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold ${tab === k ? "bg-pink-500 text-white" : "text-muted-foreground"}`}>
-            {t.tabs[k]}
+            {k === "plots" ? t.tabs.mine : t.tabs[k]}{k === "plots" && waiting > 0 && <span className="ms-1.5 rounded-full bg-amber-300 px-1.5 text-xs text-black">{waiting}</span>}
           </button>
         ))}
       </div>

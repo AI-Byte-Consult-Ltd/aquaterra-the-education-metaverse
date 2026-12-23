@@ -9,7 +9,7 @@ export const ko: DecorStrings = {
   short: "장식과 아틀리에",
   intro:
     "내 땅을 아름답게 꾸미세요. 부지의 장식은 부지 수입을 더해 줍니다. 아틀리에에서 나만의 작품을 디자인해 팔릴 때마다 로열티를 받거나, 여러 부지를 묶음으로 한꺼번에 파세요.",
-  tabs: { shop: "장식 상점", atelier: "아틀리에", plots: "내 부지", bundles: "묶음" } as Record<string, string>,
+  tabs: { shop: "장식 상점", atelier: "아틀리에", plots: "내 부지", mine: "내 장식", bundles: "묶음" } as Record<string, string>,
   items: {
     flag: "깃발", flowerbed: "꽃밭", bench: "벤치", lanterns: "등불", palms: "야자수", fountain: "분수",
     gazebo: "정자", statue: "조각상", koipond: "잉어 연못", carousel: "회전목마", sculpture: "빛 조각", beacon: "NICS 비컨",
