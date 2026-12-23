@@ -11,6 +11,7 @@ import {
 } from "@/game/decor/api";
 import { decorStrings } from "@/game/decor/strings";
 import { Choice } from "@/components/Choice";
+import { ResaleMarket, SellPiece, useResale } from "@/game/agency/DecorResale";
 
 const TIER = ["", "border-slate-500/40", "border-emerald-400/40", "border-sky-400/50", "border-amber-400/60"];
 const TABS = ["shop", "atelier", "plots", "bundles"] as const;
@@ -56,6 +57,8 @@ export default function Decor() {
   }, [signOut, t]);
 
   useEffect(() => { void fetchDecor(session).then(show); }, [session, show]);
+
+  const resale = useResale(session, signOut, () => void fetchDecor(session).then(show));
 
   const act = async (key: string, run: () => Promise<DecorResult>) => {
     setBusy(key);
@@ -115,6 +118,7 @@ export default function Decor() {
               </div>
             ))}
           </div>
+          <ResaleMarket sale={resale} />
           {data.gallery.length > 0 && (
             <>
               <h3 className="mb-2 mt-6 font-display text-lg font-semibold">{t.gallery}</h3>
@@ -205,7 +209,7 @@ export default function Decor() {
               {me.owned.length === 0 ? <p className="text-sm text-muted-foreground">{t.storeroomEmpty}</p> : (
                 <ul className="space-y-2">
                   {me.owned.map((o) => (
-                    <li key={o.id} className={`flex items-center gap-3 rounded-xl border bg-card/60 p-2.5 ${TIER[o.tier]}`}>
+                    <li key={o.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card/60 p-2.5 ${TIER[o.tier]}`}>
                       <Piece item={o.item} color={o.color} size="text-2xl" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{o.name ?? t.items[o.item]}</p>
@@ -221,6 +225,7 @@ export default function Decor() {
                           {me.plots.filter((p) => p.decor < data.rules.slots).map((p) => <option key={p.id} value={p.id}>{p.address}</option>)}
                         </Choice>
                       )}
+                      <SellPiece sale={resale} id={o.id} />
                     </li>
                   ))}
                 </ul>

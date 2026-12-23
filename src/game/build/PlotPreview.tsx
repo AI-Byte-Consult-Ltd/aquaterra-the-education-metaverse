@@ -1,17 +1,20 @@
 import { useEffect, useRef } from "react";
 import type { Plot, World } from "@/game/world/generator";
 import type { Built } from "@/game/world/buildings";
+import type { Thing } from "@/game/home/things";
 import { WorldRenderer } from "@/game/world/renderer";
 
 /**
  * A small 3D look at the selected plot for the map card: the plot raised above its
- * neighbours with its house, assets and vehicles. Drawn only while it changes.
+ * neighbours with its house, decorations and vehicles, always whole. Drawn only while it changes.
  */
-export default function PlotPreview({ world, plot, built, className = "" }: { world: World; plot: Plot; built: Map<number, Built>; className?: string }) {
+export default function PlotPreview({ world, plot, built, things, hue, className = "" }: { world: World; plot: Plot; built: Map<number, Built>; things: Thing[]; hue: number; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const rRef = useRef<WorldRenderer | null>(null);
-  const kick = useRef<() => void>(() => {});
+  const shown = useRef(plot);
+  /** Fit the plot into the picture and draw it. */
+  const frame = useRef<() => void>(() => {});
 
   // one renderer for the card's lifetime: building it walks the whole world
   useEffect(() => {
@@ -26,14 +29,15 @@ export default function PlotPreview({ world, plot, built, className = "" }: { wo
       r.draw(time);
       raf = time < until ? requestAnimationFrame(loop) : 0;
     };
-    kick.current = () => {
+    frame.current = () => {
+      r.focusPlot(shown.current);
       until = performance.now() + 700;
       if (!raf) raf = requestAnimationFrame(loop);
     };
     const size = () => {
       const rect = wrap.getBoundingClientRect();
       r.resize(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, 2));
-      kick.current();
+      frame.current();
     };
     size();
     const ro = new ResizeObserver(size);
@@ -48,17 +52,16 @@ export default function PlotPreview({ world, plot, built, className = "" }: { wo
   useEffect(() => {
     const r = rRef.current;
     if (!r) return;
-    r.selectedPlot = plot.id;
-    r.focusTile(plot.anchor.x, plot.anchor.y, plot.tiles.length >= 12 ? 1.6 : plot.tiles.length >= 5 ? 2.2 : 3);
-    // the plot sits a little below the middle, so its house has room above
-    r.pan(0, 18);
-    kick.current();
-  }, [plot]);
+    r.setBuilt(built);
+    [r.things, r.thingHue] = [things, hue];
+    frame.current();
+  }, [built, things, hue, world]);
 
   useEffect(() => {
-    rRef.current?.setBuilt(built);
-    kick.current();
-  }, [built]);
+    if (rRef.current) rRef.current.selectedPlot = plot.id;
+    shown.current = plot;
+    frame.current();
+  }, [plot, world]);
 
   return (
     <div ref={wrapRef} className={`relative overflow-hidden rounded-lg bg-[#0b1622] ${className}`}>

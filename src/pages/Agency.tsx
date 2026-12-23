@@ -12,6 +12,7 @@ import {
   type AgencyError, type AgencyView, type Appraisal, type Asset, type AssetKind, type Result,
 } from "@/game/agency/api";
 import { agencyStrings } from "@/game/agency/strings";
+import { decorStrings } from "@/game/decor/strings";
 
 /** /agency: First Light Realty. Listings of every kind of asset, my assets with List and Sell to the state. */
 const Agency = () => {
@@ -61,6 +62,10 @@ const Agency = () => {
   };
 
   const laws = market?.laws ?? mine?.laws;
+  // single decorations are sold on the Decor page
+  const kindName = (k: AssetKind | "decor") => (k === "decor" ? decorStrings(language).short : t.kind[k]);
+  const lots = (market?.listings ?? []).filter((l) => l.kind !== "decor");
+  const assets = (mine?.assets ?? []).filter((a) => a.kind !== "decor");
   const key = (a: { kind: string; ref: string }) => `${a.kind}:${a.ref}`;
 
   const assetRow = (a: Asset) => {
@@ -70,7 +75,7 @@ const Agency = () => {
       <li key={k} className="space-y-2 rounded-xl border border-border bg-card/60 p-3 text-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="font-semibold">{a.title}</span>
-          <span className="text-xs text-muted-foreground">{t.kind[a.kind]}</span>
+          <span className="text-xs text-muted-foreground">{kindName(a.kind)}</span>
         </div>
         {a.place && <p className="text-xs text-muted-foreground">{a.place}</p>}
         {a.block ? (
@@ -123,13 +128,13 @@ const Agency = () => {
               ))}
             </div>
             {mine?.free != null && <p className="text-xs text-muted-foreground">{t.free(mine.free)}</p>}
-            {market.listings.length === 0 ? <p className="text-sm text-muted-foreground">{t.empty}</p> : (
+            {lots.length === 0 ? <p className="text-sm text-muted-foreground">{t.empty}</p> : (
               <ul className="grid gap-3 md:grid-cols-2">
-                {market.listings.map((l) => (
+                {lots.map((l) => (
                   <li key={l.id} className="space-y-2 rounded-xl border border-border bg-card/60 p-3 text-sm">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="font-semibold">{l.title}</span>
-                      <span className="text-xs text-muted-foreground">{t.kind[l.kind]}</span>
+                      <span className="text-xs text-muted-foreground">{kindName(l.kind)}</span>
                     </div>
                     {l.place && <p className="text-xs text-muted-foreground">{l.place}</p>}
                     <p className="text-xs text-muted-foreground">
@@ -152,7 +157,7 @@ const Agency = () => {
               <div className="space-y-1">
                 <p className="text-sm font-semibold">{t.recent}</p>
                 <ul className="space-y-1 text-xs text-muted-foreground">
-                  {market.sold.map((s, i) => <li key={i}>{t.kind[s.kind]}: {s.title}, {t.tide(s.price)}</li>)}
+                  {market.sold.map((s, i) => <li key={i}>{kindName(s.kind)}: {s.title}, {t.tide(s.price)}</li>)}
                 </ul>
               </div>
             )}
@@ -163,8 +168,8 @@ const Agency = () => {
           ) : mine && (
             <>
               <Panel title={t.myAssets} icon={Building2}>
-                {(mine.assets ?? []).length === 0 ? <p className="text-sm text-muted-foreground">{t.noAssets}</p> : (
-                  <ul className="grid gap-3 md:grid-cols-2">{(mine.assets ?? []).map(assetRow)}</ul>
+                {assets.length === 0 ? <p className="text-sm text-muted-foreground">{t.noAssets}</p> : (
+                  <ul className="grid gap-3 md:grid-cols-2">{assets.map(assetRow)}</ul>
                 )}
               </Panel>
               {(mine.listings ?? []).length > 0 && (
@@ -172,7 +177,7 @@ const Agency = () => {
                   <ul className="space-y-2 text-sm">
                     {mine.listings.map((l) => (
                       <li key={l.id} className="flex flex-wrap items-center gap-2">
-                        <span>{t.kind[l.kind]}: {l.title}, {t.tide(l.price)}</span>
+                        <span>{kindName(l.kind)}: {l.title}, {t.tide(l.price)}</span>
                         <button type="button" className={btnSoft} disabled={busy !== null}
                           onClick={() => void act("cancel:" + l.id, () => cancelListing(session, l.id), () => t.cancelled)}>
                           <X className="h-4 w-4" />{t.cancel}

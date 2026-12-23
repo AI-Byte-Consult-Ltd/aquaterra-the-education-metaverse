@@ -7,8 +7,9 @@ const actions = ['list', 'mine', 'appraise', 'sell_state', 'list_add', 'list_can
 const req = { action: actions.includes(b.action) ? b.action : 'invalid' };
 const s = String(b.session || '').replace(/[^a-f0-9]/g, '').slice(0, 64);
 if (s) req.session = s;
-const kinds = ['plot', 'road', 'apartment', 'planet', 'companion'];
+const kinds = ['plot', 'road', 'apartment', 'planet', 'companion', 'decor'];
 if (kinds.includes(b.kind)) req.kind = b.kind;
+if (b.decor === true) req.decor = true;
 if (b.ref !== undefined) req.ref = String(b.ref).replace(/[^a-z0-9:._-]/gi, '').slice(0, 80);
 for (const k of ['give', 'want']) if (typeof b[k] === 'string') req[k] = b[k].replace(/[^a-z]/g, '').slice(0, 20);
 const int = (v, max) => { const n = Math.trunc(Number(v)); return Number.isFinite(n) && n >= 0 && n < max ? String(n) : undefined; };
