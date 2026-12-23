@@ -116,12 +116,13 @@ BEGIN
   RETURN n;
 END $$;
 
+-- A row with created_at in the future is a planned message: it waits until that time.
 -- Takes open messages and expands them to devices: [{id, token, kind, params, path, lang, platform}].
 CREATE OR REPLACE FUNCTION aquaterra_push_take(lim int DEFAULT 50) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE ids bigint[]; out jsonb;
 BEGIN
   SELECT array_agg(id) INTO ids FROM (
-    SELECT id FROM aquaterra_push_queue WHERE taken_at IS NULL ORDER BY id LIMIT lim FOR UPDATE SKIP LOCKED) q;
+    SELECT id FROM aquaterra_push_queue WHERE taken_at IS NULL AND created_at <= now() ORDER BY id LIMIT lim FOR UPDATE SKIP LOCKED) q;
   IF ids IS NULL THEN RETURN '[]'::jsonb; END IF;
   UPDATE aquaterra_push_queue SET taken_at = now() WHERE id = ANY (ids);
   -- stale entries (older than a day) are dropped, not sent late
