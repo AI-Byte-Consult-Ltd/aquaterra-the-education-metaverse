@@ -27,7 +27,7 @@ export const pt: TechStrings = {
   beyond: "Além da Era NICS",
   beyondText: "A árvore continua crescendo rumo ao futuro. Novas eras são acrescentadas conforme a cidade as alcança, com suas próprias casas, torres e receitas. Nada do que já foi aberto é fechado.",
   founding: "Aberta desde a fundação",
-  open: "Aberto",
+  open: "Disponível",
   researching: "A NICS AI está pesquisando",
   readyIn: (h) => (h < 1 ? "pronta em menos de uma hora" : `pronta em ${n(Math.ceil(h))} h`),
   current: "Recebendo doações agora",

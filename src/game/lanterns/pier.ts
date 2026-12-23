@@ -7,6 +7,7 @@ import { snowed } from "../winter/draw";
 import { kindName, type World } from "../world/generator";
 import { shade, type RGB } from "../world/palette";
 import type { Lantern } from "./api";
+import { drawFounderPlate, founderGlass, founderLight } from "../founders/post";
 import { PIER_SITES } from "./sites";
 
 /** The first pier, the one that carries the name plate. */
@@ -168,14 +169,14 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
     ctx.lineTo(b[0], b[1]);
     ctx.stroke();
   };
-  const glow = (x: number, y: number, r: number, a: number, flat = 1) => {
+  const glow = (x: number, y: number, r: number, a: number, flat = 1, light = "") => {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(1, flat);
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-    g.addColorStop(0, `rgba(255,206,104,${a})`);
-    g.addColorStop(0.4, `rgba(255,186,80,${a * 0.42})`);
-    g.addColorStop(1, "rgba(255,176,70,0)");
+    g.addColorStop(0, `rgba(${light || "255,206,104"},${a})`);
+    g.addColorStop(0.4, `rgba(${light || "255,186,80"},${a * 0.42})`);
+    g.addColorStop(1, `rgba(${light || "255,176,70"},0)`);
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -269,17 +270,18 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
     const x = hook[0] + 2.1;
     const y = hook[1] + 1;
     line([hook[0] - 0.4, hook[1] + 0.2], [x + 0.2, hook[1] + 0.2], c(FRAME, 0.8), 0.6);
-    if (l) glow(x, y + 2.7, l.fresh ? (night ? 12 : 8.5) : night ? 9 : 5.5, night ? 0.95 : 0.7);
+    if (l) glow(x, y + 2.7, l.fresh ? (night ? 12 : 8.5) : night ? 9 : 5.5, night ? 0.95 : 0.7, 1, l.founder && founderLight(l.founder.tier));
+    const metal = l?.founder && l.founder.tier > 1 ? "rgb(206,150,56)" : "rgb(44,40,42)";
     // handle, cap, glass and base
-    ctx.strokeStyle = "rgb(44,40,42)";
+    ctx.strokeStyle = metal;
     ctx.lineWidth = 0.3;
     ctx.beginPath();
     ctx.arc(x, y + 0.9, 0.9, Math.PI, 0);
     ctx.stroke();
-    ctx.fillStyle = "rgb(44,40,42)";
+    ctx.fillStyle = metal;
     ctx.fillRect(x - 1.15, y + 0.9, 2.3, 0.6);
     ctx.fillRect(x - 1.15, y + 3.9, 2.3, 0.6);
-    ctx.fillStyle = l ? "rgb(255,226,138)" : night ? "rgb(54,64,84)" : "rgb(150,170,182)";
+    ctx.fillStyle = l?.founder ? founderGlass(l.founder.tier) : l ? "rgb(255,226,138)" : night ? "rgb(54,64,84)" : "rgb(150,170,182)";
     ctx.fillRect(x - 0.9, y + 1.5, 1.8, 2.4);
     if (l) {
       ctx.fillStyle = "rgb(255,250,224)";
@@ -302,13 +304,19 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
       ctx.lineTo(x + 0.4, y + 0.2);
       ctx.fill();
     }
-    ctx.strokeStyle = "rgb(44,40,42)";
+    ctx.strokeStyle = metal;
     ctx.lineWidth = 0.22;
     ctx.strokeRect(x - 0.9, y + 1.5, 1.8, 2.4);
     if (winter) {
       ctx.fillStyle = c([248, 251, 255]);
       ctx.fillRect(x - 1.15, y + 0.6, 2.3, 0.4);
     }
+  };
+  /** The name under the lantern of a Keeper of the Light. */
+  const named = (l: Lantern | null, u: number, v: number) => {
+    if (l?.founder?.tier !== 3) return;
+    const [x, y] = P(u, v, Z + 10.4);
+    drawFounderPlate(ctx, x + 2.1, y + 7.4, l.founder.name, 1.5);
   };
   /** The bench for two at the end: its back to the sea, looking at the lit homes on the slope. */
   const bench = () => {
@@ -320,7 +328,7 @@ export function drawLanternPier(ctx: CanvasRenderingContext2D, px: number, py: n
     };
     if (depth(0, 1) > 0) { seat(); back(); } else { back(); seat(); }
   };
-  const items = spots.map((s) => ({ d: depth(s.u, s.v), f: () => lantern(s.l, s.u, s.v) }));
+  const items = spots.map((s) => ({ d: depth(s.u, s.v), f: () => { lantern(s.l, s.u, s.v); named(s.l, s.u, s.v); } }));
   if (tile.last) items.push({ d: depth(0, 0.3), f: bench });
   items.sort((a, b) => a.d - b.d).forEach((i) => i.f());
 }

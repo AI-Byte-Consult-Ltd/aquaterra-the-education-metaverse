@@ -4,8 +4,8 @@ export const ko: CodexStrings = {
   title: "AquaTerra 법전",
   subtitle: "이 세계가 다스려지는 방식, 그리고 내가 다스리는 방법.",
   motto: "시민이 만든 세계",
-  facts: { players: "주민", citizens: "거주 구역 있음", districts: "구역", laws: "시행 중인 법률", treasury: "금고", reserve: "리저브" },
-  open: "진행 중",
+  facts: { players: "주민", citizens: "거주 구역 있음", districts: "구역", laws: "시행 중인 법률", treasury: "국고", reserve: "리저브" },
+  open: "열기",
   next: "다음 장",
   chapters: {
     constitution: { title: "헌법", about: "모든 법률 위에 있는 기본 규칙" },

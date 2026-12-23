@@ -125,7 +125,7 @@ const bg: LanternStrings = {
 
 const es: LanternStrings = {
   pier: "Muelle de los Faroles", pierText: (d) => `Cada casa habitada de ${d} mantiene aquí un farol encendido. Una luz nueva es un vecino nuevo.`,
-  lit: (h) => `${n(h)} ${h === 1 ? "farol encendido" : "faroles encendidos"}`, none: "Aún no hay ningún farol encendido. La primera casa encenderá el primero.", fresh: "Nuevas", yours: "Tu casa",
+  lit: (h) => `${n(h)} ${h === 1 ? "farol encendido" : "faroles encendidos"}`, none: "Aún no hay ningún farol encendido. La primera casa encenderá el primero.", fresh: "Nuevo", yours: "Tu casa",
   ribbon: "Cinta de tu farol", ribbonText: "Elige su color. Es gratis.", saved: "La cinta está atada.",
   colours: { coral: "Coral", amber: "Ámbar", lime: "Lima", teal: "Turquesa", sky: "Celeste", violet: "Violeta", rose: "Rosa", pearl: "Perla" },
   house: "Cocina del Puerto", houseText: "Una casa de cedro con un ático habitado. La gran ventana de su cocina siempre mira al agua más cercana.",
@@ -136,7 +136,7 @@ const es: LanternStrings = {
 
 const pt: LanternStrings = {
   pier: "Píer das Lanternas", pierText: (d) => `Cada casa habitada de ${d} mantém uma lanterna acesa aqui. Uma luz nova é um novo vizinho.`,
-  lit: (h) => `${n(h)} ${h === 1 ? "lanterna acesa" : "lanternas acesas"}`, none: "Nenhuma lanterna acesa ainda. A primeira casa vai acender a primeira.", fresh: "Novas", yours: "Sua casa",
+  lit: (h) => `${n(h)} ${h === 1 ? "lanterna acesa" : "lanternas acesas"}`, none: "Nenhuma lanterna acesa ainda. A primeira casa vai acender a primeira.", fresh: "Novo", yours: "Sua casa",
   ribbon: "Fita da sua lanterna", ribbonText: "Escolha a cor. É grátis.", saved: "A fita está amarrada.",
   colours: { coral: "Coral", amber: "Âmbar", lime: "Lima", teal: "Turquesa", sky: "Azul-celeste", violet: "Violeta", rose: "Rosa", pearl: "Pérola" },
   house: "Cozinha do Porto", houseText: "Uma casa de cedro com um sótão habitado. A grande janela da cozinha sempre olha para a água mais próxima.",
@@ -147,7 +147,7 @@ const pt: LanternStrings = {
 
 const ja: LanternStrings = {
   pier: "灯籠の桟橋", pierText: (d) => `${d}で住民が暮らす家は、それぞれここに灯籠をともしています。新しい明かりは新しいご近所さんの印です。`,
-  lit: (h) => `灯籠${n(h)}個が点灯中`, none: "まだ灯籠はともっていません。最初の家が最初の明かりをともします。", fresh: "新着", yours: "あなたの家",
+  lit: (h) => `灯籠${n(h)}個が点灯中`, none: "まだ灯籠はともっていません。最初の家が最初の明かりをともします。", fresh: "新しい住民", yours: "あなたの家",
   ribbon: "灯籠のリボン", ribbonText: "色を選びましょう。無料です。", saved: "リボンを結びました。",
   colours: { coral: "コーラル", amber: "琥珀色", lime: "ライム", teal: "ティール", sky: "空色", violet: "紫", rose: "ローズ", pearl: "パール" },
   house: "ハーバーキッチン", houseText: "屋根裏にも暮らせる杉の家。キッチンの大きな窓は、いつもいちばん近い水辺を向いています。",
@@ -158,7 +158,7 @@ const ja: LanternStrings = {
 
 const ko: LanternStrings = {
   pier: "등불 부두", pierText: (d) => `${d}에서 주민이 사는 집마다 여기에 등불을 하나씩 켜 둡니다. 새 불빛은 새 이웃을 뜻합니다.`,
-  lit: (h) => `등불 ${n(h)}개 켜짐`, none: "아직 켜진 등불이 없습니다. 첫 집이 첫 등불을 켭니다.", fresh: "신규", yours: "내 집",
+  lit: (h) => `등불 ${n(h)}개 켜짐`, none: "아직 켜진 등불이 없습니다. 첫 집이 첫 등불을 켭니다.", fresh: "새 이웃", yours: "내 집",
   ribbon: "내 등불의 리본", ribbonText: "색을 고르세요. 무료입니다.", saved: "리본을 묶었습니다.",
   colours: { coral: "산호색", amber: "호박색", lime: "라임색", teal: "청록색", sky: "하늘색", violet: "보라색", rose: "장미색", pearl: "진주색" },
   house: "항구 부엌집", houseText: "다락에서도 지낼 수 있는 삼나무 집입니다. 넓은 부엌 창은 언제나 가장 가까운 물을 바라봅니다.",

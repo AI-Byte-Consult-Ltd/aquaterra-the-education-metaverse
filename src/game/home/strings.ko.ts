@@ -48,7 +48,7 @@ export const ko: HomeStrings = {
     settle: { title: "AquaTerra에 정착하기", text: "이름과 살 구역을 정하세요. 1,000 TIDE가 기다리고 있습니다.", reward: "시작 자금 1,000 TIDE", cta: "정착하기" },
     plot: { title: "첫 부지 갖기", text: "지도에서 빈 부지를 골라 사세요. 토지는 매일 돈을 법니다.", reward: "하루에 가격의 1%", cta: "부지 찾기" },
     farm: { title: "첫 밭 심기", text: "자리를 비운 동안에도 쌀, 채소, 꽃이 자랍니다. 수확해서 파세요.", reward: "팔 수 있는 수확물", cta: "밭 심기" },
-    reap: { title: "작물이 익었습니다", text: "시들기 전에 수확하세요.", reward: "헛간으로 수확물", cta: "수확물" },
+    reap: { title: "작물이 익었습니다", text: "시들기 전에 수확하세요.", reward: "헛간으로 수확물", cta: "수확하기" },
     house: { title: "집 짓기", text: "부지를 열고 건물을 지으세요. 완공된 집은 임대 수입을 냅니다.", reward: "매일 임대 수입", cta: "내 부지 열기" },
     income: { title: "수입 받기", text: "건물이 돈을 벌었습니다. 받아 가세요.", reward: "", cta: "내 부지 열기" },
     decor: { title: "내 부지를 나답게", text: "깃발, 야자수, 분수를 놓아 보세요. 방문하는 모든 사람이 봅니다.", reward: "부지 수입 +3%~+25%", cta: "장식 상점" },

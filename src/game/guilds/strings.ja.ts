@@ -15,7 +15,7 @@ export const ja: GuildStrings = {
   join: "参加する",
   leave: "ギルドを抜ける",
   closeGuild: "ギルドを解散",
-  closeConfirm: "ギルドを解散しますか?工場は停止し、金庫の残高はあなたに戻ります。",
+  closeConfirm: "ギルドを解散しますか？工場は停止し、金庫の残高はあなたに戻ります。",
   members: (k, max) => `メンバー ${k}/${max}人`,
   factories: (k) => `工場${k}棟`,
   worth: (v) => `${n(v)} TIDE`,

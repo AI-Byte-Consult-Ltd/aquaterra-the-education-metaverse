@@ -57,7 +57,7 @@ export const es: NftStrings = {
   noPlots: "Primero compra una parcela para colocarlo.",
   plotBusy: "tiene un edificio",
   plotTaken: "tiene un edificio NFT",
-  video: "Jugar",
+  video: "Reproducir",
   onCdc: "En Crypto.com",
   founder: "Fundador: ¿qué es este objeto?",
   toast: {

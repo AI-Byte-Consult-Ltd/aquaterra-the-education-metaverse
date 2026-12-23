@@ -89,7 +89,7 @@ export const ko: ProjectStrings = {
     project: (pct, can) => `다리가 ${pct}% 지어졌습니다.${can ? " 필요한 자재를 가지고 있습니다." : ""}`,
     ready: (n) => `밭 ${n}곳을 수확할 수 있습니다.`,
     allDone: "오늘은 급한 일이 없습니다. 탐험하고, 짓고, 풍경을 즐겨 보세요.",
-    open: "진행 중",
+    open: "열기",
     close: "닫기",
   },
 };

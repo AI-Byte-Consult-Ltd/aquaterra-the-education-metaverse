@@ -4,8 +4,8 @@ export const ja: CodexStrings = {
   title: "AquaTerra法典",
   subtitle: "この世界の治め方、そしてあなたが治める方法。",
   motto: "市民が築く世界",
-  facts: { players: "住民", citizens: "居住地区あり", districts: "地区", laws: "施行中の法律", treasury: "金庫", reserve: "リザーブ" },
-  open: "返済中",
+  facts: { players: "住民", citizens: "居住地区あり", districts: "地区", laws: "施行中の法律", treasury: "国庫", reserve: "リザーブ" },
+  open: "開く",
   next: "次の章",
   chapters: {
     constitution: { title: "憲法", about: "すべての法律の上に立つ基本のルール" },

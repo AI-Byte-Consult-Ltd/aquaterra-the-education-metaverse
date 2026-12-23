@@ -26,7 +26,7 @@ export const ja: EstateStrings = {
   bonusTable: (t, c, m) => `町 +${t}% · 都市 +${c}% · 大都市 +${m}%`,
   score: (s) => `スコア ${n(s)}`,
   signIn: "不動産を見るにはサインインしてください",
-  toast: { up: (l) => `${l}になりました!` },
+  toast: { up: (l) => `${l}になりました！` },
   errors: {
     session: "もう一度サインインしてください。",
     not_owner: "あなたの区画ではありません。",

@@ -56,7 +56,7 @@ export const ja: GarageStrings = {
     bought: "乗り物がガレージに入りました。",
     started: (h) => `出発しました · ${h.toFixed(1)}時間`,
     delivered: (k, v) => `${k}件の荷を${n(v)} TIDEで売りました`,
-    entered: "エントリー完了。健闘を祈ります!",
+    entered: "エントリー完了。健闘を祈ります！",
   },
   errors: {
     session: "もう一度サインインしてください。",

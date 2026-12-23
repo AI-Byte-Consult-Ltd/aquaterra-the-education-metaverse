@@ -35,7 +35,7 @@ export const ko: IdeaStrings = {
   support: "응원하기",
   supported: "응원함",
   supports: (s) => `주민 ${n(s)}명이 응원`,
-  withdraw: "거두기",
+  withdraw: "철회하기",
   council: "First Light 평의회",
   councilNote: "평의회의 메모",
   decidedBy: (who) => `결정: ${who}`,

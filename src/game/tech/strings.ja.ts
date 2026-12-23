@@ -27,7 +27,7 @@ export const ja: TechStrings = {
   beyond: "NICS時代の先へ",
   beyondText: "ツリーは未来へ伸び続けます。都市が到達するたびに、独自の家、タワー、レシピを備えた新しい時代が加わります。一度開かれたものが閉じることはありません。",
   founding: "創設時から開放",
-  open: "返済中",
+  open: "利用可能",
   researching: "NICS AIが研究中",
   readyIn: (h) => (h < 1 ? "1時間以内に完成" : `完成まで${n(Math.ceil(h))}時間`),
   current: "寄付を受付中",

@@ -28,7 +28,7 @@ export const ja: OrbitStrings = {
   resources: "資源",
   perUnit: (p) => `1個${p} TIDE`,
   bring: "採掘権を持ち帰る",
-  bringNote: "Milky Way MarvelsのNFTをお持ちですか?ヘリテージ港でウォレットを連携して交換すると、ここで同じ採掘権になります。",
+  bringNote: "Milky Way MarvelsのNFTをお持ちですか？ヘリテージ港でウォレットを連携して交換すると、ここで同じ採掘権になります。",
   mine: "自分の採掘権",
   mineAll: "すべて採掘する",
   minedToday: "今日は採掘済み",

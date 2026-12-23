@@ -64,7 +64,7 @@ export const ko: FarmStrings = {
   growing: (crop, units, iso) => `${crop}: ${n(units)}개, 수확까지 ${left(iso)}`,
   ripe: (crop, units, wilts) => `${crop}: ${n(units)}개가 익었습니다! ${left(wilts)} 안에 수확하지 않으면 절반이 시듭니다.`,
   wilted: (crop) => `${crop}: 시들어서 절반만 남음`,
-  harvest: "수확물",
+  harvest: "수확하기",
   harvestAll: "익은 것 모두 수확",
   dig: "갈아엎기",
   digConfirm: "씨앗을 잃습니다. 다시 탭하세요",

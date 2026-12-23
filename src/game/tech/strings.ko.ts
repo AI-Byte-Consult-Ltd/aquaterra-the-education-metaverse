@@ -27,7 +27,7 @@ export const ko: TechStrings = {
   beyond: "NICS 시대 너머",
   beyondText: "나무는 미래로 계속 자랍니다. 도시가 다다를 때마다 고유한 집, 타워, 레시피를 가진 새 시대가 더해집니다. 한번 열린 것은 절대 닫히지 않습니다.",
   founding: "창립 때부터 열림",
-  open: "진행 중",
+  open: "이용 가능",
   researching: "NICS AI가 연구 중",
   readyIn: (h) => (h < 1 ? "한 시간 안에 완료" : `완료까지 ${n(Math.ceil(h))}시간`),
   current: "지금 기부를 받는 중",

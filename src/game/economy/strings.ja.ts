@@ -10,7 +10,7 @@ export const ja: EconomyStrings = {
   walletIntroApp: "TideはAquaTerraの通貨です。土地、仕事、農場、取引で稼ぎ、この世界の中で使います。",
   balance: "残高",
   locked: (n) => `${n.toLocaleString("en")} TIDEはウェルカムコインです。土地の購入に使えますが、ほかの人には送れません。`,
-  welcome: (n) => `AquaTerraへようこそ!最初の区画を買うための${n.toLocaleString("en")} TIDEがリザーブから届きました。`,
+  welcome: (n) => `AquaTerraへようこそ！最初の区画を買うための${n.toLocaleString("en")} TIDEがリザーブから届きました。`,
   openWallet: "ウォレットを開く",
   myLand: "自分の土地",
   noLand: "まだ土地がありません。地図を開き、空いている区画をタップして購入しましょう。",

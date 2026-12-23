@@ -46,7 +46,7 @@ export const ja: BondStrings = {
   toast: {
     bought: "債券を購入しました。地区から感謝をこめて。",
     redeemed: (k, v) => `債券${k}件が償還されました: ${n(v)} TIDE`,
-    opened: "オフィスを開きました。この地区へようこそ!",
+    opened: "オフィスを開きました。この地区へようこそ！",
     collected: (v) => `${n(v)} TIDEを受け取りました`,
   },
   errors: {

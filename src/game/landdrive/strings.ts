@@ -476,7 +476,7 @@ const ja: LandDriveStrings = {
   notYet: "「新年の土地」はまもなく始まります。",
   count: (a) => `新しい区画: ${a}`,
   left: (a) => `次の報酬まであと${a}`,
-  all: "すべての報酬を獲得しました。AquaTerraを築いてくださり、ありがとうございます!",
+  all: "すべての報酬を獲得しました。AquaTerraを築いてくださり、ありがとうございます！",
   step: (a) => `新しい区画${a}か所`,
   got: "受け取り済み",
   tide: (a) => `${a} TIDE`,
@@ -504,7 +504,7 @@ const ja: LandDriveStrings = {
 "Google、Apple、Microsoftはスポンサーではなく、関与していません。",
 ],
   errors: { session: "もう一度サインインしてください。", over: "「新年の土地」は終了しています。", plot: "一覧から区画を選んでください。", no_prize: "選べる賞品の区画がありません。", plot_limit: "1人が所有できる区画の上限に達しています。", taken: "この区画はたった今ほかの人が取りました。別の区画を選んでください。", network: "接続がありません。もう一度お試しください。" },
-  reward: (a) => `新年の土地: 新しい区画${a}か所の報酬です!`,
+  reward: (a) => `新年の土地: 新しい区画${a}か所の報酬です！`,
 };
 
 const ko: LandDriveStrings = {

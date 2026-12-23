@@ -35,7 +35,7 @@ export const es: IdeaStrings = {
   support: "Apoyar",
   supported: "Apoyada",
   supports: (s) => `${n(s)} ${s === 1 ? "residente la apoya" : "residentes la apoyan"}`,
-  withdraw: "Recoger",
+  withdraw: "Retirar",
   council: "Consejo de First Light",
   councilNote: "Nota del Consejo",
   decidedBy: (who) => `Decisión de ${who}`,

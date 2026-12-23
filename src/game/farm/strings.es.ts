@@ -64,7 +64,7 @@ export const es: FarmStrings = {
   growing: (crop, units, iso) => `${crop}: ${n(units)} maduros en ${left(iso)}`,
   ripe: (crop, units, wilts) => `${crop}: ¡${n(units)} listos! Cosecha antes de ${left(wilts)} o la mitad se marchitará.`,
   wilted: (crop) => `${crop}: se marchitó, queda la mitad`,
-  harvest: "Cosecha",
+  harvest: "Cosechar",
   harvestAll: "Cosechar todo lo maduro",
   dig: "Arrancar",
   digConfirm: "Las semillas se pierden. Toca otra vez",

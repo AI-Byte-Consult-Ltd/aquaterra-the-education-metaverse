@@ -6,6 +6,8 @@
  * credit are decided by the server; this file only asks.
  */
 
+import type { FounderName } from "@/game/founders/steles";
+
 export const EXCHANGE_ENDPOINT = (import.meta.env.VITE_EXCHANGE_ENDPOINT as string | undefined) || "https://n8n.aibyteconsult.com/webhook/aquaterra-exchange";
 
 export type ExchangeError =
@@ -144,7 +146,8 @@ const call = async <T>(body: Record<string, unknown>): Promise<Result<T>> => {
 };
 
 export const fetchExchange = (session: string | null) => call<ExchangeInfo>({ action: "offers", session: session ?? "" });
-/** Founding Citizen seats #1-100 (pack 5, server/founders/founders.sql). */
+/** The founder sets (server/founders/sets.sql); the numbered seats #1-100 belong to sets 2 and 3. */
+export interface FounderSet extends Pack { tier: 1 | 2 | 3; open: boolean }
 export interface FoundersOffer extends Pack {
   enabled: boolean;
   seats: number;
@@ -154,10 +157,17 @@ export interface FoundersOffer extends Pack {
   open: boolean;
   /** this resident's seat number, if they have one */
   mine: number | null;
+  /** this resident's set, 0 for none */
+  tier?: number;
+  /** the Arch of the First Friends: may this resident carve their name there? null for everyone else */
+  arch?: "invited" | "agreed" | null;
+  sets?: FounderSet[];
 }
 export interface FounderSeat { n: number; name: string; handle: string | null; at: string }
-export const fetchFounders = (session: string | null) =>
-  call<{ founders: FoundersOffer; list: FounderSeat[] }>({ action: "founders", session: session ?? "" });
+export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[] }
+export const fetchFounders = (session: string | null) => call<FoundersAnswer>({ action: "founders", session: session ?? "" });
+/** Puts my name on the Arch of the First Friends, or takes it off. */
+export const signArch = (session: string, on: boolean) => call<FoundersAnswer>({ action: "arch_sign", session, value: on ? 1 : 0 });
 export const buyByCard = (session: string, pack: number) => call<{ order: TideOrder }>({ action: "buy_card", session, pack });
 export const fetchOrder = (session: string, id: number) => call<{ order: TideOrder }>({ action: "order", session, id });
 export const buyByCrypto = (session: string, pack: number, coin: "usdt" | "cro") => call<{ order: TideOrder }>({ action: "buy_crypto", session, pack, coin });

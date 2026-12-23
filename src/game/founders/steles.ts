@@ -24,6 +24,14 @@ export const STELES: Stele[] = [
   { id: "arch", dx: 3.4, dy: -3.9, height: 56, half: 20 },
 ];
 
+export interface FounderName { name: string; handle: string | null; tier?: number; n?: number | null }
+/** Whose names a stele carries: a higher set holds everything of the lower ones. */
+export const namesOn = (id: SteleId, people: FounderName[], friends: FounderName[]): FounderName[] => {
+  if (id === "arch") return friends;
+  if (id === "egypt") return people.filter((p) => (p.tier ?? 0) >= 2).sort((a, b) => (a.n ?? 999) - (b.n ?? 999));
+  return people.filter((p) => (p.tier ?? 0) >= (id === "rome" ? 1 : 3));
+};
+
 type Pt = [number, number];
 type Tone = [number, number, number];
 /** Half a tile on screen: the map's isometric grid. */

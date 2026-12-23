@@ -57,7 +57,7 @@ export const ko: NftStrings = {
   noPlots: "놓으려면 먼저 부지를 사세요.",
   plotBusy: "건물 있음",
   plotTaken: "NFT 건물 있음",
-  video: "플레이",
+  video: "재생",
   onCdc: "Crypto.com에서 보기",
   founder: "창립자: 이 물건은 무엇인가요?",
   toast: {

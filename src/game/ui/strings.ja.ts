@@ -18,7 +18,7 @@ export const ja: UiStrings = {
     allOnMap: "すべて地図で見る",
     search: "住所または地区",
     allDistricts: "すべての地区",
-    filters: { all: "すべて", empty: "空き地", built: "実現済み", farm: "農場", works: "会社", pier: "桟橋" } as Record<string, string>,
+    filters: { all: "すべて", empty: "空き地", built: "建設済み", farm: "農場", works: "会社", pier: "桟橋" } as Record<string, string>,
     noLand: ["まだ土地を持っていません。", "世界地図", "を開いて区画を買いましょう。"] as [string, string, string],
     floors: (f) => `${f}階建て`,
     foundation: "基礎",

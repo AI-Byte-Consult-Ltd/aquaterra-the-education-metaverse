@@ -18,7 +18,7 @@ export const es: UiStrings = {
     allOnMap: "Todas en el mapa",
     search: "Dirección o distrito",
     allDistricts: "Todos los distritos",
-    filters: { all: "Todo", empty: "Terreno libre", built: "Hecha", farm: "Granjas", works: "Empresas", pier: "Muelles" } as Record<string, string>,
+    filters: { all: "Todo", empty: "Terreno libre", built: "Construidas", farm: "Granjas", works: "Empresas", pier: "Muelles" } as Record<string, string>,
     noLand: ["Aún no tienes terreno. Abre el ", "mapa del mundo", " y compra una parcela."] as [string, string, string],
     floors: (f) => `${f} pisos`,
     foundation: "Cimientos",

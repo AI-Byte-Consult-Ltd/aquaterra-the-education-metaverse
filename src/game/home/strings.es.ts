@@ -48,7 +48,7 @@ export const es: HomeStrings = {
     settle: { title: "Instálate en AquaTerra", text: "Elige un nombre y un distrito. Tus 1,000 TIDE te esperan.", reward: "1,000 TIDE para empezar", cta: "Instalarme" },
     plot: { title: "Consigue tu primera parcela", text: "Elige una parcela libre en el mapa y cómprala. El terreno rinde cada día.", reward: "El 1% de su precio al día", cta: "Buscar una parcela" },
     farm: { title: "Planta tu primer campo", text: "El arroz, las verduras o las flores crecen en tu terreno mientras no estás. Coséchalos y véndelos.", reward: "Una cosecha para vender", cta: "Plantar un campo" },
-    reap: { title: "Tu cultivo está maduro", text: "Recoge la cosecha antes de que se marchite.", reward: "La cosecha, al granero", cta: "Cosecha" },
+    reap: { title: "Tu cultivo está maduro", text: "Recoge la cosecha antes de que se marchite.", reward: "La cosecha, al granero", cta: "Cosechar" },
     house: { title: "Construye una casa", text: "Abre tu parcela y construye en ella. Una casa terminada da renta.", reward: "Ingresos por renta cada día", cta: "Abrir mi parcela" },
     income: { title: "Cobra tus ingresos", text: "Tus edificios han generado ingresos. Cóbralos.", reward: "", cta: "Abrir mi parcela" },
     decor: { title: "Haz tuya tu parcela", text: "Coloca una bandera, palmeras o una fuente. Todos los que te visiten lo verán.", reward: "De +3% a +25% de ingresos de la parcela", cta: "Tienda" },

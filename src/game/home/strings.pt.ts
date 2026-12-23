@@ -48,7 +48,7 @@ export const pt: HomeStrings = {
     settle: { title: "Vire morador de AquaTerra", text: "Escolha um nome e um distrito. Seus 1,000 TIDE esperam por você.", reward: "1,000 TIDE para começar", cta: "Virar morador" },
     plot: { title: "Tenha seu primeiro lote", text: "Escolha um lote livre no mapa e compre. O terreno rende todo dia.", reward: "1% do preço por dia", cta: "Achar um lote" },
     farm: { title: "Plante seu primeiro campo", text: "Arroz, verduras ou flores crescem no seu terreno enquanto você está fora. Colha e venda.", reward: "Uma colheita para vender", cta: "Plantar um campo" },
-    reap: { title: "Sua plantação está madura", text: "Colha antes que murche.", reward: "Colheita no celeiro", cta: "Colheita" },
+    reap: { title: "Sua plantação está madura", text: "Colha antes que murche.", reward: "Colheita no celeiro", cta: "Colher" },
     house: { title: "Construa uma casa", text: "Abra seu lote e construa nele. Uma casa pronta rende aluguel.", reward: "Renda de aluguel todo dia", cta: "Abrir meu lote" },
     income: { title: "Colete sua renda", text: "Seus prédios renderam. Colete.", reward: "", cta: "Abrir meu lote" },
     decor: { title: "Deixe o lote com a sua cara", text: "Coloque uma bandeira, palmeiras ou uma fonte. Todos que visitarem vão ver.", reward: "De +3% a +25% de renda do lote", cta: "Loja" },

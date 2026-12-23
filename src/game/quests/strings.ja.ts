@@ -32,10 +32,10 @@ return { title: questionOf(q.topic), how: "挑戦は1回だけ。答えはコモ
   done: "完了",
   todo: "未達成",
   go: "行く",
-  rightAnswer: "正解!",
+  rightAnswer: "正解！",
   wrongAnswer: "残念。また明日挑戦しましょう。",
   paid: (v, tax) => `ウォレットに+${tide(v - tax)}(所得税${tide(tax)}は国庫へ)`,
-  fundEmpty: "達成!今日のNICS AI基金は使い切ったため、これには報酬がありません。明日は新しいクエストと報酬があります。",
+  fundEmpty: "達成！今日のNICS AI基金は使い切ったため、これには報酬がありません。明日は新しいクエストと報酬があります。",
   fund: "NICS AI基金",
   fundNote: "国の給与のうちNICS AIの分が毎日加わります。クエストとミニゲームの報酬に使われます。",
   potLeft: "今日の残り",
@@ -59,10 +59,10 @@ return { title: questionOf(q.topic), how: "挑戦は1回だけ。答えはコモ
 
 function questionOf(t: "citizens" | "districts" | "council" | "treasury") {
   return {
-    citizens: "AquaTerraの市民は何人?",
-    districts: "コモンウェルスの地区はいくつ?",
-    council: "First Light評議会で在任中の議席はいくつ?",
-    treasury: "国庫には何TIDEありますか?",
+    citizens: "AquaTerraの市民は何人？",
+    districts: "コモンウェルスの地区はいくつ？",
+    council: "First Light評議会で在任中の議席はいくつ？",
+    treasury: "国庫には何TIDEありますか？",
   }[t];
 }
 

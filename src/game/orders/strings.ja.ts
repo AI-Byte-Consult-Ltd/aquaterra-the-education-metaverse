@@ -25,7 +25,7 @@ export const ja: OrderStrings = {
   need: (q, good, project) => `${project}に${good} ${n(q)}個`,
   pays: (r, p, pct) => `1個${n(r)} TIDE(リザーブ${n(p)}、+${pct - 100}%)`,
   progress: (d, q, s) => `納品 ${n(d)} / ${n(q)} · 納入者${n(s)}人`,
-  filled: "達成しました。ありがとうございます!",
+  filled: "達成しました。ありがとうございます！",
   youHave: (h) => `所持数 ${n(h)}`,
   deliver: (u, t) => `${n(u)}個を${tide(t)}で納品`,
   howToGet: "農場で育てる、工業で作る、またはマーケットで買いましょう。",

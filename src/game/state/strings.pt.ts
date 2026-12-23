@@ -203,7 +203,7 @@ export const pt: StateStrings = {
   paid: "Pago",
   works: "Obras aprovadas",
   noWorks: "Nada aprovado ainda.",
-  built: "Feita",
+  built: "Construído",
   markBuilt: "Marcar como construído",
   approved: "Aprovado",
   numbers: "Números do Estado",

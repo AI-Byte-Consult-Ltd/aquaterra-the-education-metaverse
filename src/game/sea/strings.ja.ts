@@ -111,7 +111,7 @@ export const ja: SeaStrings = {
   boughtToast: (b) => `${b}が港で待っています`,
   sailedToast: (g) => `${g}へ出航しました`,
   hauledToast: (goods) => `漁獲: ${goods}`,
-  foundToast: (f, r) => `発見物!${f}(${r})`,
+  foundToast: (f, r) => `発見物！${f}(${r})`,
   nothingFound: "今日は海から何も得られませんでした",
   bankedToast: (s, t) => `${s}が博物館に入りました: +${n(t)} TIDE`,
   soldToast: (t) => `博物館に売りました: +${n(t)} TIDE`,

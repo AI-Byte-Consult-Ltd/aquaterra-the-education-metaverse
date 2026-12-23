@@ -18,7 +18,7 @@ export const ko: UiStrings = {
     allOnMap: "지도에서 모두 보기",
     search: "주소 또는 구역",
     allDistricts: "모든 구역",
-    filters: { all: "전체", empty: "빈 땅", built: "완성됨", farm: "농장", works: "회사", pier: "부두" } as Record<string, string>,
+    filters: { all: "전체", empty: "빈 땅", built: "건설됨", farm: "농장", works: "회사", pier: "부두" } as Record<string, string>,
     noLand: ["아직 토지가 없습니다. ", "세계 지도", "를 열어 부지를 사세요."] as [string, string, string],
     floors: (f) => `${f}층`,
     foundation: "기초",

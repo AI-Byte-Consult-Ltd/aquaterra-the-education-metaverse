@@ -119,9 +119,9 @@ const pt: VoteStrings = {
 };
 
 const ja: VoteStrings = {
-  title: "住民の投票", question: "これをAquaTerraに取り入れますか?", rule: "住民1人につき1票。賛成が多ければ作ります。",
-  yes: "賛成", no: "反対", later: "今後", until: (d) => `投票終了: ${d}`, by: (a) => `${a}のアイデア`,
-  thanks: "投票を受け付けました。ありがとうございます!", tally: (y, a) => `賛成${n(y)} · 反対${n(a)}`,
+  title: "住民の投票", question: "これをAquaTerraに取り入れますか？", rule: "住民1人につき1票。賛成が多ければ作ります。",
+  yes: "賛成", no: "反対", later: "あとで", until: (d) => `投票終了: ${d}`, by: (a) => `${a}のアイデア`,
+  thanks: "投票を受け付けました。ありがとうございます！", tally: (y, a) => `賛成${n(y)} · 反対${n(a)}`,
   resultTitle: "住民が決めました", passed: "賛成多数でした。現在制作中です。", failed: "賛成が多数に届かなかったため、作りません。",
   pill: "アイデアに投票", close: "閉じる", all: "すべてのアイデア", signIn: "投票するにはサインインしてください", open: "7日間の投票にかける", opened: "住民が投票できるようになりました。",
   errors: { session: "もう一度サインインしてください。", closed: "この投票は終了しました。", voted: "すでに投票済みです。", voting: "投票はすでに始まっています。", council: "投票を始められるのは評議会のメンバーだけです。", not_found: "この投票はもうありません。", network: "接続できません。もう一度お試しください。" },

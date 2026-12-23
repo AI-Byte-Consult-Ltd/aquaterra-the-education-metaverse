@@ -55,7 +55,7 @@ export const ja: SeasonStrings = {
   leadersTitle: "シーズン上位",
   noLeaders: "チェックインするとシーズン順位に参加できます。",
   checkinToast: (xp) => `チェックイン完了: +${xp} XP`,
-  passToast: "ゴールドパスが有効になりました。シーズンを楽しみましょう!",
+  passToast: "ゴールドパスが有効になりました。シーズンを楽しみましょう！",
   claimToast: (k, tide) => `報酬${k}件を受け取りました: +${n(tide)} TIDE`,
   findToast: (k) => `さらに博物館の箱に発見物${k}個`,
   errors: {

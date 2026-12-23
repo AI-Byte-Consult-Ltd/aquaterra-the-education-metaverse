@@ -1,31 +1,37 @@
 import type { FoundersStrings } from "./strings";
-
-const n = (v: number) => Math.round(v).toLocaleString("en");
-
 export const it: FoundersStrings = {
-  title: "Cittadini Fondatori",
-  short: "Cittadini Fondatori",
-  kicker: "100 posti · mai riemessi",
-  headline: "Diventa Cittadino Fondatore di AquaTerra World",
-  intro:
-    "AquaTerra World è un mondo di simulazione vivo creato da un piccolo team indipendente, con una propria IA, NICS, che cresce al suo interno. Solo 100 persone saranno mai i suoi Cittadini Fondatori. Il tuo numero è tuo per sempre e non viene mai rivenduto.",
-  gets: (tide: number) => [
-    "Un posto numerato, dal n. 1 al n. 100, nell'ordine di arrivo dei pagamenti",
-    "Il tuo nome sulla stele commemorativa accanto alla Torre della Prima Luce",
-    "Un distintivo permanente di Cittadino Fondatore sul tuo profilo",
-    `${n(tide)} TIDE per iniziare a costruire, accreditati subito`,
-  ],
-  honest: "La stele e il distintivo sono in preparazione e arriveranno presto nel gioco. Il tuo posto e il suo numero sono riservati dal momento in cui arriva il pagamento.",
+  title: "Set dei fondatori",
+  short: "Set dei fondatori",
+  kicker: "Nomi nella pietra",
+  headline: "Il tuo nome nella storia di AquaTerra World",
+  intro: "AquaTerra World è un mondo di simulazione vivo creato da un piccolo team indipendente, con una propria IA, NICS, che cresce al suo interno. Ogni set ci aiuta a continuare a costruire e il tuo nome resta sulla piazza della Torre First Light.",
+  beauty: "I set sono solo estetici: nessun guadagno e nessun voto in più. La città resta giusta per tutti.",
+  owned: "È tuo. Grazie!",
+  thanks: "Grazie! Il tuo nome è ora sulla piazza.",
+  notNow: "Al momento non è in vendita.",
+  nobody: "Ancora nessun nome. Il primo può essere il tuo.",
+  toSets: "Vedi i set dei fondatori",
+  archAsk: "Hai sostenuto questo mondo tra i primissimi. Possiamo scrivere qui il tuo nome? Lo vedranno tutti.",
+  archYes: "Sì, scrivi il mio nome",
+  archNo: "Togli il mio nome",
+  sets: {
+    names: ["Amico del Mondo", "Cittadino Fondatore", "Custode della Luce"],
+    friend: ["Il tuo nome sulla colonna romana", "Una targa con il tuo nome sui tuoi lotti", "Un nastro commemorativo dorato sulla lanterna di casa"],
+    citizen: ["Un numero da 1 a 100, tuo per sempre", "Il tuo nome sull'obelisco egizio", "Una rara lanterna blu per la tua casa", "Tutto ciò che c'è in Amico del Mondo"],
+    keeper: ["Il tuo nome sull'Obelisco Bianco", "Una lanterna con il tuo nome sul molo del tuo distretto, quando avrai una casa lì", "Una cornice dorata per il tuo profilo", "Tutto ciò che c'è nei primi due set"],
+  },
+  steles: {
+    rome: { name: "La colonna romana", text: "I nomi degli Amici del Mondo." },
+    egypt: { name: "L'obelisco egizio", text: "I nomi e i numeri dei Cittadini Fondatori. Non saranno mai più di 100." },
+    washington: { name: "L'Obelisco Bianco", text: "I nomi dei Custodi della Luce." },
+    arch: { name: "L'Arco dei Primi Amici", text: "Per chi ha sostenuto questo mondo prima di tutti. Non è in vendita." },
+  },
   left: (l: number, s: number) => `Restano ${l} posti su ${s}`,
   soldOut: "Tutti i 100 posti sono occupati. Grazie, fondatori.",
   mine: (k: number) => `Sei il Cittadino Fondatore n. ${k}. Grazie per costruire questo mondo con noi.`,
   payCard: (p: string) => `Paga ${p} con carta`,
   payCrypto: (p: string, c: string) => `Paga ${p} ${c}`,
-  signIn: "Accedi per prendere un posto",
   waitingCrypto: "Il tuo ordine crypto è aperto nel wallet: invia lì l'importo esatto e il posto è tuo.",
   toWallet: "Apri il wallet",
-  storeNote: "I posti si vendono sul sito: apri aquaterra.aibyteconsult.com/founders nel browser.",
-  seatsTitle: "La stele",
-  free: "libero",
   failed: "Nessuna connessione con la città. Riprova.",
 };

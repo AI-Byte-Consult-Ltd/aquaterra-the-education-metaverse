@@ -5,7 +5,7 @@ export const pt: CodexStrings = {
   subtitle: "Como este mundo é governado e como você pode governá-lo.",
   motto: "Construído por seus cidadãos",
   facts: { players: "Moradores", citizens: "Com distrito de residência", districts: "Distritos", laws: "Leis em vigor", treasury: "Tesouro", reserve: "A Reserva" },
-  open: "Aberto",
+  open: "Abrir",
   next: "Próximo capítulo",
   chapters: {
     constitution: { title: "Constituição", about: "As regras principais, acima de toda lei" },

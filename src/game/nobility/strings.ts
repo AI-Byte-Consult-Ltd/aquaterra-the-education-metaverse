@@ -188,10 +188,10 @@ const pt: TitleStrings = {
 
 const ja: TitleStrings = {
   title: "称号と紋章", about: "望む人のための栄誉", intro: "称号は栄誉であり、票も収入も得られません。支払った額はリザーブに戻ります。",
-  seen: "ほかの人にはこう見えます", yourName: "あなたの名前", tradition: "伝統", field: "畑", charge: "図柄", colours: "色", colour: (i) => ["地", "模様", "図柄"][i],
+  seen: "ほかの人にはこう見えます", yourName: "あなたの名前", tradition: "伝統", field: "盾の地", charge: "図柄", colours: "色", colour: (i) => ["地", "模様", "図柄"][i],
   ladder: "称号を選ぶ", matched: "位はそれぞれの伝統の順序に合わせて対応しています。価格はどこでも同じです。",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `昇格まで${n(v)} TIDE`, yours: "あなたの称号", passed: "現在の称号より下", onePerDistrict: "1地区に1人", duchyTaken: "あなたの地区にはすでに公爵がいます",
-  buy: "この称号を得る", ask: (title) => `「${title}」の称号を得ますか?`, askText: (cost, left) => `${n(cost)} TIDEを支払い、残りは${n(left)}です。TIDEは返却されません。紋章と伝統はいつでも無料で変更できます。`,
+  buy: "この称号を得る", ask: (title) => `「${title}」の称号を得ますか？`, askText: (cost, left) => `${n(cost)} TIDEを支払い、残りは${n(left)}です。TIDEは返却されません。紋章と伝統はいつでも無料で変更できます。`,
   cancel: "今はしない", short: (v) => `あと${n(v)} TIDE必要です`, save: "紋章を保存", saved: "紋章を保存しました。", welcome: (title) => `「${title}」の称号を得ました。`, signIn: "称号を得るにはサインインしてください",
   roll: "貴族名簿", empty: "まだ誰も称号を持っていません。最初の名前はあなたかもしれません。",
   traditions: { europe: "ヨーロッパ", china: "中国", japan: "日本", vietnam: "ベトナム", india: "インド", ottoman: "オスマン", arab: "アラブ", java: "ジャワ", ethiopia: "エチオピア" },
@@ -202,7 +202,7 @@ const ja: TitleStrings = {
 
 const ko: TitleStrings = {
   title: "칭호와 문장", about: "원하는 이를 위한 영예", intro: "칭호는 영예입니다. 표도 수입도 주지 않습니다. 낸 금액은 리저브로 돌아갑니다.",
-  seen: "다른 사람에게 보이는 모습", yourName: "내 이름", tradition: "전통", field: "밭", charge: "도안", colours: "색", colour: (i) => ["바탕", "무늬", "도안"][i],
+  seen: "다른 사람에게 보이는 모습", yourName: "내 이름", tradition: "전통", field: "방패 바탕", charge: "도안", colours: "색", colour: (i) => ["바탕", "무늬", "도안"][i],
   ladder: "칭호 고르기", matched: "단계는 각 전통의 순서에 맞춰 대응합니다. 가격은 어디서나 같습니다.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `승급에 ${n(v)} TIDE`, yours: "내 칭호", passed: "내 칭호보다 아래", onePerDistrict: "구역마다 한 명", duchyTaken: "내 구역에는 이미 공작이 있습니다",
   buy: "이 칭호 받기", ask: (title) => `${title} 칭호를 받을까요?`, askText: (cost, left) => `${n(cost)} TIDE를 내고 ${n(left)}이(가) 남습니다. TIDE는 돌려받지 못합니다. 문장과 전통은 언제든 무료로 바꿀 수 있습니다.`,

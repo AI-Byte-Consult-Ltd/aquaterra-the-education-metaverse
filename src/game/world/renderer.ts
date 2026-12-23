@@ -8,7 +8,8 @@ import { cottagePalette, drawCottage, type CottagePalette } from "./cottages";
 import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } from "./palette";
 import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./view";
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
-import { STELES, drawStele } from "../founders/steles";
+import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
+import { drawFounderPost, type FounderMark } from "../founders/post";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
 import { drawVehicle, flightHeight, isVehicle } from "../travel/vehicles";
 import type { Mode } from "../travel/network";
@@ -49,7 +50,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "caravan" } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "caravan" } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 const isoX = (x: number, y: number) => ((x - y) * TW) / 2;
 const isoY = (x: number, y: number) => ((x + y) * TH) / 2;
@@ -141,6 +142,10 @@ export class WorldRenderer {
   attractions: Map<number, { ai: boolean; glyph: string }> = new Map();
   /** Names shown over the seats of government when zoomed in. */
   civicLabels: Partial<Record<CivicId, string>> = {};
+  steleLabels: Partial<Record<SteleId, string>> = {};
+  selectedStele: SteleId | null = null;
+  /** Plots of residents with a founder set: a name plate and a lantern stand there. */
+  private founders: ReadonlyMap<number, FounderMark> = new Map();
   /** The signed-in resident's drop: where it stands (world tiles), its colour and label. */
   player: { x: number; y: number; hue: number; label: string; style?: AvatarStyle } | null = null;
   /** Other residents (real ones, from the server), already spread around shared spots: world tiles, fractional. */
@@ -525,7 +530,8 @@ export class WorldRenderer {
   }
 
   /** Lanterns of the pier and the ribbons of all homes, from the server. */
-  setLanterns(homes: Lantern[], ribbons: Map<number, Ribbon>) {
+  setLanterns(homes: Lantern[], ribbons: Map<number, Ribbon>, founders: ReadonlyMap<number, FounderMark> = new Map()) {
+    this.founders = founders;
     this.lanternAt = lanternTiles(this.world, homes, (id) => !!this.owned.get(id));
     this.shineAt = lanternShine(this.world, this.lanternAt);
     this.ribbons = ribbons;
@@ -740,6 +746,9 @@ export class WorldRenderer {
     }
     const th = this.pickThing(wx, wy);
     if (th) return { kind: "thing", id: th };
+    // the steles are slim and may stand before a building: the nearest to the viewer first
+    const steles = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => q.py - p.py);
+    for (const { b, px, py } of steles) if (steleHit(b, wx, wy, px, py)) return { kind: "stele", id: b.id };
     for (const b of CIVIC) {
       const { px, py } = this.at(c + b.dx, c + b.dy);
       if (civicHit(wx, wy, px, py)) return { kind: "civic", id: b.id };
@@ -781,7 +790,7 @@ export class WorldRenderer {
     const { ctx, camera } = this;
     const s = camera.scale;
     const world = [this.dpr * s, 0, 0, this.dpr * s, this.dpr * (this.width / 2 - camera.cx * s), this.dpr * (this.height / 2 - camera.cy * s)] as const;
-    const key = `${camera.cx}|${camera.cy}|${s}|${this.width}|${this.height}|${this.dpr}|${this.day}|${this.showBuildings}|${this.selectedCivic}|${[...this.busyCivic].join()}`;
+    const key = `${camera.cx}|${camera.cy}|${s}|${this.width}|${this.height}|${this.dpr}|${this.day}|${this.showBuildings}|${this.selectedCivic}|${this.selectedStele}|${[...this.busyCivic].join()}`;
     if (key !== this.groundKey) {
       const g = this.gctx;
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -819,6 +828,7 @@ export class WorldRenderer {
     this.drawTower(time);
     this.drawFog(time);
     this.drawBridge(time);
+    this.drawFounderPosts();
     if (this.showLabels) this.drawLabels();
     // my vehicles on the road go over the street names, like the traveller
     if (things) this.drawThings(time, things.filter((p) => p.spot));
@@ -1220,7 +1230,7 @@ export class WorldRenderer {
     const c = this.world.center;
     const night = this.isNight;
     const spots = CIVIC.map((b) => ({ ...this.at(c + b.dx, c + b.dy), draw: (x: number, y: number) => drawCivic(ctx, b.id, x, y, night, this.selectedCivic === b.id, this.busyCivic.has(b.id)) }));
-    for (const s of STELES) spots.push({ ...this.atPoint(c + s.dx, c + s.dy), draw: (x, y) => drawStele(ctx, s.id, x, y, night) });
+    for (const s of STELES) spots.push({ ...this.atPoint(c + s.dx, c + s.dy), draw: (x, y) => drawStele(ctx, s.id, x, y, night, this.selectedStele === s.id) });
     spots.sort((p, q) => p.py - q.py).forEach((s) => s.draw(s.px, s.py));
   }
 
@@ -2809,6 +2819,19 @@ export class WorldRenderer {
     ctx.restore();
   }
 
+  private drawFounderPosts() {
+    if (this.camera.scale < 0.8 || !this.founders.size) return;
+    const r = this.visibleRange();
+    for (const [id, mark] of this.founders) {
+      const p = this.world.plots[id];
+      if (!p || p.water) continue;
+      const { x, y } = this.viewTile(p.anchor.x, p.anchor.y);
+      if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) continue;
+      const { px, py } = this.at(p.anchor.x, p.anchor.y);
+      drawFounderPost(this.ctx, px - 6, py + TH / 2 - 1.5, mark, this.isNight);
+    }
+  }
+
   private drawLabels() {
     const { ctx } = this;
     const w = this.world;
@@ -2873,6 +2896,15 @@ export class WorldRenderer {
         if (!label) continue;
         const { px, py } = at(w.center + b.dx, w.center + b.dy);
         pill(label, px, py + 12 * k, 10, "#fff7dc", this.busyCivic.has(b.id) ? "rgba(10,120,90,0.88)" : "rgba(60,48,20,0.82)");
+      }
+    }
+    // the steles of the founders: only close up, the seats of government come first
+    if (s > 1.7) {
+      for (const b of STELES) {
+        const label = this.steleLabels[b.id];
+        if (!label) continue;
+        const { px, py } = this.atPoint(w.center + b.dx, w.center + b.dy);
+        pill(label, px, py + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
       }
     }
     // street names and house numbers when zoomed in

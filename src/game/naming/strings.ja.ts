@@ -32,7 +32,7 @@ export const ja: NamingStrings = {
   showMap: "地図で見る",
   free: (v, held) => `使える額: ${n(v)} TIDE${held ? ` · 入札中: ${n(held)}` : ""}`,
   buyTide: "TIDEを購入",
-  toName: "落札しました!名前を付けましょう",
+  toName: "落札しました！名前を付けましょう",
   namePh: "名誉名(3~28文字)",
   save: "命名する",
   hall: "名前の殿堂",
@@ -43,7 +43,7 @@ export const ja: NamingStrings = {
   signIn: "入札するにはサインインしてください",
   honor: (name, who) => `「${name}」 · ${who}さんによる名誉名`,
   toast: {
-    bid: (v) => `${n(v)} TIDEで入札しました。幸運を!`,
+    bid: (v) => `${n(v)} TIDEで入札しました。幸運を！`,
     named: (s) => `「${s}」が地図に載りました。`,
     cleared: "名前を消去しました。",
   },

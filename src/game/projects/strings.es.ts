@@ -89,7 +89,7 @@ export const es: ProjectStrings = {
     project: (pct, can) => `El puente está construido al ${pct}%.${can ? " Tienes materiales que necesita." : ""}`,
     ready: (n) => `${n} ${n === 1 ? "campo está listo" : "campos están listos"} para cosechar.`,
     allDone: "Hoy no hay nada urgente. Explora, construye o simplemente disfruta de la vista.",
-    open: "Abierto",
+    open: "Abrir",
     close: "Cerrar",
   },
 };

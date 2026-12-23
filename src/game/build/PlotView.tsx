@@ -233,7 +233,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
         {/* the plot itself */}
         <div className="relative min-h-[45dvh] flex-1 bg-[#0b1622] md:min-h-0">
           {view === "side" ? (
-            <SideView world={world} plot={plot} built={built} nft={nftLook} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} ribbons={lanterns?.ribbons} />
+            <SideView world={world} plot={plot} built={built} nft={nftLook} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} ribbons={lanterns?.ribbons} founders={lanterns?.founders} />
           ) : (
             <TopView
               world={world}
@@ -675,7 +675,7 @@ function Ladder({ rules, t, level }: { rules: BuildRules; t: BuildStrings; level
 }
 
 /** A close look at the plot and its neighbours, from the side, in the map's own renderer. */
-function SideView({ world, plot, built, nft, preview, piers, pierPreview, things, hue, ribbons }: { ribbons?: Lanterns["ribbons"]; world: World; plot: Plot; built: Map<number, Built>; nft: Building | null; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
+function SideView({ world, plot, built, nft, preview, piers, pierPreview, things, hue, ribbons, founders }: { ribbons?: Lanterns["ribbons"]; founders?: Lanterns["founders"]; world: World; plot: Plot; built: Map<number, Built>; nft: Building | null; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const rRef = useRef<WorldRenderer | null>(null);
@@ -746,8 +746,8 @@ function SideView({ world, plot, built, nft, preview, piers, pierPreview, things
   }, [things, hue, world, plot]);
 
   useEffect(() => {
-    if (ribbons?.size) rRef.current?.setLanterns([], ribbons);
-  }, [ribbons, world, plot]);
+    if (ribbons?.size || founders?.size) rRef.current?.setLanterns([], ribbons ?? new Map(), founders);
+  }, [ribbons, founders, world, plot]);
 
   useEffect(() => {
     const m = new Map(built);

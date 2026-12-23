@@ -87,7 +87,7 @@ DECLARE
   new_id bigint;
   qtypes text[] := ARRAY['greeting', 'about_nics', 'wallet', 'my_plots', 'buy_land', 'earn', 'treasury', 'laws',
     'council', 'elections', 'vote', 'home', 'tower', 'travel', 'help', 'unknown'];
-  langs text[] := ARRAY['en', 'vi', 'zh', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru'];
+  langs text[] := ARRAY['en', 'vi', 'zh', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru', 'es', 'pt', 'ja', 'ko'];
 BEGIN
   -- the ideas board lives in ideas.sql
   IF act IN ('ideas', 'idea_submit', 'idea_support', 'idea_withdraw', 'idea_decide', 'ideas_export') THEN

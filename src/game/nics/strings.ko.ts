@@ -20,7 +20,7 @@ export const ko: NicsStrings = {
     my_plots: "내 부지",
     buy_land: "토지 사기",
     earn: "Tide 벌기",
-    treasury: "금고",
+    treasury: "국고",
     laws: "법률",
     council: "평의회",
     elections: "선거",
