@@ -9,7 +9,7 @@ export const bg: DecorStrings = {
   short: "Декор и ателие",
   intro:
     "Направете земята си красива. Декорът на парцел му носи допълнителен дял от дохода на парцела. Проектирайте свои предмети в Ателието и получавайте хонорар от всяко копие или продавайте няколко парцела наведнъж като пакет.",
-  tabs: { shop: "Магазин за декор", atelier: "Ателие", plots: "Моите парцели", bundles: "Пакети" } as Record<string, string>,
+  tabs: { shop: "Магазин за декор", atelier: "Ателие", plots: "Моите парцели", mine: "Моите украси", bundles: "Пакети" } as Record<string, string>,
   items: {
     flag: "Знаме", flowerbed: "Цветна леха", bench: "Пейка", lanterns: "Фенери", palms: "Палми", fountain: "Фонтан",
     gazebo: "Беседка", statue: "Статуя", koipond: "Езерце с кои", carousel: "Въртележка", sculpture: "Светлинна скулптура", beacon: "Фар на NICS",

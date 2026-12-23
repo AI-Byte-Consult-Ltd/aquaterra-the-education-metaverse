@@ -9,7 +9,7 @@ export const ar: DecorStrings = {
   short: "الديكور والمشغل",
   intro:
     "اجعل أرضك جميلة. الديكور على القطعة يمنحها حصة إضافية من دخلها. صمّم قطعك الخاصة في المشغل واربح عائدًا عن كل نسخة، أو بع عدة قطع أرض معًا كحزمة.",
-  tabs: { shop: "متجر الديكور", atelier: "المشغل", plots: "قطعي", bundles: "الحزم" } as Record<string, string>,
+  tabs: { shop: "متجر الديكور", atelier: "المشغل", plots: "قطعي", mine: "زينتي", bundles: "الحزم" } as Record<string, string>,
   items: {
     flag: "علم", flowerbed: "حوض زهور", bench: "مقعد", lanterns: "فوانيس", palms: "نخيل", fountain: "نافورة",
     gazebo: "عريشة", statue: "تمثال", koipond: "بركة أسماك كوي", carousel: "دوّامة خيل", sculpture: "منحوتة ضوئية", beacon: "منارة NICS",

@@ -9,7 +9,7 @@ export const it: DecorStrings = {
   short: "Decorazioni e atelier",
   intro:
     "Rendi bella la tua terra. Le decorazioni su un lotto gli fanno guadagnare una quota extra del suo reddito. Progetta i tuoi pezzi nell'Atelier e guadagna una royalty su ogni copia, oppure vendi più lotti insieme come pacchetto.",
-  tabs: { shop: "Negozio di decorazioni", atelier: "Atelier", plots: "I miei lotti", bundles: "Pacchetti" } as Record<string, string>,
+  tabs: { shop: "Negozio di decorazioni", atelier: "Atelier", plots: "I miei lotti", mine: "Le mie decorazioni", bundles: "Pacchetti" } as Record<string, string>,
   items: {
     flag: "Bandiera", flowerbed: "Aiuola", bench: "Panchina", lanterns: "Lanterne", palms: "Palme", fountain: "Fontana",
     gazebo: "Gazebo", statue: "Statua", koipond: "Laghetto koi", carousel: "Giostra", sculpture: "Scultura di luce", beacon: "Faro di NICS",

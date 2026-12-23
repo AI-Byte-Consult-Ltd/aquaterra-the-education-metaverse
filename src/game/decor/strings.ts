@@ -17,7 +17,7 @@ const en = {
   short: "Decor & Atelier",
   intro:
     "Make your land beautiful. Decor on a plot earns it an extra share of its plot income. Design your own pieces in the Atelier and earn a royalty on every copy, or sell several plots at once as a bundle.",
-  tabs: { shop: "Decor shop", atelier: "Atelier", plots: "My plots", bundles: "Bundles" } as Record<string, string>,
+  tabs: { shop: "Decor shop", atelier: "Atelier", plots: "My plots", mine: "My decorations", bundles: "Bundles" } as Record<string, string>,
   items: {
     flag: "Flag", flowerbed: "Flowerbed", bench: "Bench", lanterns: "Lanterns", palms: "Palms", fountain: "Fountain",
     gazebo: "Gazebo", statue: "Statue", koipond: "Koi pond", carousel: "Carousel", sculpture: "Light sculpture", beacon: "NICS beacon",
@@ -120,7 +120,7 @@ const vi: DecorStrings = {
   short: "Trang trí & Xưởng",
   intro:
     "Làm đẹp mảnh đất của bạn. Đồ trang trí trên lô đất mang lại thêm một phần thu nhập của lô. Tự thiết kế món đồ trong Xưởng và nhận tiền bản quyền cho mỗi bản sao, hoặc bán nhiều lô một lúc theo gói.",
-  tabs: { shop: "Cửa hàng", atelier: "Xưởng", plots: "Lô của tôi", bundles: "Gói đất" },
+  tabs: { shop: "Cửa hàng", atelier: "Xưởng", plots: "Lô của tôi", mine: "Trang trí của tôi", bundles: "Gói đất" },
   items: {
     flag: "Lá cờ", flowerbed: "Bồn hoa", bench: "Ghế băng", lanterns: "Đèn lồng", palms: "Hàng cọ", fountain: "Đài phun nước",
     gazebo: "Chòi nghỉ", statue: "Tượng", koipond: "Hồ cá Koi", carousel: "Vòng quay ngựa gỗ", sculpture: "Tượng ánh sáng", beacon: "Đèn hiệu NICS",
@@ -216,7 +216,7 @@ const zh: DecorStrings = {
   title: "裝飾與工坊",
   short: "裝飾與工坊",
   intro: "讓你的土地更美。地塊上的裝飾能為它帶來額外的地塊收入。在工坊設計自己的作品，每賣出一件都能拿版稅；也可以把多塊地打包一次出售。",
-  tabs: { shop: "裝飾商店", atelier: "工坊", plots: "我的地塊", bundles: "土地套組" },
+  tabs: { shop: "裝飾商店", atelier: "工坊", plots: "我的地塊", mine: "我的裝飾", bundles: "土地套組" },
   items: {
     flag: "旗幟", flowerbed: "花圃", bench: "長椅", lanterns: "燈籠", palms: "棕櫚樹", fountain: "噴泉",
     gazebo: "涼亭", statue: "雕像", koipond: "錦鯉池", carousel: "旋轉木馬", sculpture: "光之雕塑", beacon: "NICS 燈塔",
@@ -313,7 +313,7 @@ const id: DecorStrings = {
   short: "Dekor & Atelier",
   intro:
     "Percantik tanahmu. Dekor di sebuah petak memberinya tambahan dari pendapatan petak. Rancang karyamu sendiri di Atelier dan dapatkan royalti dari setiap salinan, atau jual beberapa petak sekaligus sebagai paket.",
-  tabs: { shop: "Toko dekor", atelier: "Atelier", plots: "Petakku", bundles: "Paket" },
+  tabs: { shop: "Toko dekor", atelier: "Atelier", plots: "Petakku", mine: "Dekorasiku", bundles: "Paket" },
   items: {
     flag: "Bendera", flowerbed: "Taman bunga", bench: "Bangku", lanterns: "Lampion", palms: "Pohon palem", fountain: "Air mancur",
     gazebo: "Gazebo", statue: "Patung", koipond: "Kolam koi", carousel: "Komidi putar", sculpture: "Patung cahaya", beacon: "Mercusuar NICS",
@@ -409,7 +409,7 @@ const fr: DecorStrings = {
   title: "Déco & Atelier",
   short: "Déco & Atelier",
   intro: "Embellissez votre terrain. La déco d'une parcelle lui rapporte une part supplémentaire de son revenu. Créez vos propres pièces dans l'Atelier et touchez une redevance sur chaque copie, ou vendez plusieurs parcelles d'un coup en lot.",
-  tabs: { shop: "Boutique déco", atelier: "Atelier", plots: "Mes parcelles", bundles: "Lots" },
+  tabs: { shop: "Boutique déco", atelier: "Atelier", plots: "Mes parcelles", mine: "Mes décorations", bundles: "Lots" },
   items: {
     flag: "Drapeau", flowerbed: "Parterre de fleurs", bench: "Banc", lanterns: "Lanternes", palms: "Palmiers", fountain: "Fontaine",
     gazebo: "Kiosque", statue: "Statue", koipond: "Bassin à koï", carousel: "Carrousel", sculpture: "Sculpture lumineuse", beacon: "Balise NICS",

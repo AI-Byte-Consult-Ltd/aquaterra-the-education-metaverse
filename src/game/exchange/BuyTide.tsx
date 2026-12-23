@@ -1,7 +1,7 @@
 import { packStrings } from "./packs";
 import PackArt from "./PackArt";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Bitcoin, Copy, CreditCard, Gift, Landmark, Loader2, Store, Wallet as WalletIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -22,6 +22,8 @@ import { plusStrings } from "@/game/plus/strings";
 import { uiStrings } from "@/game/ui/strings";
 
 const eur = (cents: number) => `€${(cents / 100).toFixed(2)}`;
+/** The Winter Pack on the website (server/packs/packs.sql). */
+const WINTER_PACK = 6;
 const usdt = (m: number) => (m / 1e6).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const short = (a: string) => `${a.slice(0, 8)}…${a.slice(-6)}`;
 const input = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-cyan-400";
@@ -55,6 +57,7 @@ const BuyTidePanel = () => {
   const tp = packStrings(language);
   const t = exchangeStrings(language);
   const { session, signOut, player } = useAccount();
+  const navigate = useNavigate();
   const { refresh } = useEconomy();
   const [info, setInfo] = useState<ExchangeInfo | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -117,6 +120,8 @@ const BuyTidePanel = () => {
       if (r.ok && r.data.order.status === "credited") {
         // an order without Tide is Resident+
         toast.success(r.data.order.tide ? t.credited(r.data.order.tide) : plusStrings(language).thanks);
+        // the pieces of the Winter Pack are not on the map yet: say where they are
+        if (r.data.order.pack === WINTER_PACK) toast(tp.winterReady, { action: { label: tp.toDecor, onClick: () => navigate("/decor") }, duration: 20000 });
         void refresh();
         void load();
       } else if (r.ok && r.data.order.status === "failed") {
@@ -446,9 +451,10 @@ const BuyTidePanel = () => {
           <h3 className="mb-2 text-sm font-semibold">{t.myOrders}</h3>
           <ul className="space-y-1 text-xs">
             {info!.orders!.map((o) => (
-              <li key={o.id} className="flex justify-between gap-2 text-muted-foreground">
+              <li key={o.id} className="flex flex-wrap justify-between gap-x-2 text-muted-foreground">
                 <span>{o.tide ? `${o.tide.toLocaleString("en")} TIDE` : plusStrings(language).title} · {o.method === "card" ? eur(o.amount) : `${micro(o.amount)} ${o.currency}`}</span>
                 <span className={o.status === "credited" ? "text-emerald-400" : ""}>{t.statuses[o.status]}</span>
+                {o.pack === WINTER_PACK && o.status === "credited" && <Link to="/decor" className="w-full py-1 text-sm text-sky-200 underline">{tp.winterReady}</Link>}
               </li>
             ))}
           </ul>
