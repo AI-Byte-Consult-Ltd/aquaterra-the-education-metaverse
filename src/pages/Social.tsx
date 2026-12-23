@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Flag, Heart, Loader2, MessagesSquare, PenLine, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { lookForScrap } from "@/game/story/scraps";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
@@ -50,6 +51,7 @@ export default function Social() {
     const r = await run();
     setBusy(null);
     show(r);
+    if (r.ok && key[0] === "s") void lookForScrap(session, language, "visit");
     return r.ok;
   };
 

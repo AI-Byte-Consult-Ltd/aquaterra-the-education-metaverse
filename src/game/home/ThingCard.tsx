@@ -5,6 +5,8 @@
  */
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "@/i18n/LanguageContext";
+import { lookForScrap } from "@/game/story/scraps";
 import { Home, Loader2, Move } from "lucide-react";
 import { toast } from "sonner";
 import { canGo, haul, sail } from "@/game/sea/api";
@@ -44,6 +46,7 @@ export default function ThingCard({
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const now = Date.now() / 1000 + home.skew;
+  const { language } = useLanguage();
   const act = async (key: string, f: () => Promise<{ ok: boolean; error?: string }>, ok: string, errors: Record<string, string>) => {
     if (!session) return;
     setBusy(key);
@@ -51,6 +54,7 @@ export default function ThingCard({
     setBusy(null);
     if (!r.ok) toast.error(errors[r.error ?? "network"] ?? errors.network);
     else toast.success(ok);
+    if (r.ok && key === "haul") void lookForScrap(session, language, "sea");
     await onChanged();
   };
   const left = (end: number) => ts.dur(Math.max(0, end - now));

@@ -204,10 +204,35 @@ class SoundEngine {
     this.applyLevels();
   }
 
+  /** Everything falls silent for a moment (a scene of the story). */
+  hush(on: boolean) {
+    if (on === this.hushed) return;
+    this.hushed = on;
+    this.applyLevels();
+  }
+  private hushed = false;
+
+  /** One key of a piano, left to die away. */
+  note(midiNote = 69) {
+    if (!this.ctx || !this.settings.on) return;
+    const t = this.ctx.currentTime;
+    [1, 2, 3, 4.02].forEach((k, i) => {
+      const o = this.ctx!.createOscillator();
+      const g = this.ctx!.createGain();
+      o.frequency.value = midi(midiNote) * k;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime([0.32, 0.12, 0.05, 0.02][i], t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6 / (1 + i * 0.6));
+      o.connect(g).connect(this.sfxBus);
+      o.start(t);
+      o.stop(t + 3.8);
+    });
+  }
+
   private applyLevels() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.master.gain.setTargetAtTime(this.settings.on ? 1 : 0, t, 0.15);
+    this.master.gain.setTargetAtTime(this.settings.on && !this.hushed ? 1 : 0, t, 0.15);
     this.sfxBus.gain.setTargetAtTime(SFX_GAIN * this.settings.sfx, t, 0.05);
     const wantsMusic = this.settings.on && this.scene !== "site";
     this.musicBus.gain.setTargetAtTime(wantsMusic ? MUSIC_GAIN * this.settings.music : 0, t, 1.2);

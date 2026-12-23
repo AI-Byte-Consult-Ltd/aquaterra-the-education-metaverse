@@ -8,11 +8,14 @@ import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
 import { toast } from "sonner";
 import { fetchLanterns, type Lanterns } from "@/game/lanterns/api";
-import { hasPier, pierDistrict, pierMiddle } from "@/game/lanterns/pier";
+import { PIER_DISTRICT, hasPier, pierDistrict, pierMiddle } from "@/game/lanterns/pier";
 import { homesOf, neighboursOf, newNeighbour } from "@/game/lanterns/neighbours";
 import { BenchBar, HomeArrow, NeighbourPill } from "@/game/lanterns/MapExtras";
 import { lanternStrings } from "@/game/lanterns/strings";
 import LanternCard from "@/game/lanterns/LanternCard";
+import { useStory } from "@/game/story/useStory";
+import { lookForScrap } from "@/game/story/scraps";
+import StoryLayer, { StoryPill, TowerLift, nextStep, type Shown } from "@/game/story/StoryLayer";
 import SteleCard from "@/game/founders/SteleCard";
 import type { SteleId } from "@/game/founders/steles";
 import PlaceLine from "@/game/world/PlaceLine";
@@ -1062,6 +1065,7 @@ const City = () => {
     select(null);
     setBench(district);
     rendererRef.current?.sit(district, myHome && city.districts[myHome.district]?.name === district ? myHome : null);
+    void lookForScrap(session, language, "pier");
   };
   const standUp = () => {
     setBench(null);
@@ -1077,7 +1081,35 @@ const City = () => {
     if (hasPier(arrived.district)) showPier(arrived.district);
     else select({ kind: "lanterns", district: arrived.district });
   };
-  const mapFree = !bench && !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
+  // the story (src/game/story): the first scene comes by itself once, everything else waits behind the pill and in the tower
+  const { story, take: takeStory } = useStory(status === "guest" ? null : session, language);
+  const [shown, setShown] = useState<Shown | null>(null);
+  const toTower = () => select({ kind: "tower" }, true);
+  const goOn = () => {
+    if (!story) return;
+    const next = nextStep(story);
+    if (next === "tower") toTower();
+    else setShown(next);
+  };
+  const storyAsked = useRef(false);
+  useEffect(() => {
+    if (!story || story.scenes || !player || storyAsked.current || quietRef.current) return;
+    storyAsked.current = true;
+    setShown(1);
+  }, [story, player]);
+  // from a notification
+  const storyLink = params.get("story");
+  useEffect(() => {
+    if (!storyLink || !story) return;
+    storyAsked.current = true;
+    const next = new URLSearchParams(params);
+    next.delete("story");
+    setParams(next, { replace: true });
+    goOn();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyLink, !!story]);
+  const myPier = myHome && hasPier(city.districts[myHome.district]?.name) ? city.districts[myHome.district].name : PIER_DISTRICT;
+  const mapFree = shown === null && !bench && !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
   useEffect(() => {
     if (!mapFree || !votes || voteAsked.current || quietRef.current) return;
     const v = nextVote(votes);
@@ -1386,6 +1418,7 @@ const City = () => {
         <div className="absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2">
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
+          {mapFree && !voteOpen && story && <StoryPill story={story} onClick={goOn} />}
           {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}
           {mapFree && !voteOpen && waitingVote && <VotePill onClick={() => setVoteOpen(waitingVote)} />}
         </div>
@@ -1398,6 +1431,11 @@ const City = () => {
               </button>
             ))}
           </div>
+        )}
+        {shown !== null && story && session && (
+          <StoryLayer shown={shown} story={story} session={session} take={takeStory} onShow={setShown} onTower={toTower}
+            onPier={() => { setShown(null); showPier(myPier); }}
+            onVisit={() => { setShown(null); select({ kind: "lanterns", district: myPier }); }} />
         )}
         {bench && <BenchBar lit={homesOf(city, lanterns.homes, bench).length} home={!!benchHome} onStand={standUp} />}
         {mapFree && voteOpen && (
@@ -1699,6 +1737,7 @@ const City = () => {
               <TowerPanel tower={selection.id ?? "first-light"} session={session} language={language}>
                 {(selection.id ?? "first-light") === "first-light" && (
                   <>
+                    {story && <TowerLift story={story} onShow={(s) => { select(null); setShown(s); }} />}
                     <p className="text-xs text-muted-foreground">
                       {t.aiStatus}: {t.aiStatusValue}
                     </p>
