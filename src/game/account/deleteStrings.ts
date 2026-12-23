@@ -2,6 +2,10 @@
 import type { Language } from "@/i18n/translations";
 import { bg } from "./deleteStrings.bg";
 import { it } from "./deleteStrings.it";
+import { es } from "./deleteStrings.es";
+import { pt } from "./deleteStrings.pt";
+import { ja } from "./deleteStrings.ja";
+import { ko } from "./deleteStrings.ko";
 import { de } from "./deleteStrings.de";
 import { ar } from "./deleteStrings.ar";
 
@@ -168,5 +172,5 @@ const fr: DeleteStrings = {
   more: ["Plus d'informations dans notre", "politique de confidentialité", "."],
 };
 
-const registry: Partial<Record<Language, DeleteStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
+const registry: Partial<Record<Language, DeleteStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
 export const deleteStrings = (lang: Language): DeleteStrings => registry[lang] ?? en;

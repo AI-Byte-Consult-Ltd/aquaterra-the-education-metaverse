@@ -8,6 +8,8 @@ import { fetchRichList, type RichList } from "@/game/rich/api";
 import { richStrings } from "@/game/rich/strings";
 import { NobleMark } from "@/game/nobility/NobleMark";
 import { useNobles } from "@/game/nobility/hooks";
+import { FounderBadge } from "@/game/founders/FounderBadge";
+import { tierOf, useFounders } from "@/game/founders/useFounders";
 
 const medal = ["text-amber-300", "text-slate-200", "text-orange-400"];
 
@@ -17,6 +19,7 @@ const Rich = () => {
   const t = richStrings(language);
   const { session } = useAccount();
   const nobles = useNobles(session);
+  const founders = useFounders(session);
   const [list, setList] = useState<RichList | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
 
@@ -58,6 +61,7 @@ const Rich = () => {
                       <span className="truncate">{r.name || t.unnamed}</span>
                       {r.handle && <span className="shrink-0 text-xs font-normal text-cyan-300/80">@{r.handle}</span>}
                     </p>
+                    <FounderBadge tier={tierOf(founders, r.handle)} />
                     {r.handle && nobles.filter((x) => x.handle === r.handle).map((x) => <NobleMark key={r.handle} noble={x} />)}
                     <p className="text-xs text-muted-foreground">
                       {[

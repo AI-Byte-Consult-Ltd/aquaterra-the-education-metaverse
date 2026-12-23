@@ -18,6 +18,8 @@ import { heritageStrings } from "@/game/heritage/strings";
 import { titleStrings } from "@/game/nobility/strings";
 import { NobleMark } from "@/game/nobility/NobleMark";
 import { useMyTitle } from "@/game/nobility/hooks";
+import { FounderBadge } from "@/game/founders/FounderBadge";
+import { useFounders } from "@/game/founders/useFounders";
 import { uiStrings } from "@/game/ui/strings";
 
 const Profile = () => {
@@ -26,6 +28,7 @@ const Profile = () => {
   const { player, session, updatePlayer, signOut } = useAccount();
   const te = economyStrings(language);
   const noble = useMyTitle(session);
+  const founder = useFounders(session)?.founders;
   const { wallet } = useEconomy();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -89,6 +92,7 @@ const Profile = () => {
               <div className="flex flex-wrap gap-1.5">
                 <CouncilBadge player={player} label={t.councilBadge} />
                 <FirstResidentBadge player={player} />
+                <FounderBadge tier={founder?.tier ?? 0} n={founder?.mine} />
               </div>
               <p className="text-sm text-muted-foreground">{t.profileIntro}</p>
             </div>

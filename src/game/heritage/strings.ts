@@ -2,6 +2,10 @@ import type { Language } from "@/i18n/translations";
 import type { HeritageError, Kind, SwapStatus } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
+import { es } from "./strings.es";
+import { pt } from "./strings.pt";
+import { ja } from "./strings.ja";
+import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
 
@@ -260,5 +264,5 @@ const fr: HeritageStrings = {
   errors: { session: "Veuillez vous reconnecter.", address: "Ce n'est pas une adresse de portefeuille.", not_linked: "Ce portefeuille n'est lié à aucun compte. Connectez-vous par e-mail, puis liez-le au Port du Patrimoine.", already_mine: "Ce portefeuille est déjà lié à votre compte.", linked_elsewhere: "Ce portefeuille est lié à un autre compte.", too_many: "Trop d'essais. Patientez un peu.", signature: "La signature ne correspond pas. Réessayez.", expired: "Le message a expiré. Réessayez.", wallet_limit: "Vous pouvez lier jusqu'à 10 portefeuilles.", swap_open: "Un échange est déjà ouvert pour cela.", closed: "Les échanges sont fermés pour le moment.", nothing: "Rien à récupérer pour l'instant : les appartements rapportent des Tide chaque jour.", collection: "Cette collection ne peut pas être échangée.", chain_soon: "Ce réseau arrive bientôt.", token: "Ce token n'existe pas dans cette collection. Vérifiez le numéro.", choice: "Choisissez une parcelle pour cette collection.", no_wallet: "Liez d'abord un portefeuille.", swapped: "Ce token a déjà été échangé.", reserve_empty: "Toutes les parcelles du Patrimoine sont prises. Choisissez des Tide.", cell_taken: "Ce LAND est déjà revenu à Rainbowland.", plot_limit: "Vous détenez déjà le maximum de parcelles autorisé.", insufficient: "Pas assez de Tide pour les frais. Achetez des Tide et réessayez.", not_found: "Échange introuvable.", not_open: "Cet échange n'est plus ouvert.", not_owner: "Aucun de vos portefeuilles liés ne détient ce token.", not_received: "Le coffre ne détient pas encore ce NFT. Les transferts peuvent prendre une minute.", in_vault: "Ce NFT est déjà dans le coffre du Patrimoine, il ne peut pas être échangé à nouveau.", vault_wallet: "C'est le portefeuille du coffre du Patrimoine. Il ne peut pas être lié à un compte.", chain: "Le réseau n'a pas répondu. Réessayez dans une minute.", forbidden: "Seul le Fondateur peut faire cela.", district: "Ce quartier n'existe pas.", kind: "Type inconnu.", key: "Réglage inconnu.", amount: "Vérifiez les nombres.", action: "Une erreur s'est produite.", network: "Problème de réseau. Réessayez.", no_wallet_app: "Aucun portefeuille trouvé dans ce navigateur.", rejected: "Le portefeuille n'a pas signé." } as Record<HeritageError, string>,
 };
 
-const registry: Partial<Record<Language, HeritageStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
+const registry: Partial<Record<Language, HeritageStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
 export const heritageStrings = (l: Language): HeritageStrings => registry[l] ?? en;

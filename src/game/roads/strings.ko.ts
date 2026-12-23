@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const ko: RoadsStrings = {
+  tide,
+  pct,
+  title: "도로",
+  backToWorld: "세계로 돌아가기",
+  intro:
+    "두 구역을 잇는 도로는 모두 소유할 수 있습니다. 소유자는 여행세를 뺀 모든 자동차 통행료를 받습니다. 도로는 시간과 교통량에 따라 낡으니 잘 관리하세요. 그러지 않으면 First Light Transit이 소유자 비용으로 보수합니다.",
+  company: "First Light Transit",
+  companyIntro: "국영 교통 회사입니다. 아무도 사지 않은 도로를 소유해 통행료를 받고 모든 보수를 맡습니다.",
+  companyBalance: "회사 계좌",
+  companyRoads: (k, sold) => `자체 도로 ${n(k)}개, 판매 ${n(sold)}개`,
+  tolls: "받은 통행료",
+  repairsPaid: "보수비 지출",
+  sales: "도로 판매",
+  rulesTitle: "도로의 작동 방식",
+  rules: (l) => [
+`가격: ${tide(l.road_price_base)}에 길이 한 칸마다 ${tide(l.road_price_per_tile)}를 더합니다. 두 구역 중 한 곳에 있을 때 번 TIDE로 살 수 있으며, 주민 한 명당 최대 ${n(l.road_max_per_citizen)}개입니다.`,
+`자동차 이동마다 여행세 ${pct(l.travel_tax_pct)}는 국고로, 나머지는 소유자에게 갑니다. 내 도로에서는 세금만 냅니다.`,
+`마모: 하루 ${pct(l.road_decay_day_pct)}, 이동 한 번에 ${pct(l.road_wear_trip_pct)}. 0에서 100%까지 완전히 보수하면 가격의 ${pct(l.road_repair_full_pct)}가 들고, 그보다 적으면 비율만큼 줄어듭니다.`,
+`${pct(l.road_full_income_pct)} 아래로 떨어지면 소유자의 몫이 줄고 나머지는 First Light Transit으로 갑니다.`,
+`${pct(l.road_auto_repair_pct)} 아래로 떨어지면 First Light Transit이 소유자 비용으로 보수합니다. 낼 수 없으면 도로는 국가로 돌아가고, 소유자는 가격의 ${pct(l.road_takeover_refund_pct)}에서 보수비를 뺀 금액을 받습니다.`,
+"이 숫자들은 평의회의 법률입니다.",
+],
+  roadsHere: "이 구역의 도로",
+  yoursShort: "나",
+  allRoads: "모든 도로와 규칙 →",
+  mine: "내 도로",
+  all: "모든 도로",
+  noMine: "아직 가진 도로가 없습니다.",
+  filterForSale: "판매 중만",
+  length: (d) => `${n(d)}칸`,
+  condition: "상태",
+  owner: "소유자",
+  stateOwned: "First Light Transit",
+  price: "가격",
+  tripsRevenue: (trips, rev) => `이동 ${n(trips)}회 · 수입 ${tide(rev)}`,
+  buy: (p) => `${tide(p)}에 사기`,
+  buyHere: "사려면 두 구역 중 한 곳에 있어야 합니다",
+  priceAway: (p) => `판매 중: ${tide(p)}. 두 구역 중 한 곳으로 가면 살 수 있습니다.`,
+  bought: (name) => `이제 내 도로입니다: ${name}`,
+  repair: (c) => `${tide(c)}에 100%까지 보수`,
+  repaired: (c) => `${tide(c)}에 보수했습니다`,
+  fullRepair: "완전한 상태",
+  worn: "낡음: 통행료에서 받는 몫이 줄었습니다",
+  critical: "보수 기준에 가까움",
+  spendable: (v) => `도로에 쓸 수 있는 금액: ${tide(v)}`,
+  signIn: "도로를 사려면 로그인하세요.",
+  errors: {
+    session: "세션이 종료되었습니다. 다시 로그인하세요.",
+    not_found: "존재하지 않는 도로입니다.",
+    taken: "이미 소유자가 있는 도로입니다.",
+    not_here: "도로를 사려면 두 구역 중 한 곳으로 가세요.",
+    road_limit: "주민이 가질 수 있는 도로 한도에 도달했습니다.",
+    insufficient: "번 Tide가 부족합니다.",
+    not_owner: "내 도로가 아닙니다.",
+    repaired: "이 도로는 보수할 필요가 없습니다.",
+    amount: "올바른 숫자를 입력하세요.",
+    action: "알 수 없는 요청입니다.",
+    network: "연결에 문제가 있습니다. 인터넷을 확인하고 다시 시도하세요.",
+  } satisfies Record<RoadsError, string>,
+};

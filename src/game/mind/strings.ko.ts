@@ -1,0 +1,50 @@
+import type { MindStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const millions = (p: number) => `${Math.round(p / 1e4).toLocaleString("en")}만`;
+
+export const ko: MindStrings = {
+  title: "시티 마인드",
+  short: "마인드",
+  backToWorld: "세계로 돌아가기",
+  intro:
+    "NICS AI의 두뇌는 하나, NICS Language입니다. NICS 연구소에서 처음부터 만든 모델로 고유한 구조, 토크나이저, 가중치를 갖고 있으며 연구소에서 성장합니다. AquaTerra는 번호가 붙은 버전을 받아 자체 서버에서 답합니다(가중치는 절대 밖으로 나가지 않습니다). 시민이 여기서 가르친 것은 동의를 받아 다시 학습에 쓰입니다.",
+  liveTitle: "도시에서 쓰는 버전",
+  noLive: "아직 도시의 시험을 통과한 버전이 없습니다. 그때까지 NICS AI는 실시간 수치를 넣은 준비된 문장으로만 답하며, 확인되지 않은 글은 절대 쓰지 않습니다.",
+  version: (v) => `버전 ${v}`,
+  step: (s) => `학습 ${n(s)}단계`,
+  params: (p) => `매개변수 ${millions(p)}개`,
+  exam: (passed, total) => `시험: ${n(total)}개 답변 중 ${n(passed)}개 통과`,
+  examNone: "아직 시험 전",
+  experimental: "실험 버전, 아직 배우는 중",
+  experimentalNote: "이 버전은 일부러 시험을 통과하기 전에 공개했습니다. 두뇌가 자라는 모습을 시민에게 보여 주는 실험입니다. 답이 어색하거나 주제를 벗어날 수 있습니다. 스스로 만든 숫자, 링크, 마크업이 든 문장은 여전히 도시가 걸러 냅니다.",
+  experimentalTry: "실험 버전으로 아직 배우는 중입니다. 답이 어색하거나 주제를 벗어날 수 있습니다.",
+  failedExperimental: "이번에는 안전하게 보여 줄 내용이 없습니다. 모든 문장에 스스로 만든 숫자, 링크, 마크업이 있어 도시가 막았습니다.",
+  busy: "시티 마인드가 지금 다른 시민에게 답하고 있습니다. 1분 뒤 다시 시도하세요.",
+  examRule: (min) => `시험 답변의 ${Math.round(min * 100)}% 이상이 도시의 검사를 통과해야 공개됩니다. 사실에 붙은 라벨만 쓰고, 스스로 만든 숫자나 링크가 없어야 합니다.`,
+  releasesTitle: "연구소에서 온 버전",
+  noReleases: "연구소가 아직 버전을 보내지 않았습니다.",
+  status: { shadow: "비공개 테스트", live: "사용 중", retired: "은퇴", experimental: "사용 중, 실험 버전" } as Record<string, string>,
+  dataTitle: "도시가 돌려주는 것",
+  dataNote:
+    "동의한 시민의 대화만 이름이나 이메일 없이 공유됩니다. 👎를 받은 줄, 반복된 질문, 한 주민이 쏟아 낸 글은 제외해 아무도 두뇌를 오염시킬 수 없습니다.",
+  consenting: "공유하는 시민",
+  lines: "대화 줄 수",
+  week: "이번 주",
+  sent: "연구소로 보냄",
+  dropped: "안전 규칙으로 제외",
+  lastFetch: (d) => (d ? `연구소의 마지막 수집: ${new Date(d).toUTCString()}` : "연구소가 아직 수집하지 않았습니다."),
+  tryTitle: "사용 중인 버전과 대화하기",
+  tryNote: "시티 마인드는 도시 서버에서 생각하고 확인된 답만 돌려보냅니다.",
+  signIn: "시티 마인드와 대화하려면 로그인하세요.",
+  ready: "질문을 골라 물어보세요.",
+  ask: "물어보기",
+  thinking: "생각 중",
+  tooMany: "이번 시간에 할 수 있는 질문을 모두 했습니다. 나중에 다시 오세요.",
+  failedCheck: "이 답변은 도시의 검사를 통과하지 못해 표시하지 않습니다. 이 버전이 더 배워야 한다는 것을 연구소가 알게 됩니다.",
+  loadError: "시티 마인드가 지금 답할 수 없습니다. 나중에 다시 시도하세요.",
+  sample: "여기서는 내 기록이 아니라 예시 숫자를 씁니다.",
+  growTitle: "두뇌가 자라는 방법",
+  grow: ["연구소가 자체 컴퓨터로 NICS Language를 학습시켜 번호가 붙은 버전을 이곳으로 보냅니다.", "시민이 한마디라도 보기 전에 게임이 자체 검사로 모든 버전을 시험합니다.", "대화, 법률, 퀘스트는 (동의하면) 연구소로 돌아가 다음 버전에 쓰입니다.", "다음 단계: 마인드 채굴. 내 기기가 같은 모델의 학습을 돕고, 검증된 작업만큼 Tide를 법니다."],
+  offline: "시티 마인드 기록이 지금 오프라인입니다.",
+};

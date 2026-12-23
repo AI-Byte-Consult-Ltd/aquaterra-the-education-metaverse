@@ -123,5 +123,49 @@ const bg: LanternStrings = {
   errors: { session: "Моля, влезте отново.", not_owner: "Само собственикът избира панделката.", no_home: "Тук още няма завършен дом.", colour: "Изберете друг цвят.", network: "Няма връзка. Опитайте отново." },
 };
 
-export const lanternRegistry: Partial<Record<Language, LanternStrings>> = { en, vi, zh, id, fr, it, de, ar, bg };
+const es: LanternStrings = {
+  pier: "Muelle de los Faroles", pierText: (d) => `Cada casa habitada de ${d} mantiene aquí un farol encendido. Una luz nueva es un vecino nuevo.`,
+  lit: (h) => `${n(h)} ${h === 1 ? "farol encendido" : "faroles encendidos"}`, none: "Aún no hay ningún farol encendido. La primera casa encenderá el primero.", fresh: "Nuevo", yours: "Tu casa",
+  ribbon: "Cinta de tu farol", ribbonText: "Elige su color. Es gratis.", saved: "La cinta está atada.",
+  colours: { coral: "Coral", amber: "Ámbar", lime: "Lima", teal: "Turquesa", sky: "Celeste", violet: "Violeta", rose: "Rosa", pearl: "Perla" },
+  house: "Cocina del Puerto", houseText: "Una casa de cedro con un ático habitado. La gran ventana de su cocina siempre mira al agua más cercana.",
+  sharePlace: "Dile a un amigo dónde estás",
+  neighbours: (d) => `Vecinos de ${d}`, homes: (k) => `${n(k)} ${k === 1 ? "casa" : "casas"}`, nobody: "Aquí aún no vive nadie. La primera casa será el primer vecino.", hello: "Saludar", helloDone: "Ya saludaste", newNeighbour: (d) => `Nuevo vecino en ${d}`, sit: "Sentarse en el banco", stand: "Levantarse", sitHome: "Tu casa está iluminada en la orilla.", sitText: "Las luces del barrio, vistas desde la punta del muelle.", goHome: "Llévame a casa",
+  errors: { session: "Vuelve a iniciar sesión.", not_owner: "Solo el dueño elige la cinta.", no_home: "Aquí aún no hay ninguna casa terminada.", colour: "Elige otro color.", network: "Sin conexión. Inténtalo de nuevo." },
+};
+
+const pt: LanternStrings = {
+  pier: "Píer das Lanternas", pierText: (d) => `Cada casa habitada de ${d} mantém uma lanterna acesa aqui. Uma luz nova é um novo vizinho.`,
+  lit: (h) => `${n(h)} ${h === 1 ? "lanterna acesa" : "lanternas acesas"}`, none: "Nenhuma lanterna acesa ainda. A primeira casa vai acender a primeira.", fresh: "Novo", yours: "Sua casa",
+  ribbon: "Fita da sua lanterna", ribbonText: "Escolha a cor. É grátis.", saved: "A fita está amarrada.",
+  colours: { coral: "Coral", amber: "Âmbar", lime: "Lima", teal: "Turquesa", sky: "Azul-celeste", violet: "Violeta", rose: "Rosa", pearl: "Pérola" },
+  house: "Cozinha do Porto", houseText: "Uma casa de cedro com um sótão habitado. A grande janela da cozinha sempre olha para a água mais próxima.",
+  sharePlace: "Conte a um amigo onde você está",
+  neighbours: (d) => `Vizinhos em ${d}`, homes: (k) => `${n(k)} ${k === 1 ? "casa" : "casas"}`, nobody: "Ninguém mora aqui ainda. A primeira casa será o primeiro vizinho.", hello: "Dizer olá", helloDone: "Você disse olá", newNeighbour: (d) => `Novo vizinho em ${d}`, sit: "Sentar no banco", stand: "Levantar", sitHome: "Sua casa está iluminada na margem.", sitText: "As luzes do bairro, vistas da ponta do píer.", goHome: "Me leve para casa",
+  errors: { session: "Entre novamente.", not_owner: "Só o dono escolhe a fita.", no_home: "Ainda não há uma casa pronta aqui.", colour: "Escolha outra cor.", network: "Sem conexão. Tente de novo." },
+};
+
+const ja: LanternStrings = {
+  pier: "灯籠の桟橋", pierText: (d) => `${d}で住民が暮らす家は、それぞれここに灯籠をともしています。新しい明かりは新しいご近所さんの印です。`,
+  lit: (h) => `灯籠${n(h)}個が点灯中`, none: "まだ灯籠はともっていません。最初の家が最初の明かりをともします。", fresh: "新しい住民", yours: "あなたの家",
+  ribbon: "灯籠のリボン", ribbonText: "色を選びましょう。無料です。", saved: "リボンを結びました。",
+  colours: { coral: "コーラル", amber: "琥珀色", lime: "ライム", teal: "ティール", sky: "空色", violet: "紫", rose: "ローズ", pearl: "パール" },
+  house: "ハーバーキッチン", houseText: "屋根裏にも暮らせる杉の家。キッチンの大きな窓は、いつもいちばん近い水辺を向いています。",
+  sharePlace: "友達に居場所を伝える",
+  neighbours: (d) => `${d}のご近所さん`, homes: (k) => `家${n(k)}軒`, nobody: "ここにはまだ誰も住んでいません。最初の家が最初のご近所さんになります。", hello: "あいさつする", helloDone: "あいさつしました", newNeighbour: (d) => `${d}に新しいご近所さん`, sit: "ベンチに座る", stand: "立ち上がる", sitHome: "岸辺であなたの家に明かりがともっています。", sitText: "桟橋の先から眺める街の明かり。", goHome: "家に帰る",
+  errors: { session: "もう一度サインインしてください。", not_owner: "リボンを選べるのは所有者だけです。", no_home: "ここにはまだ完成した家がありません。", colour: "別の色を選んでください。", network: "接続できません。もう一度お試しください。" },
+};
+
+const ko: LanternStrings = {
+  pier: "등불 부두", pierText: (d) => `${d}에서 주민이 사는 집마다 여기에 등불을 하나씩 켜 둡니다. 새 불빛은 새 이웃을 뜻합니다.`,
+  lit: (h) => `등불 ${n(h)}개 켜짐`, none: "아직 켜진 등불이 없습니다. 첫 집이 첫 등불을 켭니다.", fresh: "새 이웃", yours: "내 집",
+  ribbon: "내 등불의 리본", ribbonText: "색을 고르세요. 무료입니다.", saved: "리본을 묶었습니다.",
+  colours: { coral: "산호색", amber: "호박색", lime: "라임색", teal: "청록색", sky: "하늘색", violet: "보라색", rose: "장미색", pearl: "진주색" },
+  house: "항구 부엌집", houseText: "다락에서도 지낼 수 있는 삼나무 집입니다. 넓은 부엌 창은 언제나 가장 가까운 물을 바라봅니다.",
+  sharePlace: "친구에게 내 위치 알리기",
+  neighbours: (d) => `${d}의 이웃`, homes: (k) => `집 ${n(k)}채`, nobody: "아직 아무도 살지 않습니다. 첫 집이 첫 이웃이 됩니다.", hello: "인사하기", helloDone: "인사했습니다", newNeighbour: (d) => `${d}에 새 이웃`, sit: "벤치에 앉기", stand: "일어나기", sitHome: "물가에 내 집의 불이 켜져 있습니다.", sitText: "부두 끝에서 바라본 동네의 불빛.", goHome: "집으로 가기",
+  errors: { session: "다시 로그인하세요.", not_owner: "소유자만 리본을 고를 수 있습니다.", no_home: "아직 여기에 완성된 집이 없습니다.", colour: "다른 색을 고르세요.", network: "연결되지 않았습니다. 다시 시도하세요." },
+};
+
+export const lanternRegistry: Partial<Record<Language, LanternStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko };
 export const lanternStrings = (lang: Language): LanternStrings => lanternRegistry[lang] ?? en;

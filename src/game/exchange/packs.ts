@@ -164,5 +164,69 @@ const ar: PackStrings = {
   winterUsed: used("لديك حزمة الشتاء بالفعل. واحدة لكل مقيم؛ ستعيد Google هذا المبلغ خلال 3 أيام.", "لديك حزمة الشتاء بالفعل."),
 };
 
-export const packRegistry: Partial<Record<Language, PackStrings>> = { en, bg, de, fr, it, id, vi, zh, ar };
+const es: PackStrings = {
+  offerTitle: "Pon una casa en tu terreno",
+  offerText: (t) => `El Paquete inicial te da una casa para tu parcela y ${n(t)} TIDE para lo que venga después. Uno por residente.`,
+  home: "+ una casa para tu parcela",
+  once: "Uno por residente",
+  homeReady: "Tu casa te espera. Constrúyela en tu parcela, ya está pagada.",
+  buildHome: "Construir mi casa",
+  homeFree: "Gratis: la casa de tu Paquete inicial",
+  winterTitle: "Paquete de invierno",
+  winterItems: "+ abeto escarchado y arco de guirnaldas para tu parcela",
+  winterUntil: (d) => `Uno por residente · hasta el ${d}`,
+  winterReady: "Tu abeto escarchado y tu arco de guirnaldas están en tu depósito.",
+  toDecor: "Colocarlos",
+  winterUsed: used("Ya tienes el Paquete de invierno. Es uno por residente; Google devuelve este pago en un plazo de 3 días.", "Ya tienes el Paquete de invierno."),
+};
+
+const pt: PackStrings = {
+  offerTitle: "Coloque uma casa no seu terreno",
+  offerText: (t) => `O Pacote inicial dá uma casa para o seu lote e ${n(t)} TIDE para o que vier depois. Um por morador.`,
+  home: "+ uma casa para o seu lote",
+  once: "Um por morador",
+  homeReady: "Sua casa está esperando. Construa no seu lote, ela já está paga.",
+  buildHome: "Construir minha casa",
+  homeFree: "Grátis: a casa do seu Pacote inicial",
+  winterTitle: "Pacote de Inverno",
+  winterItems: "+ pinheiro nevado e arco de guirlandas para o seu lote",
+  winterUntil: (d) => `Um por morador · até ${d}`,
+  winterReady: "Seu pinheiro nevado e seu arco de guirlandas estão no seu depósito.",
+  toDecor: "Colocar",
+  winterUsed: used("Você já tem o Pacote de Inverno. É um por morador; o Google devolve este pagamento em até 3 dias.", "Você já tem o Pacote de Inverno."),
+};
+
+const ja: PackStrings = {
+  offerTitle: "土地に家を建てましょう",
+  offerText: (t) => `スターターパックには、区画に建てる家と、次の一歩のための${n(t)} TIDEが入っています。1人1回限り。`,
+  home: "+ 区画に建てる家",
+  once: "1人1回限り",
+  homeReady: "家が待っています。支払い済みなので、区画に建てましょう。",
+  buildHome: "家を建てる",
+  homeFree: "無料: スターターパックの家",
+  winterTitle: "ウィンターパック",
+  winterItems: "+ 区画に飾る霜のモミの木とガーランドアーチ",
+  winterUntil: (d) => `1人1回限り · ${d}まで`,
+  winterReady: "霜のモミの木とガーランドアーチは保管庫にあります。",
+  toDecor: "飾る",
+  winterUsed: used("ウィンターパックはすでにお持ちです。1人1回限りのため、このお支払いはGoogleから3日以内に返金されます。", "ウィンターパックはすでにお持ちです。"),
+};
+
+const ko: PackStrings = {
+  offerTitle: "내 땅에 집을 지으세요",
+  offerText: (t) => `스타터 팩에는 부지에 지을 집과 다음 단계를 위한 ${n(t)} TIDE가 들어 있습니다. 주민당 하나.`,
+  home: "+ 부지에 지을 집",
+  once: "주민당 하나",
+  homeReady: "집이 기다리고 있습니다. 이미 결제되었으니 부지에 지으세요.",
+  buildHome: "내 집 짓기",
+  homeFree: "무료: 스타터 팩의 집",
+  winterTitle: "윈터 팩",
+  winterItems: "+ 부지에 놓을 서리 내린 전나무와 화환 아치",
+  winterUntil: (d) => `주민당 하나 · ${d}까지`,
+  winterReady: "서리 내린 전나무와 화환 아치가 보관함에 있습니다.",
+  toDecor: "놓으러 가기",
+  winterUsed: used("이미 윈터 팩을 가지고 있습니다. 주민당 하나이며, 이 결제는 Google에서 3일 안에 환불됩니다.", "이미 윈터 팩을 가지고 있습니다."),
+};
+
+export const packRegistry: Partial<Record<Language, PackStrings>> = { en, bg, de, fr, it, id, vi, zh, ar, es, pt, ja, ko };
 export const packStrings = (l: Language): PackStrings => packRegistry[l] ?? en;

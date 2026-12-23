@@ -136,7 +136,55 @@ const pierAr: PierText = {
   visitorsPublic: (fee: number) => (fee > 0 ? `مرسى عام · الرسو ${tide(fee)}` : "مرسى عام · الرسو مجاني"), visitorsPrivate: "مرسى خاص: المالك وحده يرسو هنا.", done: "تم",
   errors: { session: "انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.", not_found: "هذه القطعة ليست في سجل الأراضي بعد.", not_owner: "المالك وحده يمكنه البناء هنا.", not_coastal: "المرسى يحتاج قطعة على الماء.", occupied: "لهذه القطعة مرسى بالفعل.", nothing_here: "لا يوجد مرسى هنا.", max_level: "إنه ميناء بالفعل.", building: "انتظر حتى ينتهي العمل الجاري.", water_owned: "المرسى سيدخل مياه مقيم آخر.", insufficient: "لا توجد TIDE كافية. العملات الترحيبية لشراء الأرض فقط.", amount: "الرسوم تتجاوز حد هذا المرسى.", param: "قيمة خاطئة.", network: "مكتب البناء لم يستجب. حاول مرة أخرى." },
 };
-const pierRegistry: Partial<Record<Language, PierText>> = { en: pierEn, vi: pierVi, zh: pierZh, id: pierId, fr: pierFr, bg: pierBg, it: pierIt, de: pierDe, ar: pierAr };
+const pierEs: PierText = {
+  title: "Muelle", none: "Esta parcela toca el agua: en su orilla puede haber un embarcadero, un muelle o un puerto, junto a la casa.", levels: ["", "Embarcadero", "Muelle", "Puerto"],
+  lengths: ["", "1 casilla sobre el agua", "2 casillas sobre el agua", "3 casillas con una plataforma ancha para barcos"],
+  privateNote: (d) => `Privado: solo tú amarras aquí. Tus viajes en bote desde o hacia esta parcela cuestan un ${d}% menos.`,
+  publicNote: (d, cap) => `Público: cualquiera puede amarrar. Los visitantes pagan tu tarifa de amarre (hasta ${cap} TIDE), menos el impuesto de viaje al Tesoro del Estado. Tus propios viajes siguen costando un ${d}% menos.`,
+  private: "Privado", public: "Público", fee: "Tarifa de amarre", build: (name) => `Construir: ${name.toLowerCase()}`, upgrade: (name) => `Ampliar a ${name.toLowerCase()}`,
+  cost: (cost, permit, h) => `${tide(cost)} + permiso ${tide(permit)} · ${h === 1 ? "1 hora" : `${h} horas`}`, materials: "Primero se usan la madera, el concreto y el acero de tu almacén, sin cobro.", save: "Guardar",
+  remove: (n) => `Quitar el muelle (${tide(n)})`, confirm: "Toca otra vez para confirmar", building: (min) => `En construcción, listo en ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}`,
+  visitorsPublic: (fee) => (fee > 0 ? `Muelle público · amarre ${tide(fee)}` : "Muelle público · amarre gratis"), visitorsPrivate: "Muelle privado: solo amarra aquí el dueño.", done: "Hecho",
+  errors: { session: "Tu sesión terminó. Inicia sesión de nuevo.", not_found: "Esta parcela aún no está en el registro de terrenos.", not_owner: "Solo el dueño puede construir aquí.", not_coastal: "Un muelle necesita una parcela junto al agua.", occupied: "Esta parcela ya tiene un muelle.", nothing_here: "Aquí no hay ningún muelle.", max_level: "Ya es un puerto.", building: "Espera a que termine la obra actual.", water_owned: "El muelle llegaría a aguas de otro residente.", insufficient: "No tienes suficiente TIDE. Las monedas de bienvenida solo sirven para comprar terreno.", amount: "La tarifa supera el límite de este muelle.", param: "Valor incorrecto.", network: "La oficina de obras no respondió. Inténtalo de nuevo." },
+};
+
+const pierPt: PierText = {
+  title: "Píer", none: "Este lote toca a água: na margem cabe um trapiche, um píer ou um porto, ao lado da casa.", levels: ["", "Trapiche", "Píer", "Porto"],
+  lengths: ["", "1 quadro sobre a água", "2 quadros sobre a água", "3 quadros com uma plataforma larga para barcos"],
+  privateNote: (d) => `Privado: só você atraca aqui. Suas viagens de barco de ou para este lote custam ${d}% menos.`,
+  publicNote: (d, cap) => `Público: qualquer um pode atracar. Os visitantes pagam sua taxa de atracação (até ${cap} TIDE), menos o imposto de viagem para o Tesouro do Estado. Suas próprias viagens continuam custando ${d}% menos.`,
+  private: "Privado", public: "Público", fee: "Taxa de atracação", build: (name) => `Construir: ${name.toLowerCase()}`, upgrade: (name) => `Ampliar para ${name.toLowerCase()}`,
+  cost: (cost, permit, h) => `${tide(cost)} + licença ${tide(permit)} · ${h === 1 ? "1 hora" : `${h} horas`}`, materials: "Madeira, concreto e aço do seu armazém são usados primeiro e não são cobrados.", save: "Salvar",
+  remove: (n) => `Remover o píer (${tide(n)})`, confirm: "Toque de novo para confirmar", building: (min) => `Em construção, pronto em ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`}`,
+  visitorsPublic: (fee) => (fee > 0 ? `Píer público · atracação ${tide(fee)}` : "Píer público · atracação grátis"), visitorsPrivate: "Píer privado: só o dono atraca aqui.", done: "Pronto",
+  errors: { session: "Sua sessão terminou. Entre novamente.", not_found: "Este lote ainda não está no registro de terrenos.", not_owner: "Só o dono pode construir aqui.", not_coastal: "Um píer precisa de um lote junto à água.", occupied: "Este lote já tem um píer.", nothing_here: "Não há píer aqui.", max_level: "Isto já é um porto.", building: "Espere a obra atual terminar.", water_owned: "O píer avançaria sobre água de outro morador.", insufficient: "TIDE insuficiente. As moedas de boas-vindas só servem para comprar terreno.", amount: "A taxa está acima do limite deste píer.", param: "Valor incorreto.", network: "O escritório de obras não respondeu. Tente de novo." },
+};
+
+const pierJa: PierText = {
+  title: "桟橋", none: "この区画は水に面しています。岸には家と並べて、小桟橋、桟橋、港を造れます。", levels: ["", "小桟橋", "桟橋", "港"],
+  lengths: ["", "水上へ1マス", "水上へ2マス", "3マス、先端は船用の広い台"],
+  privateNote: (d) => `非公開: ここに停められるのはあなただけです。この区画を発着する船の運賃が${d}%安くなります。`,
+  publicNote: (d, cap) => `公開: 誰でも停められます。訪問者が払う係留料(上限${cap} TIDE)から、国庫への旅行税を引いた額が入ります。自分の運賃は引き続き${d}%安くなります。`,
+  private: "非公開", public: "公開", fee: "係留料", build: (name) => `${name}を造る`, upgrade: (name) => `${name}に拡張`,
+  cost: (cost, permit, h) => `${tide(cost)} + 許可料${tide(permit)} · ${h}時間`, materials: "倉庫の木材、コンクリート、鋼を先に使い、その分は請求されません。", save: "保存",
+  remove: (n) => `桟橋を撤去(${tide(n)})`, confirm: "もう一度タップして確定", building: (min) => `建設中、完成まで${min < 60 ? `${min}分` : `${Math.floor(min / 60)}時間${min % 60}分`}`,
+  visitorsPublic: (fee) => (fee > 0 ? `公開の桟橋 · 係留料${tide(fee)}` : "公開の桟橋 · 係留無料"), visitorsPrivate: "非公開の桟橋: 停められるのは所有者だけです。", done: "完了",
+  errors: { session: "セッションが終了しました。もう一度サインインしてください。", not_found: "この区画はまだ土地登記所に登録されていません。", not_owner: "ここに建てられるのは所有者だけです。", not_coastal: "桟橋には水辺の区画が必要です。", occupied: "この区画にはすでに桟橋があります。", nothing_here: "ここに桟橋はありません。", max_level: "すでに港です。", building: "現在の工事が終わるまでお待ちください。", water_owned: "桟橋がほかの住民の水域にかかってしまいます。", insufficient: "TIDEが足りません。ウェルカムコインは土地の購入にだけ使えます。", amount: "料金がこの桟橋の上限を超えています。", param: "値が正しくありません。", network: "建設事務所から応答がありません。もう一度お試しください。" },
+};
+
+const pierKo: PierText = {
+  title: "부두", none: "이 부지는 물에 닿아 있습니다. 물가에 집과 나란히 선착장, 부두, 항구를 지을 수 있습니다.", levels: ["", "선착장", "부두", "항구"],
+  lengths: ["", "물 위로 1칸", "물 위로 2칸", "3칸, 끝에 배를 위한 넓은 자리"],
+  privateNote: (d) => `비공개: 나만 배를 댈 수 있습니다. 이 부지를 오가는 배 요금이 ${d}% 저렴해집니다.`,
+  publicNote: (d, cap) => `공개: 누구나 배를 댈 수 있습니다. 방문자는 정박료(최대 ${cap} TIDE)를 내고, 그중 여행세는 국고로 갑니다. 내 이동은 그대로 ${d}% 저렴합니다.`,
+  private: "비공개", public: "공개", fee: "정박료", build: (name) => `${name} 짓기`, upgrade: (name) => `${name}(으)로 넓히기`,
+  cost: (cost, permit, h) => `${tide(cost)} + 허가료 ${tide(permit)} · ${h}시간`, materials: "창고의 목재, 콘크리트, 강철을 먼저 쓰며 그만큼은 비용이 없습니다.", save: "저장",
+  remove: (n) => `부두 철거(${tide(n)})`, confirm: "확인하려면 다시 탭하세요", building: (min) => `건설 중, 완공까지 ${min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간 ${min % 60}분`}`,
+  visitorsPublic: (fee) => (fee > 0 ? `공개 부두 · 정박료 ${tide(fee)}` : "공개 부두 · 무료 정박"), visitorsPrivate: "비공개 부두: 소유자만 배를 댈 수 있습니다.", done: "완료",
+  errors: { session: "세션이 종료되었습니다. 다시 로그인하세요.", not_found: "이 부지는 아직 토지 등기소에 없습니다.", not_owner: "주인만 여기에 지을 수 있습니다.", not_coastal: "부두를 지으려면 물가의 부지가 필요합니다.", occupied: "이 부지에는 이미 부두가 있습니다.", nothing_here: "여기에는 부두가 없습니다.", max_level: "이미 항구입니다.", building: "지금 공사가 끝날 때까지 기다리세요.", water_owned: "부두가 다른 주민이 소유한 물 위로 뻗게 됩니다.", insufficient: "TIDE가 부족합니다. 환영 코인은 토지를 살 때만 쓸 수 있습니다.", amount: "요금이 이 부두의 한도를 넘습니다.", param: "값이 올바르지 않습니다.", network: "건설 사무소가 응답하지 않습니다. 다시 시도하세요." },
+};
+
+const pierRegistry: Partial<Record<Language, PierText>> = { en: pierEn, vi: pierVi, zh: pierZh, id: pierId, fr: pierFr, bg: pierBg, it: pierIt, de: pierDe, ar: pierAr, es: pierEs, pt: pierPt, ja: pierJa, ko: pierKo };
 export const pierStrings = (l: Language): PierText => pierRegistry[l] ?? pierEn;
 /** English texts, kept for older callers. */
 export const pierText = pierEn;

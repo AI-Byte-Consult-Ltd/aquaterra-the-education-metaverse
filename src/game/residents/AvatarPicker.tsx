@@ -4,6 +4,8 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { dropHue } from "@/game/travel/drop";
 import AvatarPreview from "./AvatarPreview";
+import { GOLD_FRAME } from "@/game/founders/FounderBadge";
+import { useFounders } from "@/game/founders/useFounders";
 import { AVATAR_HUES, AVATAR_STYLES, type Avatar } from "./avatars";
 import { avatarOf, saveAvatar, type ResidentsError } from "./api";
 import { residentsStrings } from "./strings";
@@ -17,6 +19,7 @@ const AvatarPicker = ({ onDone }: { onDone?: () => void }) => {
   const { language } = useLanguage();
   const t = residentsStrings(language);
   const { session, player, signOut } = useAccount();
+  const tier = useFounders(session)?.founders.tier ?? 0;
   const [mine, setMine] = useMyAvatar(session, player?.email);
   const fallback = dropHue(player?.email ?? "guest");
   const [choice, setChoice] = useState<Avatar>(() => avatarOf(mine, fallback));
@@ -56,7 +59,7 @@ const AvatarPicker = ({ onDone }: { onDone?: () => void }) => {
   return (
     <section className="space-y-3">
       <div className="flex items-center gap-3">
-        <AvatarPreview avatar={choice} size={72} className="shrink-0 rounded-xl bg-slate-900/70 ring-1 ring-border" />
+        <AvatarPreview avatar={choice} size={72} className={`shrink-0 rounded-xl bg-slate-900/70 ${tier >= 3 ? GOLD_FRAME : "ring-1 ring-border"}`} />
         <div className="min-w-0">
           <h2 className="font-display text-lg font-bold">{onDone ? t.chooseAvatar : t.avatarTitle}</h2>
           <p className="text-sm text-muted-foreground">{t.avatarIntro}</p>

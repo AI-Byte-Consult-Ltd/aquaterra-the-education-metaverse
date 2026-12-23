@@ -73,5 +73,49 @@ const ar: NativeStrings = {
   builtBody: (where) => `مبناك في ${where} جاهز.`,
 };
 
-const registry: Partial<Record<Language, NativeStrings>> = { en, bg, de, fr, it, id, ar };
+const es: NativeStrings = {
+  offline: "Sin conexión",
+  savedAt: (t) => `mostrando el mundo como estaba ${t}`,
+  noSaved: "mostrando lo que hay en este dispositivo",
+  actions: "Las acciones volverán a funcionar cuando tengas conexión.",
+  harvestTitle: "La cosecha está lista",
+  harvestBody: (crop, where) => `${crop} en ${where}: ya se puede cosechar.`,
+  builtTitle: "Construcción terminada",
+  builtBody: (where) => `Tu edificio en ${where} está listo.`,
+};
+
+const pt: NativeStrings = {
+  offline: "Offline",
+  savedAt: (t) => `mostrando o mundo como estava ${t}`,
+  noSaved: "mostrando o que está neste dispositivo",
+  actions: "As ações voltam a funcionar quando você estiver online.",
+  harvestTitle: "A colheita está pronta",
+  harvestBody: (crop, where) => `${crop} em ${where}: já pode ser colhido.`,
+  builtTitle: "Construção concluída",
+  builtBody: (where) => `Seu prédio em ${where} está pronto.`,
+};
+
+const ja: NativeStrings = {
+  offline: "オフライン",
+  savedAt: (t) => `${t}時点の世界を表示しています`,
+  noSaved: "この端末に保存された内容を表示しています",
+  actions: "オンラインに戻ると操作できるようになります。",
+  harvestTitle: "収穫できます",
+  harvestBody: (crop, where) => `${where}の${crop}を収穫できます。`,
+  builtTitle: "建設が完了しました",
+  builtBody: (where) => `${where}の建物が完成しました。`,
+};
+
+const ko: NativeStrings = {
+  offline: "오프라인",
+  savedAt: (t) => `${t} 기준의 세계를 보여 줍니다`,
+  noSaved: "이 기기에 있는 내용을 보여 줍니다",
+  actions: "다시 연결되면 동작을 할 수 있습니다.",
+  harvestTitle: "수확할 수 있습니다",
+  harvestBody: (crop, where) => `${where}의 ${crop}: 수확할 수 있습니다.`,
+  builtTitle: "건설이 끝났습니다",
+  builtBody: (where) => `${where}의 건물이 완성되었습니다.`,
+};
+
+const registry: Partial<Record<Language, NativeStrings>> = { en, bg, de, fr, it, id, ar, es, pt, ja, ko };
 export const nativeStrings = (lang: Language | string | null | undefined): NativeStrings => registry[lang as Language] ?? en;

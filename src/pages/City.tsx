@@ -13,6 +13,8 @@ import { homesOf, neighboursOf, newNeighbour } from "@/game/lanterns/neighbours"
 import { BenchBar, HomeArrow, NeighbourPill } from "@/game/lanterns/MapExtras";
 import { lanternStrings } from "@/game/lanterns/strings";
 import LanternCard from "@/game/lanterns/LanternCard";
+import SteleCard from "@/game/founders/SteleCard";
+import type { SteleId } from "@/game/founders/steles";
 import PlaceLine from "@/game/world/PlaceLine";
 import { nextVote, useVotes, type IdeaVote } from "@/game/ideas/votes";
 import { VotePill, VoteWindow } from "@/game/ideas/VoteCard";
@@ -128,6 +130,7 @@ type Selection =
   | { kind: "plot"; plot: Plot }
   | { kind: "tower"; id?: TowerId }
   | { kind: "civic"; id: CivicId }
+  | { kind: "stele"; id: SteleId }
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
@@ -278,12 +281,12 @@ const City = () => {
     };
   }, []);
   // the Lantern Pier: one lantern for every home of its district, and the ribbons residents chose
-  const [lanterns, setLanterns] = useState<Lanterns>({ homes: [], ribbons: new Map() });
+  const [lanterns, setLanterns] = useState<Lanterns>({ homes: [], ribbons: new Map(), founders: new Map() });
   const lanternsRef = useRef(lanterns);
   const takeLanterns = useCallback((l: Lanterns) => {
     lanternsRef.current = l;
     setLanterns(l);
-    rendererRef.current?.setLanterns(l.homes, l.ribbons);
+    rendererRef.current?.setLanterns(l.homes, l.ribbons, l.founders);
   }, []);
   useEffect(() => {
     let stop = false;
@@ -674,6 +677,7 @@ const City = () => {
     r.snowfall = snowOn();
     if (import.meta.env.DEV) (window as unknown as { __world?: WorldRenderer }).__world = r;
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle, museum: tmuseum.title };
+    r.steleLabels = { rome: tfound.steles.rome.name, egypt: tfound.steles.egypt.name, washington: tfound.steles.washington.name, arch: tfound.steles.arch.name };
     const size = () => {
       const rect = wrap.getBoundingClientRect();
       r.resize(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, 2));
@@ -682,7 +686,7 @@ const City = () => {
     if (builtRef.current.size) r.setBuilt(builtRef.current);
     if (nftLooksRef.current.size) r.setNft(nftLooksRef.current);
     if (piersRef.current.size) r.setPiers(pierDraw(city, piersRef.current.values()));
-    if (lanternsRef.current.homes.length || lanternsRef.current.ribbons.size) r.setLanterns(lanternsRef.current.homes, lanternsRef.current.ribbons);
+    if (lanternsRef.current.homes.length || lanternsRef.current.ribbons.size) r.setLanterns(lanternsRef.current.homes, lanternsRef.current.ribbons, lanternsRef.current.founders);
     r.owned = ownedRef.current;
     r.selectedPlot = selectedPlotRef.current;
     r.attractions = attractionsRef.current;
@@ -731,6 +735,7 @@ const City = () => {
       r.towerSelected = s?.kind === "tower" && (s.id ?? "first-light") === "first-light";
       r.secondSelected = s?.kind === "tower" && s.id === "second-light";
       r.selectedCivic = s?.kind === "civic" ? s.id : null;
+      r.selectedStele = s?.kind === "stele" ? s.id : null;
       r.selectedThing = s?.kind === "thing" ? s.id : null;
       if (focus && s?.kind === "hub" && netRef.current) {
         const h = netRef.current.hubs.find((x) => x.id === s.id);
@@ -842,7 +847,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -888,6 +893,7 @@ const City = () => {
       else if (pick?.kind === "plot") select({ kind: "plot", plot: city.plots[pick.plotId] });
       else if (pick?.kind === "tower") select({ kind: "tower", id: pick.id });
       else if (pick?.kind === "civic") select({ kind: "civic", id: pick.id });
+      else if (pick?.kind === "stele") select({ kind: "stele", id: pick.id });
       else if (pick?.kind === "tile") {
         const [reach, hubKind] = HUB_TILES[pick.tile] ?? [0, null];
         const hub = reach
@@ -1501,6 +1507,13 @@ const City = () => {
             {selection.kind === "plot" && <PlotPreview world={city} plot={selection.plot} built={built} className="mb-2 h-[72px] md:mb-2.5 md:h-36" />}
             {selection.kind === "plot" ? (
               <>
+              {lanterns.founders.has(selection.plot.id) && (
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-amber-200">
+                  <Gem className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+                  <bdi className="truncate">{lanterns.founders.get(selection.plot.id)!.name}</bdi>
+                  <span className="font-normal text-amber-100/80">· {tfound.sets.names[lanterns.founders.get(selection.plot.id)!.tier - 1]}</span>
+                </p>
+              )}
               <PlotCard
                 key={selection.plot.id}
                 plot={selection.plot}
@@ -1649,6 +1662,8 @@ const City = () => {
                   />
                 );
               })()
+            ) : selection.kind === "stele" ? (
+              <SteleCard key={selection.id} id={selection.id} session={session} />
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
             ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (

@@ -6,10 +6,10 @@ describe("browserLanguage", () => {
     expect(browserLanguage(["vi-VN", "en-US"])).toBe("vi");
     expect(browserLanguage(["zh-TW"])).toBe("zh");
     expect(browserLanguage(["id-ID"])).toBe("id");
-    expect(browserLanguage(["ko-KR", "id"])).toBe("id");
+    expect(browserLanguage(["th-TH", "id"])).toBe("id");
   });
   it("falls back to English for languages we do not offer, hidden ones included", () => {
-    expect(browserLanguage(["ko-KR"])).toBe("en");
+    expect(browserLanguage(["th-TH"])).toBe("en");
     expect(browserLanguage(["ru-RU"])).toBe("en");
     expect(browserLanguage(undefined)).toBe("en");
   });
@@ -23,7 +23,7 @@ describe("pathLanguage", () => {
   it("ignores game pages, unknown codes and hidden languages", () => {
     expect(pathLanguage("/")).toBeNull();
     expect(pathLanguage("/farm")).toBeNull();
-    expect(pathLanguage("/ko")).toBeNull();
+    expect(pathLanguage("/th")).toBeNull();
     expect(pathLanguage("/ru")).toBeNull();
   });
 });

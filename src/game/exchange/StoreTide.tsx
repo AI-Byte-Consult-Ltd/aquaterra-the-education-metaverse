@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Coins, Gift, Loader2, ShoppingBag } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Coins, Gem, Gift, Loader2, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
@@ -9,9 +9,10 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { exchangeStrings } from "./strings";
 import type { Language } from "@/i18n/translations";
 import TidePromoBanner, { promoBonus, type TidePromo } from "./TidePromo";
-import { buyStorePack, loadStorePacks, settleStorePurchases, WINTER_SKU, type StorePack } from "./storeBilling";
+import { buyStorePack, loadStorePacks, isSetSku, settleStorePurchases, WINTER_SKU, type StorePack } from "./storeBilling";
 import { packStrings } from "./packs";
 import PackArt from "./PackArt";
+import { foundersStrings } from "@/game/founders/strings";
 import { WINTER_END } from "@/game/winter/season";
 import { accountLocale } from "@/game/account/strings";
 
@@ -130,7 +131,7 @@ const StoreTide = () => {
       ))}
       {packs && enabled && (
         <div className="grid gap-3 sm:grid-cols-3">
-          {packs.filter((p) => !p.starter && p.sku !== WINTER_SKU).map((p) => (
+          {packs.filter((p) => !p.starter && p.sku !== WINTER_SKU && !isSetSku(p.sku)).map((p) => (
             <button
               key={p.sku}
               type="button"
@@ -145,6 +146,12 @@ const StoreTide = () => {
             </button>
           ))}
         </div>
+      )}
+      {packs && enabled && packs.some((p) => isSetSku(p.sku)) && (
+        <Link to="/founders" className="flex min-h-12 items-center gap-3 rounded-xl border border-amber-300/50 bg-amber-300/10 px-4 text-sm font-semibold text-amber-100 hover:border-amber-200">
+          <Gem className="h-5 w-5 shrink-0 text-amber-300" />
+          {foundersStrings(language).toSets}
+        </Link>
       )}
       {packs && enabled && note && <p className="text-xs text-muted-foreground">{t.noPrices(note)}</p>}
       {!!locked && <p className="text-xs text-muted-foreground">{t.locked(locked.toLocaleString("en"))}</p>}

@@ -2,6 +2,10 @@ import type { Language } from "@/i18n/translations";
 import type { Quest, QuestsError } from "./api";
 import { bg } from "./strings.bg";
 import { it } from "./strings.it";
+import { es } from "./strings.es";
+import { pt } from "./strings.pt";
+import { ja } from "./strings.ja";
+import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
 
@@ -330,6 +334,6 @@ const fr: QuestsStrings = {
   },
 };
 
-const registry: Partial<Record<Language, QuestsStrings>> = { en, vi, zh, id, fr, bg, it, de, ar };
+const registry: Partial<Record<Language, QuestsStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
 
 export const questsStrings = (lang: Language): QuestsStrings => registry[lang] ?? en;

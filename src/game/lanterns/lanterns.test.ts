@@ -78,9 +78,9 @@ describe("Harbour Kitchen", () => {
 });
 
 describe("texts", () => {
-  it("are there in all nine languages", () => {
+  it("are there in all thirteen languages", () => {
     const en = Object.keys(lanternRegistry.en!).sort();
-    expect(Object.keys(lanternRegistry)).toHaveLength(9);
+    expect(Object.keys(lanternRegistry)).toHaveLength(13);
     for (const t of Object.values(lanternRegistry)) expect(Object.keys(t!).sort()).toEqual(en);
   });
 });
