@@ -8,6 +8,7 @@ import { checkModelAnswer, pickPhrase, readyAnswer } from "./answer";
 import { phraseBank } from "./phrases";
 import { askModel, fetchConsent, fetchStatus, forgetDialogs, logDialog, rateDialog, setConsent } from "./api";
 import { gatherFacts } from "./facts";
+import { asksAboutStory, storyAnswer } from "./story";
 import { nicsLanguage, nicsStrings } from "./strings";
 import { MENU, PERSONAL, classify, type Topic } from "./topics";
 
@@ -105,6 +106,11 @@ export const NicsChat = ({ open, onOpenChange }: { open: boolean; onOpenChange: 
     const q = text.trim().slice(0, MAX_QUESTION);
     if (!q) return;
     setText("");
+    if (asksAboutStory(q)) {
+      const k = ++seq.current;
+      setLines((l) => [...l, { key: k * 2, who: "resident", text: q }, { key: k * 2 + 1, who: "nics", text: storyAnswer(language) }]);
+      return;
+    }
     void ask(classify(q), q);
   };
 

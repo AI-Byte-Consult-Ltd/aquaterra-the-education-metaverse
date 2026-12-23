@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Anchor, Fish, Gem, Loader2, Lock, MapPin, Ship, Sparkles, Trophy, Waves } from "lucide-react";
 import { toast } from "sonner";
+import { lookForScrap } from "@/game/story/scraps";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
@@ -93,6 +94,7 @@ export default function Sea() {
     const r = await run();
     setBusy(null);
     show(r);
+    if (r.ok && (key === "comb" || key[0] === "h")) void lookForScrap(session, language, "sea");
   };
 
   const me = data?.me ?? null;

@@ -5,6 +5,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { RIBBONS, ribbonHex, setRibbon, type Lanterns, type Ribbon } from "./api";
 import { signGuestbook } from "@/game/social/api";
+import { lookForScrap } from "@/game/story/scraps";
 import { socialStrings } from "@/game/social/strings";
 import { markVisited } from "@/game/home/goals";
 import { IDEA_BY, hasPier } from "./pier";
@@ -72,6 +73,7 @@ export default function LanternCard({ district, list, ribbons, address, session,
     if (r.ok || r.error === "signed") {
       setGreeted((g) => new Set(g).add(plotId));
       markVisited();
+      void lookForScrap(session, language, "visit");
     } else toast.error(socialStrings(language).errors[r.error]);
   };
   return (
