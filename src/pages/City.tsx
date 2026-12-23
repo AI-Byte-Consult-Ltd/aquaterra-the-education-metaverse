@@ -117,6 +117,8 @@ import ThingCard from "@/game/home/ThingCard";
 import FirstDayCard from "@/game/firstday/FirstDayCard";
 import { useFirstDay } from "@/game/firstday/api";
 import NextGoal from "@/game/home/NextGoal";
+import AwayCard from "@/game/away/AwayCard";
+import { awayWorthShowing, fetchAway, type Away } from "@/game/away/api";
 import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
 import { packStrings } from "@/game/exchange/packs";
 import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
@@ -350,7 +352,13 @@ const City = () => {
   const first = useFirstDay(session);
   const [finale, setFinale] = useState<number | null>(null);
   const firstOn = first.on || finale !== null;
-  const briefingShown = briefingOpen && !!first.data && !firstOn;
+  // a resident who comes back sees first what changed since the last visit, then the briefing
+  const [away, setAway] = useState<Away | null>(null);
+  const awayShown = !!away && !!first.data && !firstOn;
+  useEffect(() => {
+    if (session) void fetchAway(session).then((a) => a && awayWorthShowing(a) && !quietRef.current && setAway(a));
+  }, [session]);
+  const briefingShown = briefingOpen && !!first.data && !firstOn && !awayShown;
   useEffect(() => {
     if (!session || !player?.email) return;
     const email = player.email;
@@ -1122,7 +1130,7 @@ const City = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyLink, !!story]);
   const myPier = myHome && hasPier(city.districts[myHome.district]?.name) ? city.districts[myHome.district].name : PIER_DISTRICT;
-  const mapFree = shown === null && !bench && !!player && status !== "guest" && !!first.data && !firstOn && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
+  const mapFree = shown === null && !bench && !!player && status !== "guest" && !!first.data && !firstOn && !awayShown && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
   useEffect(() => {
     if (!mapFree || !votes || voteAsked.current || quietRef.current) return;
     const v = nextVote(votes);
@@ -1525,8 +1533,15 @@ const City = () => {
           </div>
         )}
 
+        {awayShown && shown === null && !tourOpen && !selection && !plotOpen && (
+          <AwayCard data={away} world={city} built={built} things={things} hue={hue} onClose={() => setAway(null)}
+            onSee={(id) => {
+              setAway(null);
+              select({ kind: "plot", plot: city.plots[id] }, true);
+            }} />
+        )}
         {briefingShown && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} gift={first.data?.gotGift ? "got" : first.data?.gift ? "next" : undefined} onClose={closeBriefing} />}
-        {offerOpen && session && player?.email && !briefingShown && !tourOpen && !selection && !plotOpen && (
+        {offerOpen && session && player?.email && !briefingShown && !awayShown && !tourOpen && !selection && !plotOpen && (
           <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)}
             onBought={() => {
               toast(tpack.homeReady);
