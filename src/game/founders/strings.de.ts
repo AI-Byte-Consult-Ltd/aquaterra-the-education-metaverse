@@ -11,7 +11,8 @@ export const de: FoundersStrings = {
   notNow: "Derzeit nicht erhältlich.",
   nobody: "Noch keine Namen. Der erste kann deiner sein.",
   toSets: "Gründer-Sets ansehen",
-  archAsk: "Du hast diese Welt als einer der Allerersten unterstützt. Dürfen wir deinen Namen hier eintragen? Alle können ihn sehen.",
+  archAsk: "Dein Name steht gerade nicht auf dem Bogen. Wieder eintragen? Alle können ihn sehen.",
+  archGet: "Dein Name auf dem Bogen am First-Light-Platz, für alle sichtbar",
   archYes: "Ja, tragt meinen Namen ein",
   archNo: "Meinen Namen entfernen",
   sets: {
@@ -24,7 +25,7 @@ export const de: FoundersStrings = {
     rome: { name: "Die römische Säule", text: "Die Namen der Freunde der Welt." },
     egypt: { name: "Der ägyptische Obelisk", text: "Die Namen und Nummern der Gründungsbürger. Es werden nie mehr als 100." },
     washington: { name: "Der Weiße Obelisk", text: "Die Namen der Hüter des Lichts." },
-    arch: { name: "Der Bogen der ersten Freunde", text: "Für alle, die diese Welt vor allen anderen unterstützt haben. Er ist nicht käuflich." },
+    arch: { name: "Der Bogen der ersten Freunde", text: "Ein Bogen im französischen Stil für die Freunde, die dieser Welt beim Wachsen helfen." },
   },
   left: (l: number, s: number) => `${l} von ${s} Plätzen frei`,
   soldOut: "Alle 100 Plätze sind vergeben. Danke, Gründer.",

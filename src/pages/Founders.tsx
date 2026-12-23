@@ -17,11 +17,11 @@ import { isStoreBuild } from "@/lib/storeBuild";
 
 const eur = (c: number) => `€${(c / 100).toFixed(2)}`;
 const coin = (m: number) => (m / 1e6).toLocaleString("en", { maximumFractionDigits: 2 });
-const STELE: Record<1 | 2 | 3, Exclude<SteleId, "arch">> = { 1: "rome", 2: "egypt", 3: "washington" };
+const STELE: Record<FounderSet["tier"], SteleId> = { 1: "rome", 2: "egypt", 3: "washington", 4: "arch" };
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50";
 
 /**
- * The three founder sets (server/founders/sets.sql). On the website a set is a pack of the exchange (card or crypto,
+ * The three founder sets and the arch, which stands beside them (server/founders/sets.sql). On the website a set is a pack of the exchange (card or crypto,
  * followed on /wallet like any Tide purchase); in a store app it is a product of that store, with the store's price.
  */
 export default function Founders() {
@@ -100,12 +100,15 @@ export default function Founders() {
   const offer = data?.founders;
   const people = data?.people ?? [];
   const tier = offer?.tier ?? 0;
-  const gets = [t.sets.friend, t.sets.citizen, t.sets.keeper];
+  const gets = [t.sets.friend, t.sets.citizen, t.sets.keeper, [t.archGet]];
+  const title = [...t.sets.names, t.steles.arch.name];
+  const sets = [...(offer?.sets ?? []), ...(offer?.archSet ? [offer.archSet] : [])];
+  const owned = (s: FounderSet) => (s.tier === 4 ? !!offer?.arch : tier >= s.tier);
 
   const pay = (s: FounderSet) => {
-    if (tier >= s.tier) return <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300"><Check className="h-4 w-4" />{t.owned}</p>;
+    if (owned(s)) return <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300"><Check className="h-4 w-4" />{t.owned}</p>;
     if (!offer?.enabled) return <p className="text-sm text-amber-100/80">{t.notNow}</p>;
-    if (s.tier > 1 && offer.left <= 0 && !s.open) return <p className="text-sm font-semibold text-amber-100">{t.soldOut}</p>;
+    if ((s.tier === 2 || s.tier === 3) && offer.left <= 0 && !s.open) return <p className="text-sm font-semibold text-amber-100">{t.soldOut}</p>;
     if (!session)
       return (
         <Link to="/login?next=/founders" className={`${btn} w-full bg-amber-400 text-slate-950 hover:bg-amber-300`}>
@@ -161,19 +164,19 @@ export default function Founders() {
       {!data ? (
         failed ? <p className="text-sm">{t.failed}</p> : <Loader2 className="h-6 w-6 animate-spin text-amber-200" />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
-          {(offer?.sets ?? []).map((s) => {
-            const names = namesOn(STELE[s.tier], people, []);
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {sets.map((s) => {
+            const names = namesOn(STELE[s.tier], people, data.friends ?? []);
             const price = isStoreBuild ? prices?.get(SET_SKU[s.tier]) : eur(s.eurCents);
             return (
               <section key={s.tier} className="flex flex-col overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-b from-slate-800/80 to-slate-950">
                 <div className="relative">
                   <SteleArt id={STELE[s.tier]} className="block h-64 w-full" />
-                  <PostArt tier={s.tier} name={(player?.displayName ?? "").trim() || t.sets.names[s.tier - 1]} className="pointer-events-none absolute bottom-1 end-1 h-20 w-36" />
+                  {s.tier !== 4 && <PostArt tier={s.tier} name={(player?.displayName ?? "").trim() || title[s.tier - 1]} className="pointer-events-none absolute bottom-1 end-1 h-20 w-36" />}
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-4">
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-display text-xl font-bold text-amber-100">{t.sets.names[s.tier - 1]}</h3>
+                    <h3 className="font-display text-xl font-bold text-amber-100">{title[s.tier - 1]}</h3>
                     {price && <span className="shrink-0 font-display text-lg font-bold text-amber-300">{price}</span>}
                   </div>
                   <ul className="flex-1 space-y-1.5 text-sm text-amber-50/95">

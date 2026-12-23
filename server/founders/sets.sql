@@ -11,8 +11,9 @@
 --  * Sets 2 and 3 carry a number, so both close when the 100 numbers are gone.
 --  * aquaterra_sets_fix(account) gives what was paid, once per purchase. The triggers never stop a payment;
 --    the next look at the founders gives what is missing.
---  * The arch of the first friends is not for sale: residents who supported the world before the sets existed are
---    invited, and a name appears there only after its owner says yes (action arch_sign), because it tells that they paid.
+--  * The arch of the first friends 9.99 EUR, pack 9, Play friends_arch: the name on the arch, seen by everyone.
+--    It stands beside the three sets: any resident may have it with or without a set (Alexander, 2026-12-23).
+--    The owner may take the name off and put it back (action arch_sign).
 --  * Switch on (after the site and the Play products are ready):
 --      UPDATE aquaterra_exchange_params SET value = 1 WHERE key = 'sets_enabled';
 
@@ -23,7 +24,10 @@ INSERT INTO aquaterra_exchange_params (key, value, note) VALUES
   ('pack_7_usdt_micro', 5500000, 'Friend of the World: price, millionths of USDT'),
   ('pack_8_tide', 3000, 'Keeper of the Light: TIDE that come with it'),
   ('pack_8_eur_cents', 4999, 'Keeper of the Light: price, euro cents'),
-  ('pack_8_usdt_micro', 55000000, 'Keeper of the Light: price, millionths of USDT')
+  ('pack_8_usdt_micro', 55000000, 'Keeper of the Light: price, millionths of USDT'),
+  ('pack_9_tide', 1000, 'Arch of the First Friends: TIDE that come with it'),
+  ('pack_9_eur_cents', 999, 'Arch of the First Friends: price, euro cents'),
+  ('pack_9_usdt_micro', 11000000, 'Arch of the First Friends: price, millionths of USDT')
 ON CONFLICT (key) DO NOTHING;
 -- the seat was 9.99 EUR and nobody had bought one
 UPDATE aquaterra_exchange_params SET value = 1499 WHERE key = 'pack_5_eur_cents' AND value = 999;
@@ -32,7 +36,8 @@ UPDATE aquaterra_exchange_params SET value = 16500000 WHERE key = 'pack_5_usdt_m
 INSERT INTO aquaterra_store_packs (sku, tide, label, sort, active, store, starter) VALUES
   ('founder_friend', 300, 'Friend of the World', 50, true, 'play', false),
   ('founding_citizen', 3000, 'Founding Citizen', 51, true, 'play', false),
-  ('light_keeper', 3000, 'Keeper of the Light', 52, true, 'play', false)
+  ('light_keeper', 3000, 'Keeper of the Light', 52, true, 'play', false),
+  ('friends_arch', 1000, 'Arch of the First Friends', 53, true, 'play', false)
 ON CONFLICT (sku) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS aquaterra_founder_sets (
@@ -45,24 +50,21 @@ CREATE INDEX IF NOT EXISTS aquaterra_founder_sets_email ON aquaterra_founder_set
 
 CREATE TABLE IF NOT EXISTS aquaterra_first_friends (
   email text PRIMARY KEY REFERENCES aquaterra_players (email) ON DELETE CASCADE,
-  invited_at timestamptz NOT NULL DEFAULT now(),
-  agreed_at timestamptz
+  invited_at timestamptz NOT NULL DEFAULT now(),  -- when it was bought
+  agreed_at timestamptz                           -- null: the owner took the name off
 );
--- Everyone who paid before the sets went on sale, except the founder and the staff. Stops by itself after the switch.
-INSERT INTO aquaterra_first_friends (email)
-SELECT DISTINCT p.email FROM aquaterra_players p
-WHERE aquaterra_xp('sets_enabled') = 0 AND p.role = 'citizen' AND p.email NOT LIKE 'play-review%'
-  AND (EXISTS (SELECT 1 FROM aquaterra_store_purchases s WHERE s.account = p.email AND s.status <> 'rejected')
-    OR EXISTS (SELECT 1 FROM aquaterra_tide_orders o WHERE o.account = p.email AND o.status = 'credited'))
-ON CONFLICT DO NOTHING;
 
 CREATE OR REPLACE FUNCTION aquaterra_set_tier_of_sku(s text) RETURNS int LANGUAGE sql IMMUTABLE AS
-$fn$ SELECT CASE s WHEN 'founder_friend' THEN 1 WHEN 'founding_citizen' THEN 2 WHEN 'light_keeper' THEN 3 END $fn$;
+$fn$ SELECT CASE s WHEN 'founder_friend' THEN 1 WHEN 'founding_citizen' THEN 2 WHEN 'light_keeper' THEN 3 WHEN 'friends_arch' THEN 4 END $fn$;
 CREATE OR REPLACE FUNCTION aquaterra_set_tier_of_pack(p int) RETURNS int LANGUAGE sql IMMUTABLE AS
-$fn$ SELECT CASE p WHEN 7 THEN 1 WHEN 5 THEN 2 WHEN 8 THEN 3 END $fn$;
+$fn$ SELECT CASE p WHEN 7 THEN 1 WHEN 5 THEN 2 WHEN 8 THEN 3 WHEN 9 THEN 4 END $fn$;
 -- 0: no set
 CREATE OR REPLACE FUNCTION aquaterra_set_tier(who text) RETURNS int LANGUAGE sql STABLE AS
 $fn$ SELECT COALESCE((SELECT max(tier) FROM aquaterra_founder_sets WHERE email = who), 0) $fn$;
+
+-- Tier 4 is the arch: it is not a step of the three sets.
+CREATE OR REPLACE FUNCTION aquaterra_set_owned(who text, t int) RETURNS boolean LANGUAGE sql STABLE AS
+$fn$ SELECT CASE WHEN t = 4 THEN EXISTS (SELECT 1 FROM aquaterra_first_friends WHERE email = who) ELSE aquaterra_set_tier(who) >= t END $fn$;
 
 -- Numbers given plus numbers held by orders that may still be paid.
 CREATE OR REPLACE FUNCTION aquaterra_founders_held() RETURNS bigint LANGUAGE sql STABLE AS $fn$
@@ -74,10 +76,10 @@ $fn$;
 
 -- May this resident order this set now?
 CREATE OR REPLACE FUNCTION aquaterra_set_open(acct text, t int) RETURNS boolean LANGUAGE sql STABLE AS $fn$
-  SELECT aquaterra_xp('sets_enabled') = 1 AND aquaterra_set_tier(acct) < t
+  SELECT aquaterra_xp('sets_enabled') = 1 AND NOT aquaterra_set_owned(acct, t)
     AND NOT EXISTS (SELECT 1 FROM aquaterra_tide_orders WHERE account = acct AND aquaterra_set_tier_of_pack(pack) = t
                     AND status = 'pending' AND method <> 'card' AND expires_at > now())
-    AND (t = 1 OR EXISTS (SELECT 1 FROM aquaterra_founding_citizens WHERE email = acct AND n IS NOT NULL)
+    AND (t IN (1, 4) OR EXISTS (SELECT 1 FROM aquaterra_founding_citizens WHERE email = acct AND n IS NOT NULL)
          OR aquaterra_founders_held() < aquaterra_xp('founders_seats')
          OR EXISTS (SELECT 1 FROM aquaterra_tide_orders WHERE account = acct AND pack IN (5, 8) AND status = 'pending'
                     AND method = 'card' AND created_at > now() - interval '1 hour'))
@@ -95,6 +97,10 @@ BEGIN
     SELECT 'order:' || id, aquaterra_set_tier_of_pack(pack), id FROM aquaterra_tide_orders
       WHERE account = who AND status = 'credited' AND aquaterra_set_tier_of_pack(pack) IS NOT NULL
   LOOP
+    IF r.tier = 4 THEN
+      INSERT INTO aquaterra_first_friends (email, agreed_at) VALUES (who, now()) ON CONFLICT DO NOTHING;
+      CONTINUE;
+    END IF;
     INSERT INTO aquaterra_founder_sets (ref, email, tier) VALUES (r.ref, who, r.tier) ON CONFLICT DO NOTHING;
     CONTINUE WHEN NOT FOUND;
     n := n + 1;
@@ -122,13 +128,21 @@ END $fn$;
 DROP TRIGGER IF EXISTS aquaterra_founders_credit ON aquaterra_tide_orders;  -- the old seat trigger of founders.sql
 DROP TRIGGER IF EXISTS aquaterra_sets_store ON aquaterra_store_purchases;
 CREATE TRIGGER aquaterra_sets_store AFTER INSERT ON aquaterra_store_purchases
-  FOR EACH ROW WHEN (NEW.sku IN ('founder_friend', 'founding_citizen', 'light_keeper')) EXECUTE FUNCTION aquaterra_sets_on_paid();
+  FOR EACH ROW WHEN (NEW.sku IN ('founder_friend', 'founding_citizen', 'light_keeper', 'friends_arch')) EXECUTE FUNCTION aquaterra_sets_on_paid();
 DROP TRIGGER IF EXISTS aquaterra_sets_order ON aquaterra_tide_orders;
 CREATE TRIGGER aquaterra_sets_order AFTER UPDATE OF status ON aquaterra_tide_orders
-  FOR EACH ROW WHEN (NEW.status = 'credited' AND OLD.status IS DISTINCT FROM 'credited' AND NEW.pack IN (5, 7, 8))
+  FOR EACH ROW WHEN (NEW.status = 'credited' AND OLD.status IS DISTINCT FROM 'credited' AND NEW.pack IN (5, 7, 8, 9))
   EXECUTE FUNCTION aquaterra_sets_on_paid();
 
 -- ------------------------------------------------------------------ what the page and the plaza show
+
+CREATE OR REPLACE FUNCTION aquaterra_set_json(acct text, t int, p int) RETURNS jsonb LANGUAGE sql STABLE AS $fn$
+  SELECT jsonb_build_object('tier', t, 'pack', p, 'tide', aquaterra_xp('pack_' || p || '_tide'),
+    'eurCents', aquaterra_xp('pack_' || p || '_eur_cents'), 'usdtMicro', aquaterra_xp('pack_' || p || '_usdt_micro'),
+    'croMicro', CASE WHEN aquaterra_xp('cro_rate_at') > extract(epoch FROM now()) - 3600 AND aquaterra_xp('cro_usd_micro') > 0
+                     THEN ceil(aquaterra_xp('pack_' || p || '_usdt_micro')::numeric * 1000000 / aquaterra_xp('cro_usd_micro'))::bigint END,
+    'open', aquaterra_xp('sets_enabled') = 1 AND (acct IS NULL OR aquaterra_set_open(acct, t)))
+$fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_founders_json(acct text) RETURNS jsonb LANGUAGE sql STABLE AS $fn$
   SELECT jsonb_build_object(
@@ -144,12 +158,9 @@ CREATE OR REPLACE FUNCTION aquaterra_founders_json(acct text) RETURNS jsonb LANG
     'mine', (SELECT n FROM aquaterra_founding_citizens WHERE email = acct),
     -- 1.7.8 and later
     'tier', aquaterra_set_tier(acct),
-    'arch', (SELECT CASE WHEN agreed_at IS NULL THEN 'invited' ELSE 'agreed' END FROM aquaterra_first_friends WHERE email = acct),
-    'sets', (SELECT jsonb_agg(jsonb_build_object('tier', s.t, 'pack', s.p, 'tide', aquaterra_xp('pack_' || s.p || '_tide'),
-        'eurCents', aquaterra_xp('pack_' || s.p || '_eur_cents'), 'usdtMicro', aquaterra_xp('pack_' || s.p || '_usdt_micro'),
-        'croMicro', CASE WHEN aquaterra_xp('cro_rate_at') > extract(epoch FROM now()) - 3600 AND aquaterra_xp('cro_usd_micro') > 0
-                         THEN ceil(aquaterra_xp('pack_' || s.p || '_usdt_micro')::numeric * 1000000 / aquaterra_xp('cro_usd_micro'))::bigint END,
-        'open', aquaterra_xp('sets_enabled') = 1 AND (acct IS NULL OR aquaterra_set_open(acct, s.t))) ORDER BY s.t)
+    'arch', (SELECT CASE WHEN agreed_at IS NULL THEN 'hidden' ELSE 'agreed' END FROM aquaterra_first_friends WHERE email = acct),
+    'archSet', (SELECT aquaterra_set_json(acct, 4, 9)),
+    'sets', (SELECT jsonb_agg(aquaterra_set_json(acct, s.t, s.p) ORDER BY s.t)
       FROM (VALUES (1, 7), (2, 5), (3, 8)) AS s(t, p)))
 $fn$;
 
@@ -186,15 +197,29 @@ $fn$;
 -- ------------------------------------------------------------------ hooks
 
 -- Only these lines of the live functions change; each must be found exactly the given number of times.
+-- A database that already has the hooks without the arch (2026-12-23, first run) is brought to the lines below.
+DO $do$
+DECLARE def text; def2 text; f text;
+BEGIN
+  FOREACH f IN ARRAY ARRAY['aquaterra_exchange(jsonb)', 'aquaterra_play(jsonb)', 'aquaterra_play_settle(jsonb)'] LOOP
+    CONTINUE WHEN to_regprocedure(f) IS NULL;
+    def := pg_get_functiondef(f::regprocedure);
+    def2 := replace(replace(def, 'v_pack NOT BETWEEN 1 AND 8 THEN', 'v_pack NOT BETWEEN 1 AND 9 THEN'), 'v_pack IN (7, 8) AND', 'v_pack IN (7, 8, 9) AND');
+    def2 := replace(def2, 'aquaterra_set_tier(me) >= aquaterra_set_tier_of_sku(pk.sku)', 'aquaterra_set_owned(me, aquaterra_set_tier_of_sku(pk.sku))');
+    def2 := replace(def2, '''description'', CASE WHEN o.pack = 7 THEN', '''description'', CASE WHEN o.pack = 9 THEN ''Name on the Arch of the First Friends in AquaTerra World (with '' || o.tide || '' TIDE)'' WHEN o.pack = 7 THEN');
+    IF def2 <> def THEN EXECUTE def2; END IF;
+  END LOOP;
+END $do$;
+
 DO $do$
 DECLARE def text; r record; n int;
 BEGIN
   FOR r IN SELECT * FROM (VALUES
     (1, 'aquaterra_exchange(jsonb)', 2, 'IF v_pack NOT BETWEEN 1 AND 6 THEN RAISE EXCEPTION ''pack''; END IF;',
-      'IF v_pack NOT BETWEEN 1 AND 8 THEN RAISE EXCEPTION ''pack''; END IF;' || chr(10)
-      || '      IF v_pack IN (7, 8) AND NOT aquaterra_set_open(me, aquaterra_set_tier_of_pack(v_pack)) THEN RAISE EXCEPTION ''founder_closed''; END IF;', 'aquaterra_set_open'),
+      'IF v_pack NOT BETWEEN 1 AND 9 THEN RAISE EXCEPTION ''pack''; END IF;' || chr(10)
+      || '      IF v_pack IN (7, 8, 9) AND NOT aquaterra_set_open(me, aquaterra_set_tier_of_pack(v_pack)) THEN RAISE EXCEPTION ''founder_closed''; END IF;', 'aquaterra_set_open'),
     (2, 'aquaterra_exchange(jsonb)', 1, '''description'', CASE WHEN o.pack = 5',
-      '''description'', CASE WHEN o.pack = 7 THEN ''Friend of the World set in AquaTerra World (with '' || o.tide || '' TIDE)'' WHEN o.pack = 8 THEN ''Keeper of the Light set in AquaTerra World (with '' || o.tide || '' TIDE)'' WHEN o.pack = 5', 'Keeper of the Light set'),
+      '''description'', CASE WHEN o.pack = 9 THEN ''Name on the Arch of the First Friends in AquaTerra World (with '' || o.tide || '' TIDE)'' WHEN o.pack = 7 THEN ''Friend of the World set in AquaTerra World (with '' || o.tide || '' TIDE)'' WHEN o.pack = 8 THEN ''Keeper of the Light set in AquaTerra World (with '' || o.tide || '' TIDE)'' WHEN o.pack = 5', 'Keeper of the Light set'),
     -- Google Play: list them to apps that can show them (v >= 178)
     (3, 'aquaterra_play(jsonb)', 1, 'FROM aquaterra_store_packs WHERE active AND coalesce(store, ''play'') = ''play''' || chr(10),
       'FROM aquaterra_store_packs WHERE active AND coalesce(store, ''play'') = ''play''' || chr(10)
@@ -202,9 +227,9 @@ BEGIN
       || ' AND (me IS NULL OR aquaterra_set_open(me, aquaterra_set_tier_of_sku(sku)))))' || chr(10), 'aquaterra_set_tier_of_sku(sku) IS NULL'),
     -- one of each; a purchase that was already paid is credited even if the last number went a minute before
     (4, 'aquaterra_play(jsonb)', 1, 'IF (pk.starter AND NOT aquaterra_starter_open(me)) OR',
-      'IF aquaterra_set_tier(me) >= aquaterra_set_tier_of_sku(pk.sku) OR (pk.starter AND NOT aquaterra_starter_open(me)) OR', 'aquaterra_set_tier(me) >='),
+      'IF aquaterra_set_owned(me, aquaterra_set_tier_of_sku(pk.sku)) OR (pk.starter AND NOT aquaterra_starter_open(me)) OR', 'aquaterra_set_owned(me'),
     (5, 'aquaterra_play_settle(jsonb)', 1, 'IF (pk.starter AND NOT aquaterra_starter_open(me)) OR',
-      'IF aquaterra_set_tier(me) >= aquaterra_set_tier_of_sku(pk.sku) OR (pk.starter AND NOT aquaterra_starter_open(me)) OR', 'aquaterra_set_tier(me) >='),
+      'IF aquaterra_set_owned(me, aquaterra_set_tier_of_sku(pk.sku)) OR (pk.starter AND NOT aquaterra_starter_open(me)) OR', 'aquaterra_set_owned(me'),
     (6, 'aquaterra_lanterns(jsonb)', 1, 'RETURN jsonb_build_object(''ok'', true, ''status'', 200, ''now''',
       'RETURN jsonb_build_object(''ok'', true, ''status'', 200, ''founders'', aquaterra_founder_plots(), ''now''', 'aquaterra_founder_plots')
   ) AS x(i, fn, times, a, b, done) ORDER BY i LOOP

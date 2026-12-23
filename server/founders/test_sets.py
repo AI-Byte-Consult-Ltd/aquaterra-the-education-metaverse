@@ -14,7 +14,6 @@ from test_packs import J, OK, R, S, bal, check, ex, fn, load, play, player, plot
 load(R("lanterns", "lanterns.sql"))
 for n in ("ada", "bob2", "cass", "dov", "early"):
     player(n + "@x", n.title())
-psql("INSERT INTO aquaterra_store_purchases (account, sku, tide, token_hash, status, store) VALUES ('early@x', 'tide_1000', 1000, 'hh', 'verified', 'play')")
 for _ in range(2):
     load(os.path.join(HERE, "sets.sql"))
 test_packs.test_decor.passed = 0
@@ -27,19 +26,29 @@ check(F()["founders"]["enabled"] is False, "off")
 check(ex("ada", action="buy_card", pack=7)["error"] == "founder_closed", "off: no orders")
 check("founder_friend" not in skus(play("ada", action="store_packs", v=178)), "off: not in the store")
 
-# ------------------------------------------------------------------ the arch asks first
-f = F("early")["founders"]
-check(f["arch"] == "invited" and F()["friends"] == [], f"invited, not shown {f}")
-check(F("ada")["founders"]["arch"] is None and F("ada", action="arch_sign", value=1)["error"] == "forbidden", "only the first friends")
-check(F(None, action="arch_sign", value=1)["error"] == "session", "signed in only")
-r = F("early", action="arch_sign", value=1)
-check(r["founders"]["arch"] == "agreed" and [x["name"] for x in r["friends"]] == ["Early"], f"carved {r['friends']}")
-check(F("early", action="arch_sign", value=0)["friends"] == [], "and taken off again")
-
 psql("UPDATE aquaterra_exchange_params SET value = 1 WHERE key = 'sets_enabled'")
-psql("INSERT INTO aquaterra_store_purchases (account, sku, tide, token_hash, status, store) VALUES ('dov@x', 'tide_1000', 1000, 'hd', 'verified', 'play')")
 load(os.path.join(HERE, "sets.sql"))
-check(F("dov")["founders"]["arch"] is None, "buyers after the start are not first friends")
+
+# ------------------------------------------------------------------ the arch: bought beside the sets, the name can go and come back
+a = F("early")["founders"]
+check(a["arch"] is None and a["archSet"]["open"] and a["archSet"]["eurCents"] == 999 and a["archSet"]["pack"] == 9, f"arch on sale {a}")
+check("friends_arch" in skus(play("early", action="store_packs", v=178)) and "friends_arch" not in skus(play("early", action="store_packs", v=177)), "arch in the store, new apps only")
+check(F("early", action="arch_sign", value=1)["error"] == "forbidden", "no name without the purchase")
+check(F(None, action="arch_sign", value=1)["error"] == "session", "signed in only")
+b = bal("early@x")
+check(settle("early", sku="friends_arch", token="arch-" * 10, g=OK)["ok"] and bal("early@x") >= b + 1000, "arch bought")
+r = F("early")
+check(r["founders"]["arch"] == "agreed" and r["founders"]["tier"] == 0 and not r["founders"]["archSet"]["open"] and [x["name"] for x in r["friends"]] == ["Early"], f"carved {r}")
+check(settle("early", sku="friends_arch", token="arcg-" * 10, g=OK)["error"] == "starter_used", "one arch per resident")
+check(ex("early", action="buy_card", pack=9)["error"] == "founder_closed", "not on the site either")
+check(F("early", action="arch_sign", value=0)["friends"] == [] and F("early")["founders"]["arch"] == "hidden", "taken off")
+check(F("early", action="arch_sign", value=1)["founders"]["arch"] == "agreed", "and back")
+o = ex("dov", action="buy_card", pack=9)
+check(o["ok"] and o["order"]["amount"] == 999 and "Arch" in o["description"], f"{o}")
+psql(f"UPDATE aquaterra_tide_orders SET provider_id = 'rev-a' WHERE id = {o['order']['id']}")
+J("SELECT aquaterra_exchange_internal('{\"action\":\"card_settle\",\"providerId\":\"rev-a\",\"state\":\"completed\",\"amount\":999,\"currency\":\"EUR\"}'::jsonb)")
+check([x["name"] for x in F()["friends"]] == ["Early", "Dov"] or [x["name"] for x in F()["friends"]] == ["Dov", "Early"], "both on the arch")
+check(F("early")["founders"]["sets"][0]["open"], "the sets stay open")
 
 # ------------------------------------------------------------------ Google Play
 check("founder_friend" not in skus(play("ada", action="store_packs", v=173)), "old apps do not see the sets")
@@ -72,7 +81,7 @@ o = ex("cass", action="buy_card", pack=7)
 check(o["ok"] and o["order"]["amount"] == 499 and "Friend" in o["description"], f"{o}")
 o = ex("cass", action="buy_crypto", pack=8, coin="usdt")
 check(o["ok"] and ex("cass", action="buy_crypto", pack=8, coin="usdt")["error"] == "founder_closed", f"one open crypto order {o}")
-check(ex("cass", action="buy_card", pack=9)["error"] == "pack", "no pack 9")
+check(ex("cass", action="buy_card", pack=10)["error"] == "pack", "no pack 10")
 
 # ------------------------------------------------------------------ numbers run out
 psql("UPDATE aquaterra_exchange_params SET value = 2 WHERE key = 'founders_seats'")

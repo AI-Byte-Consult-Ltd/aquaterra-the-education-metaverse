@@ -11,7 +11,8 @@ export const pt: FoundersStrings = {
   notNow: "Não está à venda no momento.",
   nobody: "Ainda não há nomes. O primeiro pode ser o seu.",
   toSets: "Ver os conjuntos de fundador",
-  archAsk: "Você apoiou este mundo entre os primeiros. Podemos escrever seu nome aqui? Todos poderão ver.",
+  archAsk: "Seu nome não está no arco agora. Escrever de novo aqui? Todos poderão ver.",
+  archGet: "Seu nome no arco da praça First Light, à vista de todos",
   archYes: "Sim, escreva meu nome",
   archNo: "Tirar meu nome",
   sets: {
@@ -24,7 +25,7 @@ export const pt: FoundersStrings = {
     rome: { name: "A coluna romana", text: "Os nomes dos Amigos do Mundo." },
     egypt: { name: "O obelisco egípcio", text: "Os nomes e números dos Cidadãos Fundadores. Nunca haverá mais de 100." },
     washington: { name: "O Obelisco Branco", text: "Os nomes dos Guardiões da Luz." },
-    arch: { name: "O Arco dos Primeiros Amigos", text: "Para quem apoiou este mundo antes de todos. Não está à venda." },
+    arch: { name: "O Arco dos Primeiros Amigos", text: "Um arco em estilo francês para os amigos que ajudam este mundo a crescer." },
   },
   left: (l, s) => `Restam ${l} de ${s} lugares`,
   soldOut: "Os 100 lugares foram ocupados. Obrigado, fundadores.",
