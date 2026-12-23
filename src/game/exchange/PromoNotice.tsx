@@ -18,7 +18,7 @@ const PromoNotice = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { language } = useLanguage();
-  const inGame = pathname !== "/" && !pathname.startsWith("/start") && pathname !== "/wallet";
+  const inGame = pathname !== "/" && !pathname.startsWith("/start") && !pathname.startsWith("/wallet");
   useEffect(() => {
     if (!inGame) return;
     let stop = false;

@@ -8,7 +8,7 @@ const VisitTracker = () => {
   const { pathname } = useLocation();
   const { session } = useAccount();
   useEffect(() => {
-    const t = window.setTimeout(() => sendHit(pathname, session), 400);
+    const t = window.setTimeout(() => sendHit(pathname.replace(/\/+$/, "") || "/", session), 400);
     return () => window.clearTimeout(t);
     // the session only labels the view; a sign-in on the same page is not a new view
     // eslint-disable-next-line react-hooks/exhaustive-deps
