@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen } from "lucide-react";
+import { ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -112,6 +112,9 @@ import { projectStrings } from "@/game/projects/strings";
 import Briefing, { briefingSeen, markBriefingSeen } from "@/game/projects/Briefing";
 import { useHome } from "@/game/home/useHome";
 import { layoutThings, loadArrangement, saveArrangement, homePlot, type Arrangement, type NftThing, type Thing } from "@/game/home/things";
+import { useForest } from "@/game/forage/useForest";
+import { ForestCard, ForestPill } from "@/game/forage/ForestCard";
+import { forageStrings } from "@/game/forage/strings";
 import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import FirstDayCard from "@/game/firstday/FirstDayCard";
@@ -190,6 +193,7 @@ const City = () => {
   const landDrive = useLandDrive(session, landKey);
   const tfound = foundersStrings(language);
   const tdecor = decorStrings(language);
+  const tforage = forageStrings(language);
   const tbonds = bondStrings(language);
   const tnaming = namingStrings(language);
   const tmuseum = museumStrings(language);
@@ -492,6 +496,8 @@ const City = () => {
     };
   }, [city]);
   const [params, setParams] = useSearchParams();
+  // the walk in the forest: the card with the basket is open
+  const [walk, setWalk] = useState(() => new URLSearchParams(window.location.search).get("forest") === "1");
 
   // --- where the resident stands, and the transport network -----------------
   const [net, setNet] = useState<NetworkInfo | null>(null);
@@ -672,6 +678,48 @@ const City = () => {
     r.thingSkew = home.skew;
   }, [things, hue, home.skew]);
   const myHome = useMemo(() => homePlot(city, myPlotIds, built), [city, myPlotIds, built]);
+  const forest = useForest(session, city, myHome, me, built);
+  const forestRef = useRef({ ...forest, walk });
+  forestRef.current = { ...forest, walk };
+  useEffect(() => {
+    if (rendererRef.current) rendererRef.current.finds = forest.finds;
+  }, [forest.finds]);
+  const lastFind = useRef<{ x: number; y: number } | null>(null);
+  /** Show the find nearest to the middle of the screen (or to the home, on the first look) above the card. */
+  const showFind = useCallback((from?: { x: number; y: number }) => {
+    const r = rendererRef.current;
+    const { finds, spots } = forestRef.current;
+    const at = from ?? lastFind.current ?? spots[0];
+    if (!r || !at) return;
+    const next = [...finds].sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y)).find((f) => finds.length < 2 || f.x !== at.x || f.y !== at.y);
+    if (!next) return;
+    lastFind.current = next;
+    r.focusTile(next.x, next.y, 1.6);
+    r.pan(0, -window.innerHeight * 0.14);
+  }, []);
+  const walking = walk && !!forest.data && (forest.finds.length > 0 || forest.data.finds.every((f) => f.taken));
+  const walkStart = useRef(false);
+  useEffect(() => {
+    if (!walking) return void (walkStart.current = false);
+    if (walkStart.current || !rendererRef.current) return;
+    walkStart.current = true;
+    showFind(myHome?.anchor ?? undefined);
+  }, [walking, myHome, showFind]);
+  const pickFind = useCallback((slot: number) => {
+    const { finds, gather } = forestRef.current;
+    const f = finds.find((q) => q.slot === slot);
+    if (!f) return;
+    lastFind.current = f;
+    setWalk(true);
+    walkStart.current = true;
+    void gather(slot).then((error) => {
+      if (!error) toast.success(tforage.got(tforage.finds[f.kind]), { duration: 1500, position: "top-center" });
+      else if (error === "taken") toast(tforage.taken);
+      else toast.error(tforage.network);
+    });
+  }, [tforage]);
+  const pickFindRef = useRef(pickFind);
+  pickFindRef.current = pickFind;
   useEffect(() => {
     if (!selection && !plotOpen) return;
     quietRef.current = true;
@@ -714,6 +762,7 @@ const City = () => {
     r.selectedPlot = selectedPlotRef.current;
     r.attractions = attractionsRef.current;
     [r.sales, r.saleWord] = [salesRef.current.signs, salesRef.current.word];
+    r.finds = forestRef.current.finds;
     if (fieldsRef.current.map.size) r.setFields(fieldsRef.current.map, fieldsRef.current.wilt, Date.now() / 1000 + fieldsRef.current.skew);
     r.residents = crowdRef.current;
     r.titles = mapTitlesRef.current;
@@ -871,7 +920,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -910,7 +959,10 @@ const City = () => {
       if (pointers.size < 2) pinchDist = 0;
       if (!r || !wasTap) return;
       const pick = r.pick(p.x, p.y);
-      if (pick?.kind === "caravan") navigate("/caravan");
+      if (pick?.kind === "find") pickFindRef.current(pick.slot);
+      // on a walk a missed tap does not open plots
+      else if (forestRef.current.walk && walkStart.current) return;
+      else if (pick?.kind === "caravan") navigate("/caravan");
       else if (pick?.kind === "lanterns") select({ kind: "lanterns", district: pick.district });
       else if (pick?.kind === "thing") select({ kind: "thing", id: pick.id });
       else if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
@@ -1130,7 +1182,7 @@ const City = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyLink, !!story]);
   const myPier = myHome && hasPier(city.districts[myHome.district]?.name) ? city.districts[myHome.district].name : PIER_DISTRICT;
-  const mapFree = shown === null && !bench && !!player && status !== "guest" && !!first.data && !firstOn && !awayShown && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen;
+  const mapFree = shown === null && !bench && !!player && status !== "guest" && !!first.data && !firstOn && !awayShown && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !walking;
   useEffect(() => {
     if (!mapFree || !votes || voteAsked.current || quietRef.current) return;
     const v = nextVote(votes);
@@ -1327,6 +1379,7 @@ const City = () => {
                     { to: "/garage", label: tgarage.short, icon: Car, tone: "orange" as const },
                     { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" as const },
                     { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" as const },
+                    { to: "/kitchen", label: tforage.short, icon: ChefHat, tone: "orange" as const },
                     { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" as const },
                     { to: "/square", label: tsocial.short, icon: MessagesSquare, tone: "emerald" as const },
                     { to: "/state/codex", label: tcodex.title, icon: BookOpen, tone: "amber" as const },
@@ -1367,6 +1420,7 @@ const City = () => {
                 { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },
                 { to: "/estates", label: testate.short, icon: Castle, tone: "indigo" },
                 { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" },
+                { to: "/kitchen", label: tforage.short, icon: ChefHat, tone: "orange" },
                 { to: "/bonds", label: tbonds.short, icon: Briefcase, tone: "violet" },
                 ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
               ],
@@ -1441,6 +1495,7 @@ const City = () => {
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
           {mapFree && !voteOpen && story && <StoryPill story={story} onClick={goOn} />}
           {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}
+          {mapFree && !voteOpen && forest.finds.length > 0 && <ForestPill left={forest.finds.length} onClick={() => setWalk(true)} />}
           {mapFree && !voteOpen && waitingVote && <VotePill onClick={() => setVoteOpen(waitingVote)} />}
         </div>
         {mapFree && !voteOpen && myHome && <HomeArrow home={myHome} renderer={rendererRef} onGo={() => rendererRef.current?.focusTile(myHome.anchor.x, myHome.anchor.y, 1.4)} />}
@@ -1533,6 +1588,9 @@ const City = () => {
           </div>
         )}
 
+        {walking && forest.data && shown === null && !firstOn && !awayShown && !briefingShown && !tourOpen && !selection && !plotOpen && (
+          <ForestCard data={forest.data} place={city.districts[city.district[(forest.spots[0]?.y ?? 0) * city.size + (forest.spots[0]?.x ?? 0)]]?.name ?? tforage.toForest} onNext={() => showFind()} onClose={() => setWalk(false)} />
+        )}
         {awayShown && shown === null && !tourOpen && !selection && !plotOpen && (
           <AwayCard data={away} world={city} built={built} things={things} hue={hue} onClose={() => setAway(null)}
             onSee={(id) => {

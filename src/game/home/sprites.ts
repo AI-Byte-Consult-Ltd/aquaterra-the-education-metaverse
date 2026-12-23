@@ -10,7 +10,7 @@ type C = CanvasRenderingContext2D;
 
 export const VEHICLE_KINDS = ["scooter", "car", "truck", "jet", "sleigh"] as const;
 export const BOAT_KINDS = ["yacht", "dinghy", "trawler", "explorer"] as const;
-export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree", "frostfir", "garlandarch", "fireflytree"] as const;
+export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree", "frostfir", "garlandarch", "fireflytree", "kitchengarden"] as const;
 
 /** World units of one sprite unit at zoom `scale`. */
 export const thingUnit = (scale: number) => Math.max(0.5, 0.62 / scale);
@@ -807,6 +807,73 @@ const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number>
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
     return -30;
+  },
+  // the prize of a full cookbook (server/forage/forage.sql)
+  kitchengarden(ctx) {
+    shadow(ctx, 14, 4);
+    // two raised beds of planks, the far one first
+    for (const [bx, by] of [[3, -6], [-3, 0]] as const) {
+      ctx.fillStyle = "#4a2f1d";
+      ctx.beginPath();
+      ctx.moveTo(bx - 11, by - 3);
+      ctx.lineTo(bx, by - 7);
+      ctx.lineTo(bx + 11, by - 3);
+      ctx.lineTo(bx, by + 1);
+      ctx.fill();
+      ctx.fillStyle = "#a9713f";
+      ctx.beginPath();
+      ctx.moveTo(bx - 11, by - 3);
+      ctx.lineTo(bx, by + 1);
+      ctx.lineTo(bx, by + 4);
+      ctx.lineTo(bx - 11, by);
+      ctx.fill();
+      ctx.fillStyle = "#7d4f2a";
+      ctx.beginPath();
+      ctx.moveTo(bx + 11, by - 3);
+      ctx.lineTo(bx, by + 1);
+      ctx.lineTo(bx, by + 4);
+      ctx.lineTo(bx + 11, by);
+      ctx.fill();
+      for (const [dx, dy, kind] of [[0, -5.2, 0], [-4, -3.8, 1], [4, -3.8, 2], [-7, -2.8, 0], [7, -2.8, 1], [0, -2.4, 2], [-3.4, -1.6, 0], [3.4, -1.6, 1], [0, -0.4, 0]] as const) {
+        const [x, y] = [bx + dx, by + dy];
+        ctx.fillStyle = kind === 0 ? "#6fcf5c" : "#2f9e44";
+        ctx.beginPath();
+        ctx.arc(x - 1, y - 1.2, 1.5, 0, Math.PI * 2);
+        ctx.arc(x + 1, y - 1.2, 1.5, 0, Math.PI * 2);
+        ctx.arc(x, y - 2.3, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        if (kind === 0) continue;
+        ctx.fillStyle = kind === 1 ? "#ef4444" : "#fb923c";
+        ctx.beginPath();
+        ctx.arc(x + 0.5, y - 1.3, 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // a small scarecrow keeps watch
+    ctx.strokeStyle = "#8a5a33";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(9, 0);
+    ctx.lineTo(9, -15);
+    ctx.moveTo(4.5, -11.5);
+    ctx.lineTo(13.5, -11.5);
+    ctx.stroke();
+    ctx.fillStyle = "#3b82f6";
+    ctx.fillRect(6.4, -12.2, 5.2, 5.6);
+    ctx.fillStyle = "#f5d9a8";
+    ctx.beginPath();
+    ctx.arc(9, -14.8, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e0a93b";
+    ctx.beginPath();
+    ctx.ellipse(9, -16, 3.8, 1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(6.9, -16);
+    ctx.lineTo(9, -20);
+    ctx.lineTo(11.1, -16);
+    ctx.fill();
+    return -21;
   },
   garlandarch(ctx, time) {
     shadow(ctx, 11, 2.4);

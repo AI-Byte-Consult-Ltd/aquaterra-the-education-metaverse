@@ -11,6 +11,8 @@ import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { drawFounderPost, type FounderMark } from "../founders/post";
 import { drawSaleSign, drawSaleTag, type PlotSale } from "../agency/sign";
+import { drawFind } from "@/game/forage/sprites";
+import type { MapFind } from "@/game/forage/useForest";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
 import { drawVehicle, flightHeight, isVehicle } from "../travel/vehicles";
 import type { Mode } from "../travel/network";
@@ -51,7 +53,10 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "caravan" } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+
+/** From this zoom on the finds of the forest are seen and can be picked. */
+const FIND_SCALE = 0.5;
 
 const isoX = (x: number, y: number) => ((x - y) * TW) / 2;
 const isoY = (x: number, y: number) => ((x + y) * TH) / 2;
@@ -150,6 +155,8 @@ export class WorldRenderer {
   /** Plots their owners sell: a board with the price stands there. The word on it, in the language of the page. */
   sales: ReadonlyMap<number, PlotSale> = new Map();
   saleWord = "FOR SALE";
+  /** What can be gathered in the forest today. */
+  finds: readonly MapFind[] = [];
   /** The signed-in resident's drop: where it stands (world tiles), its colour and label. */
   player: { x: number; y: number; hue: number; label: string; style?: AvatarStyle } | null = null;
   /** Other residents (real ones, from the server), already spread around shared spots: world tiles, fractional. */
@@ -761,6 +768,10 @@ export class WorldRenderer {
     const w = this.world;
     const n = w.size;
     const c = w.center;
+    if (this.camera.scale >= FIND_SCALE) {
+      const near = this.finds.map((f) => ({ f, ...this.at(f.x, f.y) })).map((q) => ({ slot: q.f.slot, d: Math.hypot(wx - q.px, wy - q.py + 6) })).sort((p, q) => p.d - q.d)[0];
+      if (near && near.d < Math.max(14, 26 / this.camera.scale)) return { kind: "find", slot: near.slot };
+    }
     if (this.caravan) {
       const { px, py } = this.atPoint(this.caravan.x, this.caravan.y);
       const z = Math.max(0.55, Math.min(1.6, this.camera.scale)) / this.camera.scale * 1.7;
@@ -852,6 +863,7 @@ export class WorldRenderer {
     this.drawBridge(time);
     this.drawFounderPosts();
     this.drawSales();
+    this.drawFinds(time);
     if (this.showLabels) this.drawLabels();
     // my vehicles on the road go over the street names, like the traveller
     if (things) this.drawThings(time, things.filter((p) => p.spot));
@@ -2852,6 +2864,27 @@ export class WorldRenderer {
       if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) continue;
       const { px, py } = this.at(p.anchor.x, p.anchor.y);
       drawFounderPost(this.ctx, px - 6, py + TH / 2 - 1.5, mark, this.isNight);
+    }
+  }
+
+  /** Mushrooms, berries and nuts between the trees, in a warm glow that breathes. */
+  private drawFinds(time: number) {
+    const { ctx } = this;
+    const s = this.camera.scale;
+    if (s < FIND_SCALE) return;
+    const k = Math.max(1, 1.8 / s);
+    for (const f of this.finds) {
+      const { px, py } = this.at(f.x, f.y);
+      const r = 19 * k * (1 + Math.sin(time / 600 + f.slot * 1.3) * 0.08);
+      const glow = ctx.createRadialGradient(px, py - 4 * k, 2 * k, px, py - 4 * k, r);
+      glow.addColorStop(0, "rgba(255,238,150,0.85)");
+      glow.addColorStop(0.5, "rgba(255,226,120,0.38)");
+      glow.addColorStop(1, "rgba(255,226,120,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(px, py - 4 * k, r, 0, Math.PI * 2);
+      ctx.fill();
+      drawFind(ctx, f.kind, px, py, k);
     }
   }
 
