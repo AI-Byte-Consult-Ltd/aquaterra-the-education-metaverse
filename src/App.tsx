@@ -53,6 +53,7 @@ import NewYearLand from "./pages/NewYearLand";
 import Founders from "./pages/Founders";
 import Decor from "./pages/Decor";
 import Kitchen from "./pages/Kitchen";
+import Plus from "./pages/Plus";
 import Nft from "./pages/Nft";
 import Garage from "./pages/Garage";
 import Freight from "./pages/Freight";
@@ -155,6 +156,7 @@ const App = () => (
             <Route path="/founders" element={<Founders />} />
             <Route path="/decor" element={<Decor />} />
             <Route path="/kitchen" element={<Kitchen />} />
+            <Route path="/plus" element={<Plus />} />
             <Route path="/nft" element={isPlayBuild ? <Navigate to="/world" replace /> : <Nft />} />
             <Route path="/garage" element={<Garage />} />
             <Route path="/freight" element={<Freight />} />

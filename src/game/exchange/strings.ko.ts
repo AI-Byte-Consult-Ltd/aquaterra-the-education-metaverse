@@ -90,6 +90,7 @@ export const ko: ExchangeStrings = {
     network: "연결에 문제가 있습니다. 인터넷을 확인하고 다시 시도하세요.",
     starter_used: "이미 스타터 팩을 샀습니다.",
     founder_closed: "이미 창립 시민 자리나 진행 중인 주문이 있거나, 모든 자리가 찼습니다.",
+    plus_closed: "이미 주민+를 이용 중입니다. 마지막 일주일에 기간을 추가할 수 있습니다.",
   },
   store: {
     title: "Tide 얻기",

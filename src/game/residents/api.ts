@@ -27,6 +27,8 @@ export interface Resident {
   handle?: string | null;
   style: AvatarStyle;
   hue: number | null;
+  /** Resident+ colour of the name. */
+  color?: string | null;
   x: number;
   y: number;
   district: number;

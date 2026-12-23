@@ -20,7 +20,7 @@ const usable = native && (platform === "android" || (platform === "ios" && IOS_P
 
 const plugin = async () => {
   const m = await import("@capgo/native-purchases");
-  return { NP: m.NativePurchases, INAPP: m.PURCHASE_TYPE.INAPP };
+  return { NP: m.NativePurchases, INAPP: m.PURCHASE_TYPE.INAPP, SUBS: m.PURCHASE_TYPE.SUBS };
 };
 
 /** undefined: not the native app (use the web APIs). null: native, but buying is not available. */
@@ -72,5 +72,49 @@ export const nativeBuy = async (sku: string): Promise<{ token: string } | "cance
   } catch (e) {
     const msg = String((e as { message?: string; code?: string })?.message ?? e).toLowerCase();
     return /cancel/.test(msg) ? "cancelled" : "failed";
+  }
+};
+
+/** The base plan of a Google Play subscription, without introductory offers. For a subscription `identifier` is the base plan. */
+const basePlan = async (sku: string) => {
+  const { NP, SUBS } = await plugin();
+  const { products } = await NP.getProducts({ productIdentifiers: [sku], productType: SUBS });
+  return products.find((p) => p.planIdentifier === sku) ?? products[0];
+};
+
+/** The store's price of a monthly subscription; null: it cannot be bought here. */
+export const subscriptionPrice = async (sku: string): Promise<string | null> => {
+  if (platform !== "android" || !usable) return null;
+  try {
+    return (await basePlan(sku))?.priceString ?? null;
+  } catch {
+    return null;
+  }
+};
+
+/** Opens the payment sheet for a subscription. The server acknowledges it after asking Google. */
+export const buySubscription = async (sku: string): Promise<{ token: string } | "cancelled" | "failed"> => {
+  if (platform !== "android" || !usable) return "failed";
+  try {
+    const { NP, SUBS } = await plugin();
+    const plan = await basePlan(sku);
+    if (!plan) return "failed";
+    const t = await NP.purchaseProduct({ productIdentifier: sku, planIdentifier: plan.identifier, productType: SUBS, autoAcknowledgePurchases: false });
+    return t.purchaseToken ? { token: t.purchaseToken } : "failed";
+  } catch (e) {
+    const msg = String((e as { message?: string })?.message ?? e).toLowerCase();
+    return /cancel/.test(msg) ? "cancelled" : "failed";
+  }
+};
+
+/** Tokens of this subscription on the Google account of the phone. */
+export const subscriptionTokens = async (sku: string): Promise<string[]> => {
+  if (platform !== "android" || !usable) return [];
+  try {
+    const { NP, SUBS } = await plugin();
+    const { purchases } = await NP.getPurchases({ productType: SUBS });
+    return purchases.filter((p) => p.productIdentifier === sku && !!p.purchaseToken).map((p) => p.purchaseToken as string);
+  } catch {
+    return [];
   }
 };

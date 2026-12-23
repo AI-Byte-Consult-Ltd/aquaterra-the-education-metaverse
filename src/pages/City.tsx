@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen } from "lucide-react";
+import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -74,6 +74,8 @@ import { contestStrings } from "@/game/contest/strings";
 import { fetchLandDrive, landDriveShown } from "@/game/landdrive/api";
 import { landDriveStrings } from "@/game/landdrive/strings";
 import { LandDrivePill, landDriveNote, useLandDrive } from "@/game/landdrive/LandDrivePill";
+import { settlePlus } from "@/game/plus/store";
+import { plusStrings } from "@/game/plus/strings";
 import { foundersStrings } from "@/game/founders/strings";
 import { decorStrings } from "@/game/decor/strings";
 import { garageStrings } from "@/game/garage/strings";
@@ -191,6 +193,7 @@ const City = () => {
   const tland = landDriveStrings(language);
   const [landKey, setLandKey] = useState(0);
   const landDrive = useLandDrive(session, landKey);
+  const tplus = plusStrings(language);
   const tfound = foundersStrings(language);
   const tdecor = decorStrings(language);
   const tforage = forageStrings(language);
@@ -568,6 +571,10 @@ const City = () => {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onShow);
     };
+  }, [session]);
+  // a Resident+ subscription paid on this phone whose answer was lost (nothing happens outside the Android app)
+  useEffect(() => {
+    if (session) void settlePlus(session);
   }, [session]);
   useEffect(() => {
     if (rendererRef.current) rendererRef.current.showResidents = showCrowd;
@@ -1436,6 +1443,7 @@ const City = () => {
                 { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
                 { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
                 { to: "/contest", label: tcontest.short, icon: Trophy, tone: "amber" },
+                { to: "/plus", label: tplus.title, icon: BadgePlus, tone: "amber" },
                 { to: "/founders", label: tfound.short, icon: Gem, tone: "amber" },
                 { to: "/naming", label: tnaming.short, icon: Gavel, tone: "amber" },
                 { to: "/season", label: tseason.short, icon: CalendarHeart, tone: "violet" },

@@ -90,6 +90,7 @@ export const ja: ExchangeStrings = {
     network: "接続に問題があります。インターネットを確認して、もう一度お試しください。",
     starter_used: "スターターパックは購入済みです。",
     founder_closed: "すでに創設市民の席または未完了の注文があるか、満席です。",
+    plus_closed: "すでに住民+をお持ちです。最後の1週間に日数を追加できます。",
   },
   store: {
     title: "Tideを手に入れる",

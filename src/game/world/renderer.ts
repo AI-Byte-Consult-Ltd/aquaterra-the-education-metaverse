@@ -11,6 +11,7 @@ import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { drawFounderPost, type FounderMark } from "../founders/post";
 import { drawSaleSign, drawSaleTag, type PlotSale } from "../agency/sign";
+import { nameColor } from "@/game/plus/colors";
 import { drawFind } from "@/game/forage/sprites";
 import type { MapFind } from "@/game/forage/useForest";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
@@ -160,7 +161,7 @@ export class WorldRenderer {
   /** The signed-in resident's drop: where it stands (world tiles), its colour and label. */
   player: { x: number; y: number; hue: number; label: string; style?: AvatarStyle } | null = null;
   /** Other residents (real ones, from the server), already spread around shared spots: world tiles, fractional. */
-  residents: { key: string; fx: number; fy: number; style: AvatarStyle; hue: number; name: string; handle?: string | null; online: boolean; companion?: string | null; rank?: number | null }[] = [];
+  residents: { key: string; fx: number; fy: number; style: AvatarStyle; hue: number; name: string; handle?: string | null; online: boolean; companion?: string | null; rank?: number | null; color?: string | null }[] = [];
   /** Titles and arms: the other residents by @handle, and mine. */
   titles: { byHandle: Map<string, MapTitle>; mine: MapTitle | null } = { byHandle: new Map(), mine: null };
   /** My career rank: my avatar wears its regalia. */
@@ -1193,6 +1194,7 @@ export class WorldRenderer {
         phase: seed(r.key) * 7,
         label: named && (r.online || s >= 1.6) ? (r.handle ? `${name} @${r.handle}` : name) : undefined,
         arms: noble?.arms,
+        tint: nameColor(r.color),
       });
       if (r.companion) drawCompanion(ctx, p.px, p.py, s, r.companion, time, { dim: !r.online, phase: seed(r.key) * 5, label: named && s >= 1.6 });
     }
