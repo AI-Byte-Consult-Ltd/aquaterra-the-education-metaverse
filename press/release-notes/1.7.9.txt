@@ -1,0 +1,144 @@
+<en-US>
+• The story of AquaTerra begins. Chapter 1: “The Extra Floor”.
+• The First Light Tower has 108 floors, and 109 buttons in the lift. The last one is warm.
+• A journal opens one page a day, and the whole city gathers a torn page together.
+• It is free, and every resident follows it at their own pace.
+</en-US>
+<zh-CN>
+• AquaTerra 的故事开始了。第一章：《多出来的一层》。
+• First Light 塔有 108 层，电梯里却有 109 个按钮。最后一个是温的。
+• 日志每天打开一页，全城一起拼回被撕下的那一页。
+• 完全免费，每位居民都可以按自己的节奏进行。
+</zh-CN>
+<zh-TW>
+• AquaTerra 的故事開始了。第一章：《多出來的一層》。
+• First Light 塔有 108 層，電梯裡卻有 109 個按鈕。最後一個是溫的。
+• 日誌每天打開一頁，全城一起拼回被撕下的那一頁。
+• 完全免費，每位居民都可以按自己的節奏進行。
+</zh-TW>
+<hi-IN>
+• AquaTerra की कहानी शुरू होती है। अध्याय 1: “अतिरिक्त मंज़िल”।
+• First Light टावर में 108 मंज़िलें हैं, पर लिफ़्ट में 109 बटन। आख़िरी बटन गर्म है।
+• डायरी हर दिन एक पन्ना खोलती है, और पूरा शहर मिलकर फटा हुआ पन्ना जोड़ता है।
+• यह मुफ़्त है, और हर निवासी अपनी गति से आगे बढ़ता है।
+</hi-IN>
+<es-ES>
+• Empieza la historia de AquaTerra. Capítulo 1: «El piso de más».
+• La torre First Light tiene 108 pisos y 109 botones en el ascensor. El último está tibio.
+• Un diario abre una página al día, y toda la ciudad reúne una página arrancada.
+• Es gratis, y cada residente la sigue a su ritmo.
+</es-ES>
+<es-419>
+• Empieza la historia de AquaTerra. Capítulo 1: «El piso de más».
+• La torre First Light tiene 108 pisos y 109 botones en el ascensor. El último está tibio.
+• Un diario abre una página al día, y toda la ciudad reúne una página arrancada.
+• Es gratis, y cada residente la sigue a su ritmo.
+</es-419>
+<ar>
+• تبدأ قصة AquaTerra. الفصل الأول: «الطابق الزائد».
+• في برج First Light 108 طوابق، وفي المصعد 109 أزرار. الأخير دافئ.
+• سجلّ يفتح صفحة كل يوم، والمدينة كلها تجمع صفحة منتزعة.
+• القصة مجانية، وكل ساكن يتابعها على مهله.
+</ar>
+<fr-FR>
+• L'histoire d'AquaTerra commence. Chapitre 1 : « L'étage de trop ».
+• La tour First Light compte 108 étages, et 109 boutons dans l'ascenseur. Le dernier est tiède.
+• Un journal ouvre une page par jour, et toute la ville reconstitue une page arrachée.
+• C'est gratuit, et chaque résident avance à son rythme.
+</fr-FR>
+<bn-BD>
+• AquaTerra-র গল্প শুরু হলো। অধ্যায় ১: “বাড়তি তলা”।
+• First Light টাওয়ারে ১০৮টি তলা, কিন্তু লিফটে ১০৯টি বোতাম। শেষেরটি উষ্ণ।
+• ডায়েরি প্রতিদিন একটি পাতা খোলে, আর পুরো শহর মিলে একটি ছেঁড়া পাতা জোড়া দেয়।
+• এটি বিনামূল্যে, আর প্রত্যেক বাসিন্দা নিজের গতিতে এগোতে পারেন।
+</bn-BD>
+<pt-BR>
+• A história do AquaTerra começa. Capítulo 1: “O andar a mais”.
+• A torre First Light tem 108 andares e 109 botões no elevador. O último está morno.
+• Um diário abre uma página por dia, e a cidade inteira junta uma página arrancada.
+• É grátis, e cada morador segue no seu ritmo.
+</pt-BR>
+<pt-PT>
+• A história do AquaTerra começa. Capítulo 1: “O andar a mais”.
+• A torre First Light tem 108 andares e 109 botões no elevador. O último está morno.
+• Um diário abre uma página por dia, e toda a cidade junta uma página arrancada.
+• É grátis, e cada residente segue ao seu ritmo.
+</pt-PT>
+<ur>
+• AquaTerra کی کہانی شروع ہوتی ہے۔ باب 1: “اضافی منزل”۔
+• First Light ٹاور میں 108 منزلیں ہیں مگر لفٹ میں 109 بٹن۔ آخری بٹن گرم ہے۔
+• ڈائری ہر روز ایک صفحہ کھولتی ہے، اور پورا شہر مل کر پھٹا ہوا صفحہ جوڑتا ہے۔
+• یہ مفت ہے، اور ہر رہائشی اپنی رفتار سے آگے بڑھتا ہے۔
+</ur>
+<id>
+• Cerita AquaTerra dimulai. Bab 1: “Lantai yang Berlebih”.
+• Menara First Light punya 108 lantai, dan 109 tombol di lift. Yang terakhir hangat.
+• Jurnal membuka satu halaman sehari, dan seluruh kota menyusun halaman yang tersobek.
+• Gratis, dan setiap warga mengikutinya dengan kecepatannya sendiri.
+</id>
+<de-DE>
+• Die Geschichte von AquaTerra beginnt. Kapitel 1: „Das überzählige Stockwerk“.
+• Der First-Light-Turm hat 108 Stockwerke und 109 Knöpfe im Aufzug. Der letzte ist warm.
+• Ein Journal öffnet jeden Tag eine Seite, und die ganze Stadt setzt eine herausgerissene Seite zusammen.
+• Kostenlos, und jeder folgt der Geschichte im eigenen Tempo.
+</de-DE>
+<ja-JP>
+• AquaTerraの物語が始まります。第1章「余分な階」。
+• First Lightタワーは108階建て。でもエレベーターのボタンは109個。最後のボタンは温かい。
+• 日誌は一日に一ページずつ開き、街のみんなで破られたページを集めます。
+• 無料で、自分のペースで進められます。
+</ja-JP>
+<mr-IN>
+• AquaTerra ची कथा सुरू होते. प्रकरण 1: “जादा मजला”.
+• First Light टॉवरला 108 मजले आहेत, पण लिफ्टमध्ये 109 बटणे. शेवटचे बटण उबदार आहे.
+• डायरी दररोज एक पान उघडते, आणि संपूर्ण शहर मिळून फाटलेले पान जोडते.
+• हे मोफत आहे, आणि प्रत्येक रहिवासी आपल्या गतीने पुढे जातो.
+</mr-IN>
+<vi>
+• Câu chuyện của AquaTerra bắt đầu. Chương 1: “Tầng thừa”.
+• Tòa tháp First Light có 108 tầng, nhưng thang máy có 109 nút. Nút cuối còn ấm.
+• Cuốn nhật ký mỗi ngày mở một trang, và cả thành phố cùng ghép lại trang bị xé.
+• Miễn phí, và mỗi cư dân theo dõi theo nhịp riêng của mình.
+</vi>
+<te-IN>
+• AquaTerra కథ మొదలవుతోంది. అధ్యాయం 1: “అదనపు అంతస్తు”.
+• First Light టవర్‌కు 108 అంతస్తులు, కానీ లిఫ్ట్‌లో 109 బటన్లు. చివరిది వెచ్చగా ఉంది.
+• డైరీ రోజుకు ఒక పేజీ తెరుస్తుంది, నగరమంతా కలిసి చిరిగిన పేజీని కలుపుతుంది.
+• ఇది ఉచితం, ప్రతి నివాసి తమ వేగంతో ముందుకు సాగవచ్చు.
+</te-IN>
+<tr-TR>
+• AquaTerra'nın hikâyesi başlıyor. Bölüm 1: “Fazladan Kat”.
+• First Light Kulesi 108 katlı, asansörde ise 109 düğme var. Sonuncusu sıcak.
+• Günlük her gün bir sayfa açıyor ve bütün şehir yırtılmış bir sayfayı bir araya getiriyor.
+• Ücretsiz ve herkes kendi hızında ilerliyor.
+</tr-TR>
+<ta-IN>
+• AquaTerra கதை தொடங்குகிறது. அத்தியாயம் 1: “கூடுதல் தளம்”.
+• First Light கோபுரத்தில் 108 தளங்கள், ஆனால் லிஃப்டில் 109 பொத்தான்கள். கடைசியானது சூடாக உள்ளது.
+• நாட்குறிப்பு தினமும் ஒரு பக்கம் திறக்கும்; கிழிந்த பக்கத்தை நகரமே சேர்ந்து ஒன்றிணைக்கிறது.
+• இது இலவசம்; ஒவ்வொருவரும் தங்கள் வேகத்தில் தொடரலாம்.
+</ta-IN>
+<ko-KR>
+• AquaTerra의 이야기가 시작됩니다. 1장: “여분의 층”.
+• First Light 타워는 108층인데 엘리베이터 버튼은 109개입니다. 마지막 버튼은 따뜻합니다.
+• 일지는 하루에 한 페이지씩 열리고, 도시 전체가 찢긴 페이지를 함께 모읍니다.
+• 무료이며, 누구나 자기 속도로 따라갈 수 있습니다.
+</ko-KR>
+<fil>
+• Nagsisimula ang kuwento ng AquaTerra. Kabanata 1: “Ang Sobrang Palapag”.
+• May 108 palapag ang First Light Tower, pero 109 ang pindutan sa elevator. Mainit-init ang huli.
+• Isang pahina ng journal ang bumubukas bawat araw, at sama-samang binubuo ng lungsod ang napunit na pahina.
+• Libre ito, at bawat residente ay sumusunod sa sarili niyang bilis.
+</fil>
+<it-IT>
+• Comincia la storia di AquaTerra. Capitolo 1: «Il piano di troppo».
+• La torre First Light ha 108 piani e 109 pulsanti nell'ascensore. L'ultimo è tiepido.
+• Un diario apre una pagina al giorno, e tutta la città ricompone una pagina strappata.
+• È gratis, e ogni residente la segue al proprio ritmo.
+</it-IT>
+<bg>
+• Историята на AquaTerra започва. Глава 1: „Излишният етаж“.
+• Кулата First Light има 108 етажа, а в асансьора копчетата са 109. Последното е топло.
+• Дневникът отваря по една страница на ден, а целият град събира откъсната страница.
+• Безплатно е и всеки жител следва историята със свое темпо.
+</bg>
