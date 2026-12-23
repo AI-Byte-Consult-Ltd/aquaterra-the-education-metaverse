@@ -42,6 +42,8 @@ export interface Listing {
   at: string;
   registryPrice: number | null;
   duty: number;
+  /** Decorations sold with the plot (keys of server/decor items). */
+  decor?: string[] | null;
 }
 export interface Asset {
   kind: AssetKind;
@@ -119,8 +121,8 @@ export const fetchListings = (session?: string | null, kind?: AssetKind) =>
 export const fetchMine = (session: string) => call<AgencyView>({ action: "mine", session });
 export const appraise = (session: string, plotId: number) => call<AgencyView>({ action: "appraise", session, plotId });
 export const sellToState = (session: string, plotId: number) => call<AgencyView>({ action: "sell_state", session, plotId });
-export const addListing = (session: string, kind: AssetKind, ref: string, price: number) =>
-  call<AgencyView & { listingId: number }>({ action: "list_add", session, kind, ref, price });
+export const addListing = (session: string, kind: AssetKind, ref: string, price: number, withDecor = false) =>
+  call<AgencyView & { listingId: number }>({ action: "list_add", session, kind, ref, price, ...(withDecor ? { decor: true } : {}) });
 export const cancelListing = (session: string, id: number) => call<AgencyView>({ action: "list_cancel", session, id });
 export const buyListing = (session: string, id: number) => call<AgencyView & { price: number; duty: number }>({ action: "buy", session, id });
 

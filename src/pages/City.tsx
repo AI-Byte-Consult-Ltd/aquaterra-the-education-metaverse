@@ -90,6 +90,9 @@ import { socialStrings } from "@/game/social/strings";
 import { seaStrings } from "@/game/sea/strings";
 import { farmStrings } from "@/game/farm/strings";
 import { agencyStrings } from "@/game/agency/strings";
+import { saleStrings } from "@/game/agency/saleStrings";
+import { useSales } from "@/game/agency/useSales";
+import PlotSale from "@/game/agency/PlotSale";
 import { RoadsHere } from "@/game/roads/RoadsHere";
 import { useBankT } from "@/game/bank/ui";
 import { avatarOf, fetchResidents, type ResidentsMap } from "@/game/residents/api";
@@ -283,6 +286,15 @@ const City = () => {
       window.clearInterval(id);
     };
   }, []);
+  // plots residents sell: a board with the price stands on each
+  const sales = useSales(session);
+  const saleWord = saleStrings(language).sign;
+  const salesRef = useRef({ signs: sales.signs, word: saleWord });
+  salesRef.current = { signs: sales.signs, word: saleWord };
+  useEffect(() => {
+    const r = rendererRef.current;
+    if (r) [r.sales, r.saleWord] = [sales.signs, saleWord];
+  }, [sales.signs, saleWord]);
   // the Lantern Pier: one lantern for every home of its district, and the ribbons residents chose
   const [lanterns, setLanterns] = useState<Lanterns>({ homes: [], ribbons: new Map(), founders: new Map() });
   const lanternsRef = useRef(lanterns);
@@ -693,6 +705,7 @@ const City = () => {
     r.owned = ownedRef.current;
     r.selectedPlot = selectedPlotRef.current;
     r.attractions = attractionsRef.current;
+    [r.sales, r.saleWord] = [salesRef.current.signs, salesRef.current.word];
     if (fieldsRef.current.map.size) r.setFields(fieldsRef.current.map, fieldsRef.current.wilt, Date.now() / 1000 + fieldsRef.current.skew);
     r.residents = crowdRef.current;
     r.titles = mapTitlesRef.current;
@@ -1568,6 +1581,21 @@ const City = () => {
                 listed={economy.catalog === 0 || selection.plot.id < economy.catalog}
                 here={me ? canBuyHere(city, net, me, selection.plot) : true}
                 atPlot={me?.plotId === selection.plot.id}
+                onSale={sales.listings.has(selection.plot.id)}
+                sale={
+                  <PlotSale
+                    plotId={selection.plot.id}
+                    mine={!!economy.owners.get(selection.plot.id)?.mine}
+                    listing={sales.listings.get(selection.plot.id) ?? null}
+                    laws={sales.laws}
+                    free={sales.free}
+                    decor={things.filter((x) => x.mine && x.group === "decor" && !x.nft && x.plotId === selection.plot.id).length}
+                    session={session}
+                    onSignIn={settleIn}
+                    onExpired={signOut}
+                    onChanged={async () => void (await Promise.all([sales.refresh(), economy.refresh()]))}
+                  />
+                }
                 myDistrict={me ? me.district ?? city.districts[me.districtId]?.name ?? "" : ""}
                 walkFare={me && net ? boatsFare(tripMoves(city, net, locationPoint(me), [], selection.plot.anchor, me.districtId)) : 0}
                 onWalk={() => (session ? void go([], selection.plot) : settleIn())}
@@ -1892,6 +1920,10 @@ interface PlotCardProps {
   /** The resident stands in this plot's district (land is bought only there). */
   here: boolean;
   atPlot: boolean;
+  /** The sale of this plot between residents. */
+  sale: React.ReactNode;
+  /** Its owner sells it: the price of the owner is shown instead of the registry price. */
+  onSale: boolean;
   myDistrict: string;
   onWalk: () => void;
   /** TIDE for the boat when there is water between the resident and the plot; 0: a free walk. */
@@ -1904,7 +1936,7 @@ interface PlotCardProps {
   ta: string;
 }
 
-function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance, incomeBp, listed, onBuy, here, atPlot, myDistrict, onWalk, walkFare, busy, tt, travel, ta }: PlotCardProps) {
+function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance, incomeBp, listed, onBuy, here, atPlot, sale, onSale, myDistrict, onWalk, walkFare, busy, tt, travel, ta }: PlotCardProps) {
   const d = plot.district >= 0 ? world.districts[plot.district] : undefined;
   const price = plotPrice(world, plot);
   const [buying, setBuying] = useState(false);
@@ -1937,7 +1969,7 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
             owner ? (owner.mine ? te.yours : te.ownedBy(owner.name)) : t.free,
             `font-medium ${owner ? (owner.mine ? "text-amber-300" : "text-rose-300") : "text-emerald-500"}`,
           )}
-          {fact(te.price, te.tide(price), "font-semibold text-cyan-200")}
+          {!onSale && fact(te.price, te.tide(price), "font-semibold text-cyan-200")}
         </dl>
       ) : (
         <div className="space-y-2">
@@ -1948,6 +1980,7 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
           {pane === "travel" ? travel : <PlotArcade key={atPlot ? "at" : "away"} plotId={plot.id} />}
         </div>
       )}
+      {owner && pane === "info" && sale}
       <div className="flex gap-2">
         <button onClick={onOpen} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-md border border-cyan-400/60 bg-cyan-400/10 text-sm font-semibold text-cyan-100 hover:bg-cyan-400/20">
           <Maximize2 className="h-4 w-4" />

@@ -10,6 +10,7 @@ import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { drawFounderPost, type FounderMark } from "../founders/post";
+import { drawSaleSign, drawSaleTag, type PlotSale } from "../agency/sign";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
 import { drawVehicle, flightHeight, isVehicle } from "../travel/vehicles";
 import type { Mode } from "../travel/network";
@@ -146,6 +147,9 @@ export class WorldRenderer {
   selectedStele: SteleId | null = null;
   /** Plots of residents with a founder set: a name plate and a lantern stand there. */
   private founders: ReadonlyMap<number, FounderMark> = new Map();
+  /** Plots their owners sell: a board with the price stands there. The word on it, in the language of the page. */
+  sales: ReadonlyMap<number, PlotSale> = new Map();
+  saleWord = "FOR SALE";
   /** The signed-in resident's drop: where it stands (world tiles), its colour and label. */
   player: { x: number; y: number; hue: number; label: string; style?: AvatarStyle } | null = null;
   /** Other residents (real ones, from the server), already spread around shared spots: world tiles, fractional. */
@@ -829,6 +833,7 @@ export class WorldRenderer {
     this.drawFog(time);
     this.drawBridge(time);
     this.drawFounderPosts();
+    this.drawSales();
     if (this.showLabels) this.drawLabels();
     // my vehicles on the road go over the street names, like the traveller
     if (things) this.drawThings(time, things.filter((p) => p.spot));
@@ -2829,6 +2834,23 @@ export class WorldRenderer {
       if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) continue;
       const { px, py } = this.at(p.anchor.x, p.anchor.y);
       drawFounderPost(this.ctx, px - 6, py + TH / 2 - 1.5, mark, this.isNight);
+    }
+  }
+
+  private drawSales() {
+    const s = this.camera.scale;
+    if (s < 0.3 || !this.sales.size) return;
+    const r = this.visibleRange();
+    for (const [id, sale] of this.sales) {
+      const p = this.world.plots[id];
+      if (!p) continue;
+      const { x, y } = this.viewTile(p.anchor.x, p.anchor.y);
+      if (x < r.x0 || x > r.x1 || y < r.y0 || y > r.y1) continue;
+      const { px, py } = this.at(p.anchor.x, p.anchor.y);
+      const lift = this.liftNow.id === id ? this.liftNow.h : 0;
+      // close up the board stands on the near edge of the plot; the price stays readable at every zoom
+      if (s < 1.7) drawSaleTag(this.ctx, px, py - 14 - lift, sale.price, 1 / s);
+      else drawSaleSign(this.ctx, px + (this.founders.has(id) ? 12 : -7), py + 3.5 - lift, this.saleWord, sale.price, this.isNight, Math.max(0.62, 2 / s));
     }
   }
 
