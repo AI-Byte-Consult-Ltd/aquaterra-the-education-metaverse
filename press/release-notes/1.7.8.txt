@@ -1,0 +1,144 @@
+<en-US>
+• The whole game now also speaks Spanish, Brazilian Portuguese, Japanese and Korean.
+• Four monuments stand on the First Light plaza: a Roman column, two obelisks and an arch.
+• Founder sets: your name on a monument, a name plate at home and a special lantern. Only beauty, the city stays fair.
+• The game loads faster: only your language is downloaded.
+</en-US>
+<zh-CN>
+• 整个游戏新增西班牙语、巴西葡萄牙语、日语和韩语。
+• First Light 广场上立起四座纪念碑：一座罗马柱、两座方尖碑和一座拱门。
+• 创始人套装：名字刻上纪念碑，家门口有名牌和特别的灯笼。仅供装饰，城市依然公平。
+• 加载更快：只下载你使用的语言。
+</zh-CN>
+<zh-TW>
+• 整個遊戲新增西班牙語、巴西葡萄牙語、日語和韓語。
+• First Light 廣場上立起四座紀念碑：一座羅馬柱、兩座方尖碑和一座拱門。
+• 創始人套組：名字刻上紀念碑，家門口有名牌和特別的燈籠。僅供裝飾，城市依然公平。
+• 載入更快：只下載你使用的語言。
+</zh-TW>
+<hi-IN>
+• पूरा गेम अब स्पेनिश, ब्राज़ीलियाई पुर्तगाली, जापानी और कोरियाई में भी है।
+• First Light चौक पर चार स्मारक: एक रोमन स्तंभ, दो ओबिलिस्क और एक मेहराब।
+• संस्थापक सेट: स्मारक पर आपका नाम, घर पर नाम-पट्टी और खास लालटेन। सिर्फ़ सजावट, शहर सबके लिए बराबर।
+• गेम तेज़ी से खुलता है: सिर्फ़ आपकी भाषा डाउनलोड होती है।
+</hi-IN>
+<es-ES>
+• ¡AquaTerra ya está en español! Todo el juego está traducido; también al portugués de Brasil, japonés y coreano.
+• Cuatro monumentos en la plaza First Light: una columna romana, dos obeliscos y un arco.
+• Sets de fundador: tu nombre en un monumento, una placa en casa y un farol especial. Solo estética, la ciudad sigue siendo justa.
+• El juego carga más rápido: solo se descarga tu idioma.
+</es-ES>
+<es-419>
+• ¡AquaTerra ya está en español! Todo el juego está traducido; también al portugués de Brasil, japonés y coreano.
+• Cuatro monumentos en la plaza First Light: una columna romana, dos obeliscos y un arco.
+• Sets de fundador: tu nombre en un monumento, una placa en tu casa y un farol especial. Solo estética, la ciudad sigue siendo justa.
+• El juego carga más rápido: solo se descarga tu idioma.
+</es-419>
+<ar>
+• اللعبة كاملة متاحة الآن أيضًا بالإسبانية والبرتغالية البرازيلية واليابانية والكورية.
+• أربعة معالم في ساحة First Light: عمود روماني ومسلّتان وقوس.
+• مجموعات المؤسسين: اسمك على أحد المعالم ولوحة باسمك عند بيتك وفانوس مميز. للزينة فقط، والمدينة تبقى عادلة.
+• تحميل أسرع: تُنزَّل لغتك فقط.
+</ar>
+<fr-FR>
+• Tout le jeu parle maintenant aussi espagnol, portugais du Brésil, japonais et coréen.
+• Quatre monuments sur la place First Light : une colonne romaine, deux obélisques et un arc.
+• Sets de fondateur : votre nom sur un monument, une plaque chez vous et une lanterne spéciale. Uniquement décoratif, la ville reste équitable.
+• Le jeu se charge plus vite : seule votre langue est téléchargée.
+</fr-FR>
+<bn-BD>
+• পুরো গেম এখন স্প্যানিশ, ব্রাজিলীয় পর্তুগিজ, জাপানি ও কোরীয় ভাষাতেও।
+• First Light চত্বরে চারটি স্মৃতিস্তম্ভ: একটি রোমান স্তম্ভ, দুটি ওবেলিস্ক ও একটি তোরণ।
+• প্রতিষ্ঠাতা সেট: স্মৃতিস্তম্ভে আপনার নাম, বাড়িতে নামফলক ও বিশেষ লণ্ঠন। শুধুই সাজসজ্জা, শহর সবার জন্য ন্যায্য।
+• গেম দ্রুত খোলে: শুধু আপনার ভাষা ডাউনলোড হয়।
+</bn-BD>
+<pt-BR>
+• O AquaTerra agora está em português do Brasil! O jogo inteiro foi traduzido; também para espanhol, japonês e coreano.
+• Quatro monumentos na praça First Light: uma coluna romana, dois obeliscos e um arco.
+• Conjuntos de fundador: seu nome em um monumento, uma placa em casa e uma lanterna especial. Só estética, a cidade continua justa.
+• O jogo carrega mais rápido: só o seu idioma é baixado.
+</pt-BR>
+<pt-PT>
+• Todo o jogo está agora também em português do Brasil, espanhol, japonês e coreano.
+• Quatro monumentos na praça First Light: uma coluna romana, dois obeliscos e um arco.
+• Conjuntos de fundador: o seu nome num monumento, uma placa em casa e uma lanterna especial. Só estética, a cidade continua justa.
+• O jogo carrega mais depressa: só o seu idioma é transferido.
+</pt-PT>
+<ur>
+• پورا گیم اب ہسپانوی، برازیلی پرتگالی، جاپانی اور کوریائی میں بھی ہے۔
+• First Light چوک پر چار یادگاریں: ایک رومی ستون، دو اوبلیسک اور ایک محراب۔
+• بانی سیٹ: یادگار پر آپ کا نام، گھر پر نام کی تختی اور خاص لالٹین۔ صرف سجاوٹ، شہر سب کے لیے منصفانہ۔
+• گیم تیزی سے کھلتا ہے: صرف آپ کی زبان ڈاؤن لوڈ ہوتی ہے۔
+</ur>
+<id>
+• Seluruh game kini juga berbahasa Spanyol, Portugis Brasil, Jepang, dan Korea.
+• Empat monumen di alun-alun First Light: satu tiang Romawi, dua obelisk, dan satu gapura.
+• Set pendiri: namamu di monumen, papan nama di rumah, dan lentera istimewa. Hanya hiasan, kota tetap adil.
+• Game dimuat lebih cepat: hanya bahasamu yang diunduh.
+</id>
+<de-DE>
+• Das ganze Spiel gibt es jetzt auch auf Spanisch, brasilianischem Portugiesisch, Japanisch und Koreanisch.
+• Vier Denkmäler auf dem First-Light-Platz: eine römische Säule, zwei Obelisken und ein Bogen.
+• Gründersets: dein Name auf einem Denkmal, ein Namensschild am Haus und eine besondere Laterne. Nur Schmuck, die Stadt bleibt fair.
+• Das Spiel lädt schneller: Nur deine Sprache wird geladen.
+</de-DE>
+<ja-JP>
+• AquaTerraが日本語に対応しました！ゲーム全体を翻訳。スペイン語、ブラジルポルトガル語、韓国語にも対応。
+• First Light広場に4つの記念碑：ローマの円柱、2本のオベリスク、アーチ。
+• 創設者セット：記念碑にあなたの名前、家に表札と特別なランタン。見た目だけのもので、街の公平さは変わりません。
+• 読み込みが速くなりました：使う言語だけをダウンロードします。
+</ja-JP>
+<mr-IN>
+• संपूर्ण गेम आता स्पॅनिश, ब्राझिलियन पोर्तुगीज, जपानी आणि कोरियनमध्येही आहे.
+• First Light चौकात चार स्मारके: एक रोमन स्तंभ, दोन ओबेलिस्क आणि एक कमान.
+• संस्थापक संच: स्मारकावर तुमचे नाव, घरी नावाची पाटी आणि खास कंदील. फक्त सजावट, शहर सर्वांसाठी समान.
+• गेम लवकर उघडतो: फक्त तुमची भाषा डाउनलोड होते.
+</mr-IN>
+<vi>
+• Toàn bộ trò chơi nay có thêm tiếng Tây Ban Nha, Bồ Đào Nha (Brazil), Nhật và Hàn.
+• Bốn công trình kỷ niệm trên quảng trường First Light: một cột La Mã, hai tháp obelisk và một cổng vòm.
+• Bộ nhà sáng lập: tên bạn trên công trình kỷ niệm, bảng tên ở nhà và đèn lồng đặc biệt. Chỉ để trang trí, thành phố vẫn công bằng.
+• Tải nhanh hơn: chỉ tải ngôn ngữ của bạn.
+</vi>
+<te-IN>
+• మొత్తం గేమ్ ఇప్పుడు స్పానిష్, బ్రెజిలియన్ పోర్చుగీస్, జపనీస్, కొరియన్ భాషల్లో కూడా ఉంది.
+• First Light కూడలిలో నాలుగు స్మారకాలు: ఒక రోమన్ స్తంభం, రెండు ఒబెలిస్క్‌లు, ఒక తోరణం.
+• వ్యవస్థాపక సెట్లు: స్మారకంపై మీ పేరు, ఇంటి వద్ద పేరు పలక, ప్రత్యేక లాంతరు. అలంకరణ మాత్రమే, నగరం అందరికీ సమానం.
+• గేమ్ వేగంగా తెరుచుకుంటుంది: మీ భాష మాత్రమే డౌన్‌లోడ్ అవుతుంది.
+</te-IN>
+<tr-TR>
+• Oyunun tamamı artık İspanyolca, Brezilya Portekizcesi, Japonca ve Korece de oynanabiliyor.
+• First Light meydanında dört anıt: bir Roma sütunu, iki dikilitaş ve bir kemer.
+• Kurucu setleri: anıtta adın, evinde isim levhası ve özel bir fener. Yalnızca süs, şehir herkes için adil kalır.
+• Oyun daha hızlı açılıyor: yalnızca senin dilin indiriliyor.
+</tr-TR>
+<ta-IN>
+• முழு விளையாட்டும் இப்போது ஸ்பானிஷ், பிரேசிலிய போர்ச்சுகீஸ், ஜப்பானிய, கொரிய மொழிகளிலும் உள்ளது.
+• First Light சதுக்கத்தில் நான்கு நினைவுச்சின்னங்கள்: ஒரு ரோமானியத் தூண், இரண்டு தூபிகள், ஒரு வளைவு.
+• நிறுவனர் தொகுப்புகள்: நினைவுச்சின்னத்தில் உங்கள் பெயர், வீட்டில் பெயர்ப்பலகை, சிறப்பு விளக்கு. அலங்காரம் மட்டுமே, நகரம் நியாயமாகவே இருக்கும்.
+• வேகமாகத் திறக்கும்: உங்கள் மொழி மட்டுமே பதிவிறங்கும்.
+</ta-IN>
+<ko-KR>
+• AquaTerra가 이제 한국어를 지원합니다! 게임 전체를 번역했습니다. 스페인어, 브라질 포르투갈어, 일본어도 지원합니다.
+• First Light 광장에 기념물 네 개: 로마 기둥, 오벨리스크 두 개, 아치.
+• 창립자 세트: 기념물에 새긴 내 이름, 집 앞 이름판, 특별한 등불. 꾸미기 전용이며 도시는 모두에게 공정합니다.
+• 더 빠른 로딩: 내 언어만 내려받습니다.
+</ko-KR>
+<fil>
+• Ang buong laro ay nasa Spanish, Brazilian Portuguese, Japanese, at Korean na rin.
+• Apat na monumento sa First Light plaza: isang haliging Romano, dalawang obelisk, at isang arko.
+• Mga founder set: pangalan mo sa monumento, name plate sa bahay, at espesyal na parol. Pampaganda lang, patas pa rin ang lungsod.
+• Mas mabilis mag-load: wika mo lang ang dina-download.
+</fil>
+<it-IT>
+• Tutto il gioco parla ora anche spagnolo, portoghese brasiliano, giapponese e coreano.
+• Quattro monumenti in piazza First Light: una colonna romana, due obelischi e un arco.
+• Set del fondatore: il tuo nome su un monumento, una targa a casa e una lanterna speciale. Solo estetica, la città resta equa.
+• Il gioco si carica più in fretta: viene scaricata solo la tua lingua.
+</it-IT>
+<bg>
+• Цялата игра вече е и на испански, бразилски португалски, японски и корейски.
+• Четири паметника на площада First Light: римска колона, два обелиска и арка.
+• Комплекти за основатели: името ви на паметник, табелка у дома и специален фенер. Само красота, градът остава справедлив.
+• Играта се зарежда по-бързо: изтегля се само вашият език.
+</bg>
