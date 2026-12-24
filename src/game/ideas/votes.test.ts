@@ -40,9 +40,9 @@ describe("the vote window on the map", () => {
     expect(nextVote(votes([], [vote({ id: 3, closed: true, passed: false, yes: 0, no: 0 })]), now)).toBeNull();
   });
 
-  it("speaks all thirteen languages", () => {
+  it("speaks all fifteen languages", () => {
     const en = Object.keys(voteRegistry.en!).sort();
-    expect(Object.keys(voteRegistry)).toHaveLength(13);
+    expect(Object.keys(voteRegistry)).toHaveLength(15);
     for (const t of Object.values(voteRegistry)) expect(Object.keys(t!).sort()).toEqual(en);
   });
 });
