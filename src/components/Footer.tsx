@@ -1,8 +1,14 @@
+import { useState } from "react";
+import { Heart } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { canSupport } from "@/game/support/card";
+import { supportStrings } from "@/game/support/strings";
+import SupportDialog from "@/game/support/SupportDialog";
 
 const Footer = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [support, setSupport] = useState(false);
 
   const footerLinks = {
     product: {
@@ -56,6 +62,19 @@ const Footer = () => {
               {t("ft_brand_desc")}
             </p>
             <LanguageSwitcher />
+            {canSupport && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSupport(true)}
+                  className="mt-4 flex min-h-11 items-center gap-2 rounded-lg border border-rose-300/50 bg-rose-400/10 px-4 text-sm font-semibold text-rose-100 hover:border-rose-200"
+                >
+                  <Heart className="h-4 w-4 shrink-0 text-rose-300" />
+                  {supportStrings(language).menu}
+                </button>
+                <SupportDialog open={support} onOpenChange={setSupport} />
+              </>
+            )}
           </div>
 
           {Object.values(footerLinks).map((section) => (

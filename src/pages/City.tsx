@@ -132,6 +132,10 @@ import { nextGoal, visitedToday, type GoalKey } from "@/game/home/goals";
 import { homeStrings } from "@/game/home/strings";
 import { COLOR_HEX } from "@/game/decor/api";
 import { fetchSocial } from "@/game/social/api";
+import { canSupport, homeStands, useSupportCard } from "@/game/support/card";
+import { supportStrings } from "@/game/support/strings";
+import SupportCard from "@/game/support/SupportCard";
+import SupportDialog from "@/game/support/SupportDialog";
 
 const ARCADE_GLYPH: Record<MapAttraction["template"], string> = { quiz: "?", crystals: "◆", maze: "#", range: "◎", race: "≈" };
 
@@ -1199,6 +1203,9 @@ const City = () => {
   }, [mapFree, votes]);
   const waitingVote = votes?.signedIn ? votes.open.find((v) => !v.myVote) ?? null : null;
   const ideasToVote = votes?.signedIn ? votes.open.filter((v) => !v.myVote).length : 0;
+  const tsupport = supportStrings(language);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const supportCard = useSupportCard(player?.email, homeStands(myBuildings, nowTick), mapFree && !voteOpen && !supportOpen);
   /** The paid home goes on the first plot of mine that can take it (clearing the starter home of the map). */
   const buildFreeHome = async () => {
     if (!session) return;
@@ -1413,6 +1420,7 @@ const City = () => {
               </>
             ) : undefined
           }
+          support={canSupport ? { label: tsupport.menu, onOpen: () => setSupportOpen(true) } : undefined}
           sections={[
             {
               title: t.menuEconomy,
@@ -1590,12 +1598,19 @@ const City = () => {
               onSessionEnd={signOut} finale={finale} onFinale={setFinale} onClose={() => setFinale(null)} />
           </div>
         )}
-        {!bench && player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && (
+        {!bench && player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && !supportCard.shown && (
           <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
             <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
               extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
           </div>
         )}
+
+        {supportCard.shown && (
+          <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
+            <SupportCard onClose={supportCard.close} onOpen={() => { supportCard.close(); setSupportOpen(true); }} />
+          </div>
+        )}
+        {canSupport && <SupportDialog open={supportOpen} onOpenChange={setSupportOpen} />}
 
         {walking && forest.data && shown === null && !firstOn && !awayShown && !briefingShown && !tourOpen && !selection && !plotOpen && (
           <ForestCard data={forest.data} place={city.districts[city.district[(forest.spots[0]?.y ?? 0) * city.size + (forest.spots[0]?.x ?? 0)]]?.name ?? tforage.toForest} onNext={() => showFind()} onClose={() => setWalk(false)} />
