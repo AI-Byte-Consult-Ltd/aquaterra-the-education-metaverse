@@ -136,4 +136,17 @@ f = [x for x in nics(action="idea_votes")["open"] if x["title"].startswith("A fe
 check(len(f) == 1 and f[0]["author"] is None and f[0]["category"] == "transport", "on the board once, without an author")
 check(len({[x for x in nics(action="idea_votes", lang=l)["open"] if x["id"] == f[0]["id"]][0]["title"] for l in "en vi zh id fr it de ar bg es pt ja ko th tr".split()}) == 15, "in every language")
 check([x for x in nics(action="ideas")["ideas"] if x["id"] == f[0]["id"]][0]["author"] is None, "no author on the board")
+
+# three more, and the ferry text grows without touching its ballots or its end
+nics(action="idea_vote", session="aaaa", id=f[0]["id"], vote="for")
+was = [x for x in nics(action="idea_votes", session="aaaa")["open"] if x["id"] == f[0]["id"]][0]
+for _ in range(2):
+    load(os.path.join(HERE, "idea-votes-2026-12-24.sql"))
+o = nics(action="idea_votes", session="aaaa")["open"]
+now = [x for x in o if x["id"] == was["id"]][0]
+check((now["yes"], now["myVote"], now["endsAt"], now["title"]) == (1, "for", was["endsAt"], was["title"]) and "lanterns" in now["body"], "the ferry vote goes on")
+new = [x["id"] for x in o if x["title"] in ("A postcard from the buyer of your harvest", "A tiny arcade on the street", "Something new every day")]
+check(len(new) == 3 and all(x["author"] is None for x in o if x["id"] in new), "three new votes, once, without an author")
+texts = {(x["id"], x["title"], x["body"]) for l in "en vi zh id fr it de ar bg es pt ja ko th tr".split() for x in nics(action="idea_votes", lang=l)["open"] if x["id"] in new + [was["id"]]}
+check(len(texts) == 60, "all four in every language")
 print(f"votes: {passed} checks passed")
