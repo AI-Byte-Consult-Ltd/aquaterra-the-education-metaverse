@@ -81,7 +81,7 @@ const pages = [
 // Pages for signed-in residents: they answer 200 too, so that links and previews work, but stay out of search.
 const PRIVATE = [
   ["/login", "Sign in to AquaTerra World"], ["/profile", "Your profile in AquaTerra World"], ["/wallet", "Your wallet in AquaTerra World"],
-  ["/plots", "Your plots in AquaTerra World"], ["/heritage", "Heritage Port of AquaTerra World"], ["/museum", "Museum of AquaTerra World"],
+  ["/plots", "Your plots in AquaTerra World"], ["/offers", "Your offers in AquaTerra World"], ["/heritage", "Heritage Port of AquaTerra World"], ["/museum", "Museum of AquaTerra World"],
   ["/state/new", "Propose a law in AquaTerra World"], ["/admin", "AquaTerra World"],
   ["/council", "Council of First Light"], ["/city", "AquaTerra World"], // old addresses, the app sends them on
 ].map(([r, t]) => [r, t, "AquaTerra World is a free browser life simulation game, co-run by residents and NICS AI.", true]);
