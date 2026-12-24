@@ -44,7 +44,7 @@ export interface NetworkInfo {
   prices: Record<"price_station" | "price_port" | "price_airport" | "max_hubs_per_citizen", number>;
   taxPct: number;
   /** Guest fee for the owner of the plot where a trip ends (server/travel/visits.sql): the fee, my free TIDE, plots paid today. */
-  visit?: { fee: number; free: number | null; paid: number[] };
+  visit?: { fee: number; free: number | null; paid: number[]; /** the most an owner can ask */ max?: number; /** plots whose owner set another fee */ own?: Record<string, number> };
   hubs: HubInfo[];
   routes: [TransitMode, number, number, number][];
   /** Residents standing in each district (by id), counts only. */
@@ -114,7 +114,11 @@ export const setTravelParam = (session: string, key: string, value: number) => c
 export function guestFee(net: NetworkInfo | null, plotId: number): number | null {
   const v = net?.visit;
   if (!v || v.fee <= 0) return null;
-  return v.paid.includes(plotId) || (v.free !== null && v.free < v.fee) ? 0 : v.fee;
+  const fee = plotFee(net, plotId);
+  return v.paid.includes(plotId) || (v.free !== null && v.free < fee) ? 0 : fee;
 }
+
+/** The guest fee the owner of a plot asks. */
+export const plotFee = (net: NetworkInfo | null, plotId: number) => (net?.visit ? net.visit.own?.[plotId] ?? net.visit.fee : 0);
 
 export const toRoutes = (net: NetworkInfo | null): Route[] => (net?.routes ?? []).map(([mode, a, b, dist]) => ({ mode, a, b, dist }));

@@ -55,6 +55,7 @@ const en = {
   theirsLimit: "The other side already owns as much as allowed.",
   gone: "It has already changed hands.",
   guest: (fee: number) => `Guest fee: ${T(fee)} to the owner, once a day`,
+  feeMine: "Your guest fee here", feeNone: "Free for guests", feeChange: "Change", feeSave: "Save", feeHint: "A guest pays you once a day. Newcomers always visit free.",
   guestFree: "Visiting is free for you today.",
   guestPaid: (fee: number) => `You are a guest here. The owner received your guest fee of ${T(fee)}.`,
 };
@@ -75,6 +76,7 @@ const fr: PeopleStrings = {
   status: { open: "Ouverte", done: "Conclue", declined: "Refusée", withdrawn: "Retirée", expired: "Sans réponse à temps", gone: "A changé de mains" },
   theirsBusy: "L'autre doit d'abord libérer ce bien.", theirsLimit: "L'autre possède déjà le maximum autorisé.", gone: "Ce bien a déjà changé de mains.",
   guest: (f) => `Droit de visite : ${T(f)} au propriétaire, une fois par jour`, guestFree: "La visite est gratuite pour vous aujourd'hui.", guestPaid: (f) => `Vous êtes en visite. Le propriétaire a reçu votre droit de visite de ${T(f)}.`,
+  feeMine: "Votre droit de visite ici", feeNone: "Gratuit pour les visiteurs", feeChange: "Modifier", feeSave: "Enregistrer", feeHint: "Un visiteur vous paie une fois par jour. Les nouveaux venus entrent toujours gratuitement.",
 };
 
 const es: PeopleStrings = {
@@ -92,6 +94,7 @@ const es: PeopleStrings = {
   status: { open: "Abierta", done: "Hecha", declined: "Rechazada", withdrawn: "Retirada", expired: "Sin respuesta a tiempo", gone: "Cambió de dueño" },
   theirsBusy: "La otra parte debe liberar antes esta propiedad.", theirsLimit: "La otra parte ya tiene el máximo permitido.", gone: "Ya ha cambiado de dueño.",
   guest: (f) => `Tarifa de visita: ${T(f)} al dueño, una vez al día`, guestFree: "Hoy la visita es gratis para ti.", guestPaid: (f) => `Estás de visita. El dueño ha recibido tu tarifa de ${T(f)}.`,
+  feeMine: "Tu tarifa de visita aquí", feeNone: "Gratis para los visitantes", feeChange: "Cambiar", feeSave: "Guardar", feeHint: "Cada visitante te paga una vez al día. Los recién llegados siempre entran gratis.",
 };
 
 const pt: PeopleStrings = {
@@ -109,6 +112,7 @@ const pt: PeopleStrings = {
   status: { open: "Aberta", done: "Feita", declined: "Recusada", withdrawn: "Retirada", expired: "Sem resposta a tempo", gone: "Mudou de dono" },
   theirsBusy: "A outra parte tem de libertar este bem primeiro.", theirsLimit: "A outra parte já tem o máximo permitido.", gone: "Já mudou de dono.",
   guest: (f) => `Taxa de visita: ${T(f)} para o dono, uma vez por dia`, guestFree: "Hoje a visita é grátis para ti.", guestPaid: (f) => `Estás de visita. O dono recebeu a tua taxa de ${T(f)}.`,
+  feeMine: "A tua taxa de visita aqui", feeNone: "Grátis para visitantes", feeChange: "Alterar", feeSave: "Guardar", feeHint: "Cada visitante paga-te uma vez por dia. Os recém-chegados entram sempre grátis.",
 };
 
 const it: PeopleStrings = {
@@ -126,6 +130,7 @@ const it: PeopleStrings = {
   status: { open: "Aperta", done: "Conclusa", declined: "Rifiutata", withdrawn: "Ritirata", expired: "Nessuna risposta in tempo", gone: "Ha cambiato proprietario" },
   theirsBusy: "L'altra parte deve prima liberare questo bene.", theirsLimit: "L'altra parte possiede già il massimo consentito.", gone: "Ha già cambiato proprietario.",
   guest: (f) => `Quota ospite: ${T(f)} al proprietario, una volta al giorno`, guestFree: "Oggi la visita è gratuita per te.", guestPaid: (f) => `Sei ospite qui. Il proprietario ha ricevuto la tua quota di ${T(f)}.`,
+  feeMine: "La tua quota ospite qui", feeNone: "Gratis per gli ospiti", feeChange: "Modifica", feeSave: "Salva", feeHint: "Ogni ospite ti paga una volta al giorno. I nuovi arrivati entrano sempre gratis.",
 };
 
 const de: PeopleStrings = {
@@ -143,6 +148,7 @@ const de: PeopleStrings = {
   status: { open: "Offen", done: "Abgeschlossen", declined: "Abgelehnt", withdrawn: "Zurückgezogen", expired: "Keine Antwort rechtzeitig", gone: "Besitzer gewechselt" },
   theirsBusy: "Die andere Seite muss diesen Besitz erst freigeben.", theirsLimit: "Die andere Seite besitzt schon das erlaubte Maximum.", gone: "Der Besitzer hat schon gewechselt.",
   guest: (f) => `Gastgebühr: ${T(f)} an den Besitzer, einmal am Tag`, guestFree: "Heute ist der Besuch für dich kostenlos.", guestPaid: (f) => `Du bist hier zu Gast. Der Besitzer hat deine Gastgebühr von ${T(f)} erhalten.`,
+  feeMine: "Deine Gastgebühr hier", feeNone: "Kostenlos für Gäste", feeChange: "Ändern", feeSave: "Speichern", feeHint: "Ein Gast zahlt dir einmal am Tag. Neulinge kommen immer kostenlos.",
 };
 
 const id: PeopleStrings = {
@@ -160,6 +166,7 @@ const id: PeopleStrings = {
   status: { open: "Terbuka", done: "Selesai", declined: "Ditolak", withdrawn: "Ditarik", expired: "Tidak dijawab tepat waktu", gone: "Sudah berpindah tangan" },
   theirsBusy: "Pihak lain harus membebaskan aset ini dulu.", theirsLimit: "Pihak lain sudah memiliki jumlah maksimum.", gone: "Sudah berpindah tangan.",
   guest: (f) => `Biaya tamu: ${T(f)} untuk pemilik, sekali sehari`, guestFree: "Hari ini kunjunganmu gratis.", guestPaid: (f) => `Kamu bertamu di sini. Pemilik menerima biaya tamu ${T(f)}.`,
+  feeMine: "Biaya tamumu di sini", feeNone: "Gratis untuk tamu", feeChange: "Ubah", feeSave: "Simpan", feeHint: "Tamu membayarmu sekali sehari. Pendatang baru selalu gratis.",
 };
 
 const vi: PeopleStrings = {
@@ -177,6 +184,7 @@ const vi: PeopleStrings = {
   status: { open: "Đang mở", done: "Hoàn tất", declined: "Bị từ chối", withdrawn: "Đã rút", expired: "Hết hạn trả lời", gone: "Đã sang tên" },
   theirsBusy: "Bên kia cần giải phóng tài sản này trước.", theirsLimit: "Bên kia đã sở hữu tối đa mức cho phép.", gone: "Tài sản đã sang tên.",
   guest: (f) => `Phí ghé thăm: ${T(f)} cho chủ đất, mỗi ngày một lần`, guestFree: "Hôm nay bạn ghé thăm miễn phí.", guestPaid: (f) => `Bạn là khách ở đây. Chủ đất đã nhận phí ghé thăm ${T(f)}.`,
+  feeMine: "Phí ghé thăm của bạn tại đây", feeNone: "Miễn phí cho khách", feeChange: "Thay đổi", feeSave: "Lưu", feeHint: "Mỗi khách trả cho bạn một lần mỗi ngày. Người mới luôn được miễn phí.",
 };
 
 const zh: PeopleStrings = {
@@ -194,6 +202,7 @@ const zh: PeopleStrings = {
   status: { open: "進行中", done: "已成交", declined: "已拒絕", withdrawn: "已收回", expired: "逾期未回覆", gone: "已轉手" },
   theirsBusy: "對方需要先解除這項資產的限制。", theirsLimit: "對方擁有的數量已達上限。", gone: "這項資產已經轉手。",
   guest: (f) => `訪客費：付給地主 ${T(f)}，每天一次`, guestFree: "你今天可以免費拜訪。", guestPaid: (f) => `你在這裡作客，地主已收到你的訪客費 ${T(f)}。`,
+  feeMine: "你在這裡的訪客費", feeNone: "訪客免費", feeChange: "更改", feeSave: "儲存", feeHint: "每位訪客每天付給你一次。新居民一律免費。",
 };
 
 const ja: PeopleStrings = {
@@ -211,6 +220,7 @@ const ja: PeopleStrings = {
   status: { open: "受付中", done: "成立", declined: "断られました", withdrawn: "取り下げ", expired: "期限切れ", gone: "所有者が変わりました" },
   theirsBusy: "相手が先にこの資産の制限を解く必要があります。", theirsLimit: "相手はすでに上限まで所有しています。", gone: "すでに所有者が変わりました。",
   guest: (f) => `訪問料：所有者に ${T(f)}、1日1回`, guestFree: "今日の訪問は無料です。", guestPaid: (f) => `ここではお客さまです。所有者が訪問料 ${T(f)} を受け取りました。`,
+  feeMine: "この区画の訪問料", feeNone: "訪問者は無料", feeChange: "変更", feeSave: "保存", feeHint: "訪問者は1日1回あなたに支払います。新しい住民はいつでも無料です。",
 };
 
 const ko: PeopleStrings = {
@@ -228,6 +238,7 @@ const ko: PeopleStrings = {
   status: { open: "진행 중", done: "성사됨", declined: "거절됨", withdrawn: "취소됨", expired: "기한 내 답 없음", gone: "소유자가 바뀜" },
   theirsBusy: "상대가 먼저 이 자산의 제한을 풀어야 합니다.", theirsLimit: "상대가 이미 최대 한도까지 보유하고 있습니다.", gone: "이미 소유자가 바뀌었습니다.",
   guest: (f) => `방문료: 소유자에게 ${T(f)}, 하루 한 번`, guestFree: "오늘은 무료로 방문할 수 있습니다.", guestPaid: (f) => `이곳의 손님입니다. 소유자가 방문료 ${T(f)}를 받았습니다.`,
+  feeMine: "이 땅의 방문료", feeNone: "방문객 무료", feeChange: "변경", feeSave: "저장", feeHint: "방문객은 하루 한 번 지불합니다. 새 주민은 항상 무료입니다.",
 };
 
 const tr: PeopleStrings = {
@@ -245,6 +256,7 @@ const tr: PeopleStrings = {
   status: { open: "Açık", done: "Tamamlandı", declined: "Reddedildi", withdrawn: "Geri çekildi", expired: "Zamanında yanıt yok", gone: "El değiştirdi" },
   theirsBusy: "Karşı taraf önce bu varlığı serbest bırakmalı.", theirsLimit: "Karşı taraf izin verilen en yüksek sayıya sahip.", gone: "Çoktan el değiştirdi.",
   guest: (f) => `Misafir ücreti: sahibine ${T(f)}, günde bir kez`, guestFree: "Bugün ziyaret senin için ücretsiz.", guestPaid: (f) => `Burada misafirsin. Sahibi ${T(f)} misafir ücretini aldı.`,
+  feeMine: "Buradaki misafir ücretin", feeNone: "Misafirlere ücretsiz", feeChange: "Değiştir", feeSave: "Kaydet", feeHint: "Bir misafir sana günde bir kez öder. Yeni gelenler her zaman ücretsiz gezer.",
 };
 
 const th: PeopleStrings = {
@@ -262,6 +274,7 @@ const th: PeopleStrings = {
   status: { open: "เปิดอยู่", done: "สำเร็จ", declined: "ถูกปฏิเสธ", withdrawn: "ถอนแล้ว", expired: "ไม่มีคำตอบทันเวลา", gone: "เปลี่ยนมือแล้ว" },
   theirsBusy: "อีกฝ่ายต้องปลดข้อจำกัดของทรัพย์สินนี้ก่อน", theirsLimit: "อีกฝ่ายมีครบจำนวนสูงสุดแล้ว", gone: "ทรัพย์สินนี้เปลี่ยนมือไปแล้ว",
   guest: (f) => `ค่าเยี่ยมชม: ${T(f)} ให้เจ้าของ วันละครั้ง`, guestFree: "วันนี้คุณเยี่ยมชมได้ฟรี", guestPaid: (f) => `คุณเป็นแขกที่นี่ เจ้าของได้รับค่าเยี่ยมชม ${T(f)} แล้ว`,
+  feeMine: "ค่าเยี่ยมชมของคุณที่นี่", feeNone: "ฟรีสำหรับแขก", feeChange: "เปลี่ยน", feeSave: "บันทึก", feeHint: "แขกจ่ายให้คุณวันละครั้ง ผู้มาใหม่เข้าชมฟรีเสมอ",
 };
 
 const ar: PeopleStrings = {
@@ -279,6 +292,7 @@ const ar: PeopleStrings = {
   status: { open: "مفتوح", done: "تم", declined: "مرفوض", withdrawn: "مسحوب", expired: "لا رد في الوقت المحدد", gone: "انتقلت الملكية" },
   theirsBusy: "على الطرف الآخر أن يحرر هذه الملكية أولًا.", theirsLimit: "يملك الطرف الآخر الحد الأقصى المسموح.", gone: "انتقلت ملكيته بالفعل.",
   guest: (f) => `رسم الضيف: ${T(f)} للمالك، مرة في اليوم`, guestFree: "زيارتك مجانية اليوم.", guestPaid: (f) => `أنت ضيف هنا. استلم المالك رسم الضيف ${T(f)}.`,
+  feeMine: "رسم الضيف لديك هنا", feeNone: "مجاني للضيوف", feeChange: "تغيير", feeSave: "حفظ", feeHint: "يدفع لك الضيف مرة في اليوم. القادمون الجدد يزورون مجانًا دائمًا.",
 };
 
 const bg: PeopleStrings = {
@@ -296,6 +310,7 @@ const bg: PeopleStrings = {
   status: { open: "Отворена", done: "Сключена", declined: "Отказана", withdrawn: "Оттеглена", expired: "Без отговор навреме", gone: "Смени собственика си" },
   theirsBusy: "Другата страна първо трябва да освободи това имущество.", theirsLimit: "Другата страна вече притежава позволения максимум.", gone: "Вече има нов собственик.",
   guest: (f) => `Такса за гост: ${T(f)} за собственика, веднъж на ден`, guestFree: "Днес посещението е безплатно за теб.", guestPaid: (f) => `Тук си на гости. Собственикът получи твоята такса от ${T(f)}.`,
+  feeMine: "Твоята такса за гост тук", feeNone: "Безплатно за гости", feeChange: "Промени", feeSave: "Запази", feeHint: "Гостът ти плаща веднъж на ден. Новодошлите винаги влизат безплатно.",
 };
 
 const all: Partial<Record<Language, PeopleStrings>> = { en, fr, es, pt, it, de, id, vi, zh, ja, ko, tr, th, ar, bg };

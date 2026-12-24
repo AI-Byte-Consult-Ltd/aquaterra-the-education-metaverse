@@ -37,6 +37,10 @@ describe("guest fee", () => {
     expect(guestFee(net({ fee: 5, free: 100, paid: [1] }), 1)).toBe(0);
     expect(guestFee(net({ fee: 5, free: 4, paid: [] }), 1)).toBe(0);
   });
+  it("follows the owner of the plot", () => {
+    const v = { fee: 5, free: 10, paid: [], max: 20, own: { "1": 8, "2": 0, "3": 20 } };
+    expect([1, 2, 3, 4].map((id) => guestFee(net(v), id))).toEqual([8, 0, 0, 5]);
+  });
 });
 
 describe("crews", () => {
