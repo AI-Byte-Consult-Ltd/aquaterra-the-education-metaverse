@@ -7,6 +7,7 @@ import { ribbonHex, type Lantern, type Ribbon } from "../lanterns/api";
 import { cottagePalette, drawCottage, type CottagePalette } from "./cottages";
 import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } from "./palette";
 import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./view";
+import { RIM_SEA, inRing, onDisk, tileAt, tileCount, tileX, tileY } from "./tiles";
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { drawFounderPost, drawNamePost, plateRows, type FounderMark } from "../founders/post";
@@ -23,7 +24,6 @@ import { walkerAt, type Walker } from "../orders/workers";
 import { drawWorker } from "../orders/outfits";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
-import { fbm } from "./noise";
 import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
 import { convoys, thingAt, type Thing } from "../home/things";
 import { winterOn } from "../winter/season";
@@ -35,11 +35,6 @@ const TOWER_HEIGHT = 300;
 const MIN_SCALE = 0.05;
 /** Tiles of uncharted sea under mist around the known world on each side, reserved for future lands. */
 export const FRONTIER_MARGIN = 50;
-/**
- * The world is a round disk floating in space: open sea, in tiles, between each edge of the charted
- * square and the ice wall at the rim. New lands rise in it; the disk's radius is size / 2 + RIM_SEA.
- */
-export const RIM_SEA = 110;
 /** Height of the ice wall at the rim, its tallest peaks, in world pixels at scale 1. */
 const WALL_PX = 340;
 /** Thickness of the disk's edge, over which the sea pours into space. */
@@ -254,7 +249,7 @@ export class WorldRenderer {
     this.ctx = ctx;
     this.ground = document.createElement("canvas");
     this.gctx = this.ground.getContext("2d")!;
-    const n = world.size * world.size;
+    const n = tileCount(world.size);
     this.kinds = Array.from(world.kind, (k) => KINDS[k]);
     this.elev = new Float32Array(n);
     for (let i = 0; i < n; i++) this.elev[i] = this.elevationOf(i);
@@ -266,14 +261,14 @@ export class WorldRenderer {
     this.houseAt = new Int32Array(n).fill(-1);
     this.towerAt = new Int32Array(n).fill(-1);
     this.towerFloors = new Int16Array(n);
-    for (const p of world.plots) this.place(p.id);
+    for (const p of world.plots) if (p.id >= 0) this.place(p.id);
     this.lanternAt = lanternTiles(world, []);
     this.fogTile = new Uint8Array(n);
     this.buildFog();
     this.refreshDaylight();
   }
 
-  /** Mist over the lands still veiled (fog.ts) and the wall of mist at the edge of the known world. */
+  /** Mist over the lands still veiled (fog.ts). */
   private buildFog() {
     const world = this.world;
     const n = world.size * world.size;
@@ -295,19 +290,6 @@ export class WorldRenderer {
           const room = this.fogRoom(jx, jy, Math.ceil(want) + 2);
           if (room >= 1.5) this.fog.puffs.push({ x: jx, y: jy, r: Math.min(want, room - 0.5), ph: r() * Math.PI * 2 });
         }
-    }
-    // the edge of the known world is the ice wall of the disk (drawDisk); only a thin haze lies along its foot
-    const re = rngOf(11);
-    const S = world.size;
-    // the haze of the far sea along the ice wall, where the world grows next
-    const R = S / 2 + RIM_SEA;
-    for (let t = 0; t < Math.PI * 2; t += 0.06) {
-      const d = R - 8 - re() * 10;
-      const x = S / 2 + Math.cos(t) * d, y = S / 2 + Math.sin(t) * d;
-      // outside the charted square only, never over a charted tile
-      const out = Math.max(-x, -y, x - (S - 1), y - (S - 1));
-      const rad = Math.min(3 + re() * 4, out - 3);
-      if (rad > 2) this.fog.puffs.push({ x, y, r: rad, ph: re() * Math.PI * 2 });
     }
   }
 
@@ -335,7 +317,7 @@ export class WorldRenderer {
 
   private elevationOf(i: number): number {
     const k = this.kinds[i];
-    const raw = Math.max(0, this.world.height[i]);
+    const raw = Math.max(0, this.landPlan.get(i)?.height ?? this.world.height[i]);
     // mountains rise steeply above the hills
     const h = raw + (raw > 0.4 ? (raw - 0.4) * 1.6 : 0);
     switch (k) {
@@ -361,6 +343,38 @@ export class WorldRenderer {
       default:
         return Math.round(4 + h * 70);
     }
+  }
+
+  /** Land of residents and the island being planned. */
+  private landTiles() {
+    return [...(this.world.raised?.keys() ?? []), ...this.landPlan.keys()];
+  }
+
+  /** Read the ground of these tiles again: islands were raised or a plan changed (src/game/islands). */
+  refreshLand(tiles: number[]) {
+    if (!tiles.length) return;
+    for (const t of tiles) {
+      this.kinds[t] = this.landPlan.get(t)?.kind ?? KINDS[this.world.kind[t]];
+      this.elev[t] = this.elevationOf(t);
+      this.houseAt[t] = this.towerAt[t] = -1;
+    }
+    for (const p of this.world.plots) if (p.island !== undefined) this.buildings[p.id] ??= null;
+    this.ownedCache = null;
+    this.seaGrid = null;
+    this.setBuilt(this.lastBuilt);
+  }
+
+  /** Show land that is only planned: ground by tile. An empty map shows the world as it is. */
+  setLandPlan(plan: Map<number, { kind: Kind; height: number }>) {
+    const tiles = [...this.landPlan.keys(), ...plan.keys()];
+    this.landPlan = plan;
+    this.refreshLand(tiles);
+  }
+
+  /** Tiles where an island is being raised: paid in full and at work, or still collecting. */
+  setLandWorks(works: Map<number, boolean>) {
+    this.landWorks = works;
+    this.groundKey = "";
   }
 
   setWinter(on: boolean) {
@@ -409,12 +423,15 @@ export class WorldRenderer {
     this.sky = spaceColor(this.day);
     const w = this.world;
     const n = w.size * w.size;
-    this.top = new Array(n);
-    this.left = new Array(n);
-    this.right = new Array(n);
-    this.tree = new Array(n);
+    const all = tileCount(w.size);
+    // the open sea of the ring is one colour; only islands that residents raised there have their own
+    const sea = baseColor("deep", "temperate");
+    this.top = new Array<string>(all).fill(shade(sea, this.day));
+    this.left = new Array<string>(all).fill(shade(sea, this.day, 0.74));
+    this.right = new Array<string>(all).fill(shade(sea, this.day, 0.6));
+    this.tree = [];
     const lagoon = new Set([1, ...w.expansions.filter((e) => e.lagoon).map((e) => e.zone)]);
-    for (let i = 0; i < n; i++) {
+    const paint = (i: number) => {
       const k = this.kinds[i];
       const d = w.district[i];
       const biome = d >= 0 ? w.districts[d].biome : "temperate";
@@ -430,7 +447,9 @@ export class WorldRenderer {
       this.left[i] = shade(c, this.day, tint * 0.74);
       this.right[i] = shade(c, this.day, tint * 0.6);
       if (k === "forest") this.tree[i] = shade(this.fogTile?.[i] ? mist(treeColor(biome), 0.62) : this.winter ? snowed(treeColor(biome), 0.18) : treeColor(biome), this.day);
-    }
+    };
+    for (let i = 0; i < n; i++) paint(i);
+    for (const t of this.landTiles()) if (inRing(w.size, t)) paint(t);
     const night = this.day < 0.5;
     this.houseColors = this.buildings.map((b) => {
       if (!b) return null;
@@ -467,20 +486,20 @@ export class WorldRenderer {
         this.towerAt[tile] = id;
         this.towerFloors[tile] = t.heights[k];
       });
-    else this.houseAt[p.anchor.y * this.world.size + p.anchor.x] = id;
+    else this.houseAt[tileAt(this.world.size, p.anchor.x, p.anchor.y)] = id;
   }
 
   /** View tile (x, y) of plot `pid` that its house or tower stands on, or the yard just in front of a house. */
   private yard(pid: number, x: number, y: number): boolean {
     if (!this.showBuildings || !this.buildings[pid]) return false;
     const n = this.world.size;
-    const i = this.vmap[y * n + x];
+    const i = this.worldAt(x, y);
+    if (i < 0) return false;
     if (this.towerAt[i] === pid) return true;
     const a = this.world.plots[pid].anchor;
-    if (this.houseAt[a.y * n + a.x] !== pid) return false;
-    const v = this.wmap[a.y * n + a.x];
-    const ax = v % n;
-    const ay = (v - ax) / n;
+    const home = tileAt(n, a.x, a.y);
+    if (this.houseAt[home] !== pid) return false;
+    const { x: ax, y: ay } = this.viewOf(home);
     return x - ax >= 0 && x - ax <= 1 && y - ay >= 0 && y - ay <= 1;
   }
 
@@ -490,10 +509,10 @@ export class WorldRenderer {
     const ids = new Set([...this.builtIds, ...built.keys(), ...this.nftLooks.keys()]);
     for (const id of ids) {
       const p = this.world.plots[id];
-      if (!p) continue;
+      if (!p?.tiles.length) continue;
       const b = built.get(id);
       const nft = this.nftLooks.get(id);
-      this.buildings[id] = this.second?.id === id ? null : b && (b.kind !== "empty" || !nft) ? builtBuilding(this.world, p, b, now) : nft ?? (b ? builtBuilding(this.world, p, b, now) : start[id]);
+      this.buildings[id] = this.second?.id === id ? null : b && (b.kind !== "empty" || !nft) ? builtBuilding(this.world, p, b, now) : nft ?? (b ? builtBuilding(this.world, p, b, now) : start[id] ?? null);
       this.place(id);
     }
     this.builtIds = new Set([...built.keys(), ...this.nftLooks.keys()]);
@@ -599,7 +618,7 @@ export class WorldRenderer {
     const n = this.world.size;
     let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
     for (const t of plot.tiles) {
-      const { px, py } = this.at(t % n, Math.floor(t / n));
+      const { px, py } = this.at(tileX(n, t), tileY(n, t));
       x0 = Math.min(x0, px - TW / 2);
       x1 = Math.max(x1, px + TW / 2);
       y0 = Math.min(y0, py - TH / 2);
@@ -631,16 +650,14 @@ export class WorldRenderer {
   private at(x: number, y: number) {
     const n = this.world.size;
     const [vx, vy] = toViewPoint(x + 0.5, y + 0.5, n, this.rot);
-    return { px: isoX(vx, vy), py: isoY(vx, vy) - this.elev[y * n + x] };
+    return { px: isoX(vx, vy), py: isoY(vx, vy) - (this.elev[tileAt(n, x, y)] ?? 0) };
   }
 
   /** Screen position (at scale 1) of a point of the world plane in tile units, e.g. a drop between two tiles. */
   private atPoint(fx: number, fy: number) {
     const n = this.world.size;
     const [vx, vy] = toViewPoint(fx + 0.5, fy + 0.5, n, this.rot);
-    const tx = clamp(Math.round(fx), 0, n - 1);
-    const ty = clamp(Math.round(fy), 0, n - 1);
-    return { px: isoX(vx, vy), py: isoY(vx, vy) - this.elev[ty * n + tx] };
+    return { px: isoX(vx, vy), py: isoY(vx, vy) - (this.elev[tileAt(n, Math.round(fx), Math.round(fy))] ?? 0) };
   }
 
   /** Centre the camera on a point of the world (tile units). */
@@ -651,9 +668,20 @@ export class WorldRenderer {
 
   /** View tile of a world tile. */
   private viewTile(x: number, y: number) {
+    return this.viewOf(tileAt(this.world.size, x, y));
+  }
+
+  /** Where a world tile (by number) is drawn, in view tiles. */
+  private viewOf(t: number) {
     const n = this.world.size;
-    const v = this.wmap[y * n + x];
-    return { x: v % n, y: (v / n) | 0 };
+    const v = this.wmap[t];
+    return { x: tileX(n, v), y: tileY(n, v) };
+  }
+
+  /** The world tile drawn at a view tile, or -1 beyond the ring. */
+  private worldAt(x: number, y: number): number {
+    const v = tileAt(this.world.size, x, y);
+    return v < 0 ? -1 : this.vmap[v];
   }
 
   get rotation(): Rotation {
@@ -675,9 +703,7 @@ export class WorldRenderer {
     let e = 0;
     let t = this.worldToTile(this.camera.cx, this.camera.cy);
     for (let k = 0; k < 2; k++) {
-      const vx = clamp(Math.floor(t.x), 0, n - 1);
-      const vy = clamp(Math.floor(t.y), 0, n - 1);
-      e = this.elev[this.vmap[vy * n + vx]];
+      e = this.elev[this.worldAt(Math.floor(t.x), Math.floor(t.y))] ?? 0;
       t = this.worldToTile(this.camera.cx, this.camera.cy + e);
     }
     const [nx, ny] = toViewPoint(t.x, t.y, n, dir > 0 ? 1 : 3);
@@ -742,11 +768,12 @@ export class WorldRenderer {
     let i = 0;
     for (let e = 12 * TH; e >= 0; e -= 2) {
       const t = this.worldToTile(wx, wy + e);
-      i = this.vmap[clamp(Math.floor(t.y), 0, n - 1) * n + clamp(Math.floor(t.x), 0, n - 1)];
-      if (this.elev[i] >= e) break;
+      i = this.worldAt(Math.floor(t.x), Math.floor(t.y));
+      if (i >= 0 && this.elev[i] >= e) break;
     }
-    const cx = i % n;
-    const cy = (i - cx) / n;
+    if (i < 0) return null;
+    const cx = tileX(n, i);
+    const cy = tileY(n, i);
     let best: Plot | null = null;
     let near = Infinity;
     for (let y = Math.max(0, cy - PLACE_REACH); y <= Math.min(n - 1, cy + PLACE_REACH); y++) {
@@ -812,12 +839,14 @@ export class WorldRenderer {
       for (const [ox, oy] of [[0, 0], [1, 0], [0, 1]]) {
         const vx = bx + k + ox;
         const vy = by + k + oy;
-        if (vx < 0 || vy < 0 || vx >= n || vy >= n) continue;
-        const i = this.vmap[vy * n + vx];
+        const i = this.worldAt(vx, vy);
+        if (i < 0) continue;
         const t = this.worldToTile(wx, wy + this.elev[i]);
         if (Math.floor(t.x) !== vx || Math.floor(t.y) !== vy) continue;
-        const x = i % n;
-        const y = (i - x) / n;
+        const x = tileX(n, i);
+        const y = tileY(n, i);
+        // the ice and the space beyond it
+        if (!onDisk(n, x, y)) return null;
         const deck = this.lanternAt.get(i);
         if (deck) return { kind: "lanterns", district: deck.district };
         const plot = w.plotOf[i];
@@ -832,6 +861,8 @@ export class WorldRenderer {
   }
 
   draw(time: number) {
+    // a window that is just opening has no size yet
+    if (!this.canvas.width || !this.canvas.height) return;
     const { ctx, camera } = this;
     const s = camera.scale;
     const world = [this.dpr * s, 0, 0, this.dpr * s, this.dpr * (this.width / 2 - camera.cx * s), this.dpr * (this.height / 2 - camera.cy * s)] as const;
@@ -847,13 +878,17 @@ export class WorldRenderer {
       if (s <= OVERVIEW_SCALE) {
         const ov = this.getOverview();
         g.setTransform(...world);
+        this.drawRingPlots(g, true);
         g.imageSmoothingEnabled = true;
         g.drawImage(ov, this.overviewOrigin.x, this.overviewOrigin.y, ov.width / OVERVIEW_SCALE, ov.height / OVERVIEW_SCALE);
+        this.drawRingPlots(g, false);
       } else {
         g.setTransform(...world);
         this.drawTiles(g, this.visibleRange(), s > 0.55);
         this.drawCivicBuildings(g);
       }
+      if (s <= 0.55) this.drawSeaGrid(g);
+      this.drawIceFront(g);
       this.groundKey = key;
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -915,14 +950,12 @@ export class WorldRenderer {
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.restore();
     const only = new Set(plot.tiles);
-    let x0 = n, x1 = 0, y0 = n, y1 = 0;
-    const inPlot = (x: number, y: number) => x >= 0 && y >= 0 && x < n && y < n && only.has(this.vmap[y * n + x]);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const inPlot = (x: number, y: number) => only.has(this.worldAt(x, y));
     // soft shadow on the ground, then the slab's sides
     ctx.fillStyle = `rgba(0,0,0,${0.35 * e})`;
     for (const t of plot.tiles) {
-      const v = this.wmap[t];
-      const x = v % n;
-      const y = (v - x) / n;
+      const { x, y } = this.viewOf(t);
       x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
       const px = ((x - y) * TW) / 2;
       const py = ((x + y) * TH) / 2 - this.elev[t] + h * 0.25;
@@ -935,9 +968,7 @@ export class WorldRenderer {
       ctx.fill();
     }
     for (const t of plot.tiles) {
-      const v = this.wmap[t];
-      const x = v % n;
-      const y = (v - x) / n;
+      const { x, y } = this.viewOf(t);
       const px = ((x - y) * TW) / 2;
       const py = ((x + y) * TH) / 2 - this.elev[t] - h;
       if (!inPlot(x, y + 1)) {
@@ -964,7 +995,7 @@ export class WorldRenderer {
     // the plot itself, raised, with its house
     ctx.save();
     ctx.translate(0, -h);
-    this.drawTiles(ctx, { x0: Math.max(0, x0 - 1), x1: Math.min(n - 1, x1 + 1), y0: Math.max(0, y0 - 1), y1: Math.min(n - 1, y1 + 1) }, this.camera.scale > 0.55, only);
+    this.drawTiles(ctx, { x0: x0 - 1, x1: x1 + 1, y0: y0 - 1, y1: y1 + 1 }, this.camera.scale > 0.55, only);
     // glowing rim
     const k = 1 / Math.max(this.camera.scale, 0.25);
     ctx.strokeStyle = "rgba(160,250,255,0.95)";
@@ -973,9 +1004,7 @@ export class WorldRenderer {
     ctx.shadowBlur = 10;
     ctx.beginPath();
     for (const t of plot.tiles) {
-      const v = this.wmap[t];
-      const x = v % n;
-      const y = (v - x) / n;
+      const { x, y } = this.viewOf(t);
       const px = ((x - y) * TW) / 2;
       const py = ((x + y) * TH) / 2 - this.elev[t];
       if (!inPlot(x + 1, y)) { ctx.moveTo(px + hw, py + hh); ctx.lineTo(px, py + TH); }
@@ -1275,6 +1304,53 @@ export class WorldRenderer {
     spots.sort((p, q) => p.py - q.py).forEach((s) => s.draw(s.px, s.py));
   }
 
+  /** Islands and sea farms of the ring on the far view, whose picture of the world holds the charted square alone. */
+  private drawRingPlots(g: CanvasRenderingContext2D, behind: boolean) {
+    const w = this.world;
+    const list = w.plots.filter((p) => inRing(w.size, p.tiles[0]) && (p.island !== undefined || this.fields.has(p.id)));
+    const seen = list.map((p) => {
+      const at = p.tiles.map((t) => this.viewOf(t));
+      const xs = at.map((q) => q.x), ys = at.map((q) => q.y);
+      return { p, r: { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) } };
+    });
+    for (const { p, r } of seen.filter(({ r }) => (r.x0 < 0 || r.y0 < 0) === behind).sort((q, z) => q.r.x0 + q.r.y0 - z.r.x0 - z.r.y0))
+      this.drawTiles(g, r, false, new Set(p.tiles));
+  }
+
+  /** Borders of all water plots up to the ice for the far view, where single tiles are too small to carry them. */
+  private drawSeaGrid(g: CanvasRenderingContext2D) {
+    if (!this.seaGrid || this.seaGrid.rot !== this.rot) {
+      const w = this.world;
+      const path = new Path2D();
+      const from = -RIM_SEA - 1, to = w.size + RIM_SEA;
+      const sea = (x: number, y: number) => {
+        const p = w.plotOf[this.worldAt(x, y)] ?? -1;
+        return p >= 0 && w.plots[p].water ? p : -1;
+      };
+      // straight runs of border as one line each, first between columns, then between rows
+      for (const flip of [false, true])
+        for (let a = from; a < to; a++) {
+          let start: number | null = null;
+          for (let b = from; b <= to; b++) {
+            const on = b < to && (flip ? sea(b, a) !== sea(b, a + 1) : sea(a, b) !== sea(a + 1, b));
+            if (on && start === null) start = b;
+            if (on || start === null) continue;
+            const ends = flip ? [[start, a + 1], [b, a + 1]] : [[a + 1, start], [a + 1, b]];
+            path.moveTo(isoX(ends[0][0], ends[0][1]), isoY(ends[0][0], ends[0][1]));
+            path.lineTo(isoX(ends[1][0], ends[1][1]), isoY(ends[1][0], ends[1][1]));
+            start = null;
+          }
+        }
+      this.seaGrid = { rot: this.rot, path };
+    }
+    g.strokeStyle = "rgba(190,222,255,0.2)";
+    g.lineWidth = 0.8 / this.camera.scale;
+    g.stroke(this.seaGrid.path);
+  }
+  private landPlan = new Map<number, { kind: Kind; height: number }>();
+  private landWorks = new Map<number, boolean>();
+  private seaGrid: { rot: Rotation; path: Path2D } | null = null;
+
   private visibleRange() {
     // generous margin so tall houses just below the screen still show their tops
     const pad = 14;
@@ -1289,10 +1365,10 @@ export class WorldRenderer {
     const tiles = pts.flatMap((p) => [this.worldToTile(p.wx, p.wy), this.worldToTile(p.wx, p.wy + 90)]);
     const n = this.world.size;
     return {
-      x0: clamp(Math.floor(Math.min(...tiles.map((t) => t.x))) - pad, 0, n - 1),
-      x1: clamp(Math.ceil(Math.max(...tiles.map((t) => t.x))) + front, 0, n - 1),
-      y0: clamp(Math.floor(Math.min(...tiles.map((t) => t.y))) - pad, 0, n - 1),
-      y1: clamp(Math.ceil(Math.max(...tiles.map((t) => t.y))) + front, 0, n - 1),
+      x0: clamp(Math.floor(Math.min(...tiles.map((t) => t.x))) - pad, -RIM_SEA, n + RIM_SEA - 1),
+      x1: clamp(Math.ceil(Math.max(...tiles.map((t) => t.x))) + front, -RIM_SEA, n + RIM_SEA - 1),
+      y0: clamp(Math.floor(Math.min(...tiles.map((t) => t.y))) - pad, -RIM_SEA, n + RIM_SEA - 1),
+      y1: clamp(Math.ceil(Math.max(...tiles.map((t) => t.y))) + front, -RIM_SEA, n + RIM_SEA - 1),
     };
   }
 
@@ -1303,19 +1379,26 @@ export class WorldRenderer {
     const hw = TW / 2;
     const hh = TH / 2;
     const night = this.isNight;
-    const vmap = this.vmap;
+    // where the sea of the disk turns paler towards the ice, its own colour shows (drawDisk)
+    const pale = ((n / 2 + RIM_SEA) * 0.88) ** 2;
+    // the tiles around the one being drawn, world numbers; -1 beyond the ring
+    const at = (vx: number, vy: number) => this.worldAt(vx, vy);
     // x and y below are view tiles; i is the world tile drawn there
     for (let y = r.y0; y <= r.y1; y++) {
       for (let x = r.x0; x <= r.x1; x++) {
-        const v = y * n + x;
-        const i = vmap[v];
-        if (only && !only.has(i)) continue;
+        const i = at(x, y);
+        if (i < 0 || (only && !only.has(i))) continue;
+        const pid = w.plotOf[i];
+        const field = pid >= 0 ? this.fields.get(pid) : undefined;
+        // open sea of the ring and near the ice: already painted with the disk
+        const open = !only && kinds[i] === "deep" && (inRing(n, i) || (x - n / 2) ** 2 + (y - n / 2) ** 2 > pale);
+        if (open && !(detailed ? pid >= 0 : field)) continue;
         const e = elev[i];
         const px = ((x - y) * TW) / 2;
         const py = ((x + y) * TH) / 2 - e;
         // side faces down to the front neighbours
-        const eL = y + 1 < n ? elev[vmap[v + n]] : 0;
-        const eR = x + 1 < n ? elev[vmap[v + 1]] : 0;
+        const eL = elev[at(x, y + 1)] ?? 0;
+        const eR = elev[at(x + 1, y)] ?? 0;
         if (e > eL) {
           ctx.fillStyle = left[i];
           ctx.beginPath();
@@ -1343,10 +1426,8 @@ export class WorldRenderer {
         ctx.lineTo(px, py + TH);
         ctx.lineTo(px - hw, py + hh);
         ctx.closePath();
-        ctx.fill();
+        if (!open) ctx.fill();
 
-        const pid = w.plotOf[i];
-        const field = pid >= 0 ? this.fields.get(pid) : undefined;
         if (!detailed) {
           // from afar a farm is a patch of its colour
           if (field) {
@@ -1363,27 +1444,27 @@ export class WorldRenderer {
           ctx.strokeStyle = w.plots[pid].water ? "rgba(255,255,255,0.22)" : "rgba(20,24,30,0.35)";
           ctx.lineWidth = 0.9;
           ctx.beginPath();
-          if (x + 1 >= n || w.plotOf[vmap[v + 1]] !== pid) {
+          if (w.plotOf[at(x + 1, y)] !== pid) {
             ctx.moveTo(px + hw, py + hh);
             ctx.lineTo(px, py + TH);
           }
-          if (y + 1 >= n || w.plotOf[vmap[v + n]] !== pid) {
+          if (w.plotOf[at(x, y + 1)] !== pid) {
             ctx.moveTo(px, py + TH);
             ctx.lineTo(px - hw, py + hh);
           }
-          if (x === 0 || w.plotOf[vmap[v - 1]] !== pid) {
+          if (w.plotOf[at(x - 1, y)] !== pid) {
             ctx.moveTo(px - hw, py + hh);
             ctx.lineTo(px, py);
           }
-          if (y === 0 || w.plotOf[vmap[v - n]] !== pid) {
+          if (w.plotOf[at(x, y - 1)] !== pid) {
             ctx.moveTo(px, py);
             ctx.lineTo(px + hw, py + hh);
           }
           ctx.stroke();
         }
         // world tile, for details that depend on where the tile is, not where it is drawn
-        const wx = i % n;
-        const wy = (i - wx) / n;
+        const wx = tileX(n, i);
+        const wy = tileY(n, i);
         if (k === "forest") this.drawTree(ctx, px, py + hh, i);
         else if (k === "rail" || k === "railbridge" || k === "station") this.drawRail(ctx, px, py, wx, wy);
         else if (k === "runway") {
@@ -1397,6 +1478,8 @@ export class WorldRenderer {
           ctx.fillStyle = night ? "rgba(255,230,160,0.9)" : "rgba(255,255,255,0.7)";
           ctx.fillRect(px - 5, py + hh - 1, 10, 2);
         }
+        const work = this.landWorks.get(i);
+        if (work !== undefined) this.drawLandWork(ctx, px, py, i, work);
         const pier = this.pierAt.get(i);
         if (pier) this.drawPier(ctx, px, py, pier, night);
         const lamps = this.lanternAt.get(i);
@@ -1414,6 +1497,30 @@ export class WorldRenderer {
         else if (this.showBuildings && this.towerAt[i] >= 0) this.drawTowerColumn(ctx, px, py, x, y, this.buildings[this.towerAt[i]]!.tower!);
       }
     }
+  }
+
+  /** An island at work on one tile: a heap of sand rising between stakes; only stakes while it still collects. */
+  private drawLandWork(ctx: CanvasRenderingContext2D, px: number, py: number, i: number, started: boolean) {
+    const hw = TW / 2;
+    const hh = TH / 2;
+    if (started) {
+      ctx.fillStyle = shade([222, 200, 150], this.day, 0.8);
+      ctx.beginPath();
+      ctx.ellipse(px, py + hh, hw * 0.62, hh * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = shade([236, 216, 168], this.day);
+      ctx.beginPath();
+      ctx.ellipse(px - 2, py + hh - 2 - (i % 3), hw * 0.4, hh * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = started ? shade([236, 150, 60], this.day) : "rgba(255,214,140,0.8)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (const [dx, dy] of [[0, 2], [hw - 3, hh], [0, TH - 2], [3 - hw, hh]]) {
+      ctx.moveTo(px + dx, py + dy);
+      ctx.lineTo(px + dx, py + dy - 6);
+    }
+    ctx.stroke();
   }
 
   /** A wooden deck on posts over one water tile; a harbour's head is wider, with a boat moored at the first one. */
@@ -1465,12 +1572,10 @@ export class WorldRenderer {
     for (const [tile, p] of this.pierAt) {
       if (!p.boat) continue;
       // the owner's own boats lie here: no stand-in boat
-      const wx = tile % n;
-      const wy = (tile - wx) / n;
+      const wx = tileX(n, tile);
+      const wy = tileY(n, tile);
       if (mine.some((t) => Math.abs(t.x - 0.5 - wx) < 2.2 && Math.abs(t.y - 0.5 - wy) < 2.2)) continue;
-      const v = this.wmap[tile];
-      const x = v % n;
-      const y = (v - x) / n;
+      const { x, y } = this.viewOf(tile);
       const px = ((x - y) * TW) / 2;
       const py = ((x + y) * TH) / 2;
       const bx = px + (TW / 2) * 0.95;
@@ -1507,13 +1612,11 @@ export class WorldRenderer {
    * (px, py) is the top corner of the tile.
    */
   private drawTowerColumn(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number, t: Tower) {
-    const w = this.world;
-    const n = w.size;
     // x, y are view tiles: the neighbours that matter are the ones next to it on screen
-    const i = this.vmap[y * n + x];
+    const i = this.worldAt(x, y);
     const id = this.towerAt[i];
-    const same = (xx: number, yy: number) => xx >= 0 && yy >= 0 && xx < n && yy < n && this.towerAt[this.vmap[yy * n + xx]] === id;
-    const floorsAt = (xx: number, yy: number) => (same(xx, yy) ? this.towerFloors[this.vmap[yy * n + xx]] : 0);
+    const same = (xx: number, yy: number) => this.towerAt[this.worldAt(xx, yy)] === id;
+    const floorsAt = (xx: number, yy: number) => (same(xx, yy) ? this.towerFloors[this.worldAt(xx, yy)] : 0);
     const u0 = same(x - 1, y) ? 0 : TOWER_INSET;
     const u1 = same(x + 1, y) ? 1 : 1 - TOWER_INSET;
     const v0 = same(x, y - 1) ? 0 : TOWER_INSET;
@@ -2303,29 +2406,28 @@ export class WorldRenderer {
       const plot = this.world.plots[id];
       if (!plot) continue;
       const to = mine ? next.mine : next.others;
-      const own = new Set(plot.tiles.map((t) => this.wmap[t]));
+      const own = new Set(plot.tiles);
       for (const t of plot.tiles) {
-        const v = this.wmap[t];
-        const x = v % n;
-        const y = (v - x) / n;
+        const { x, y } = this.viewOf(t);
         const px = ((x - y) * TW) / 2;
         const py = ((x + y) * TH) / 2 - this.elev[t];
         const top = [px, py], right = [px + TW / 2, py + TH / 2], bottom = [px, py + TH], left = [px - TW / 2, py + TH / 2];
         to.fill.moveTo(px, py);
         for (const [cx, cy] of [right, bottom, left]) to.fill.lineTo(cx, cy);
         to.fill.closePath();
-        const side = (next: number, a: number[], b: number[]) => {
+        const side = (nx: number, ny: number, a: number[], b: number[]) => {
+          const next = this.worldAt(nx, ny);
           if (own.has(next)) return;
           // my plots side by side read as one estate: only a faint line between them
-          const beside = mine && next >= 0 && next < n * n ? this.world.plotOf[this.vmap[next]] : -1;
+          const beside = mine && next >= 0 ? this.world.plotOf[next] : -1;
           const line = beside >= 0 && this.owned.get(beside) ? to.inner : to.edge;
           line.moveTo(a[0], a[1]);
           line.lineTo(b[0], b[1]);
         };
-        side(v - n, top, right);
-        side(v + 1, right, bottom);
-        side(v + n, bottom, left);
-        side(v - 1, left, top);
+        side(x, y - 1, top, right);
+        side(x + 1, y, right, bottom);
+        side(x, y + 1, bottom, left);
+        side(x - 1, y, left, top);
       }
     }
     return (this.ownedCache = next);
@@ -2364,14 +2466,14 @@ export class WorldRenderer {
     // in the plot window the building itself is what the resident looks at: nothing over it, nor over
     // the tiles its roof hides
     const clear = !this.liftSelected && !!stroke && !!this.buildings[id];
-    const at = clear ? this.wmap[plot.anchor.y * n + plot.anchor.x] : -1;
-    const under = clear ? new Set([at, at - 1, at - n, at - n - 1]) : null;
+    const top = clear ? this.viewTile(plot.anchor.x, plot.anchor.y) : null;
     ctx.fillStyle = fill;
+    // the plot window shows the ground of an island itself, also of one that is only planned
+    const bare = !this.liftSelected && plot.island !== undefined;
     for (const t of plot.tiles) {
-      const v = this.wmap[t];
-      if (under?.has(v)) continue;
-      const x = v % n;
-      const y = (v - x) / n;
+      if (bare || this.landPlan.has(t)) continue;
+      const { x, y } = this.viewOf(t);
+      if (top && x <= top.x && x >= top.x - 1 && y <= top.y && y >= top.y - 1) continue;
       const px = ((x - y) * TW) / 2;
       const py = ((x + y) * TH) / 2 - this.elev[t];
       ctx.beginPath();
@@ -2635,9 +2737,8 @@ export class WorldRenderer {
 
   /**
    * The world as a round disk floating in space: the rock it rests on hanging below, its edge with the sea
-   * pouring over it into space, the open sea around the charted square (RIM_SEA tiles, under
-   * solid mist up to the rim: drawVeil) and the ice wall along the rim. Drawn only: no tiles, plots or ids exist
-   * outside the charted square, and the disk is the same for every turn of the map.
+   * pouring over it into space, the open sea around the charted square (RIM_SEA tiles, kept for the lands to
+   * come, cut into water plots) and the far ice wall. The disk is the same for every turn of the map.
    */
   private drawDisk(g: CanvasRenderingContext2D) {
     const { a, b, cy } = this.rim();
@@ -2663,76 +2764,47 @@ export class WorldRenderer {
     g.arc(0, 0, a, 0, Math.PI * 2);
     g.fill();
     g.restore();
-    this.drawVeil(g);
-    // the ice wall along the rim: the far side shows its inner face, the near side its outer face
-    const face = (from: number, to: number, light: [string, string]) => {
-      g.beginPath();
-      for (let i = 0; i <= K / 2; i++) {
-        const t = from + ((to - from) * i) / (K / 2);
-        const [x, y] = at(t);
-        g.lineTo(x, y - WorldRenderer.wallAt(t));
-      }
-      for (let i = K / 2; i >= 0; i--) g.lineTo(...at(from + ((to - from) * i) / (K / 2)));
-      g.closePath();
-      const gr = g.createLinearGradient(0, cy - b - WALL_PX, 0, cy + b);
-      gr.addColorStop(0, light[0]);
-      gr.addColorStop(1, light[1]);
-      g.fillStyle = gr;
-      g.fill();
-      // the crest of the ice catches the light
-      g.beginPath();
-      for (let i = 0; i <= K / 2; i++) {
-        const t = from + ((to - from) * i) / (K / 2);
-        const [x, y] = at(t);
-        g.lineTo(x, y - WorldRenderer.wallAt(t));
-      }
-      g.strokeStyle = night ? "rgba(200,220,245,0.7)" : "rgba(255,255,255,0.95)";
-      g.lineWidth = 9;
-      g.stroke();
-    };
-    face(Math.PI, 2 * Math.PI, night ? ["rgb(150,176,206)", "rgb(96,130,170)"] : ["rgb(244,250,255)", "rgb(176,214,240)"]);
-    face(0, Math.PI, night ? ["rgb(120,150,186)", "rgb(70,104,146)"] : ["rgb(214,236,252)", "rgb(132,184,222)"]);
+    // the far side of the ice wall shows its inner face
+    this.drawIce(g, Math.PI, 2 * Math.PI, night ? ["rgb(150,176,206)", "rgb(96,130,170)"] : ["rgb(244,250,255)", "rgb(176,214,240)"]);
+  }
+
+  /** The near side of the ice wall, its outer face: it stands before the sea and the islands behind it. */
+  private drawIceFront(g: CanvasRenderingContext2D) {
+    this.drawIce(g, 0, Math.PI, this.isNight ? ["rgb(120,150,186)", "rgb(70,104,146)"] : ["rgb(214,236,252)", "rgb(132,184,222)"]);
+  }
+
+  /** The ice wall along a part of the rim, with these colours. */
+  private drawIce(g: CanvasRenderingContext2D, from: number, to: number, light: [string, string]) {
+    const { a, b, cy } = this.rim();
+    const night = this.isNight;
+    const K = 540;
+    const at = (t: number, dy = 0): [number, number] => [a * Math.cos(t), cy + b * Math.sin(t) + dy];
+    g.beginPath();
+    for (let i = 0; i <= K / 2; i++) {
+      const t = from + ((to - from) * i) / (K / 2);
+      const [x, y] = at(t);
+      g.lineTo(x, y - WorldRenderer.wallAt(t));
+    }
+    for (let i = K / 2; i >= 0; i--) g.lineTo(...at(from + ((to - from) * i) / (K / 2)));
+    g.closePath();
+    const gr = g.createLinearGradient(0, cy - b - WALL_PX, 0, cy + b);
+    gr.addColorStop(0, light[0]);
+    gr.addColorStop(1, light[1]);
+    g.fillStyle = gr;
+    g.fill();
+    // the crest of the ice catches the light
+    g.beginPath();
+    for (let i = 0; i <= K / 2; i++) {
+      const t = from + ((to - from) * i) / (K / 2);
+      const [x, y] = at(t);
+      g.lineTo(x, y - WorldRenderer.wallAt(t));
+    }
+    g.strokeStyle = night ? "rgba(200,220,245,0.7)" : "rgba(255,255,255,0.95)";
+    g.lineWidth = 9;
+    g.stroke();
   }
 
   /** Under the rim: the rock the disk rests on, its edge, and the sea pouring off it into space. */
-  /**
-   * The sea between the charted square and the ice wall lies under solid mist. The mist is one small picture in
-   * view tiles, a pixel a tile, laid flat on the sea; its ragged edge thins out before the square, so a charted
-   * tile is never covered. The same for every turn of the map, like the disk itself.
-   */
-  private drawVeil(g: CanvasRenderingContext2D) {
-    const S = this.world.size, side = S + 2 * RIM_SEA;
-    if (!this.veil || this.veil.day !== this.day) {
-      const img = document.createElement("canvas");
-      img.width = img.height = side;
-      const c = img.getContext("2d")!;
-      const px = c.createImageData(side, side);
-      const lit = 0.25 + 0.75 * this.day;
-      const cloud = fbm(77, 2);
-      for (let y = 0; y < side; y++)
-        for (let x = 0; x < side; x++) {
-          const a = veilAlpha(x - RIM_SEA, y - RIM_SEA, S);
-          if (a <= 0) continue;
-          // billows, lit from the far side, over slow swells of the whole bank
-          const n = billow(x, y), far = billow(x - 1.5, y - 1.5);
-          const l = Math.max(0.8, Math.min(1.05, 0.9 + n * 0.08 + (n - far) * 0.32 + cloud(x / 60, y / 60) * 0.05));
-          const o = (y * side + x) * 4;
-          px.data[o] = 218 * l * lit + 10 * (1 - lit);
-          px.data[o + 1] = 226 * l * lit + 16 * (1 - lit);
-          px.data[o + 2] = Math.min(255, 240 * l * lit + 40 * (1 - lit));
-          px.data[o + 3] = 255 * a;
-        }
-      c.putImageData(px, 0, 0);
-      this.veil = { day: this.day, img };
-    }
-    g.save();
-    g.imageSmoothingEnabled = true;
-    g.transform(TW / 2, TH / 2, -TW / 2, TH / 2, 0, 0);
-    g.drawImage(this.veil.img, -RIM_SEA, -RIM_SEA);
-    g.restore();
-  }
-  private veil: { day: number; img: HTMLCanvasElement } | null = null;
-
   private drawUnderside(g: CanvasRenderingContext2D, v: { x0: number; x1: number; y0: number; y1: number }) {
     const { a, b, cy } = this.rim();
     const night = this.isNight;
@@ -3043,6 +3115,17 @@ export class WorldRenderer {
         pill(label, px, (post ? post.y1 : py) + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
       }
     }
+    // islands that residents named, one label for all lots of an island
+    if (s > 0.5) {
+      const named = new Map<string, Plot[]>();
+      for (const p of w.plots) if (p.name) named.set(`${p.island}:${p.name}`, [...(named.get(`${p.island}:${p.name}`) ?? []), p]);
+      for (const lots of named.values()) {
+        const tiles = lots.flatMap((p) => p.tiles);
+        const mean = (f: (n: number, t: number) => number) => tiles.reduce((sum, t) => sum + f(w.size, t), 0) / tiles.length;
+        const { px, py } = this.atPoint(mean(tileX), Math.max(...tiles.map((t) => tileY(w.size, t))));
+        pill(lots[0].name!, px, py + 14 * k, 11, "#fff7dc", "rgba(12,70,84,0.85)");
+      }
+    }
     // street names and house numbers when zoomed in
     if (s > 0.9) {
       const r = this.visibleRange();
@@ -3105,37 +3188,6 @@ function fieldColor(i: number, size: number, h: number): RGB | null {
 /** A colour seen through mist: blended toward a pale blue-grey. */
 function mist(c: RGB, a: number): RGB {
   return [c[0] + (198 - c[0]) * a, c[1] + (206 - c[1]) * a, c[2] + (222 - c[2]) * a] as RGB;
-}
-
-/** Height of a bank of cumulus puffs, 0..1: big round domes with small ones on them. */
-function billow(x: number, y: number): number {
-  let h = 0;
-  for (const [cell, amp] of [[17, 0.68], [7, 0.32]]) {
-    const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
-    let best = 0;
-    for (let j = -1; j <= 1; j++)
-      for (let i = -1; i <= 1; i++) {
-        const k = Math.imul(Math.imul(cx + i, 73856093) ^ Math.imul(cy + j, 19349663) ^ cell, 1274126177) >>> 0;
-        const dx = x / cell - (cx + i + (k & 255) / 255), dy = y / cell - (cy + j + ((k >>> 8) & 255) / 255);
-        const r = 0.75 + ((k >>> 16) & 255) / 1020;
-        best = Math.max(best, 1 - (dx * dx + dy * dy) / (r * r));
-      }
-    h += amp * Math.sqrt(best);
-  }
-  return h;
-}
-
-const veilEdge = fbm(78, 3);
-/**
- * How thick the mist is over a tile of the uncharted sea, 0..1: none over the charted square of the given size
- * (tiles 0..size-1), solid a few tiles beyond its edge, none past the rim of the disk.
- */
-export function veilAlpha(x: number, y: number, size: number): number {
-  const out = Math.max(-1 - x, -1 - y, x - size, y - size);
-  if (out <= 0 || Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) > size / 2 + RIM_SEA) return 0;
-  const reach = Math.max(3, Math.min(14, 7 + 10 * veilEdge(x / 15, y / 15)));
-  const t = Math.min(1, out / reach);
-  return t * t * (3 - 2 * t);
 }
 
 /** Small seeded random numbers (mulberry32). */

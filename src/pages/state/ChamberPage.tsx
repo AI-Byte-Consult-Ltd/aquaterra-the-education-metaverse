@@ -6,6 +6,7 @@ import { CHAMBERS, fetchProposals, fetchState, isChamber, type Proposal, type St
 import { ErrorLine, Loading, ProposalCard, Shell, chamberIcon, useLoad, useStateT } from "@/game/state/ui";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { uiStrings } from "@/game/ui/strings";
+import PermitVotes from "@/game/islands/PermitVotes";
 
 /** One chamber: who sits there and what is before it now. Opened from the plaza on the map. */
 const ChamberPage = () => {
@@ -33,6 +34,7 @@ const ChamberPage = () => {
     <Shell title={title} icon={chamberIcon[key]} back={{ to: "/state", label: t.backToState }} accent={chamber === "council" ? "text-amber-300" : "text-primary"}>
       {!petitions && <p className="mb-5 max-w-2xl text-sm text-muted-foreground">{t.chamberAbout[chamber as keyof typeof t.chamberAbout]}</p>}
       {state.data && !petitions && <Members chamber={chamber!} s={state.data} />}
+      {chamber === "council" && <PermitVotes session={session} />}
       {chamber === "council" && (
         <Link to="/ideas" className="mt-4 flex items-start gap-2 rounded-xl border border-cyan-400/50 bg-cyan-400/10 p-3 text-sm hover:border-cyan-300">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />

@@ -4,6 +4,7 @@
  * Drawn on the same tile and with the same calls as the other cottages (cottages.ts), in far more detail.
  */
 import { BULBS, drawFir, snowed } from "../winter/draw";
+import { tileAt } from "./tiles";
 import type { Plot, World } from "./generator";
 import { shade, type RGB } from "./palette";
 
@@ -26,7 +27,8 @@ export function kitchenFace(world: World, plot: Plot, isWater: (i: number) => bo
       for (let s = -wide; s <= wide; s++) {
         const xx = x + dx * k + dy * s;
         const yy = y + dy * k + dx * s;
-        if (xx < 0 || yy < 0 || xx >= n || yy >= n || !isWater(yy * n + xx)) continue;
+        const i = tileAt(n, xx, yy);
+        if (i < 0 || !isWater(i)) continue;
         const d = Math.hypot(k, s);
         if (d < near) {
           near = d;

@@ -27,6 +27,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { DEFAULT_WORLD, findPlotByAddress, findStreets, generateWorld, type Kind, type Plot, type Street, type World } from "@/game/world/generator";
 import { buildingFor, builtBuilding, hasHouse, nftBuilding, type Building, type Built } from "@/game/world/buildings";
 import PlotView from "@/game/build/PlotView";
+import { useIslands, workTiles } from "@/game/islands/useIslands";
 import TowerPanel from "@/game/heritage/TowerPanel";
 import type { TowerId } from "@/game/heritage/api";
 import { towerOnPlot } from "@/game/world/landmarks";
@@ -488,6 +489,9 @@ const City = () => {
       window.clearInterval(tick);
     };
   }, [tcar, city]);
+  const rendererRef = useRef<WorldRenderer | null>(null);
+  // islands that residents raise on their water plots (server/build/islands.sql)
+  const { islands, gen: landGen, reload: loadIslands, works: landWorks } = useIslands(city, rendererRef);
   // piers on the shore (server/build/piers.sql): drawn on the map, priced into boats
   const [piers, setPiers] = useState<Map<number, Pier>>(new Map());
   const [pierRules, setPierRules] = useState<PierRules>(DEFAULT_PIER_RULES);
@@ -633,7 +637,7 @@ const City = () => {
 
   // Terra Incognita (under the mist) is not counted until it is charted
   // eslint-disable-next-line react-hooks/exhaustive-deps -- veilGen: the mist lifted
-  const charted = useMemo(() => city.plots.filter((p) => !isFogDistrict(city, p.district)), [city, veilGen]);
+  const charted = useMemo(() => city.plots.filter((p) => p.tiles.length && !isFogDistrict(city, p.district)), [city, veilGen, landGen]);
   const landPlots = useMemo(() => charted.filter((p) => !p.water).length, [charted]);
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -650,7 +654,6 @@ const City = () => {
   hueRef.current = hue;
   labelRef.current = tt.you;
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rendererRef = useRef<WorldRenderer | null>(null);
   const [selection, setSelection] = useState<Selection>(null);
   // --- home: what I own, standing on my plots (vehicles, boats, decor), and the neighbours' decor ---
   const th = homeStrings(language);
@@ -791,6 +794,7 @@ const City = () => {
     size();
     if (builtRef.current.size) r.setBuilt(builtRef.current);
     if (nftLooksRef.current.size) r.setNft(nftLooksRef.current);
+    r.setLandWorks(workTiles(city, landWorks.current));
     if (piersRef.current.size) r.setPiers(pierDraw(city, piersRef.current.values()));
     if (lanternsRef.current.homes.length || lanternsRef.current.ribbons.size) r.setLanterns(lanternsRef.current.homes, lanternsRef.current.ribbons, lanternsRef.current.founders);
     r.owned = ownedRef.current;
@@ -890,6 +894,16 @@ const City = () => {
     // run once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // land of an island is on the map only after the server told of it
+  const islandLink = useRef(params.get("at")?.startsWith("Island Lot ") ? params.get("at") : null);
+  useEffect(() => {
+    const plot = landGen && islandLink.current ? findPlotByAddress(city, islandLink.current) : undefined;
+    if (!plot) return;
+    islandLink.current = null;
+    select({ kind: "plot", plot }, true);
+    if (params.get("open") === "1") setPlotOpen(plot);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landGen]);
 
   // --- rotation: buttons, Q / E keys, right-drag, two-finger twist -----------
   const rotate = useCallback((dir: 1 | -1) => rendererRef.current?.rotate(dir), []);
@@ -1917,7 +1931,8 @@ const City = () => {
       </div>
       {plotOpen && (
         <PlotView
-          key={plotOpen.id}
+          key={`${plotOpen.id}:${landGen}`}
+          islands={islands}
           world={city}
           plot={plotOpen}
           built={built}
@@ -1933,7 +1948,7 @@ const City = () => {
           piers={piers}
           pierRules={pierRules}
           onChanged={async () => {
-            await Promise.all([loadBuilt(), loadPiers(), economy.refresh()]);
+            await Promise.all([loadBuilt(), loadPiers(), loadIslands(), economy.refresh()]);
             // a finished home lights its lantern at once
             const l = await fetchLanterns();
             if (l.ok) takeLanterns(l.data);
@@ -2103,7 +2118,7 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
       <HonorLine plotId={plot.id} address={plot.address} />
       {pane === "info" ? (
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 md:gap-y-1.5">
-          {fact(t.district, d?.name ?? (plot.water ? t.openSea : "—"))}
+          {fact(t.district, d?.name ?? (plot.water || plot.island !== undefined ? t.openSea : "—"))}
           {fact(t.area, `${fmt(plot.tiles.length * TILE_M2)} ${t.m2}`)}
           {fact(
             t.status,

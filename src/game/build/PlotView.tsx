@@ -1,4 +1,5 @@
 import { RibbonPicker } from "@/game/lanterns/LanternCard";
+import { tileAt, tileX, tileY } from "@/game/world/tiles";
 import { seaStrings } from "@/game/sea/strings";
 import type { Lanterns } from "@/game/lanterns/api";
 import { lanternStrings } from "@/game/lanterns/strings";
@@ -39,6 +40,11 @@ import { farmStrings, goodName } from "@/game/farm/strings";
 import { loadStaff, staffPlan, type PlotStaff } from "@/game/orders/workers";
 import { CrewHelp, CrewPlaceCard, HireBuilders, useCrews, type Crews } from "@/game/crew/CrewPanel";
 import PierPanel, { pierStrings } from "./PierPanel";
+import IslandPanel from "@/game/islands/IslandPanel";
+import { isOpenWater, type Cell } from "@/game/islands/ground";
+import { GROUND } from "@/game/islands/world";
+import { workTiles } from "@/game/islands/useIslands";
+import type { Islands } from "@/game/islands/api";
 import { uiStrings } from "@/game/ui/strings";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { ERAS, ERA_CHOICES, eraDesign, type Era } from "@/game/world/eras";
@@ -104,6 +110,8 @@ interface Props {
   /** Move a thing of mine to a spot on this plot (null: back to its usual place). */
   onArrange?: (id: string, spot: { plotId: number; x: number; y: number } | null) => void;
   onHomeChanged?: () => Promise<void> | void;
+  /** Land that residents raise from the sea (src/game/islands). */
+  islands?: Islands | null;
   /** My colour, for my vehicles and hulls. */
   hue?: number;
 }
@@ -141,7 +149,8 @@ function PlotWorkers({ world, plot, crews }: { world: World; plot: Plot; crews: 
 }
 
 /** The plot opened on (almost) the whole screen: the main place where residents build. */
-export default function PlotView({ world, plot, built, rules, freeHome, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, lanterns, onLanterns, things = [], home, arrangeStart, onArrange, onHomeChanged, hue = 200 }: Props) {
+export default function PlotView({ world, plot, built, rules, freeHome, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, lanterns, onLanterns, things = [], home, arrangeStart, onArrange, onHomeChanged, islands = null, hue = 200 }: Props) {
+  const [landPlan, setLandPlan] = useState<Cell[]>([]);
   const [pierPreview, setPierPreview] = useState<number | null>(null);
   const { language } = useLanguage();
   const ui = uiStrings(language);
@@ -238,7 +247,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
         {/* the plot itself */}
         <div className="relative min-h-[45dvh] flex-1 bg-[#0b1622] md:min-h-0">
           {view === "side" ? (
-            <SideView world={world} plot={plot} built={built} nft={nftLook} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} ribbons={lanterns?.ribbons} founders={lanterns?.founders} />
+            <SideView world={world} plot={plot} built={built} nft={nftLook} preview={previewBuilt} piers={piers} pierPreview={pierPreview} things={things} hue={hue} ribbons={lanterns?.ribbons} founders={lanterns?.founders} landPlan={landPlan} islands={islands} />
           ) : (
             <TopView
               world={world}
@@ -333,7 +342,8 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
               </>
             )}
           </dl>
-          {plot.water && <p className="text-xs text-muted-foreground">{tw.waterNote}</p>}
+          {plot.water && !isOpenWater(plot) && <p className="text-xs text-muted-foreground">{tw.waterNote}</p>}
+          <IslandPanel world={world} plot={plot} islands={islands} yours={yours} session={session} onPlan={setLandPlan} onChanged={onChanged} />
 
           <section className="space-y-1.5 rounded-lg border border-border p-3">
             <h3 className="flex items-center gap-1.5 text-sm font-semibold">
@@ -438,7 +448,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
           )}
 
           {!canBuild ? (
-            <p className="text-sm text-muted-foreground">{t.noBuild}</p>
+            !isOpenWater(plot) && <p className="text-sm text-muted-foreground">{t.noBuild}</p>
           ) : !session ? (
             <p className="text-sm text-muted-foreground">{t.signIn}</p>
           ) : !owner ? (
@@ -681,7 +691,7 @@ function Ladder({ rules, t, level }: { rules: BuildRules; t: BuildStrings; level
 }
 
 /** A close look at the plot and its neighbours, from the side, in the map's own renderer. */
-function SideView({ world, plot, built, nft, preview, piers, pierPreview, things, hue, ribbons, founders }: { ribbons?: Lanterns["ribbons"]; founders?: Lanterns["founders"]; world: World; plot: Plot; built: Map<number, Built>; nft: Building | null; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
+function SideView({ world, plot, built, nft, preview, piers, pierPreview, things, hue, ribbons, founders, landPlan, islands }: { landPlan: Cell[]; islands: Islands | null; ribbons?: Lanterns["ribbons"]; founders?: Lanterns["founders"]; world: World; plot: Plot; built: Map<number, Built>; nft: Building | null; preview: Built | null; piers: Map<number, Pier>; pierPreview: number | null; things: Thing[]; hue: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const rRef = useRef<WorldRenderer | null>(null);
@@ -752,6 +762,14 @@ function SideView({ world, plot, built, nft, preview, piers, pierPreview, things
   }, [things, hue, world, plot]);
 
   useEffect(() => {
+    rRef.current?.setLandPlan(new Map(landPlan.map(([x, y, kind]) => [tileAt(world.size, x, y), GROUND[kind]])));
+  }, [landPlan, world, plot]);
+
+  useEffect(() => {
+    if (islands) rRef.current?.setLandWorks(workTiles(world, islands.works));
+  }, [islands, world, plot]);
+
+  useEffect(() => {
     if (ribbons?.size || founders?.size) rRef.current?.setLanterns([], ribbons ?? new Map(), founders);
   }, [ribbons, founders, world, plot]);
 
@@ -807,8 +825,8 @@ function TopView({ world, plot, building, t, things = [], arrange }: { world: Wo
   }, []);
   const n = world.size;
   const bounds = useMemo(() => {
-    const xs = plot.tiles.map((i) => i % n);
-    const ys = plot.tiles.map((i) => Math.floor(i / n));
+    const xs = plot.tiles.map((i) => tileX(n, i));
+    const ys = plot.tiles.map((i) => tileY(n, i));
     return { x0: Math.min(...xs) - 2, x1: Math.max(...xs) + 2, y0: Math.min(...ys) - 2, y1: Math.max(...ys) + 2 };
   }, [plot, n]);
   useEffect(() => {
@@ -833,12 +851,12 @@ function TopView({ world, plot, building, t, things = [], arrange }: { world: Wo
     const top = Math.max(1, ...heights.values());
     for (let y = bounds.y0; y <= bounds.y1; y++)
       for (let x = bounds.x0; x <= bounds.x1; x++) {
-        if (x < 0 || y < 0 || x >= n || y >= n) continue;
-        const i = y * n + x;
+        const i = tileAt(n, x, y);
+        if (i < 0) continue;
         const px = ox + (x - bounds.x0) * s;
         const py = oy + (y - bounds.y0) * s;
         const water = world.plotOf[i] >= 0 && world.plots[world.plotOf[i]].water;
-        ctx.fillStyle = own.has(i) ? "#24476a" : water ? "#123b5c" : "#1a2a38";
+        ctx.fillStyle = own.has(i) ? (plot.island !== undefined ? "#4f6b45" : "#24476a") : water ? "#123b5c" : "#1a2a38";
         ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
         const h = heights.get(i);
         if (h) {
@@ -859,8 +877,8 @@ function TopView({ world, plot, building, t, things = [], arrange }: { world: Wo
     ctx.strokeStyle = "rgba(160,250,255,0.95)";
     ctx.lineWidth = 2;
     for (const i of plot.tiles) {
-      const x = i % n;
-      const y = Math.floor(i / n);
+      const x = tileX(n, i);
+      const y = tileY(n, i);
       const px = ox + (x - bounds.x0) * s;
       const py = oy + (y - bounds.y0) * s;
       const edge = (ax: number, ay: number, bx: number, by: number) => {
@@ -868,10 +886,10 @@ function TopView({ world, plot, building, t, things = [], arrange }: { world: Wo
         ctx.lineTo(bx, by);
       };
       ctx.beginPath();
-      if (!own.has(i - n)) edge(px, py, px + s, py);
-      if (!own.has(i + n)) edge(px, py + s, px + s, py + s);
-      if (x === 0 || !own.has(i - 1)) edge(px, py, px, py + s);
-      if (x === n - 1 || !own.has(i + 1)) edge(px + s, py, px + s, py + s);
+      if (!own.has(tileAt(n, x, y - 1))) edge(px, py, px + s, py);
+      if (!own.has(tileAt(n, x, y + 1))) edge(px, py + s, px + s, py + s);
+      if (!own.has(tileAt(n, x - 1, y))) edge(px, py, px, py + s);
+      if (!own.has(tileAt(n, x + 1, y))) edge(px + s, py, px + s, py + s);
       ctx.stroke();
     }
     // a house: its footprint on the plot's main tile
@@ -932,7 +950,7 @@ function TopView({ world, plot, building, t, things = [], arrange }: { world: Wo
       .map((th) => ({ th, d: Math.hypot(th.x - fx, th.y - fy) }))
       .sort((a, b) => a.d - b.d)[0];
     if (hit && hit.d < Math.max(0.25, 14 / s)) return arrange.onPick(hit.th.id === arrange.selected ? null : hit.th.id);
-    const tile = Math.floor(fy) * n + Math.floor(fx);
+    const tile = tileAt(n, Math.floor(fx), Math.floor(fy));
     if (arrange.selected && plot.tiles.includes(tile)) arrange.onPlace(arrange.selected, fx, fy);
   };
   return (

@@ -11,6 +11,7 @@ export const MIN_PRICE = 100;
 const BIOME_PREMIUM: Partial<Record<Biome, number>> = { metropolis: 1.4, deco: 1.3, oceania: 1.2 };
 
 export function plotPrice(world: World, plot: Plot): number {
+  if (plot.worth !== undefined) return plot.worth;
   const biome = plot.district >= 0 ? world.districts[plot.district]?.biome : undefined;
   let p = PRICE_PER_TILE * plot.tiles.length;
   // Closer to First Light Tower is dearer: up to 2.5× at the centre.

@@ -1,4 +1,5 @@
 import { kindName, type Plot, type World } from "./generator";
+import { tileAt, tileX, tileY } from "./tiles";
 import { region } from "./regions";
 import type { RGB } from "./palette";
 import { cottageDesign, designCottages, type Cottage } from "./cottages";
@@ -152,18 +153,18 @@ export const TOWER_MAX_SIDE = 3;
 export function towerFootprint(world: World, plot: Plot): number[] {
   const n = world.size;
   const set = new Set(plot.tiles);
-  const cx = plot.tiles.reduce((s, t) => s + (t % n), 0) / plot.tiles.length;
-  const cy = plot.tiles.reduce((s, t) => s + Math.floor(t / n), 0) / plot.tiles.length;
+  const cx = plot.tiles.reduce((s, t) => s + tileX(n, t), 0) / plot.tiles.length;
+  const cy = plot.tiles.reduce((s, t) => s + tileY(n, t), 0) / plot.tiles.length;
   let best: number[] = [plot.tiles[0]];
   let score = -Infinity;
   for (const t of plot.tiles) {
-    const x0 = t % n, y0 = Math.floor(t / n);
+    const x0 = tileX(n, t), y0 = tileY(n, t);
     for (let w = 1; w <= TOWER_MAX_SIDE; w++)
       for (let d = 1; d <= TOWER_MAX_SIDE; d++) {
         if (Math.max(w, d) > 2 * Math.min(w, d)) continue;
         const tiles: number[] = [];
-        for (let y = y0; y < y0 + d; y++) for (let x = x0; x < x0 + w; x++) tiles.push(y * n + x);
-        if (x0 + w > n || !tiles.every((j) => set.has(j))) continue;
+        for (let y = y0; y < y0 + d; y++) for (let x = x0; x < x0 + w; x++) tiles.push(tileAt(n, x, y));
+        if (!tiles.every((j) => set.has(j))) continue;
         // bigger first, then squarer, then closer to the middle of the plot
         const s = w * d * 100 - Math.abs(w - d) * 10 - Math.hypot(x0 + (w - 1) / 2 - cx, y0 + (d - 1) / 2 - cy);
         if (s > score) {
@@ -180,14 +181,15 @@ function shapeTower(world: World, tiles: number[], floors: number, profile: Prof
   const n = world.size;
   const plot = { tiles };
   const set = new Set(plot.tiles);
+  const around = (t: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => tileAt(n, tileX(n, t) + dx, tileY(n, t) + dy));
   // ring = steps from the plot edge, so setbacks follow the plot's own shape
   const ring = new Map<number, number>();
-  let frontier = plot.tiles.filter((t) => [t - 1, t + 1, t - n, t + n].some((j) => !set.has(j)));
+  let frontier = plot.tiles.filter((t) => around(t).some((j) => !set.has(j)));
   frontier.forEach((t) => ring.set(t, 0));
   for (let r = 1; frontier.length; r++) {
     const next: number[] = [];
     for (const t of frontier)
-      for (const j of [t - 1, t + 1, t - n, t + n])
+      for (const j of around(t))
         if (set.has(j) && !ring.has(j)) {
           ring.set(j, r);
           next.push(j);
@@ -195,14 +197,14 @@ function shapeTower(world: World, tiles: number[], floors: number, profile: Prof
     frontier = next;
   }
   const maxRing = Math.max(...ring.values());
-  const cx = plot.tiles.reduce((s, t) => s + (t % n), 0) / plot.tiles.length;
-  const cy = plot.tiles.reduce((s, t) => s + Math.floor(t / n), 0) / plot.tiles.length;
-  const dist = (t: number) => Math.hypot((t % n) - cx, Math.floor(t / n) - cy);
+  const cx = plot.tiles.reduce((s, t) => s + tileX(n, t), 0) / plot.tiles.length;
+  const cy = plot.tiles.reduce((s, t) => s + tileY(n, t), 0) / plot.tiles.length;
+  const dist = (t: number) => Math.hypot(tileX(n, t) - cx, tileY(n, t) - cy);
   // the crown sits on the deepest tile nearest the middle
   const crown = [...plot.tiles].sort((a, b) => ring.get(b)! - ring.get(a)! || dist(a) - dist(b))[0];
-  const far = [...plot.tiles].sort((a, b) => Math.hypot((b % n) - (crown % n), Math.floor(b / n) - Math.floor(crown / n)) - Math.hypot((a % n) - (crown % n), Math.floor(a / n) - Math.floor(crown / n)))[0];
+  const far = [...plot.tiles].sort((a, b) => Math.hypot(tileX(n, b) - tileX(n, crown), tileY(n, b) - tileY(n, crown)) - Math.hypot(tileX(n, a) - tileX(n, crown), tileY(n, a) - tileY(n, crown)))[0];
   const dmax = Math.max(...plot.tiles.map(dist), 0.5);
-  const near = (t: number) => Math.abs((t % n) - (crown % n)) + Math.abs(Math.floor(t / n) - Math.floor(crown / n)) <= 1;
+  const near = (t: number) => Math.abs(tileX(n, t) - tileX(n, crown)) + Math.abs(tileY(n, t) - tileY(n, crown)) <= 1;
   const heights = plot.tiles.map((t) => {
     const r = ring.get(t)!;
     let f = 1;
@@ -241,7 +243,7 @@ export function buildingsFor(world: World): (Building | null)[] {
   const hit = cache.get(world);
   if (hit) return hit;
   const biomeOf = (p: Plot) => (p.district >= 0 ? world.districts[p.district].biome : "temperate");
-  const out: (Building | null)[] = world.plots.map((p) => (hasHouse(p) && biomeOf(p) !== "metropolis" && !region(biomeOf(p)).wild ? houseFor(world, p) : null));
+  const out: (Building | null)[] = world.plots.map((p) => (hasHouse(p) && p.island === undefined && biomeOf(p) !== "metropolis" && !region(biomeOf(p)).wild ? houseFor(world, p) : null));
   // every cottage gets its own design; neighbours never look alike
   const cottages = designCottages(world.plots.filter((p) => out[p.id]?.style.id === "cottage"), biomeOf);
   for (const [id, c] of cottages) out[id] = { ...out[id]!, floors: c.floors, wall: c.wall, roofColor: c.roofColor, cottage: c };
