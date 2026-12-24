@@ -43,7 +43,7 @@ export interface NetworkInfo {
   fares: FareParams;
   prices: Record<"price_station" | "price_port" | "price_airport" | "max_hubs_per_citizen", number>;
   taxPct: number;
-  /** Guest fee for the owner of the plot where a trip ends (server/travel/visits.sql): the fee, my free TIDE, plots paid today. */
+  /** Guest fee for the owner of the plot where a trip ends (server/travel/visits.sql): the fee of plots whose owner set none, my free TIDE, plots paid today. */
   visit?: { fee: number; free: number | null; paid: number[]; /** the most an owner can ask */ max?: number; /** plots whose owner set another fee */ own?: Record<string, number> };
   hubs: HubInfo[];
   routes: [TransitMode, number, number, number][];
@@ -113,8 +113,8 @@ export const setTravelParam = (session: string, key: string, value: number) => c
 /** What I pay as a guest on a plot of another resident: 0 when it is free for me today, null when there is no such fee. */
 export function guestFee(net: NetworkInfo | null, plotId: number): number | null {
   const v = net?.visit;
-  if (!v || v.fee <= 0) return null;
   const fee = plotFee(net, plotId);
+  if (!v || fee <= 0) return null;
   return v.paid.includes(plotId) || (v.free !== null && v.free < fee) ? 0 : fee;
 }
 
