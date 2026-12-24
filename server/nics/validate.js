@@ -5,7 +5,7 @@ let b = $input.first().json.body || {};
 if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
 if (!b || typeof b !== 'object' || Array.isArray(b)) b = {};
 const actions = ['status', 'consent', 'set_consent', 'forget', 'log', 'rate', 'ask', 'answer', 'export',
-  'ideas', 'idea_submit', 'idea_support', 'idea_withdraw', 'idea_decide', 'ideas_export', 'idea_votes', 'idea_vote', 'idea_vote_open'];
+  'ideas', 'idea_submit', 'idea_support', 'idea_withdraw', 'idea_decide', 'ideas_export', 'idea_votes', 'idea_vote', 'idea_vote_open', 'idea_veto'];
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, n);
 const facts = {};
 if (b.facts && typeof b.facts === 'object' && !Array.isArray(b.facts)) {

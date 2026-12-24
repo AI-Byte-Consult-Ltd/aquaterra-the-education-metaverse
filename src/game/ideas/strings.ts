@@ -19,7 +19,7 @@ const en = {
   short: "Ideas",
   backToWorld: "Back to the world",
   intro:
-    "Tell NICS AI how AquaTerra should grow: a new district, a machine from the future, a better law, a game. NICS AI reads every idea, remembers what residents ask for, and passes the ideas to the Council of First Light. The Council takes the best ones into development.",
+    "Tell NICS AI how AquaTerra should grow: a new district, a machine from the future, a better law, a game. NICS AI reads every idea, remembers what residents ask for, and passes the ideas to the Council of First Light. The Council puts them to the vote, and the residents decide what is built.",
   formTitle: "Share an idea",
   ideaTitle: "Idea in one line",
   ideaTitlePh: "Hover trams between the islands",
@@ -80,7 +80,7 @@ const en = {
 export type IdeaStrings = typeof en;
 const vi: IdeaStrings = {
   n, title: "Ý tưởng cho NICS", short: "Ý tưởng", backToWorld: "Quay về thế giới",
-  intro: "Hãy nói với NICS AI AquaTerra nên phát triển thế nào: một quận mới, một cỗ máy từ tương lai, một đạo luật tốt hơn, một trò chơi. NICS AI đọc mọi ý tưởng, ghi nhớ điều cư dân mong muốn và chuyển ý tưởng tới Hội đồng Ánh Sáng Đầu Tiên. Hội đồng chọn những ý tưởng hay nhất để phát triển.",
+  intro: "Hãy nói với NICS AI AquaTerra nên phát triển thế nào: một quận mới, một cỗ máy từ tương lai, một đạo luật tốt hơn, một trò chơi. NICS AI đọc mọi ý tưởng, ghi nhớ điều cư dân mong muốn và chuyển ý tưởng tới Hội đồng Ánh Sáng Đầu Tiên. Hội đồng đưa ý tưởng ra bỏ phiếu và cư dân quyết định điều gì được xây dựng.",
   formTitle: "Chia sẻ ý tưởng", ideaTitle: "Ý tưởng trong một dòng", ideaTitlePh: "Tàu điện bay giữa các hòn đảo", ideaBody: "Kể thêm",
   ideaBodyPh: "Nó nên là gì, ai sẽ dùng, vì sao thành phố sẽ tốt hơn nhờ nó?", topic: "Chủ đề", auto: "Để NICS AI quyết định", send: "Gửi cho NICS AI",
   leftToday: (l: number, d: number) => `Còn ${l} / ${d} ý tưởng hôm nay`, noMore: "Bạn đã chia sẻ hết ý tưởng hôm nay. Ngày mai quay lại nhé.",
@@ -101,7 +101,7 @@ const vi: IdeaStrings = {
 };
 const zh: IdeaStrings = {
   n, title: "給 NICS 的點子", short: "點子", backToWorld: "返回世界",
-  intro: "告訴 NICS AI AquaTerra 該如何成長：一個新區域、一台來自未來的機器、一條更好的法律、一個遊戲。NICS AI 會閱讀每個點子，記住居民想要什麼，並把點子轉交初光議會。議會會挑選最好的點子進行開發。",
+  intro: "告訴 NICS AI AquaTerra 該如何成長：一個新區域、一台來自未來的機器、一條更好的法律、一個遊戲。NICS AI 會閱讀每個點子，記住居民想要什麼，並把點子轉交初光議會。議會把點子交付投票，由居民決定要建造什麼。",
   formTitle: "分享點子", ideaTitle: "一句話說明點子", ideaTitlePh: "島嶼之間的懸浮電車", ideaBody: "詳細說明",
   ideaBodyPh: "它應該是什麼、誰會使用、為什麼城市會因它變得更好？", topic: "主題", auto: "讓 NICS AI 決定", send: "送給 NICS AI",
   leftToday: (l: number, d: number) => `今天還剩 ${l} / ${d} 個點子`, noMore: "你今天的點子都分享完了。明天再來。",
@@ -122,7 +122,7 @@ const zh: IdeaStrings = {
 };
 const id: IdeaStrings = {
   n, title: "Ide untuk NICS", short: "Ide", backToWorld: "Kembali ke dunia",
-  intro: "Beri tahu NICS AI bagaimana AquaTerra harus tumbuh: distrik baru, mesin dari masa depan, hukum yang lebih baik, sebuah permainan. NICS AI membaca setiap ide, mengingat apa yang diminta warga, dan meneruskan ide ke Dewan Cahaya Pertama. Dewan mengambil yang terbaik untuk dikembangkan.",
+  intro: "Beri tahu NICS AI bagaimana AquaTerra harus tumbuh: distrik baru, mesin dari masa depan, hukum yang lebih baik, sebuah permainan. NICS AI membaca setiap ide, mengingat apa yang diminta warga, dan meneruskan ide ke Dewan Cahaya Pertama. Dewan mengajukannya ke pemungutan suara, dan warga memutuskan apa yang dibangun.",
   formTitle: "Bagikan ide", ideaTitle: "Ide dalam satu baris", ideaTitlePh: "Trem melayang antar pulau", ideaBody: "Ceritakan lebih",
   ideaBodyPh: "Seperti apa seharusnya, siapa yang akan memakainya, mengapa kota jadi lebih baik?", topic: "Topik", auto: "Biar NICS AI yang memilih", send: "Kirim ke NICS AI",
   leftToday: (l: number, d: number) => `Sisa ${l} dari ${d} ide hari ini`, noMore: "Kamu sudah membagikan semua ide hari ini. Kembali besok.",
@@ -147,7 +147,7 @@ const fr: IdeaStrings = {
   title: "Idées pour NICS",
   short: "Idées",
   backToWorld: "Retour au monde",
-  intro: "Dites à NICS AI comment AquaTerra devrait grandir : un nouveau quartier, une machine du futur, une meilleure loi, un jeu. NICS AI lit chaque idée, retient ce que demandent les résidents et transmet les idées au Conseil de la Première Lumière. Le Conseil met les meilleures en développement.",
+  intro: "Dites à NICS AI comment AquaTerra devrait grandir : un nouveau quartier, une machine du futur, une meilleure loi, un jeu. NICS AI lit chaque idée, retient ce que demandent les résidents et transmet les idées au Conseil de la Première Lumière. Le Conseil les soumet au vote et les résidents décident de ce qui sera construit.",
   formTitle: "Proposer une idée",
   ideaTitle: "L'idée en une ligne",
   ideaTitlePh: "Des trams volants entre les îles",

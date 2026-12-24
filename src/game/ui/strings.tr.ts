@@ -86,5 +86,5 @@ export const tr: UiStrings = {
   promo: (pct: number, ends: string) => `Her Tide paketi, alımla birlikte cüzdanına eklenen %${pct} fazladan Tide ile gelir. Bitişe ${ends}.`,
   planet: { loading: "Gezegen yükleniyor…", none: "Bu numarada gezegen yok." },
   notFound: { text: "Hay aksi! Sayfa bulunamadı", home: "Ana sayfaya dön" },
-  state: { ideas: "NICS için fikirler", rich: "En zengin sakinler", ideasTitle: "Sakinlerden fikirler.", ideasBody: "NICS AI, sakinlerin dünya için fikirlerini toplar ve Konsey'e iletir. Konsey üyeleri onları geliştirmeye alır ya da reddeder." },
+  state: { ideas: "NICS için fikirler", rich: "En zengin sakinler", ideasTitle: "Sakinlerden fikirler.", ideasBody: "NICS AI, sakinlerin dünya için fikirlerini toplar ve Konsey'e iletir. Konsey onları oylamaya sunar, kararı sakinler verir." },
 };

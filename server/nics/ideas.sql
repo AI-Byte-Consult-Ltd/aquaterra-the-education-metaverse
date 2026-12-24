@@ -1,7 +1,8 @@
 -- Ideas board: residents write NICS AI their ideas for how AquaTerra should grow.
 -- NICS AI reads each idea (topic, key words, similar ideas from other residents),
--- keeps it in its memory, and passes it to the Council of First Light, whose members
--- take it into development or decline it with a note. Decided ideas are labelled
+-- keeps it in its memory, and passes it to the Council of First Light, whose members put
+-- it to the vote of the residents. Only that vote takes an idea into development or declines
+-- it; the Founder can veto an idea at any time, with a reason everyone sees (votes.sql). Decided ideas are labelled
 -- training lines for NICS (export with the same export_key as dialogs).
 --
 -- Same webhook as dialogs (n8n "[66 PUBLIC] AquaTerra NICS Dialog"):
@@ -28,6 +29,10 @@ CREATE TABLE IF NOT EXISTS aquaterra_nics_ideas (
   decided_by text,
   decided_at timestamptz
 );
+-- vetoed: declined by the Founder, council_note says why. outside: sent to us outside the game and put on the board
+-- by the Founder, so no author is shown.
+ALTER TABLE aquaterra_nics_ideas ADD COLUMN IF NOT EXISTS vetoed boolean NOT NULL DEFAULT false;
+ALTER TABLE aquaterra_nics_ideas ADD COLUMN IF NOT EXISTS outside boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS aquaterra_nics_ideas_email ON aquaterra_nics_ideas (email, at);
 CREATE INDEX IF NOT EXISTS aquaterra_nics_ideas_status ON aquaterra_nics_ideas (status, at);
 
@@ -95,10 +100,10 @@ CREATE OR REPLACE FUNCTION aquaterra_nics_idea_json(i aquaterra_nics_ideas, me t
 LANGUAGE sql STABLE AS $fn$
   SELECT jsonb_build_object('id', i.id, 'at', to_char(i.at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
     'category', i.category, 'title', i.title, 'body', i.body, 'words', to_jsonb(i.words), 'similar', to_jsonb(i.similar_ids),
-    'status', i.status, 'councilNote', i.council_note,
+    'status', i.status, 'vetoed', i.vetoed, 'councilNote', i.council_note,
     'decidedBy', (SELECT display_name FROM aquaterra_players WHERE email = i.decided_by),
     'decidedAt', CASE WHEN i.decided_at IS NULL THEN NULL ELSE to_char(i.decided_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') END,
-    'author', CASE WHEN with_author THEN COALESCE((SELECT display_name FROM aquaterra_players WHERE email = i.email), 'Citizen') END,
+    'author', CASE WHEN with_author AND NOT i.outside THEN COALESCE((SELECT display_name FROM aquaterra_players WHERE email = i.email), 'Citizen') END,
     'supports', (SELECT count(*) FROM aquaterra_nics_idea_support s WHERE s.idea_id = i.id),
     'mine', me IS NOT NULL AND i.email = me,
     'supported', me IS NOT NULL AND EXISTS (SELECT 1 FROM aquaterra_nics_idea_support s WHERE s.idea_id = i.id AND s.email = me))
@@ -108,6 +113,12 @@ $fn$;
 CREATE OR REPLACE FUNCTION aquaterra_nics_idea_council(e text) RETURNS boolean
 LANGUAGE sql STABLE AS $fn$
   SELECT e IS NOT NULL AND EXISTS (SELECT 1 FROM aquaterra_council c WHERE c.email = e AND (c.term_ends IS NULL OR c.term_ends > now()))
+$fn$;
+
+-- The creator of the world, the only one with a veto.
+CREATE OR REPLACE FUNCTION aquaterra_nics_idea_founder(e text) RETURNS boolean
+LANGUAGE sql STABLE AS $fn$
+  SELECT e IS NOT NULL AND EXISTS (SELECT 1 FROM aquaterra_players p WHERE p.email = e AND p.role = 'founder')
 $fn$;
 
 CREATE OR REPLACE FUNCTION aquaterra_nics_ideas(req jsonb) RETURNS jsonb
@@ -152,6 +163,7 @@ BEGIN
     RETURN jsonb_build_object('ok', true,
       'signedIn', me IS NOT NULL,
       'council', aquaterra_nics_idea_council(me),
+      'founder', aquaterra_nics_idea_founder(me),
       'perDay', COALESCE(NULLIF(aquaterra_nics_setting('ideas_per_day'), '')::int, 3),
       'leftToday', CASE WHEN me IS NULL THEN 0 ELSE GREATEST(0, COALESCE(NULLIF(aquaterra_nics_setting('ideas_per_day'), '')::int, 3)
         - (SELECT count(*) FROM aquaterra_nics_ideas WHERE email = me AND at > now() - interval '24 hours'))::int END,
@@ -221,15 +233,17 @@ BEGIN
     RETURN jsonb_build_object('ok', true, 'deleted', i.id);
   END IF;
 
-  -- a Council member takes the idea into development, marks it built, or declines it with a note
+  -- the residents decide by vote (votes.sql); after a vote for it the Council says how far the building is,
+  -- and it can reopen a declined idea for a new vote. What the Founder vetoed only the Founder reopens.
   IF act = 'idea_decide' THEN
     IF NOT aquaterra_nics_idea_council(me) THEN RETURN aquaterra_nics_err('council'); END IF;
     -- while the residents vote, the decision is theirs
     IF EXISTS (SELECT 1 FROM aquaterra_nics_idea_votes WHERE idea_id = i.id AND closed_at IS NULL) THEN RETURN aquaterra_nics_err('voting'); END IF;
     st := COALESCE(req->>'status', '');
     IF NOT st IN ('open', 'accepted', 'in_dev', 'done', 'rejected') THEN RETURN aquaterra_nics_err('status'); END IF;
-    IF st = 'rejected' AND length(btrim(COALESCE(req->>'note', ''))) < 3 THEN RETURN aquaterra_nics_err('note'); END IF;
-    UPDATE aquaterra_nics_ideas SET status = st,
+    IF i.vetoed AND NOT aquaterra_nics_idea_founder(me) THEN RETURN aquaterra_nics_err('founder'); END IF;
+    IF i.status = 'open' OR st = 'rejected' OR (i.status = 'rejected') <> (st = 'open') THEN RETURN aquaterra_nics_err('vote_first'); END IF;
+    UPDATE aquaterra_nics_ideas SET status = st, vetoed = false,
       council_note = NULLIF(left(btrim(aquaterra_nics_scrub(req->>'note')), 400), ''),
       decided_by = CASE WHEN st = 'open' THEN NULL ELSE me END,
       decided_at = CASE WHEN st = 'open' THEN NULL ELSE now() END

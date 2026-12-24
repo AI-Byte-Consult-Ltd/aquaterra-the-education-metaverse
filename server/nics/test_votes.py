@@ -97,6 +97,43 @@ check(r[b]["passed"] is False and r[c]["passed"] is False, "a tie or no votes at
 check(nics(action="ideas", status="rejected")["counts"]["rejected"] == 2, "declined")
 psql("DELETE FROM aquaterra_nics_idea_ballots WHERE email = 'cat@example.com'")
 check([x for x in nics(action="idea_votes")["results"] if str(x["id"]) == a][0]["yes"] == 2, "the final count stays")
-nics(action="idea_decide", session="cccc", id=b, status="open")
+check(nics(action="idea_decide", session="cccc", id=b, status="done")["error"] == "vote_first", "the Council cannot overrule the vote")
+check(nics(action="idea_decide", session="cccc", id=a, status="rejected")["error"] == "vote_first", "nor decline what the residents want")
+check(nics(action="idea_decide", session="cccc", id=a, status="open")["error"] == "vote_first", "nor put it back")
+check(nics(action="idea_decide", session="cccc", id=b, status="open")["ok"], "it can reopen a declined idea")
 check(nics(action="idea_vote_open", session="cccc", id=b)["ok"] and nics(action="idea_vote", session="aaaa", id=b, vote="for")["ok"], "a reopened idea is voted on afresh")
+
+# only the vote decides, and the Founder can veto
+psql("UPDATE aquaterra_players SET role = 'founder' WHERE email = 'bob@example.com'")
+d = idea("Moon garden")
+for st in ("accepted", "in_dev", "done", "rejected"):
+    check(nics(action="idea_decide", session="cccc", id=d, status=st, note="because")["error"] == "vote_first", f"no {st} without a vote")
+check(nics(action="idea_veto", session="cccc", id=d, note="because")["error"] == "founder", "the Council has no veto")
+check(nics(action="idea_veto", id=d, note="because")["error"] == "session", "nor a guest")
+check(nics(action="idea_veto", session="bbbb", id=d, note=" ")["error"] == "note", "a veto needs a reason")
+nics(action="idea_vote_open", session="cccc", id=d)
+nics(action="idea_vote", session="aaaa", id=d, vote="for")
+check(nics(action="idea_veto", session="bbbb", id=d, note="Breaks the economy")["ok"], "veto during the vote")
+r = nics(action="idea_votes")
+x = [x for x in r["results"] if str(x["id"]) == d][0]
+check(d not in [str(o["id"]) for o in r["open"]] and x["vetoed"] and not x["passed"] and x["note"] == "Breaks the economy" and x["yes"] == 1, "everyone sees the veto and the reason")
+check(nics(action="idea_vote", session="cccc", id=d, vote="for")["error"] == "closed", "the vote is over")
+check(nics(action="idea_decide", session="cccc", id=d, status="open")["error"] == "founder", "the Council does not lift a veto")
+check(nics(action="idea_veto", session="bbbb", id=d, note="again")["error"] == "closed", "not twice")
+check(nics(action="ideas", session="bbbb", status="rejected")["founder"] and not nics(action="ideas", session="cccc")["founder"], "the page knows the Founder")
+psql("UPDATE aquaterra_council SET email = 'bob@example.com' WHERE seat = 1")
+r = nics(action="idea_decide", session="bbbb", id=d, status="open")
+check(r["ok"] and not r["idea"]["vetoed"], "the Founder lifts it")
+psql(f"UPDATE aquaterra_nics_idea_votes SET closed_at = now() - interval '20 days' WHERE idea_id = {a}")
+check(a not in [str(x["id"]) for x in nics(action="idea_votes")["results"]], "old results are gone")
+check(nics(action="idea_veto", session="bbbb", id=a, note="Too costly")["ok"], "veto after the vote, before it is built")
+check([x for x in nics(action="idea_votes")["results"] if str(x["id"]) == a][0]["vetoed"], "a late veto is shown again")
+
+# the ferry stop
+for _ in range(2):
+    load(os.path.join(HERE, "ferry-stop-vote.sql"))
+f = [x for x in nics(action="idea_votes")["open"] if x["title"].startswith("A ferry stop")]
+check(len(f) == 1 and f[0]["author"] is None and f[0]["category"] == "transport", "on the board once, without an author")
+check(len({[x for x in nics(action="idea_votes", lang=l)["open"] if x["id"] == f[0]["id"]][0]["title"] for l in "en vi zh id fr it de ar bg es pt ja ko th tr".split()}) == 15, "in every language")
+check([x for x in nics(action="ideas")["ideas"] if x["id"] == f[0]["id"]][0]["author"] is None, "no author on the board")
 print(f"votes: {passed} checks passed")

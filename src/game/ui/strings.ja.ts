@@ -85,5 +85,5 @@ export const ja: UiStrings = {
   promo: (pct, ends) => `すべてのTideパックが${pct}%増量され、購入と同時にウォレットに入ります。終了まで${ends}。`,
   planet: { loading: "惑星を読み込んでいます…", none: "この番号の惑星はありません。" },
   notFound: { text: "ページが見つかりません", home: "ホームに戻る" },
-  state: { ideas: "NICSへのアイデア", rich: "資産ランキング", ideasTitle: "住民のアイデア。", ideasBody: "NICS AIが住民のアイデアを集めて評議会に届けます。評議会のメンバーが開発に採用するか、見送るかを決めます。" },
+  state: { ideas: "NICSへのアイデア", rich: "資産ランキング", ideasTitle: "住民のアイデア。", ideasBody: "NICS AIが住民のアイデアを集めて評議会に届けます。評議会が投票にかけ、住民が決めます。" },
 };

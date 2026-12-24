@@ -89,13 +89,14 @@ check(len(nics({"action": "ideas", "session": "bbbb", "status": "mine"})["ideas"
 check(nics({"action": "idea_decide", "session": "aaaa", "id": str(idea["id"]), "status": "accepted"})["error"] == "council", "not council")
 check(nics({"action": "idea_decide", "session": "bbbb", "id": str(idea["id"]), "status": "accepted"})["error"] == "council", "term ended")
 check(nics({"action": "ideas", "session": "cccc"})["council"] is True, "council flag")
-check(nics({"action": "idea_decide", "session": "cccc", "id": str(idea["id"]), "status": "rejected"})["error"] == "note", "reject needs a note")
+check(nics({"action": "idea_decide", "session": "cccc", "id": str(idea["id"]), "status": "in_dev"})["error"] == "vote_first", "the residents decide by vote")
+psql(f"UPDATE aquaterra_nics_ideas SET status = 'accepted' WHERE id = {idea['id']}")  # as after a vote for it (test_votes.py)
 d = nics({"action": "idea_decide", "session": "cccc", "id": str(idea["id"]), "status": "in_dev", "note": "Taking it into the next build."})
 check(d["idea"]["status"] == "in_dev" and d["idea"]["decidedBy"] == "Cat" and d["idea"]["councilNote"], "in development")
 check(nics({"action": "idea_withdraw", "session": "aaaa", "id": str(idea["id"])})["error"] == "closed", "no withdraw after decision")
 check(nics({"action": "idea_withdraw", "session": "aaaa", "id": str(r2["idea"]["id"])})["error"] == "not_found", "only own withdraw")
 check(len(nics({"action": "ideas", "status": "in_dev"})["ideas"]) == 1, "filter by status")
-d = nics({"action": "idea_decide", "session": "cccc", "id": str(r2["idea"]["id"]), "status": "rejected", "note": "Same as an idea in development."})
+psql(f"UPDATE aquaterra_nics_ideas SET status = 'rejected' WHERE id = {r2['idea']['id']}")  # as after a vote against it
 check(nics({"action": "idea_support", "session": "aaaa", "id": str(r2["idea"]["id"])})["error"] == "closed", "no support for declined")
 
 # limit

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Brain, Crown, Heart, Lightbulb, Loader2, Send, Vote } from "lucide-react";
+import { Ban, Bot, Brain, Crown, Heart, Lightbulb, Loader2, Send, Vote } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { Panel, btnMain, btnSoft, input } from "@/game/bank/ui";
 import {
-  IDEA_STATUSES, IDEA_TOPICS, decideIdea, fetchIdeas, submitIdea, supportIdea, withdrawIdea,
+  IDEA_TOPICS, decideIdea, fetchIdeas, submitIdea, supportIdea, withdrawIdea,
   type Idea, type IdeaError, type IdeaFilter, type IdeaStatus, type IdeaTopic, type IdeasBoard,
 } from "@/game/ideas/api";
 import { ideaStrings, type IdeaStrings } from "@/game/ideas/strings";
-import { openVote, useVotes, type IdeaVote, type Votes } from "@/game/ideas/votes";
+import { openVote, useVotes, vetoIdea, type IdeaVote, type Votes } from "@/game/ideas/votes";
 import { voteStrings } from "@/game/ideas/voteStrings";
 import { VoteCard } from "@/game/ideas/VoteCard";
 import { Choice } from "@/components/Choice";
@@ -26,7 +26,7 @@ const statusTone: Record<IdeaStatus, string> = {
   rejected: "border-border text-muted-foreground",
 };
 
-/** /ideas: residents tell NICS AI how the world should grow; the Council of First Light decides. */
+/** /ideas: residents tell NICS AI how the world should grow; the Council puts ideas to the vote, the residents decide, the Founder has a veto. */
 const Ideas = () => {
   const { language } = useLanguage();
   const t = ideaStrings(language);
@@ -162,7 +162,7 @@ const Ideas = () => {
           {board && board.ideas.length === 0 && <p className="text-sm text-muted-foreground">{t.empty}</p>}
           <ul className="space-y-3">
             {board?.ideas.map((i) => (
-              <IdeaCard key={i.id} i={i} t={t} council={board.council} session={session} voting={!!votes?.open.some((v) => v.id === i.id)} onVoteOpened={() => { void reloadVotes(); void load(); }} onChange={replace} onGone={load} fail={fail} />
+              <IdeaCard key={i.id} i={i} t={t} council={board.council} founder={!!board.founder} session={session} voting={!!votes?.open.some((v) => v.id === i.id)} onVoteChanged={() => { void reloadVotes(); void load(); }} onChange={replace} onGone={load} fail={fail} />
             ))}
           </ul>
         </Panel>
@@ -190,12 +190,13 @@ function Voting({ votes, onVoted }: { votes: Votes | null; onVoted: (v: IdeaVote
   );
 }
 
-function IdeaCard({ i, t, council, session, voting, onVoteOpened, onChange, onGone, fail }: {
-  i: Idea; t: IdeaStrings; council: boolean; session: string | null; voting: boolean; onVoteOpened: () => void;
+function IdeaCard({ i, t, council, founder, session, voting, onVoteChanged, onChange, onGone, fail }: {
+  i: Idea; t: IdeaStrings; council: boolean; founder: boolean; session: string | null; voting: boolean; onVoteChanged: () => void;
   onChange: (i: Idea) => void; onGone: () => void; fail: (e: IdeaError) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(i.councilNote ?? "");
+  const [reason, setReason] = useState("");
   const { language } = useLanguage();
   const tv = voteStrings(language);
   const toVote = async () => {
@@ -205,7 +206,17 @@ function IdeaCard({ i, t, council, session, voting, onVoteOpened, onChange, onGo
     setBusy(false);
     if (r.ok) {
       toast.success(tv.opened);
-      onVoteOpened();
+      onVoteChanged();
+    } else toast.error(tv.errors[r.error]);
+  };
+  const veto = async () => {
+    if (!session) return;
+    setBusy(true);
+    const r = await vetoIdea(session, i.id, reason.trim());
+    setBusy(false);
+    if (r.ok) {
+      toast.success(tv.vetoDone);
+      onVoteChanged();
     } else toast.error(tv.errors[r.error]);
   };
   const run = async <T,>(p: Promise<{ ok: true; data: T } | { ok: false; error: IdeaError }>, done: (d: T) => void) => {
@@ -235,7 +246,7 @@ function IdeaCard({ i, t, council, session, voting, onVoteOpened, onChange, onGo
         <p className="mt-2 flex gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 p-2 text-xs">
           <Crown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
           <span>
-            <b>{t.councilNote}:</b> {i.councilNote}
+            <b>{i.vetoed ? tv.vetoed : `${t.councilNote}:`}</b> {i.councilNote}
             {i.decidedBy && <span className="text-muted-foreground"> · {t.decidedBy(i.decidedBy)}</span>}
           </span>
         </p>
@@ -258,23 +269,36 @@ function IdeaCard({ i, t, council, session, voting, onVoteOpened, onChange, onGo
           </button>
         )}
       </div>
-      {session && council && !voting && (
+      {session && council && !voting && (!i.vetoed || founder) && (
         <div className="mt-3 space-y-2 rounded-lg border border-amber-400/40 p-2">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-300"><Crown className="h-3.5 w-3.5" />{t.decide}</p>
-          {i.status === "open" && (
+          <p className="text-xs text-muted-foreground">{tv.onlyVote}</p>
+          {i.status === "open" ? (
             <button className={btnMain} disabled={busy} onClick={() => void toVote()}>
               <Vote className="h-4 w-4" />
               {tv.open}
             </button>
+          ) : (
+            <>
+              <input className={input} value={note} maxLength={400} placeholder={t.councilNote} onChange={(e) => setNote(e.target.value)} />
+              <div className="flex flex-wrap gap-1.5">
+                {(i.status === "rejected" ? (["open"] as const) : (["accepted", "in_dev", "done"] as const)).filter((s) => s !== i.status).map((s) => (
+                  <button key={s} className={btnSoft} disabled={busy} onClick={() => run(decideIdea(session, i.id, s, note), (d) => onChange(d.idea))}>
+                    {t.actions[s]}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
-          <input className={input} value={note} maxLength={400} placeholder={t.notePh} onChange={(e) => setNote(e.target.value)} />
-          <div className="flex flex-wrap gap-1.5">
-            {IDEA_STATUSES.filter((s) => s !== i.status).map((s) => (
-              <button key={s} className={btnSoft} disabled={busy} onClick={() => run(decideIdea(session, i.id, s, note), (d) => onChange(d.idea))}>
-                {t.actions[s]}
-              </button>
-            ))}
-          </div>
+        </div>
+      )}
+      {session && founder && i.status !== "done" && i.status !== "rejected" && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-rose-300/40 p-2">
+          <input className={`${input} min-w-0 flex-1 basis-48`} value={reason} maxLength={400} placeholder={tv.vetoPh} aria-label={tv.vetoPh} onChange={(e) => setReason(e.target.value)} />
+          <button className={`${btnSoft} border-rose-300/60 text-rose-200`} disabled={busy || reason.trim().length < 3} onClick={() => void veto()}>
+            <Ban className="h-4 w-4" />
+            {tv.veto}
+          </button>
         </div>
       )}
     </li>

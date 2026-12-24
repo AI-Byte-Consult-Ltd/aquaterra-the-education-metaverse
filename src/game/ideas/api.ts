@@ -25,6 +25,7 @@ export interface Idea {
   words: string[];
   similar: number[];
   status: IdeaStatus;
+  vetoed?: boolean;
   councilNote: string | null;
   decidedBy: string | null;
   decidedAt: string | null;
@@ -37,6 +38,8 @@ export interface Idea {
 export interface IdeasBoard {
   signedIn: boolean;
   council: boolean;
+  /** The Founder may veto. */
+  founder?: boolean;
   perDay: number;
   leftToday: number;
   counts: Record<IdeaStatus | "all" | "residents", number>;
@@ -56,7 +59,7 @@ const call = async <T>(body: Record<string, unknown>): Promise<Res<T>> => {
     });
     const data = (await res.json().catch(() => null)) as (Record<string, unknown> & { ok?: boolean; error?: string }) | null;
     if (!data || typeof data !== "object") return { ok: false, error: "network" };
-    return data.ok ? { ok: true, data: data as T } : { ok: false, error: (String(data.error || "network") as IdeaError) };
+    return data.ok ? { ok: true, data: data as T } : { ok: false, error: data.error === "vote_first" || data.error === "founder" ? "status" : (String(data.error || "network") as IdeaError) };
   } catch {
     return { ok: false, error: "network" };
   }
