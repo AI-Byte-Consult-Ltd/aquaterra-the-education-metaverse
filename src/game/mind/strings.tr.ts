@@ -1,0 +1,55 @@
+import type { MindStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const millions = (p: number) => `${(p / 1e6).toFixed(1)} milyon`;
+
+export const tr: MindStrings = {
+  title: "Şehir Aklı",
+  short: "Akıl",
+  backToWorld: "Dünyaya dön",
+  intro:
+    "NICS AI'nın tek bir aklı var: NICS Language. NICS laboratuvarında sıfırdan kurulan bu modelin mimarisi, tokenizer'ı ve ağırlıkları kendine ait. Laboratuvarda büyür. AquaTerra onun numaralı sürümlerini alır ve sana kendi sunucusunda bunlarla yanıt verir (ağırlıklar sunucudan hiç çıkmaz); vatandaşların burada (onaylarıyla) öğrettikleri eğitimine geri döner.",
+  liveTitle: "Şehirdeki sürüm",
+  noLive: "Henüz hiçbir sürüm şehrin sınavını geçmedi. Geçene kadar NICS AI canlı sayılarla doldurulmuş hazır cümlelerle yanıt verir, asla denetlenmemiş metinle değil.",
+  version: (v: number) => `Sürüm ${v}`,
+  step: (s: number) => `${n(s)} adım eğitildi`,
+  params: (p: number) => `${millions(p)} parametre`,
+  exam: (passed: number, total: number) => `sınav: ${n(total)} yanıttan ${n(passed)} tanesi geçti`,
+  examNone: "henüz sınanmadı",
+  experimental: "Deneysel sürüm, hâlâ öğreniyor",
+  experimentalNote: "Bu sürüm sınavı geçmeden, bilerek yayına alındı: deneyin amacı vatandaşların aklın büyüyüşünü görmesi. Yanıtları acemice ya da konu dışı olabilir. Şehir yine de uydurma sayı, bağlantı ya da biçimlendirme içeren cümleleri çıkarır.",
+  experimentalTry: "Deneysel sürüm, hâlâ öğreniyor: yanıtlar acemice ya da konu dışı olabilir.",
+  failedExperimental: "Bu sefer güvenle gösterilecek bir şey yok: her cümlede uydurma sayı, bağlantı ya da biçimlendirme vardı, şehir de yanıtı göstermedi.",
+  busy: "Şehir Aklı şu anda diğer vatandaşlara yanıt veriyor. Lütfen bir dakika sonra tekrar dene.",
+  examRule: (min: number) => `Bir sürüm ancak sınav yanıtlarının en az %${Math.round(min * 100)} kadarı şehrin denetiminden geçerse yayına girer: yalnızca olguların kendi etiketleri, uydurma sayı yok, bağlantı yok.`,
+  releasesTitle: "Laboratuvardan gelen sürümler",
+  noReleases: "Laboratuvar henüz sürüm göndermedi.",
+  status: { shadow: "gölgede", live: "yayında", retired: "emekli", experimental: "yayında, deneysel" } as Record<string, string>,
+  dataTitle: "Şehrin geri verdikleri",
+  dataNote:
+    "Yalnızca onay veren vatandaşların satırları, adsız ve e-postasız paylaşılır. 👎 alan satırlar, tekrarlanan sorular ve tek bir sakinden gelen yığınlar alıkonur; böylece kimse aklı zehirleyemez.",
+  consenting: "Paylaşan vatandaşlar",
+  lines: "Diyalog satırları",
+  week: "Bu hafta",
+  sent: "Laboratuvara gönderilen",
+  dropped: "Güvenlik kurallarının alıkoyduğu",
+  lastFetch: (d: string | null) => (d ? `Laboratuvarın son alışı: ${new Date(d).toUTCString()}` : "Laboratuvar henüz bir şey almadı."),
+  tryTitle: "Yayındaki sürümle konuş",
+  tryNote: "Şehir Aklı şehrin sunucusunda düşünür ve yalnızca denetlenmiş yanıtını gönderir.",
+  signIn: "Şehir Aklı ile konuşmak için giriş yap.",
+  ready: "Bir soru seç ve sor.",
+  ask: "Sor",
+  thinking: "Düşünüyor",
+  tooMany: "Bu saat için bu kadar soru yeter. Lütfen sonra yine gel.",
+  failedCheck: "Bu yanıt şehrin denetiminden geçmedi, bu yüzden gösterilmiyor. Laboratuvar bu sürümün daha öğrenmesi gerektiğini görecek.",
+  loadError: "Şehir Aklı şu anda yanıt veremedi. Lütfen sonra tekrar dene.",
+  sample: "Burada senin kayıtların değil, örnek sayılar kullanılır.",
+  growTitle: "Akıl nasıl büyür",
+  grow: [
+    "Laboratuvar NICS Language'i kendi bilgisayarlarında eğitir ve buraya numaralı bir sürüm gönderir.",
+    "Bir vatandaş tek kelimesini görmeden önce oyun her sürümü kendi denetimleriyle sınar.",
+    "Konuşmaların, yasaların ve görevlerin (onayınla) bir sonraki sürüm için laboratuvara döner.",
+    "Sırada: akıl madenciliği. Cihazın aynı modelin eğitimine yardım edecek ve doğrulanan iş için Tide kazanacak.",
+  ],
+  offline: "Şehir Aklı kayıtları şu anda çevrimdışı.",
+};

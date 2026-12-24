@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const FIND: Partial<Record<Language, string>> = {
   en: "Search", vi: "Tìm kiếm", zh: "搜尋", id: "Cari", fr: "Rechercher", it: "Cerca", de: "Suchen", ar: "بحث", bg: "Търсене",
-  es: "Buscar", pt: "Buscar", ja: "検索", ko: "검색",
+  es: "Buscar", pt: "Buscar", ja: "検索", ko: "검색", tr: "Ara", th: "ค้นหา",
 };
 /** Lists longer than this get a search box. */
 const SEARCH_FROM = 12;

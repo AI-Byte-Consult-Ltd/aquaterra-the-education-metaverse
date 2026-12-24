@@ -1,4 +1,6 @@
 import type { Language } from "@/i18n/translations";
+import { th } from "./growthStrings.th";
+import { tr } from "./growthStrings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -324,5 +326,5 @@ const ko: GrowthStrings = {
   staffHint: "집을 지으면 일꾼이 늘어납니다",
 };
 
-const registry: Partial<Record<Language, GrowthStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko };
+const registry: Partial<Record<Language, GrowthStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko, th, tr };
 export const growthStrings = (lang: Language): GrowthStrings => registry[lang] ?? en;

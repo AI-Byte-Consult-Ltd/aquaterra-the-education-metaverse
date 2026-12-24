@@ -7,6 +7,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const en = {
   title: "Visitors",
@@ -119,5 +121,5 @@ const fr: VisitsStrings = {
   errors: { session: "Veuillez vous reconnecter.", forbidden: "Seuls le Fondateur et les admins voient les visiteurs.", network: "Le compteur n'a pas répondu." },
 };
 
-const registry: Partial<Record<Language, VisitsStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, VisitsStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 export const visitsStrings = (lang: Language): VisitsStrings => registry[lang] ?? en;

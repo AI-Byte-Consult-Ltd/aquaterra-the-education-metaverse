@@ -1,4 +1,6 @@
 import type { Language } from "@/i18n/translations";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 /** Resident+ (server/plus/plus.sql). Dates and numbers come formatted. */
 const en = {
@@ -446,5 +448,5 @@ const zh: PlusStrings = {
   network: "伺服器沒有回應。請稍後再試。",
 };
 
-const packs: Partial<Record<Language, PlusStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh };
+const packs: Partial<Record<Language, PlusStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh, th, tr };
 export const plusStrings = (language: Language): PlusStrings => packs[language] ?? en;

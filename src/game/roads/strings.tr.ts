@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const tr: RoadsStrings = {
+  tide,
+  pct,
+  title: "Yollar",
+  backToWorld: "Dünyaya dön",
+  intro:
+    "İki semt arasındaki her yolun bir sahibi olabilir. Sahibi, yolculuk vergisinden sonra o yoldaki her araba yolculuğunun ücretini kazanır. Yollar zamanla ve trafikle aşınır: yolunu bakımlı tut, yoksa First Light Transit masrafı sana yazarak onarır.",
+  company: "First Light Transit",
+  companyIntro: "Devletin ulaşım şirketi. Kimsenin almadığı yolların sahibidir, geçiş ücretlerini alır ve bütün onarımları yapar.",
+  companyBalance: "Şirket hesabı",
+  companyRoads: (k: number, sold: number) => `Kendine ait ${n(k)} yol, satılan ${n(sold)}`,
+  tolls: "Alınan geçiş ücretleri",
+  repairsPaid: "Onarımlara ödenen",
+  sales: "Yol satışları",
+  rulesTitle: "Yollar nasıl işler",
+  rules: (l: Required<Record<string, number>>) => [
+    `Fiyat: ${tide(l.road_price_base)} artı uzunluğun her karesi için ${tide(l.road_price_per_tile)}. İki semtinden birinde bulunurken kazanılmış TIDE ile alınır; sakin başına en fazla ${n(l.road_max_per_citizen)}.`,
+    `Her araba yolculuğu: ${pct(l.travel_tax_pct)} yolculuk vergisi Devlet Hazinesi'ne, kalanı yolun sahibine. Kendi yolunda yalnızca vergiyi ödersin.`,
+    `Aşınma: günde ${pct(l.road_decay_day_pct)}, yolculuk başına ${pct(l.road_wear_trip_pct)}. %0'dan %100'e tam onarım fiyatın ${pct(l.road_repair_full_pct)} kadarıdır; azı orantılıdır.`,
+    `Durum ${pct(l.road_full_income_pct)} altına inince sahibi her ücretten daha küçük pay alır, kalanı First Light Transit'e gider.`,
+    `Durum ${pct(l.road_auto_repair_pct)} altına inince First Light Transit yolu, masrafı sahibine yazarak onarır. Sahibi ödeyemezse yol devlete döner ve sahibi, fiyatın ${pct(l.road_takeover_refund_pct)} kadarını onarım düşülerek alır.`,
+    "Bu sayılar Konsey'in yasalarıdır.",
+  ],
+  roadsHere: "Bu semtin yolları",
+  yoursShort: "sen",
+  allRoads: "Tüm yollar ve kurallar →",
+  mine: "Yollarım",
+  all: "Tüm yollar",
+  noMine: "Henüz yolun yok.",
+  filterForSale: "Yalnızca satılık olanlar",
+  length: (d: number) => `${n(d)} kare`,
+  condition: "Durum",
+  owner: "Sahibi",
+  stateOwned: "First Light Transit",
+  price: "Fiyat",
+  tripsRevenue: (trips: number, rev: number) => `${n(trips)} yolculuk · kazanılan ${tide(rev)}`,
+  buy: (p: number) => `Satın al: ${tide(p)}`,
+  buyHere: "Almak için semtlerinden birinde bulun",
+  priceAway: (p: number) => `Satılık: ${tide(p)}. Almak için semtlerinden birine git.`,
+  bought: (name: string) => `${name} senin`,
+  repair: (c: number) => `%100'e onar: ${tide(c)}`,
+  repaired: (c: number) => `Onarıldı: ${tide(c)}`,
+  fullRepair: "Tam bakımlı",
+  worn: "Aşınmış: her ücretten daha küçük pay alırsın",
+  critical: "Onarım sınırına yakın",
+  spendable: (v: number) => `Yollara harcayabileceğin: ${tide(v)}.`,
+  signIn: "Yol almak için giriş yap.",
+  errors: {
+    session: "Oturumun sona erdi. Lütfen tekrar giriş yap.",
+    not_found: "Bu yol yok.",
+    taken: "Bu yolun zaten bir sahibi var.",
+    not_here: "Almak için yolun iki semtinden birine git.",
+    road_limit: "Bir sakinin sahip olabileceği en fazla yola sahipsin.",
+    insufficient: "Bunun için yeterli kazanılmış Tide yok.",
+    not_owner: "Bu yol senin değil.",
+    repaired: "Bu yolun onarıma ihtiyacı yok.",
+    amount: "Geçerli bir sayı gir.",
+    action: "Bilinmeyen istek.",
+    network: "Bağlantı sorunu. İnternetini kontrol edip tekrar dene.",
+  } satisfies Record<RoadsError, string>,
+};

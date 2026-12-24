@@ -8,6 +8,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const en = {
   commonwealth: "The AquaTerra Commonwealth",
@@ -514,7 +516,7 @@ const fr: StateStrings = {
   errors: { session: "Votre session a expiré. Veuillez vous reconnecter.", forbidden: "Vous n'occupez pas la fonction requise.", not_found: "Introuvable.", closed: "Cette étape est close.", not_eligible: "Vous ne pouvez pas participer à cette étape.", no_name: "Choisissez d'abord un nom de citoyen dans votre profil.", no_home: "Choisissez d'abord votre quartier de résidence.", cooldown: "Vous avez déménagé récemment. Vous pourrez déménager plus tard.", office: "Vous occupez une fonction dans votre quartier et ne pouvez pas déménager maintenant.", too_many: "Vous avez déjà le maximum de propositions ouvertes.", kind: "Choisissez le type de proposition.", title: "Le titre doit compter de 5 à 120 caractères.", body: "Le texte est trop court ou trop long.", district: "Choisissez un quartier valide.", param: "Cette valeur n'est pas autorisée ou est identique à l'actuelle.", amount: "Saisissez un montant entier de TIDE.", address: "Saisissez l'adresse.", floors: "Ce nombre d'étages ne correspond pas à ce type.", name: "Utilisez 3 à 40 lettres, et un nom qu'aucun quartier ne porte encore.", post: "Choisissez un poste.", citizen: "Aucun résident avec exactement ce nom de citoyen, ou plus d'un.", choice: "Choisissez une option.", funds: "Pas assez d'argent sur cette ligne ou dans le Trésor.", ledger: "Le registre TIDE n'est pas encore actif.", law: "Cette loi n'est pas en vigueur, ou ne peut pas être abrogée ainsi.", action: "Action inconnue.", network: "Problème de connexion. Vérifiez internet et réessayez." },
 };
 
-const registry: Partial<Record<Language, StateStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, StateStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 
 export const stateStrings = (lang: Language): StateStrings => registry[lang] ?? en;
 export const stateLocale = (lang: Language): string => (registry[lang] ? lang : "en");

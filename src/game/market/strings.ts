@@ -7,6 +7,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 const p2 = (v: number) => v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
@@ -200,5 +202,5 @@ const fr: MarketStrings = {
   heritageNote: "Échanger d'anciens NFT",
 };
 
-const registry: Partial<Record<Language, MarketStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, MarketStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 export const marketStrings = (lang: Language): MarketStrings => registry[lang] ?? en;

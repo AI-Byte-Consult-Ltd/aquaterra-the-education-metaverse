@@ -11,6 +11,8 @@ import { ja } from "./codex.ja";
 import { ko } from "./codex.ko";
 import { vi } from "./codex.vi";
 import { zh } from "./codex.zh";
+import { th } from "./codex.th";
+import { tr } from "./codex.tr";
 
 /*
  * The Codex: one place in the app that explains how AquaTerra is governed. The constitution, how to win an office,
@@ -182,5 +184,5 @@ export const en: CodexStrings = {
   findNumber: "Find a number",
 };
 
-const ALL: Partial<Record<Language, CodexStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko };
+const ALL: Partial<Record<Language, CodexStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko, th, tr };
 export const codexStrings = (language: Language): CodexStrings => ALL[language] ?? en;

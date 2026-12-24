@@ -1,5 +1,7 @@
 import type { Language } from "@/i18n/translations";
 import type { LandDriveError } from "./api";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 type F = (a: string | number) => string;
 export interface LandDriveStrings {
@@ -547,5 +549,5 @@ const ko: LandDriveStrings = {
   reward: (a) => `새해의 땅: 새 부지 ${a}개 보상!`,
 };
 
-export const landDriveRegistry: Partial<Record<Language, LandDriveStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko };
+export const landDriveRegistry: Partial<Record<Language, LandDriveStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko, th, tr };
 export const landDriveStrings = (lang: Language): LandDriveStrings => landDriveRegistry[lang] ?? en;

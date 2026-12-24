@@ -8,6 +8,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -414,6 +416,6 @@ const fr: BankStrings = {
   errors: { session: "Votre session a expiré. Veuillez vous reconnecter.", forbidden: "Vous n'avez pas le droit de faire cela.", insufficient: "Pas assez de Tide pour cela.", amount: "Saisissez un nombre entier de TIDE.", not_owner: "Ce n'est pas votre parcelle.", pledged: "Cette parcelle est déjà mise en garantie.", auction: "Cette parcelle est aux enchères.", debt: "Payez d'abord ce que vous devez à l'État.", too_much: "C'est plus que ce que la banque prête pour cela.", days: "Choisissez une durée permise par la loi.", bank_short: "La banque ne peut pas prêter autant pour le moment.", not_found: "Introuvable.", closed: "Cette enchère est terminée.", self: "Vous ne pouvez pas faire cela à vous-même.", low_bid: "Votre offre est trop basse.", plot_limit: "Vous possédez le maximum de parcelles autorisé par résident.", no_citizen: "Aucun citoyen avec ce nom exact.", reason: "Écrivez un motif d'au moins cinq lettres.", action: "Demande inconnue.", network: "Problème de connexion. Vérifiez internet et réessayez." },
 };
 
-const registry: Partial<Record<Language, BankStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, BankStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 
 export const bankStrings = (lang: Language): BankStrings => registry[lang] ?? en;

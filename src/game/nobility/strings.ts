@@ -1,6 +1,8 @@
 import type { Language } from "@/i18n/translations";
 import type { Rank, Tradition } from "./Arms";
 import type { Form, TitleError } from "./api";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -214,6 +216,6 @@ const ko: TitleStrings = {
   errors: { session: "다시 로그인하세요.", name: "먼저 프로필에서 시민 이름을 정하세요.", rank: "지금은 이 칭호를 받을 수 없습니다.", price: "가격이 바뀌었습니다. 다시 확인하세요.", insufficient: "자유 TIDE가 부족합니다.", district: "먼저 거주 구역을 정하세요.", taken: "이 구역에는 이미 공작이 있습니다.", arms: "이 문장은 저장할 수 없습니다.", action: "처리하지 못했습니다. 다시 시도하세요.", network: "연결되지 않았습니다. 다시 시도하세요." },
 };
 
-const registry: Record<Language, TitleStrings> = { en, vi, zh, id, fr, de, bg, it, ar, es, pt, ja, ko } as Record<Language, TitleStrings>;
+const registry: Record<Language, TitleStrings> = { en, vi, zh, id, fr, de, bg, it, ar, es, pt, ja, ko, th, tr } as Record<Language, TitleStrings>;
 export const titleStrings = (lang: Language): TitleStrings => registry[lang] ?? en;
 export const rankName = (t: TitleStrings, rank: Rank, form: Form) => t.ranks[rank][form === "f" ? 1 : 0];

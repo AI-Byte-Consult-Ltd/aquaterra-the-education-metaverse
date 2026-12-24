@@ -7,6 +7,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 const millions = (p: number) => `${(p / 1e6).toFixed(1)} M`;
@@ -212,5 +214,5 @@ const fr: MindStrings = {
   offline: "Les registres de l'Esprit de la ville sont hors ligne pour le moment.",
 };
 
-const registry: Partial<Record<Language, MindStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, MindStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 export const mindStrings = (lang: Language): MindStrings => registry[lang] ?? en;

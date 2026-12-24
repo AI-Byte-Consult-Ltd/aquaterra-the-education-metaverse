@@ -1,6 +1,8 @@
 /** Texts of the packs that carry things: the home in the Starter Pack and the Winter Pack (server/packs/packs.sql). */
 import type { Language } from "@/i18n/translations";
 import type { StoreError } from "./storeBilling";
+import { th } from "./packs.th";
+import { tr } from "./packs.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -228,5 +230,5 @@ const ko: PackStrings = {
   winterUsed: used("이미 윈터 팩을 가지고 있습니다. 주민당 하나이며, 이 결제는 Google에서 3일 안에 환불됩니다.", "이미 윈터 팩을 가지고 있습니다."),
 };
 
-export const packRegistry: Partial<Record<Language, PackStrings>> = { en, bg, de, fr, it, id, vi, zh, ar, es, pt, ja, ko };
+export const packRegistry: Partial<Record<Language, PackStrings>> = { en, bg, de, fr, it, id, vi, zh, ar, es, pt, ja, ko, th, tr };
 export const packStrings = (l: Language): PackStrings => packRegistry[l] ?? en;

@@ -1,4 +1,6 @@
 import type { Language } from "@/i18n/translations";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const en = {
   greeting: "Happy New Year!",
@@ -143,5 +145,5 @@ const ko: WinterStrings = {
   errors: { session: "다시 로그인하세요.", claimed: "이미 받은 선물입니다.", over: "축제가 끝났습니다.", treasury_empty: "리저브가 지금 비어 있습니다. 나중에 다시 시도하세요.", network: "연결되지 않았습니다. 다시 시도하세요." },
 };
 
-export const winterRegistry: Partial<Record<Language, WinterStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko };
+export const winterRegistry: Partial<Record<Language, WinterStrings>> = { en, fr, it, de, id, vi, zh, ar, bg, es, pt, ja, ko, th, tr };
 export const winterStrings = (lang: Language): WinterStrings => winterRegistry[lang] ?? en;

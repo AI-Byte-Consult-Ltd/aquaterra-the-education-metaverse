@@ -1,4 +1,4 @@
-export type Language = "en" | "fr" | "it" | "de" | "id" | "vi" | "zh" | "ar" | "bg" | "ru" | "es" | "pt" | "ja" | "ko";
+export type Language = "en" | "fr" | "it" | "de" | "id" | "vi" | "zh" | "ar" | "bg" | "ru" | "es" | "pt" | "ja" | "ko" | "tr" | "th";
 
 export interface LanguageInfo {
   code: Language;
@@ -21,6 +21,8 @@ export const languages: LanguageInfo[] = [
   { code: "zh", name: "繁體中文", flag: "🇹🇼", dir: "ltr" },
   { code: "ja", name: "日本語", flag: "🇯🇵", dir: "ltr" },
   { code: "ko", name: "한국어", flag: "🇰🇷", dir: "ltr" },
+  { code: "tr", name: "Türkçe", flag: "🇹🇷", dir: "ltr" },
+  { code: "th", name: "ไทย", flag: "🇹🇭", dir: "ltr" },
   { code: "ar", name: "العربية", flag: "🇸🇦", dir: "rtl" },
   { code: "bg", name: "Български", flag: "🇧🇬", dir: "ltr" },
   { code: "ru", name: "Русский", flag: "🇷🇺", dir: "ltr", hidden: true },
@@ -91,7 +93,7 @@ export const startLanguage = (): Language => {
   return currentLanguage();
 };
 
-type TranslationKeys = typeof en;
+export type TranslationKeys = typeof en;
 
 const en = {
   // Navbar
@@ -2034,6 +2036,9 @@ const ko: TranslationKeys = {
   ft_copyright: "© 2024 AquaTerra World. 모든 권리 보유.",
 };
 
+import { tr } from "./translations.tr";
+import { th } from "./translations.th";
+
 export const translations: Record<Language, TranslationKeys> = {
   en,
   fr,
@@ -2049,4 +2054,6 @@ export const translations: Record<Language, TranslationKeys> = {
   pt,
   ja,
   ko,
+  tr,
+  th,
 };

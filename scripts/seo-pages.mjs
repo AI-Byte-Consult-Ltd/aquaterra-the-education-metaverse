@@ -161,6 +161,10 @@ const LANGS = [
     "専用の住所を持つ区画を手に入れ、米、野菜、花、果物を育て、海でエビや魚を養殖し、収穫物をシティマーケットで売りましょう。新しい住民は全員、最初の区画のために1,000 Tideを受け取ります。街は住民とNICS AIが共に治めています。", "今すぐプレイ"],
   ["ko", "ko_KR", "AquaTerra World: 벼농사와 도시 건설 무료 시뮬레이션 게임", "640 × 640칸의 세계에서 벼를 기르고, 집을 짓고, 물고기를 잡고, 거래하세요. 브라우저와 Android에서 무료, 한국어 지원.",
     "나만의 주소가 있는 부지를 갖고 쌀, 채소, 꽃, 과일을 기르고, 바다에서 새우와 물고기를 키워 도시 마켓에서 수확물을 파세요. 새 주민은 모두 첫 부지를 위한 1,000 Tide를 받습니다. 도시는 주민들이 NICS AI와 함께 다스립니다.", "지금 플레이"],
+  ["tr", "tr_TR", "AquaTerra World: ücretsiz çiftlik ve şehir kurma oyunu", "640 × 640 karelik bir dünyada pirinç yetiştir, evler kur, balık tut ve ticaret yap. Tarayıcıda ve Android'de ücretsiz, Türkçe.",
+    "Kendi adresi olan bir arsan olsun; pirinç, sebze, çiçek ve meyve yetiştir, denizde karides ve balık üret, hasadını Şehir Pazarı'nda sat. Her yeni sakin, ilk arsası için 1.000 Tide alır. Şehri sakinler NICS AI ile birlikte yönetir.", "Hemen oyna"],
+  ["th", "th_TH", "AquaTerra World: เกมทำนาและสร้างเมืองฟรี", "ปลูกข้าว สร้างบ้าน จับปลา และค้าขายในโลกขนาด 640 × 640 เล่นฟรีบนเบราว์เซอร์หรือ Android รองรับภาษาไทย",
+    "เป็นเจ้าของที่ดินที่มีที่อยู่ของตัวเอง ปลูกข้าว ผัก ดอกไม้ และผลไม้ เลี้ยงกุ้งและปลาในทะเล แล้วขายผลผลิตที่ตลาดเมือง ผู้อยู่อาศัยใหม่ทุกคนได้รับ 1,000 Tide สำหรับที่ดินแปลงแรก เมืองนี้บริหารโดยผู้อยู่อาศัยร่วมกับ NICS AI", "เล่นเลย"],
   ["bg", "bg_BG", "AquaTerra World: безплатна игра с ферми и строеж на град", "Отглеждайте ориз, стройте къщи, ловете риба и търгувайте в свят 640 × 640. Безплатно в браузъра или на Android, на български.",
     "Притежавайте парцел със собствен адрес, отглеждайте ориз, зеленчуци, цветя и плодове, развъждайте скариди и риба в морето и продавайте реколтата на градския пазар. Всеки нов жител получава 1 000 Tide за първия си парцел. Градът се управлява от жителите заедно с NICS AI.", "Играй"],
   ["ar", "ar_AR", "AquaTerra World: لعبة مجانية للزراعة وبناء المدن", "ازرع الأرز وابنِ المنازل واصطد السمك وتاجر في عالم مساحته 640 × 640. مجانًا في المتصفح أو على Android وباللغة العربية.",
@@ -168,7 +172,7 @@ const LANGS = [
 ];
 const HREFLANG = [["en", "/"], ...LANGS.map(([l]) => [l === "zh" ? "zh-Hant" : l === "pt" ? "pt-BR" : l, `/${l}/`]), ["x-default", "/"]]
   .map(([l, h]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${h}" />`).join("\n    ");
-const LANG_LINKS = `<nav>${[["en", "/", "English"], ["es", "/es/", "Español"], ["pt", "/pt/", "Português (Brasil)"], ["ja", "/ja/", "日本語"], ["ko", "/ko/", "한국어"], ["vi", "/vi/", "Tiếng Việt"], ["id", "/id/", "Bahasa Indonesia"], ["zh", "/zh/", "繁體中文"], ["fr", "/fr/", "Français"],
+const LANG_LINKS = `<nav>${[["en", "/", "English"], ["es", "/es/", "Español"], ["pt", "/pt/", "Português (Brasil)"], ["ja", "/ja/", "日本語"], ["ko", "/ko/", "한국어"], ["tr", "/tr/", "Türkçe"], ["th", "/th/", "ไทย"], ["vi", "/vi/", "Tiếng Việt"], ["id", "/id/", "Bahasa Indonesia"], ["zh", "/zh/", "繁體中文"], ["fr", "/fr/", "Français"],
   ["de", "/de/", "Deutsch"], ["it", "/it/", "Italiano"], ["bg", "/bg/", "Български"], ["ar", "/ar/", "العربية"]]
   .map(([l, h, t]) => `<a href="${h}" hreflang="${l}" style="color:#7fd4ff;margin-right:14px">${t}</a>`).join("")}</nav>`;
 

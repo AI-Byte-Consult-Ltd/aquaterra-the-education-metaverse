@@ -1,5 +1,9 @@
 import type { Language } from "@/i18n/translations";
 import type { Tier } from "./grid";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
+import { th as prismTh } from "./prism.th";
+import { tr as prismTr } from "./prism.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -412,7 +416,7 @@ const prismPt = prismLang(rainPt, { title: "Prism Hills", intro: "O continente d
 const prismJa = prismLang(rainJa, { title: "Prism Hills", intro: "Rainbowlandの隣にあるPolygon LANDの大陸です。なだらかな丘と入り組んだ港があり、家はありません。1マスが1つのLAND NFTです。LANDがヘリテージ港を通って故郷に戻るまで、マスは野生の丘のままです。戻ると、同じ住所の1~3マスの小さな区画になります。", still: "まだ野生のまま", search: "区画 (x, y) またはトークン番号", notFound: "その区画はグリッドにありません。", loading: "Prism Hillsが姿を現しています…", mist: "野生の丘: このLANDはまだ故郷に戻っていません。", swapNote: (fee) => `PolygonでこのLANDをお持ちですか？ヘリテージ港でウォレットを連携して交換しましょう${fee}。同じ住所に区画が現れます。`, feeWord: "手数料", sizes: "区画の広さ", sizeNote: "広さはトークン番号で決まります。約10区画のうち6つが1マス、3つが2マス、1つが3マスです。", getThereNote: "Prism HillsはRainbowlandの隣にあります。フェリーはレインボー港からプリズム港へ、プリズム・コーズウェイの道路と鉄道はRainbowland駅から続いています。", inPrism: "Prism Hillsにいます。", arrived: "Prism Hillsへようこそ。", fareWord: "運賃:", harbour: "プリズム港", station: "Prism Hills駅", causeway: "プリズム・コーズウェイ → Rainbowland" });
 const prismKo = prismLang(rainKo, { title: "Prism Hills", intro: "Rainbowland 옆에 있는 Polygon LAND의 대륙입니다. 완만한 언덕과 들쭉날쭉한 항구가 있고 집은 없습니다. 칸마다 LAND NFT 하나입니다. LAND가 헤리티지 항구를 거쳐 돌아올 때까지 칸은 야생 언덕으로 남습니다. 돌아오면 같은 주소에 1~3칸짜리 작은 부지가 됩니다.", still: "아직 야생", search: "부지 (x, y) 또는 토큰 번호", notFound: "그 부지는 격자에 없습니다.", loading: "Prism Hills가 떠오르는 중…", mist: "야생 언덕: 이 LAND는 아직 집으로 돌아오지 않았습니다.", swapNote: (fee) => `Polygon에 이 LAND를 가지고 있나요? 헤리티지 항구에서 지갑을 연결하고 교환하세요${fee}. 같은 주소에 부지가 나타납니다.`, feeWord: "수수료", sizes: "부지 크기", sizeNote: "크기는 토큰 번호로 정해집니다. 열 개 중 여섯은 한 칸, 셋은 두 칸, 하나는 세 칸쯤입니다.", getThereNote: "Prism Hills는 Rainbowland 옆에 있습니다. 페리는 무지개 항구에서 프리즘 항구로 가고, 프리즘 둑길의 도로와 철도는 Rainbowland역에서 이어집니다.", inPrism: "Prism Hills에 있습니다.", arrived: "Prism Hills에 오신 것을 환영합니다.", fareWord: "요금", harbour: "프리즘 항구", station: "Prism Hills역", causeway: "프리즘 둑길 → Rainbowland" });
 
-const rainRegistry: Partial<Record<Language, RainbowStrings>> = { en, vi: rainVi, zh: rainZh, id: rainId, fr: rainFr, bg: rainBg, it: rainIt, de: rainDe, ar: rainAr, es: rainEs, pt: rainPt, ja: rainJa, ko: rainKo };
-const prismRegistry: Partial<Record<Language, PrismStrings>> = { en: prismEn, vi: prismVi, zh: prismZh, id: prismId, fr: prismFr, bg: prismBg, it: prismIt, de: prismDe, ar: prismAr, es: prismEs, pt: prismPt, ja: prismJa, ko: prismKo };
+const rainRegistry: Partial<Record<Language, RainbowStrings>> = { en, vi: rainVi, zh: rainZh, id: rainId, fr: rainFr, bg: rainBg, it: rainIt, de: rainDe, ar: rainAr, es: rainEs, pt: rainPt, ja: rainJa, ko: rainKo, th, tr };
+const prismRegistry: Partial<Record<Language, PrismStrings>> = { en: prismEn, vi: prismVi, zh: prismZh, id: prismId, fr: prismFr, bg: prismBg, it: prismIt, de: prismDe, ar: prismAr, es: prismEs, pt: prismPt, ja: prismJa, ko: prismKo, th: prismTh, tr: prismTr };
 export const rainbowStrings = (l: Language): RainbowStrings => rainRegistry[l] ?? en;
 export const prismStrings = (l: Language): PrismStrings => prismRegistry[l] ?? prismEn;

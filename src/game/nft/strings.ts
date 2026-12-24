@@ -8,6 +8,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => Math.round(v).toLocaleString("en");
 
@@ -187,5 +189,5 @@ const fr: NftStrings = {
   errors: { session: "Veuillez vous reconnecter.", username: "Ce nom d'utilisateur ne semble pas correct.", taken: "Ce profil Crypto.com est lié à un autre résident.", no_code: "Obtenez d'abord un nouveau code.", not_linked: "Liez d'abord votre profil Crypto.com.", too_many: "Trop de vérifications cette heure-ci. Réessayez plus tard.", not_found: "Introuvable, il a peut-être disparu.", nothing: "Rien à récupérer pour l'instant.", kind: "Cet objet ne peut pas se dresser sur une parcelle.", not_owner: "Ce n'est pas votre parcelle.", placed: "Il y est déjà.", full: "Cette parcelle n'a pas de place pour lui.", site: "Rien ne peut être construit sur cette parcelle.", built: "Un bâtiment se trouve sur cette parcelle.", forbidden: "Seul le Fondateur peut faire cela.", treasury_empty: "La Réserve est vide pour le moment.", action: "Cela n'a pas fonctionné.", no_profile: "Ce profil Crypto.com est introuvable. Vérifiez le nom d'utilisateur.", no_match: "Le code n'est pas encore dans votre bio. Enregistrez votre profil et réessayez.", cdc_down: "Crypto.com n'a pas répondu. Réessayez dans une minute.", network: "Pas de connexion à la ville. Veuillez réessayer." } as Record<NftError, string>,
 };
 
-const registry: Partial<Record<Language, NftStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, NftStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 export const nftStrings = (lang: Language): NftStrings => registry[lang] ?? en;

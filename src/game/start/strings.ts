@@ -7,6 +7,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const en = {
   brand: "AQUATERRA",
@@ -140,6 +142,6 @@ const fr: StartStrings = {
   site: "À propos d'AquaTerra",
 };
 
-const registry: Partial<Record<Language, StartStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, StartStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 
 export const startStrings = (lang: Language): StartStrings => registry[lang] ?? en;
