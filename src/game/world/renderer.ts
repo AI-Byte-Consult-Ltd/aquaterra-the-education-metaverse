@@ -20,6 +20,7 @@ import type { Mode } from "../travel/network";
 import { drawFieldTile, fieldStage, fieldTint, type FieldStage, type MapField } from "../farm/map";
 import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/avatars";
 import { walkerAt, type Walker } from "../orders/workers";
+import { drawWorker } from "../orders/outfits";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
 import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
@@ -1144,37 +1145,12 @@ export class WorldRenderer {
     const list = this.workers
       .map((wk) => {
         const at = walkerAt(wk, time);
-        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase };
+        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind };
       })
       .filter(({ p }) => Math.abs(p.px - this.camera.cx) < w && Math.abs(p.py - this.camera.cy) < h)
       .sort((a, b) => a.p.py - b.p.py);
-    for (const { p, moving, ph } of list) {
-      const step = moving ? Math.sin(time / 140 + ph * 20) : 0;
-      const z = 1.3 * Math.max(0.55, Math.min(1, s)) * k;
-      const x = p.px;
-      const y = p.py;
-      ctx.fillStyle = "rgba(0,0,0,0.25)";
-      ctx.beginPath();
-      ctx.ellipse(x, y, 4 * z, 1.8 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1.6 * z;
-      ctx.beginPath();
-      ctx.moveTo(x - 1.2 * z, y - 5 * z);
-      ctx.lineTo(x - 1.2 * z - step * 1.6 * z, y);
-      ctx.moveTo(x + 1.2 * z, y - 5 * z);
-      ctx.lineTo(x + 1.2 * z + step * 1.6 * z, y);
-      ctx.stroke();
-      ctx.fillStyle = "#f97316";
-      ctx.fillRect(x - 2.6 * z, y - 11 * z, 5.2 * z, 6.5 * z);
-      ctx.fillStyle = "#f1c27d";
-      ctx.beginPath();
-      ctx.arc(x, y - 13.2 * z, 2.2 * z, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(x, y - 14 * z, 2.6 * z, Math.PI, 0);
-      ctx.fill();
+    for (const { p, moving, ph, kind } of list) {
+      drawWorker(ctx, p.px, p.py, 1.3 * Math.max(0.55, Math.min(1, s)) * k, kind, moving ? Math.sin(time / 140 + ph * 20) : 0, ph * 97);
     }
   }
 

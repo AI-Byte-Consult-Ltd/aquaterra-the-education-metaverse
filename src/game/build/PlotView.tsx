@@ -37,6 +37,7 @@ import type { BuildStrings } from "./strings";
 import { fetchCatalog, materialsSaving, recipeFor, type MyIndustry } from "@/game/industry/api";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { loadStaff, staffPlan, type PlotStaff } from "@/game/orders/workers";
+import { CrewHelp, CrewPlaceCard, HireBuilders, useCrews, type Crews } from "@/game/crew/CrewPanel";
 import PierPanel, { pierStrings } from "./PierPanel";
 import { uiStrings } from "@/game/ui/strings";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -110,7 +111,7 @@ interface Props {
 type Choice = { kind: "cottage" | "tower"; design: number } | null;
 
 /** Workers of this plot: people living in a home, or workers at a company or field (server/city). */
-function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
+function PlotWorkers({ world, plot, crews }: { world: World; plot: Plot; crews: Crews | null }) {
   const [st, setSt] = useState<PlotStaff | null>(null);
   const { language } = useLanguage();
   const t = uiStrings(language).plot;
@@ -121,12 +122,14 @@ function PlotWorkers({ world, plot }: { world: World; plot: Plot }) {
       stop = true;
     };
   }, [world, plot.id]);
-  if (!st) return null;
+  const place = crews?.view?.places.find((p) => p.plotId === plot.id);
+  if (!st && !place) return null;
   return (
     <section className="space-y-1 rounded-xl border border-orange-400/40 bg-orange-400/5 p-3 text-sm">
       <h3 className="flex items-center gap-1.5 font-semibold text-orange-200"><Users className="h-4 w-4" />{t.workers}</h3>
-      {st.people !== undefined && <p>{t.lives(st.people)}</p>}
-      {st.jobs !== undefined && (
+      {st?.people !== undefined && <p>{t.lives(st.people)}</p>}
+      {place && <><CrewPlaceCard p={place} crews={crews!} /><CrewHelp view={crews!.view!} /></>}
+      {!place && st?.jobs !== undefined && (
         <p>
           {t.jobs(st.workers ?? 0, st.jobs, Math.round((st.output ?? 1) * 100))}
           {st.workers !== undefined && st.workers < st.jobs ? t.moreHomes : "."}
@@ -152,6 +155,8 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
   const [choice, setChoice] = useState<Choice>(null);
   const [busy, setBusy] = useState(false);
   const [arm, setArm] = useState<string | null>(null);
+  const crews = useCrews(session, () => void onChanged());
+  const site = crews.view?.sites.find((x) => x.plotId === plot.id);
   const [cat, setCat] = useState<MyIndustry | null>(null);
   useEffect(() => {
     if (session) void fetchCatalog(session).then((r) => r.ok && setCat(r.data));
@@ -361,6 +366,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                   {arm === "rush" ? t.confirm : t.finishNow(rushFee(b, rules, now))}
                 </button>
                 <p className="text-[11px] leading-snug text-muted-foreground">{t.finishNote}</p>
+                {site?.tide != null && <HireBuilders tide={site.tide} busy={busy || crews.busy !== null} poor={crews.view!.balance < site.tide} onHire={() => void crews.hire(plot.id, site.tide!)} />}
               </div>
             )}
             {mine && !building && (mine.rate > 0 ? <p className="text-xs text-muted-foreground">{t.income(mine.rate, Number(mine.taxPct))}</p> : <p className="text-xs text-muted-foreground">{t.noIncome}</p>)}
@@ -637,7 +643,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
             onPreview={setPierPreview}
             onChanged={onChanged}
           />
-          <PlotWorkers world={world} plot={plot} />
+          <PlotWorkers world={world} plot={plot} crews={yours && session ? crews : null} />
         </aside>
       </div>
     </div>

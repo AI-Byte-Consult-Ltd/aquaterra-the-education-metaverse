@@ -51,6 +51,9 @@ export interface Field {
   units: number;
   /** extra harvest (already in units) from my fields next door, percent */
   bonusPct?: number;
+  /** fed with seaweed: extra harvest, percent (already in units); feed: what it takes and gives, null when it cannot be fed */
+  fedPct?: number;
+  feed?: { kelp: number; extra: number } | null;
   plantedAt: string;
   readyAt: string;
   wiltsAt: string;
@@ -111,6 +114,9 @@ export interface MyFarm extends Market {
   seed?: number;
   harvested?: number;
   destroyed?: number;
+  fed?: number;
+  kelpUsed?: number;
+  extra?: number;
   units?: number;
   sold?: number;
   carry?: number;
@@ -154,6 +160,8 @@ export const plant = (session: string, plotId: number, crop: string) => call<MyF
 export const plantAll = (session: string, crop: string) => call<MyFarm>({ action: "plantall", session, crop });
 export const deliverOrder = (session: string, orderId: number) => call<MyFarm>({ action: "farmorder", session, orderId });
 export const harvest = (session: string, plotId?: number) => call<MyFarm>({ action: "harvest", session, ...(plotId !== undefined ? { plotId } : {}) });
+/** Feed one field, or every field that can be fed, with seaweed from the barn. */
+export const feedFields = (session: string, plotId?: number) => call<MyFarm>({ action: "feed", session, ...(plotId === undefined ? {} : { plotId }) });
 export const clearField = (session: string, plotId: number) => call<MyFarm>({ action: "clear", session, plotId });
 export const sellToReserve = (session: string, crop: string, units?: number) => call<MyFarm>({ action: "reserve", session, crop, ...(units ? { units } : {}) });
 export const placeOrder = (session: string, side: "buy" | "sell", crop: string, price: string, qty: number) =>

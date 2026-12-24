@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Coins, History, Loader2, Shovel, Sprout, Store, Tractor, Warehouse } from "lucide-react";
+import { Coins, History, Leaf, Loader2, Shovel, Sprout, Store, Tractor, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -8,7 +8,7 @@ import { useEconomy } from "@/game/economy/EconomyContext";
 import { Shell } from "@/game/state/ui";
 import { Panel, btnMain, btnSoft } from "@/game/bank/ui";
 import {
-  clearField, cropYield, deliverOrder, fetchMarket, fetchMyFarm, harvest, plant, plantAll, seedCost, sellToReserve,
+  clearField, cropYield, deliverOrder, feedFields, fetchMarket, fetchMyFarm, harvest, plant, plantAll, seedCost, sellToReserve,
   type Crop, type FarmError, type FarmPlot, type Market, type MyFarm, type Result,
 } from "@/game/farm/api";
 import { farmStrings, goodName, type FarmStrings } from "@/game/farm/strings";
@@ -16,6 +16,7 @@ import { Choice } from "@/components/Choice";
 import { CropFooter, cropOptions } from "@/game/farm/CropPicker";
 import { FarmNotes, HarvestOrders, PlantAll } from "@/game/farm/GrowthPanels";
 import { growthStrings, type GrowthStrings } from "@/game/farm/growthStrings";
+import { crewStrings, type CrewStrings } from "@/game/crew/strings";
 import { fetchRefInfo, type RefInfo } from "@/game/referral/api";
 import { shareInvite, shareUrl, viaPlay } from "@/game/referral/share";
 import { uiStrings } from "@/game/ui/strings";
@@ -25,9 +26,9 @@ const RICE_FIRST = new Set(["vi", "zh", "id"]);
 
 const fmt = (v: number | null) => (v === null || v === undefined ? "–" : v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
 
-function FieldCard({ p, crops, t, g, first, busy, highlight, onPlant, onHarvest, onClear }: {
-  p: FarmPlot; crops: Crop[]; t: FarmStrings; g: GrowthStrings; first?: string; busy: string | null; highlight: boolean;
-  onPlant: (plotId: number, crop: string) => void; onHarvest: (plotId: number) => void; onClear: (plotId: number) => void;
+function FieldCard({ p, crops, t, g, tc, kelp, first, busy, highlight, onPlant, onHarvest, onClear, onFeed }: {
+  p: FarmPlot; crops: Crop[]; t: FarmStrings; g: GrowthStrings; tc: CrewStrings; /** seaweed in the barn */ kelp: number; first?: string; busy: string | null; highlight: boolean;
+  onPlant: (plotId: number, crop: string) => void; onHarvest: (plotId: number) => void; onClear: (plotId: number) => void; onFeed: (plotId: number) => void;
 }) {
   const fits = crops.filter((x) => (x.source ?? "farm") === "farm" && !!x.water === !!p.water);
   const [pick, setPick] = useState((fits.find((x) => x.key === first) ?? fits[0])?.key ?? "wheat");
@@ -60,6 +61,7 @@ function FieldCard({ p, crops, t, g, first, busy, highlight, onPlant, onHarvest,
             {wilted ? t.wilted(name(f.crop)) : ripe ? t.ripe(name(f.crop), f.units, f.wiltsAt) : t.growing(name(f.crop), f.units, f.readyAt)}
           </p>
           {(f.bonusPct ?? 0) > 0 && <p className="text-xs text-emerald-300">{g.bonus(f.bonusPct!)}</p>}
+          {(f.fedPct ?? 0) > 0 && <p className="text-xs text-emerald-300">🌿 {tc.fed(f.fedPct!)}</p>}
           <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-emerald-400" style={{ width: `${pct}%` }} /></div>
           <div className="flex flex-wrap gap-2">
             {ripe ? (
@@ -69,6 +71,11 @@ function FieldCard({ p, crops, t, g, first, busy, highlight, onPlant, onHarvest,
             ) : (
               <button type="button" className={btnSoft} disabled={busy !== null} onClick={() => (arm ? onClear(p.plotId) : setArm(true))}>
                 <Shovel className="h-4 w-4" />{arm ? t.digConfirm : t.dig}
+              </button>
+            )}
+            {f.feed && !ripe && (
+              <button type="button" className={`${btnSoft} h-auto min-h-10`} disabled={busy !== null || kelp < f.feed.kelp} onClick={() => onFeed(p.plotId)}>
+                {busy === "feed:" + p.plotId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Leaf className="h-4 w-4 text-emerald-300" />}{tc.feedOne(f.feed.kelp, f.feed.extra)}
               </button>
             )}
           </div>
@@ -102,6 +109,7 @@ const Farm = () => {
   const { language } = useLanguage();
   const t = farmStrings(language);
   const g = growthStrings(language);
+  const tc = crewStrings(language);
   const { session, signOut } = useAccount();
   const { refresh } = useEconomy();
   const [params] = useSearchParams();
@@ -152,6 +160,10 @@ const Farm = () => {
   };
 
   const plots = useMemo(() => me?.plots ?? [], [me]);
+  const kelp = me?.barn.find((b) => b.crop === "kelp")?.units ?? 0;
+  const hungry = plots.filter((p) => p.field?.feed && new Date(p.field.readyAt).getTime() > Date.now()).map((p) => p.field!.feed!);
+  const feedAll = hungry.reduce((s, f) => ({ kelp: s.kelp + f.kelp, extra: s.extra + f.extra }), { kelp: 0, extra: 0 });
+  const fedMsg = (d: MyFarm) => tc.fedDone(d.kelpUsed ?? 0, d.extra ?? 0);
   const anyRipe = plots.some((p) => p.field && new Date(p.field.readyAt).getTime() <= Date.now());
   const harvestMsg = (d: MyFarm) => [d.harvested ? t.harvested(d.harvested, d.units ?? 0) : "", d.destroyed ? t.destroyed(d.destroyed) : ""].filter(Boolean).join(" ");
 
@@ -185,11 +197,18 @@ const Farm = () => {
                         <FarmNotes growth={me.growth} g={g} />
                       </>
                     )}
+                    {hungry.length > 1 && kelp >= feedAll.kelp && (
+                      <button type="button" className={`${btnSoft} h-auto min-h-10`} disabled={busy !== null} onClick={() => void act("feed", () => feedFields(session), fedMsg)}>
+                        {busy === "feed" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Leaf className="h-4 w-4 text-emerald-300" />}{tc.feedAll(feedAll.kelp, feedAll.extra)}
+                      </button>
+                    )}
+                    {crops.some((c) => c.key === "kelp") && <p className="text-xs text-muted-foreground">🌿 {tc.feedNote}</p>}
                     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {plots.map((p) => (
-                        <FieldCard key={p.plotId} p={p} crops={crops} t={t} g={g} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy} highlight={p.plotId === focus}
+                        <FieldCard key={p.plotId} p={p} crops={crops} t={t} g={g} tc={tc} kelp={kelp} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy} highlight={p.plotId === focus}
                           onPlant={(id, c) => void act("plant:" + id, () => plant(session, id, c), (d) => t.planted(d.seed ?? 0))}
                           onHarvest={(id) => void act("harvest:" + id, () => harvest(session, id), harvestMsg)}
+                          onFeed={(id) => void act("feed:" + id, () => feedFields(session, id), fedMsg)}
                           onClear={(id) => void act("clear:" + id, () => clearField(session, id), () => t.dig)} />
                       ))}
                     </ul>
