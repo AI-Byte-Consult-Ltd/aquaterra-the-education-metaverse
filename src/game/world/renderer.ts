@@ -57,7 +57,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 /** From this zoom on the finds of the forest are seen and can be picked. */
 const FIND_SCALE = 0.5;
@@ -784,6 +784,8 @@ export class WorldRenderer {
       const z = Math.max(0.55, Math.min(1.6, this.camera.scale)) / this.camera.scale * 1.7;
       if (Math.abs(wx - px) < 34 * z && wy < py + 14 * z && wy > py - 52 * z) return { kind: "caravan" };
     }
+    const who = this.pickResident(wx, wy);
+    if (who) return { kind: "resident", handle: who };
     const th = this.pickThing(wx, wy);
     if (th) return { kind: "thing", id: th };
     // the steles are slim and may stand before a building: the nearest to the viewer first
@@ -1066,6 +1068,22 @@ export class WorldRenderer {
       const lift = !at.out && this.liftNow.id === t.plotId ? this.liftNow.h : 0;
       return { t, at, spot, px: p.px, py: p.py - lift };
     });
+  }
+
+  /** The resident under a world point: a figure is small, so a finger gets some room around it. */
+  private pickResident(wx: number, wy: number): string | null {
+    const s = this.camera.scale;
+    if (!this.showResidents || s < 0.45) return null;
+    const near = 22 / s;
+    let best: { handle: string; d: number } | null = null;
+    for (const r of this.residents) {
+      if (!r.handle) continue;
+      const p = this.atPoint(r.fx - 0.5, r.fy - 0.5);
+      // the middle of the figure (its size on the screen: drawAvatar)
+      const d = Math.hypot(wx - p.px, wy - (p.py - (0.82 * Math.max(14, Math.min(26, 12 + 7 * s))) / s));
+      if (d < near && (!best || d < best.d)) best = { handle: r.handle, d };
+    }
+    return best?.handle ?? null;
   }
 
   /** The thing under a world point (mine first), for taps on the map. */

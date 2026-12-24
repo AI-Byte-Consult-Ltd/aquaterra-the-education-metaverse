@@ -11,3 +11,7 @@ Same webhook as farms (n8n **[73 PUBLIC] AquaTerra Farm**): `aquaterra_farm()` h
 - City orders: each UTC day NICS AI posts `city_orders_day` orders (land crop, material, raw, sea crop), goods made last
   week first. Pay = Reserve price × `city_order_bonus_pct`, from the Reserve as income (10% tax). Limits:
   `city_order_share_pct` of an order per resident, `city_order_cap` TIDE a day, `city_orders_pot` for the whole day.
+
+## Crews (1.8.2)
+
+`crews.sql`, run after `city.sql` and the farm: a free base crew of 2 for every landowner, crews sent to one place (a full crew gives 100%, a double crew 125%, shift of 4 hours), and crews hired for TIDE (field, company, builders). Without any choice free people share all jobs as before. Test: `test_crews.py`. What each trade wears on the map: `src/game/orders/outfits.ts`.

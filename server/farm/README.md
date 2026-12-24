@@ -27,3 +27,7 @@ Test: `python3 server/farm/test_growth.py` (same variables). Then load `public/w
   `farm_order_bonus_pct` of the Reserve price as income, open for `farm_order_hours`.
 - `me` answers with `growth`: orders, rules, workers, and free land that borders my farm.
 - The n8n Code node (`validate.js`) must let the actions `plantall` and `farmorder` through.
+
+## Seaweed (1.8.2)
+
+`seaweed.sql`, run after `growth.sql`: the crop `kelp` for water plots, recipes for sushi and sea soap, and `feed` {plotId?}: seaweed from the barn makes the crop of a land field 20% larger, once per crop. Test: `test_seaweed.py`.
