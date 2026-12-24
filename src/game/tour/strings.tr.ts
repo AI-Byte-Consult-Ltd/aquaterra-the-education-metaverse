@@ -34,7 +34,7 @@ export const tr: TourStrings = {
     },
     goal: {
       title: "Hedefin: Terra Incognita'ya ulaşmak",
-      body: "Uzak batıda, boğazın ötesinde, sisin altında haritası çıkarılmamış topraklar var. Göçmen'den İnşaatçı'ya büyü: arazi al, inşa et ve bütün şehrin boğaza köprü kurmasına yardım et. Kıyılarına ilk kaşifler ad verecek.",
+      body: "Uzak batıda, boğazın ötesinde, sisin altında haritası çıkarılmamış topraklar var. Yerleşimci'den İnşaatçı'ya büyü: arazi al, inşa et ve bütün şehrin boğaza köprü kurmasına yardım et. Kıyılarına ilk kaşifler ad verecek.",
       action: "Köprüyü gör",
     },
   },

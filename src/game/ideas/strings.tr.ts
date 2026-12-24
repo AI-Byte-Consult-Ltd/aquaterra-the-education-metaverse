@@ -20,7 +20,7 @@ export const tr: IdeaStrings = {
   send: "NICS AI'ya gönder",
   leftToday: (l: number, d: number) => `Bugün ${d} fikirden ${l} tanesi kaldı`,
   noMore: "Bugünlük tüm fikirlerini paylaştın. Yarın yine gel.",
-  signIn: "Fikir paylaşmak ve başkalarını desteklemek için giriş yap",
+  signIn: "Fikir paylaşmak için giriş yap",
   dataNote: "Kişisel veri yazma. E-postalar, bağlantılar ve telefon numaraları silinir. NICS AI fikirlerden adsız olarak öğrenir.",
   received: "NICS AI fikrini aldı ve Konsey'e iletti.",
   nicsRead: (topic: string) => `NICS AI şu konuya koydu: ${topic}.`,
