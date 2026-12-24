@@ -1,3 +1,5 @@
+import { RIM_SEA, tileAt, tileCount } from "./tiles";
+
 /**
  * Camera rotation of the isometric map in 90° steps.
  *
@@ -32,15 +34,17 @@ export function fromView(vx: number, vy: number, n: number, r: Rotation): [numbe
   return toView(vx, vy, n, ((4 - r) % 4) as Rotation);
 }
 
-/** Lookup tables between view and world tile indices for one rotation. */
+/** Lookup tables between view and world tile numbers for one rotation: the charted square and the ring (tiles.ts). */
 export function viewMaps(n: number, r: Rotation) {
-  const toWorld = new Int32Array(n * n);
-  const toViewIdx = new Int32Array(n * n);
-  for (let vy = 0; vy < n; vy++)
-    for (let vx = 0; vx < n; vx++) {
+  const toWorld = new Int32Array(tileCount(n));
+  const toViewIdx = new Int32Array(tileCount(n));
+  for (let vy = -RIM_SEA; vy < n + RIM_SEA; vy++)
+    for (let vx = -RIM_SEA; vx < n + RIM_SEA; vx++) {
       const [x, y] = fromView(vx, vy, n, r);
-      toWorld[vy * n + vx] = y * n + x;
-      toViewIdx[y * n + x] = vy * n + vx;
+      const t = tileAt(n, x, y);
+      const v = tileAt(n, vx, vy);
+      toWorld[v] = t;
+      toViewIdx[t] = v;
     }
   return { toWorld, toView: toViewIdx };
 }

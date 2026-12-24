@@ -3,6 +3,7 @@
  * resident's own colour, and the animation of a trip along its route.
  */
 import type { Mode } from "./network";
+import { tileX, tileY } from "../world/tiles";
 
 export interface Point {
   x: number;
@@ -53,7 +54,7 @@ export function pathPoints(tiles: number[], n: number, step = 2): Point[] {
   for (let k = 0; k < tiles.length; k++) {
     if (k % step && k !== tiles.length - 1) continue;
     const i = tiles[k];
-    out.push({ x: i % n, y: Math.floor(i / n) });
+    out.push({ x: tileX(n, i), y: tileY(n, i) });
   }
   return out;
 }

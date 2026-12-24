@@ -17,6 +17,7 @@
  * only plans and animates the trip.
  */
 import { KINDS, type Kind, type World } from "../world/generator";
+import { onDisk, tileAt, tileCount, tileX, tileY } from "../world/tiles";
 import { MinHeap } from "../world/noise";
 
 export type Mode = "walk" | "car" | "train" | "ferry" | "plane" | "boat";
@@ -155,28 +156,28 @@ export const boatDist = (a: { x: number; y: number }, b: { x: number; y: number 
 /** Cheapest path on the tile grid (4 neighbours). Returns tile indices from start to goal, or null. */
 export function tilePath(world: World, mode: Mode, from: number, to: number, maxCost = Infinity): number[] | null {
   const n = world.size;
-  const N = n * n;
+  const N = tileCount(n);
   if (from === to) return [from];
   const cost = COST[mode];
   const g = new Float64Array(N).fill(Infinity);
   const came = new Int32Array(N).fill(-1);
   const heap = new MinHeap();
-  const tx = to % n;
-  const ty = (to - tx) / n;
+  const tx = tileX(n, to);
+  const ty = tileY(n, to);
   g[from] = 0;
   heap.push(0, from);
   while (heap.size) {
     const i = heap.pop();
     if (i === to) break;
-    const x = i % n;
-    const y = (i - x) / n;
+    const x = tileX(n, i);
+    const y = tileY(n, i);
     const gi = g[i];
     if (gi > maxCost) return null;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx;
       const ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
-      const j = ny * n + nx;
+      const j = tileAt(n, nx, ny);
+      if (j < 0 || !onDisk(n, nx, ny)) continue;
       // the goal tile itself may be off the network (a town square, a plot): step on at a fixed price
       const c = j === to ? Math.min(cost(world.kind[j]), 4) : cost(world.kind[j]);
       if (c === Infinity) continue;

@@ -186,7 +186,7 @@ describe("world generator", () => {
     const water = world.plots.filter((p) => p.water);
     expect(water.length).toBeGreaterThan(1500);
     for (const p of water) {
-      expect(p.address).toMatch(/^(Water|Lake) Plot \d+-\d+$/);
+      expect(p.address).toMatch(/^((Water|Lake) Plot|Water Plot Outer) \d+-\d+$/);
       expect(p.tiles.length).toBeLessThanOrEqual(WATER_CELL * WATER_CELL);
     }
     let sea = 0;

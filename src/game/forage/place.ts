@@ -23,7 +23,8 @@ function hash(text: string, tile: number): number {
  */
 export function placeFinds(world: World, cx: number, cy: number, day: string, count: number, blocked: (plotId: number, tile: number) => boolean): { x: number; y: number }[] {
   const n = world.size;
-  const free = (i: number) => world.kind[i] === FOREST && !isFogTile(world, i) && !(world.plotOf[i] >= 0 && blocked(world.plotOf[i], i));
+  // woods that residents planted on their islands are theirs: finds lie in the wild
+  const free = (i: number) => world.kind[i] === FOREST && !world.raised?.has(i) && !isFogTile(world, i) && !(world.plotOf[i] >= 0 && blocked(world.plotOf[i], i));
   // the middle of the walk is the nearest real wood, not a lone tree
   const wood = (x: number, y: number) => {
     let trees = 0;

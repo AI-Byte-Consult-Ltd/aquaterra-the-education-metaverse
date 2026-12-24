@@ -7,6 +7,7 @@ import { farmStrings } from "@/game/farm/strings";
 import { DEFAULT_WORLD, KINDS, generateWorld } from "@/game/world/generator";
 import { isFogTile } from "@/game/world/fog";
 import { DISHES } from "./api";
+import { tileAt } from "../world/tiles";
 import { placeFinds } from "./place";
 import { DISH_ICON, forageStrings } from "./strings";
 
@@ -14,10 +15,10 @@ const sql = readFileSync("server/forage/forage.sql", "utf8");
 const world = generateWorld(DEFAULT_WORLD);
 
 describe("finds on the map", () => {
-  const homes = world.plots.filter((p, i) => i % 97 === 0 && !isFogTile(world, p.anchor.y * world.size + p.anchor.x));
+  const homes = world.plots.filter((p, i) => i % 97 === 0 && !isFogTile(world, tileAt(world.size, p.anchor.x, p.anchor.y)));
   it("lie on forest ground, apart from each other, off the blocked plots", () => {
     for (const p of homes) {
-      const spots = placeFinds(world, p.anchor.x, p.anchor.y, "2026-12-23", 6, (id, i) => { const a = world.plots[id].anchor; return i === a.y * world.size + a.x || id % 9 === 0; });
+      const spots = placeFinds(world, p.anchor.x, p.anchor.y, "2026-12-23", 6, (id, i) => { const a = world.plots[id].anchor; return i === tileAt(world.size, a.x, a.y) || id % 9 === 0; });
       expect(spots.length).toBe(6);
       for (const [k, s] of spots.entries()) {
         const i = s.y * world.size + s.x;

@@ -13,7 +13,8 @@
  */
 import { streetNamer } from "./names";
 import { BIOMES, REGIONS, region, type Biome, type RegionSpec } from "./regions";
-import { EXPANSIONS, LATE_FROM, MARGIN } from "./expansions";
+import { EXPANSIONS, LATE_FROM, MARGIN, RING_AFTER } from "./expansions";
+import { RIM_SEA, tileAt, tileCount } from "./tiles";
 import { MinHeap, fbm, ridged, rng, valueNoise } from "./noise";
 
 export const KINDS = [
@@ -84,7 +85,8 @@ export interface Plot {
   id: number;
   /**
    * Postal address: "12 Coral Street" on a street, "Isle 7, Pearl Atolls" for an island of its own,
-   * "Lot 4, Driftstone Isles" for land away from the streets, "Water Plot 27-14" for water.
+   * "Lot 4, Driftstone Isles" for land away from the streets, "Water Plot 27-14" for water,
+   * "Water Plot Outer 3-41" for the sea between the charted square and the ice wall.
    */
   address: string;
   number: number;
@@ -98,6 +100,11 @@ export interface Plot {
   waterView: boolean;
   /** A plot of water (sea, lagoon or lake), not of land. */
   water: boolean;
+  /** Land that residents raised from the sea (src/game/islands): the water plot it stands on. */
+  island?: number;
+  /** The name residents gave the island, and its price in the land registry. */
+  name?: string;
+  worth?: number;
   /** Straight-line distance to the tower in tiles. */
   distance: number;
 }
@@ -118,6 +125,7 @@ export interface World {
   params: WorldParams;
   size: number;
   center: number;
+  /** Per-tile arrays are indexed by tile number (tiles.ts): the charted square first, then the ring of open sea. */
   kind: Uint8Array;
   /** Terrain height: < 0 water, 0..1 land. */
   height: Float32Array;
@@ -137,6 +145,8 @@ export interface World {
   stats: { roadTiles: number; railTiles: number; bridgeTiles: number; riverTiles: number; landTiles: number };
   /** Lands added later (expansions.ts): their zone value, whether their sea is lagoon-coloured, and their districts. */
   expansions: { name: string; zone: number; lagoon: boolean; districts: number[] }[];
+  /** Tiles that residents raised from the sea, with the water plot each lies on (src/game/islands). */
+  raised?: Map<number, number>;
 }
 
 export const kindName = (w: World, i: number): Kind => KINDS[w.kind[i]];
@@ -1487,7 +1497,45 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
   // They take tiles only from open sea, cut away from the water plots of their squares (each
   // water plot keeps its id, address and at least four tiles of water), and all their own plots
   // come after the last plot that existed before, so no id the server knows ever moves.
-  EXPANSIONS.slice(LATE_FROM, Math.max(LATE_FROM, params.lands ?? EXPANSIONS.length)).forEach((ex, j) => {
+  const lands = params.lands ?? EXPANSIONS.length;
+  const ring: { id: number; tiles: number[] }[] = [];
+  // the plots of the ring were numbered after the first RING_AFTER lands: later lands come after them
+  const addRing = () => {
+    const R = size / 2 + RIM_SEA - 2.5; // clear of the foot of the ice wall
+    const from = Math.floor(-RIM_SEA / WATER_CELL);
+    const to = Math.floor((size + RIM_SEA - 1) / WATER_CELL);
+    for (let cy = from; cy <= to; cy++)
+      for (let cx = from; cx <= to; cx++) {
+        const cell: [number, number][] = [];
+        for (let y = cy * WATER_CELL; y < (cy + 1) * WATER_CELL; y++)
+          for (let x = cx * WATER_CELL; x < (cx + 1) * WATER_CELL; x++)
+            if (!inb(x, y) && Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) <= R) cell.push([x, y]);
+        if (cell.length < 12) continue; // slivers along the ice stay public
+        const mx = cell.reduce((s, c) => s + c[0], 0) / cell.length;
+        const my = cell.reduce((s, c) => s + c[1], 0) / cell.length;
+        const off2 = (c: [number, number]) => (c[0] - mx) ** 2 + (c[1] - my) ** 2;
+        const [ax, ay] = cell.reduce((a, c) => (off2(c) < off2(a) ? c : a));
+        const id = plots.length;
+        const tiles = cell.map(([x, y]) => tileAt(size, x, y));
+        ring.push({ id, tiles });
+        plots.push({
+          id,
+          // columns and rows are counted from the first cell of the ring, so none is below 1
+          address: `Water Plot Outer ${cx - from + 1}-${cy - from + 1}`,
+          number: cx - from + 1,
+          road: -1,
+          district: -1,
+          tiles,
+          anchor: { x: ax, y: ay },
+          landscape: "deepSea",
+          waterView: true,
+          water: true,
+          distance: Math.hypot(mx - center, my - center),
+        });
+      }
+  };
+  EXPANSIONS.slice(LATE_FROM, Math.max(LATE_FROM, lands)).forEach((ex, j) => {
+    if (LATE_FROM + j === RING_AFTER) addRing();
     const z = 2 + LATE_FROM + j;
     const er = rng((seed ^ (ex.seed * 2654435761)) >>> 0);
     const [x0, y0, x1, y1] = ex.area.map((v) => Math.max(0, Math.min(size - 1, v)));
@@ -1883,6 +1931,8 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
     }
   });
 
+  if (lands === RING_AFTER) addRing();
+
   // --- stats --------------------------------------------------------------------------------
   let roadTiles = 0;
   let bridgeTiles = 0;
@@ -1898,16 +1948,27 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
   // water tiles take the district of the nearest land for nothing else; keep -1 for open water
   for (let i = 0; i < N; i++) if (isWater(kind[i]) && kind[i] !== K.river && kind[i] !== K.lake) district[i] = -1;
 
+  // the arrays of the square, followed by the ring: deep sea with its plots
+  const M = tileCount(size);
+  const wide = <T extends Uint8Array | Int16Array | Int32Array | Float32Array>(a: T, fill: number): T => {
+    const out = new (a.constructor as new (n: number) => T)(M);
+    out.fill(fill, N);
+    out.set(a);
+    return out;
+  };
+  const owner = wide(plotOf, -1);
+  for (const p of ring) for (const t of p.tiles) owner[t] = p.id;
+
   return {
     params,
     size,
     center,
-    kind,
-    zone,
-    height,
-    district,
-    plotOf,
-    roadOf,
+    kind: wide(kind, K.deep),
+    zone: wide(zone, 0),
+    height: wide(height, -1),
+    district: wide(district, -1),
+    plotOf: owner,
+    roadOf: wide(roadOf, -1),
     districts,
     roads,
     plots,

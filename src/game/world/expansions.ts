@@ -43,6 +43,11 @@ export interface Expansion {
  * old order (street plots and islands first), so nothing that existed changes.
  */
 export const LATE_FROM = 2;
+/**
+ * The water plots of the ring (the open sea up to the ice wall) were numbered after this many lands. Never change it:
+ * lands added later come after the ring, so no plot id moves.
+ */
+export const RING_AFTER = 12;
 
 /** Open sea kept between a new land and anything already on the map. */
 export const MARGIN = 12;

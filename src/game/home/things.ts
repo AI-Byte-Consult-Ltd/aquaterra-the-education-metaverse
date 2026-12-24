@@ -8,6 +8,7 @@
  * around their plot (arrange mode); those spots are kept on this device.
  */
 import type { Plot, World } from "@/game/world/generator";
+import { tileAt, tileX, tileY } from "@/game/world/tiles";
 import type { Built } from "@/game/world/buildings";
 import { hasHouse } from "@/game/world/buildings";
 import { pierSite, pierTiles, type Pier } from "@/game/build/piers";
@@ -126,14 +127,14 @@ export function homePlot(world: World, myPlots: number[], built: Map<number, Bui
  */
 export function plotSpots(world: World, plot: Plot): Spot[] {
   const n = world.size;
-  const anchor = plot.anchor.y * n + plot.anchor.x;
+  const anchor = tileAt(n, plot.anchor.x, plot.anchor.y);
   const out: Spot[] = [];
   const tiles = [...plot.tiles].filter((t) => !isWater(world.kind[t]) || plot.water);
   const others = tiles.filter((t) => t !== anchor);
   others.sort((a, b) => dist(a, anchor, n) - dist(b, anchor, n) || a - b);
   for (const t of others) {
-    const x = t % n;
-    const y = (t - x) / n;
+    const x = tileX(n, t);
+    const y = tileY(n, t);
     for (const [ox, oy] of [[0.3, 0.3], [0.72, 0.72], [0.72, 0.3], [0.3, 0.72]]) out.push({ plotId: plot.id, x: x + ox, y: y + oy });
   }
   if (tiles.includes(anchor) || !others.length) {
@@ -143,7 +144,7 @@ export function plotSpots(world: World, plot: Plot): Spot[] {
   }
   return out;
 }
-const dist = (a: number, b: number, n: number) => Math.hypot((a % n) - (b % n), Math.floor(a / n) - Math.floor(b / n));
+const dist = (a: number, b: number, n: number) => Math.hypot(tileX(n, a) - tileX(n, b), tileY(n, a) - tileY(n, b));
 
 /** Where boats lie: alongside the deck of a pier, else on the water just off the shore. Also the way out to sea. */
 export function mooring(world: World, plot: Plot, pier: Pier | null): { spots: Spot[]; out: { dx: number; dy: number }; mouth: { x: number; y: number } } | null {
@@ -151,27 +152,26 @@ export function mooring(world: World, plot: Plot, pier: Pier | null): { spots: S
   const site = pierSite(world, plot);
   if (site) {
     const deck = pier ? pierTiles(world, plot, pier.level) : [];
-    const sx = site.shore % n;
-    const sy = (site.shore - sx) / n;
+    const sx = tileX(n, site.shore);
+    const sy = tileY(n, site.shore);
     const spots: Spot[] = [];
     // along each side of the deck, from the head back to the shore
-    const tiles = deck.length ? [...deck].reverse().map((d) => d.tile) : [(sy + site.dy) * n + (sx + site.dx)];
+    const tiles = deck.length ? [...deck].reverse().map((d) => d.tile) : [tileAt(n, sx + site.dx, sy + site.dy)];
     for (const t of tiles) {
-      const x = t % n;
-      const y = (t - x) / n;
+      const x = tileX(n, t);
+      const y = tileY(n, t);
       for (const s of [1, -1]) {
         const px = x + 0.5 + site.dy * s * 0.55;
         const py = y + 0.5 + site.dx * s * 0.55;
-        const tx = Math.floor(px);
-        const ty = Math.floor(py);
-        if (tx < 0 || ty < 0 || tx >= n || ty >= n || !isWater(world.kind[ty * n + tx])) continue;
+        const side = tileAt(n, Math.floor(px), Math.floor(py));
+        if (side < 0 || !isWater(world.kind[side])) continue;
         spots.push({ plotId: plot.id, x: px, y: py });
       }
       if (!deck.length) spots.push({ plotId: plot.id, x: x + 0.5, y: y + 0.5 });
     }
     const last = tiles[0];
-    const mx = last % n;
-    return { spots, out: { dx: site.dx, dy: site.dy }, mouth: { x: mx + 0.5, y: (last - mx) / n + 0.5 } };
+    const mx = tileX(n, last);
+    return { spots, out: { dx: site.dx, dy: site.dy }, mouth: { x: mx + 0.5, y: tileY(n, last) + 0.5 } };
   }
   if (plot.water) {
     const spots = plotSpots(world, plot);
@@ -190,9 +190,8 @@ export function seaPath(world: World, from: { x: number; y: number }, out: { dx:
   for (let k = 0; k < 10; k++) {
     const nx = x + out.dx;
     const ny = y + out.dy;
-    const tx = Math.floor(nx);
-    const ty = Math.floor(ny);
-    if (tx < 0 || ty < 0 || tx >= n || ty >= n || !isWater(world.kind[ty * n + tx])) break;
+    const t = tileAt(n, Math.floor(nx), Math.floor(ny));
+    if (t < 0 || !isWater(world.kind[t])) break;
     x = nx;
     y = ny;
   }
@@ -209,7 +208,7 @@ export function routePath(world: World, mode: Mode, from: number, to: number) {
   if (!pathCache.has(key)) {
     const tiles = mode === "plane" ? null : tilePath(world, mode, from, to, 4000);
     const n = world.size;
-    pathCache.set(key, tiles ? tiles.filter((_, k) => k % 2 === 0 || k === tiles.length - 1).map((t) => ({ x: (t % n) + 0.5, y: Math.floor(t / n) + 0.5 })) : null);
+    pathCache.set(key, tiles ? tiles.filter((_, k) => k % 2 === 0 || k === tiles.length - 1).map((t) => ({ x: tileX(n, t) + 0.5, y: tileY(n, t) + 0.5 })) : null);
   }
   const p = pathCache.get(key);
   if (p) return p;
@@ -272,7 +271,7 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
       const s = arranged(id, onLand(home.id)) ?? nextSpot(home.id);
       if (s) out.push({ id, kind: nftSprite(v), group: "vehicle", plotId: home.id, x: s.x, y: s.y, mine: true, name: v.name, nft: nftOf(v) });
     }
-    const homeTile = home.anchor.y * world.size + home.anchor.x;
+    const homeTile = tileAt(world.size, home.anchor.x, home.anchor.y);
     for (const v of h.vehicles) {
       if (isBoat(v)) continue;
       const id = `v:${v}`;
@@ -284,7 +283,7 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
       if (run && d) {
         const c = districtCentre(world, d.id);
         const mode: Mode = v === "jet" ? "plane" : "car";
-        t.away = { kind: "route", path: routePath(world, mode, homeTile, c.y * world.size + c.x), started: run.started, ends: run.ends, to: run.to, mode };
+        t.away = { kind: "route", path: routePath(world, mode, homeTile, tileAt(world.size, c.x, c.y)), started: run.started, ends: run.ends, to: run.to, mode };
         t.ready = h.now >= run.ends;
       }
       out.push(t);
@@ -324,7 +323,7 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
         if (run && d) {
           const c = districtCentre(world, d.id);
           const from = Math.floor(s.y) * world.size + Math.floor(s.x);
-          t.away = { kind: "route", path: routePath(world, "boat", from, c.y * world.size + c.x), started: run.started, ends: run.ends, to: run.to, mode: "boat" };
+          t.away = { kind: "route", path: routePath(world, "boat", from, tileAt(world.size, c.x, c.y)), started: run.started, ends: run.ends, to: run.to, mode: "boat" };
           t.ready = h.now >= run.ends;
         }
         out.push(t);
@@ -360,7 +359,7 @@ const inPlot = (world: World, s: Spot) => {
   const p = world.plots[s.plotId];
   if (!p) return false;
   const n = world.size;
-  const t = Math.floor(s.y) * n + Math.floor(s.x);
+  const t = tileAt(n, Math.floor(s.x), Math.floor(s.y));
   return p.tiles.includes(t);
 };
 
