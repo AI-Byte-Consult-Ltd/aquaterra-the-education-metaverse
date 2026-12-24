@@ -53,7 +53,7 @@ import type { CivicId } from "@/game/world/civic";
 import { fetchCivic, fetchProposals, type Proposal } from "@/game/state/api";
 import { stateStrings } from "@/game/state/strings";
 import { chamberOf } from "@/game/state/ui";
-import { buyHub, fetchNetwork, guestFee, travel, type HubInfo, type Location, type NetworkInfo } from "@/game/travel/api";
+import { buyHub, fetchNetwork, guestFee, plotFee, travel, type HubInfo, type Location, type NetworkInfo } from "@/game/travel/api";
 import { TripPlayer, dropHue } from "@/game/travel/drop";
 import type { HubKind, Leg } from "@/game/travel/network";
 import { travelStrings } from "@/game/travel/strings";
@@ -97,6 +97,7 @@ import { agencyStrings } from "@/game/agency/strings";
 import { saleStrings } from "@/game/agency/saleStrings";
 import { fetchDeals, handleIn, waiting } from "@/game/people/api";
 import ResidentCard from "@/game/people/ResidentCard";
+import { GuestFeeEditor } from "@/game/people/GuestFeeEditor";
 import { peopleStrings } from "@/game/people/strings";
 import { useSales } from "@/game/agency/useSales";
 import PlotSale from "@/game/agency/PlotSale";
@@ -1725,6 +1726,11 @@ const City = () => {
                 myDistrict={me ? me.district ?? city.districts[me.districtId]?.name ?? "" : ""}
                 onOwner={(h) => openResident.current(h)}
                 guest={economy.owners.has(selection.plot.id) && !economy.owners.get(selection.plot.id)!.mine ? guestFee(net, selection.plot.id) : null}
+                ownFee={
+                  session && net?.visit?.max && net.visit.fee > 0 && economy.owners.get(selection.plot.id)?.mine ? (
+                    <GuestFeeEditor key={selection.plot.id} session={session} plotId={selection.plot.id} fee={plotFee(net, selection.plot.id)} max={net.visit.max} onSaved={loadNetwork} onExpired={signOut} />
+                  ) : null
+                }
                 walkFare={me && net ? boatsFare(tripMoves(city, net, locationPoint(me), [], selection.plot.anchor, me.districtId)) : 0}
                 onWalk={() => (session ? void go([], selection.plot) : settleIn())}
                 busy={travelling}
@@ -2058,6 +2064,8 @@ interface PlotCardProps {
   onOwner: (handle: string) => void;
   /** Guest fee for standing here: 0 when free today, null when there is none. */
   guest: number | null;
+  /** On my own plot: the guest fee I ask here. */
+  ownFee: React.ReactNode;
   /** TIDE for the boat when there is water between the resident and the plot; 0: a free walk. */
   walkFare: number;
   busy: boolean;
@@ -2068,7 +2076,7 @@ interface PlotCardProps {
   ta: string;
 }
 
-function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance, incomeBp, listed, onBuy, here, atPlot, sale, onSale, myDistrict, onWalk, onOwner, guest, walkFare, busy, tt, travel, ta }: PlotCardProps) {
+function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance, incomeBp, listed, onBuy, here, atPlot, sale, onSale, myDistrict, onWalk, onOwner, guest, ownFee, walkFare, busy, tt, travel, ta }: PlotCardProps) {
   const { language } = useLanguage();
   const d = plot.district >= 0 ? world.districts[plot.district] : undefined;
   const price = plotPrice(world, plot);
@@ -2154,6 +2162,7 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
                   ? te.dutyNote(duty, dutyPct)
                   : te.yieldNote(dailyIncome(price, incomeBp))}
       </p>
+      {ownFee}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         {here && !atPlot && (
           <button disabled={busy || (walkFare > 0 && balance !== null && balance < walkFare)} onClick={onWalk} className={small} title={walkFare > 0 ? tt.boatNote : undefined}>

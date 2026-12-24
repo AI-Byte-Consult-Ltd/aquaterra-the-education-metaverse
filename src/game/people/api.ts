@@ -86,6 +86,18 @@ export const fetchDeals = (session: string) => call<DealsView>({ action: "deals"
 export const makeDeal = (session: string, d: NewDeal) => call<DealsView & { made: number }>({ action: "dealmake", session, ...d });
 export const answerDeal = (session: string, id: number, answer: "accept" | "decline" | "cancel") => call<DealsView>({ action: `deal${answer}`, session, id });
 
+/** The owner sets the guest fee of a plot (server/travel/visits.sql). */
+export async function setGuestFee(session: string, plotId: number, fee: number): Promise<{ ok: true } | { ok: false; error: PeopleError }> {
+  try {
+    const res = await fetch(FARM_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ action: "guestfee", session, plotId, units: fee }) });
+    const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (data?.ok) return { ok: true };
+    return { ok: false, error: KNOWN.has(String(data?.error)) ? (data!.error as PeopleError) : "network" };
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
+
 /** Deal duty of land bought for this price (server: aquaterra_deal_duty). */
 export const dutyOf = (kind: string, price: number, laws: DealsView["laws"]) => (kind === "plot" && laws.dutyPct > 0 && price > 0 ? Math.max(1, Math.round((price * laws.dutyPct) / 100)) : 0);
 /** What the side that receives TIDE keeps. */
