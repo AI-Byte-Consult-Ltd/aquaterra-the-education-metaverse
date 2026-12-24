@@ -1,6 +1,6 @@
 import { useState, type ComponentType, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, ChevronUp, Globe, LayoutGrid } from "lucide-react";
+import { ChevronDown, ChevronUp, Globe, Heart, LayoutGrid } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { worldStrings } from "./strings";
 import { Garland, WinterMenuHead } from "@/game/winter/Festive";
@@ -52,6 +52,7 @@ const WorldMenu = ({
   top,
   alert,
   starter,
+  support,
 }: {
   label: string;
   title: string;
@@ -66,6 +67,8 @@ const WorldMenu = ({
    * (or with one tap on "All places").
    */
   starter?: { title: string; items: MenuItem[]; more: (k: number) => string; less: string; note: string };
+  /** "Support the world" at the end of the menu; not in the store apps. */
+  support?: { label: string; onOpen: () => void };
 }) => {
   const [open, setOpen] = useState(false);
   const { language, setLanguage, languages } = useLanguage();
@@ -174,6 +177,19 @@ const WorldMenu = ({
                 </button>
                 {!all && <p className="text-center text-[11px] text-muted-foreground">{starter.note}</p>}
               </div>
+            )}
+            {support && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  support.onOpen();
+                }}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-300/50 bg-gradient-to-r from-rose-400/20 to-amber-300/10 px-3 text-sm font-semibold text-rose-100 hover:border-rose-200"
+              >
+                <Heart className="h-4 w-4 shrink-0 text-rose-300" />
+                {support.label}
+              </button>
             )}
             {/* The app opens straight on the world, without the site's top bar, so the language lives here too. */}
             <section aria-label={worldStrings(language).languageTitle}>
