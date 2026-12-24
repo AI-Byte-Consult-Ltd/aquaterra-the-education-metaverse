@@ -1,150 +1,175 @@
 <en-US>
+• 2,328 new water plots up to the ice wall. In the Ocean Age, raise your own island there, tile by tile.
 • Tap a resident on the map: see who they are and what they own, and offer to buy, sell or swap.
 • Send crews to your fields and companies. Every trade has its own work clothes.
 • Grow seaweed on water plots and feed your fields.
-• Sell as many plots as you like, also with a crop. Owners earn a guest fee.
+• Sell as many plots as you like, also with a crop.
 </en-US>
 <zh-CN>
+• 新增 2,328 个水域地块，直达冰墙。进入海洋时代后，可在那里逐格建造自己的岛屿。
 • 点选地图上的居民：查看其身份和资产，并提出购买、出售或交换。
 • 派遣工作队前往田地和公司，每个行业都有自己的工作服。
 • 在水域地块种植海藻，为田地施肥。
-• 地块出售数量不限，有作物也能卖。地主可获得访客费。
+• 地块出售数量不限，有作物也能卖。
 </zh-CN>
 <zh-TW>
+• 新增 2,328 個水域地塊，直達冰牆。進入海洋時代後，可在那裡逐格建造自己的島嶼。
 • 點選地圖上的居民：查看其身分和資產，並提出購買、出售或交換。
 • 派遣工作隊前往田地和公司，每個行業都有自己的工作服。
 • 在水域地塊種植海藻，為田地施肥。
-• 地塊出售數量不限，有作物也能賣。地主可獲得訪客費。
+• 地塊出售數量不限，有作物也能賣。
 </zh-TW>
 <hi-IN>
+• बर्फ़ की दीवार तक 2,328 नए पानी वाले प्लॉट। महासागर युग में वहाँ टाइल दर टाइल अपना द्वीप बनाएँ।
 • मैप पर किसी निवासी को टैप करें: जानें वे कौन हैं, उनके पास क्या है, और खरीदने, बेचने या अदला-बदली का प्रस्ताव दें।
 • अपने खेतों और कंपनियों में टीमें भेजें। हर पेशे के अपने कपड़े हैं।
 • पानी वाले प्लॉट पर समुद्री शैवाल उगाएँ और खेतों को पोषण दें।
-• जितने चाहें उतने प्लॉट बेचें, फसल के साथ भी। मालिकों को अतिथि शुल्क मिलता है।
+• जितने चाहें उतने प्लॉट बेचें, फसल के साथ भी।
 </hi-IN>
 <es-ES>
+• 2328 parcelas de agua nuevas hasta el muro de hielo. En la Era del Océano, levanta allí tu isla, casilla a casilla.
 • Toca a un residente en el mapa: mira quién es y qué posee, y ofrécele comprar, vender o cambiar.
 • Envía equipos a tus campos y empresas. Cada oficio tiene su ropa de trabajo.
 • Cultiva algas en parcelas de agua y nutre tus campos.
-• Vende todas las parcelas que quieras, también con cultivo. Los dueños cobran una tarifa de visita.
+• Vende todas las parcelas que quieras, también con cultivo.
 </es-ES>
 <es-419>
+• 2328 parcelas de agua nuevas hasta el muro de hielo. En la Era del Océano, levanta allí tu isla, casilla a casilla.
 • Toca a un residente en el mapa: mira quién es y qué posee, y ofrécele comprar, vender o cambiar.
 • Envía equipos a tus campos y empresas. Cada oficio tiene su ropa de trabajo.
 • Cultiva algas en parcelas de agua y nutre tus campos.
-• Vende todas las parcelas que quieras, también con cultivo. Los dueños cobran una tarifa de visita.
+• Vende todas las parcelas que quieras, también con cultivo.
 </es-419>
 <ar>
+• 2,328 قطعة ماء جديدة حتى جدار الجليد. وفي عصر المحيط ارفع جزيرتك هناك مربعًا بعد مربع.
 • المس أحد السكان على الخريطة لترى من هو وماذا يملك، واعرض عليه الشراء أو البيع أو المبادلة.
 • أرسل فرق العمل إلى حقولك وشركاتك. لكل مهنة ملابسها.
 • ازرع الأعشاب البحرية في قطع الماء وغذِّ بها حقولك.
-• بع أي عدد من القطع، حتى مع المحصول. ويحصل المالكون على رسم الضيف.
+• بع أي عدد من القطع، حتى مع المحصول.
 </ar>
 <fr-FR>
+• 2 328 nouvelles parcelles d'eau jusqu'au mur de glace. À l'Âge océanique, créez-y votre île, case par case.
 • Touchez un résident sur la carte : voyez qui il est et ce qu'il possède, et proposez un achat, une vente ou un échange.
 • Envoyez des équipes dans vos champs et entreprises. Chaque métier a sa tenue.
 • Cultivez des algues sur l'eau et nourrissez vos champs.
-• Vendez autant de parcelles que vous voulez, même cultivées. Les propriétaires touchent un droit de visite.
+• Vendez autant de parcelles que vous voulez, même cultivées.
 </fr-FR>
 <bn-BD>
+• বরফের দেয়াল পর্যন্ত ২,৩২৮টি নতুন জলের প্লট। মহাসাগর যুগে সেখানে টাইল ধরে ধরে নিজের দ্বীপ গড়ুন।
 • ম্যাপে কোনো বাসিন্দাকে ট্যাপ করুন: তিনি কে, কী কী আছে দেখুন, আর কেনা, বেচা বা বদলের প্রস্তাব দিন।
 • খেত ও কোম্পানিতে কর্মীদল পাঠান। প্রতিটি পেশার নিজস্ব পোশাক আছে।
 • জলের প্লটে সামুদ্রিক শৈবাল চাষ করে খেতে পুষ্টি দিন।
-• যত খুশি প্লট বিক্রি করুন, ফসলসহও। মালিকেরা অতিথি ফি পান।
+• যত খুশি প্লট বিক্রি করুন, ফসলসহও।
 </bn-BD>
 <pt-BR>
+• 2.328 novos lotes de água até a muralha de gelo. Na Era do Oceano, erga ali sua ilha, bloco a bloco.
 • Toque em um residente no mapa: veja quem é e o que possui, e ofereça compra, venda ou troca.
 • Envie equipes aos seus campos e empresas. Cada profissão tem sua roupa de trabalho.
 • Cultive algas em lotes de água e nutra seus campos.
-• Venda quantos lotes quiser, também com plantação. Os donos recebem uma taxa de visita.
+• Venda quantos lotes quiser, também com plantação.
 </pt-BR>
 <pt-PT>
+• 2328 novos lotes de água até à muralha de gelo. Na Era do Oceano, ergue ali a tua ilha, bloco a bloco.
 • Toca num residente no mapa: vê quem é e o que possui, e propõe compra, venda ou troca.
 • Envia equipas para os teus campos e empresas. Cada profissão tem a sua roupa de trabalho.
 • Cultiva algas em lotes de água e nutre os teus campos.
-• Vende quantos lotes quiseres, também com plantação. Os donos recebem uma taxa de visita.
+• Vende quantos lotes quiseres, também com plantação.
 </pt-PT>
 <ur>
+• برف کی دیوار تک 2,328 نئے پانی کے پلاٹ۔ بحری دور میں وہاں ٹائل بہ ٹائل اپنا جزیرہ بنائیں۔
 • نقشے پر کسی رہائشی کو چھوئیں: دیکھیں وہ کون ہے اور اس کے پاس کیا ہے، اور خرید، فروخت یا تبادلے کی پیشکش کریں۔
 • اپنے کھیتوں اور کمپنیوں میں ٹیمیں بھیجیں۔ ہر پیشے کا اپنا لباس ہے۔
 • پانی کے پلاٹوں پر سمندری گھاس اگائیں اور کھیتوں کو غذا دیں۔
-• جتنے چاہیں پلاٹ بیچیں، فصل سمیت بھی۔ مالکان کو مہمان فیس ملتی ہے۔
+• جتنے چاہیں پلاٹ بیچیں، فصل سمیت بھی۔
 </ur>
 <id>
+• 2.328 petak air baru sampai dinding es. Di Era Samudra, bangun pulaumu sendiri di sana, petak demi petak.
 • Ketuk warga di peta: lihat siapa dia dan apa yang dimiliki, lalu tawarkan beli, jual, atau tukar.
 • Kirim regu ke ladang dan perusahaanmu. Setiap profesi punya pakaian kerja sendiri.
 • Tanam rumput laut di petak air dan suburkan ladangmu.
-• Jual petak sebanyak yang kamu mau, juga dengan tanamannya. Pemilik mendapat biaya tamu.
+• Jual petak sebanyak yang kamu mau, juga dengan tanamannya.
 </id>
 <de-DE>
+• 2.328 neue Wasserflächen bis zur Eiswand. Im Ozeanzeitalter schüttest du dort Feld für Feld deine eigene Insel auf.
 • Tippe auf einen Bewohner auf der Karte: Sieh, wer das ist und was ihm gehört, und biete Kauf, Verkauf oder Tausch an.
 • Schick Teams auf Felder und in Firmen. Jeder Beruf hat eigene Arbeitskleidung.
 • Züchte Seetang auf Wasserflächen und dünge deine Felder.
-• Verkaufe beliebig viele Grundstücke, auch mit Ernte. Besitzer erhalten eine Gastgebühr.
+• Verkaufe beliebig viele Grundstücke, auch mit Ernte.
 </de-DE>
 <ja-JP>
+• 氷の壁まで続く水の区画を2,328か所追加。海洋時代になると、そこに1マスずつ自分の島をつくれます。
 • 地図の住民をタップすると、どんな人で何を持っているかが見られ、購入・売却・交換を申し込めます。
 • 畑や会社に作業チームを派遣できます。職業ごとに作業着が違います。
 • 水の区画で海藻を育て、畑の栄養にできます。
-• 区画はいくつでも、作物ごと売れます。所有者は訪問料を受け取れます。
+• 区画はいくつでも、作物ごと売れます。
 </ja-JP>
 <mr-IN>
+• बर्फाच्या भिंतीपर्यंत 2,328 नवे पाण्याचे प्लॉट. महासागर युगात तिथे एकेक चौकोन जोडून स्वतःचे बेट उभारा.
 • नकाशावरील रहिवाशाला टॅप करा: ते कोण आहेत, त्यांच्याकडे काय आहे ते पहा आणि खरेदी, विक्री किंवा अदलाबदलीचा प्रस्ताव द्या.
 • शेतात आणि कंपन्यांमध्ये पथके पाठवा. प्रत्येक व्यवसायाचा वेगळा पोशाख आहे.
 • पाण्याच्या प्लॉटवर समुद्री शेवाळ वाढवा आणि शेतांना पोषण द्या.
-• हवे तितके प्लॉट विका, पिकासहही. मालकांना पाहुणे शुल्क मिळते.
+• हवे तितके प्लॉट विका, पिकासहही.
 </mr-IN>
 <vi>
+• 2.328 lô nước mới đến tận bức tường băng. Vào Thời đại Đại dương, hãy dựng đảo của riêng bạn ở đó, từng ô một.
 • Chạm vào cư dân trên bản đồ: xem họ là ai, sở hữu gì, và đề nghị mua, bán hoặc đổi.
 • Cử đội thợ đến ruộng và công ty. Mỗi nghề có trang phục riêng.
 • Trồng rong biển trên lô nước và bón cho ruộng của bạn.
-• Bán bao nhiêu lô tùy thích, kể cả khi có cây trồng. Chủ đất nhận phí ghé thăm.
+• Bán bao nhiêu lô tùy thích, kể cả khi có cây trồng.
 </vi>
 <te-IN>
+• మంచు గోడ వరకు 2,328 కొత్త నీటి ప్లాట్లు. మహాసముద్ర యుగంలో అక్కడ ఒక్కో గడితో మీ సొంత ద్వీపాన్ని నిర్మించండి.
 • మ్యాప్‌లో నివాసిని నొక్కండి: వారు ఎవరు, వారి ఆస్తులు ఏమిటో చూడండి, కొనుగోలు, అమ్మకం లేదా మార్పిడి ప్రతిపాదించండి.
 • పొలాలకు, కంపెనీలకు బృందాలను పంపండి. ప్రతి వృత్తికి తనదైన దుస్తులు ఉన్నాయి.
 • నీటి ప్లాట్లలో సముద్రపు పాచి పెంచి పొలాలకు పోషణ ఇవ్వండి.
-• ఎన్ని ప్లాట్లైనా అమ్మండి, పంటతో సహా. యజమానులకు అతిథి రుసుము వస్తుంది.
+• ఎన్ని ప్లాట్లైనా అమ్మండి, పంటతో సహా.
 </te-IN>
 <tr-TR>
+• Buz duvarına kadar 2.328 yeni su arsası. Okyanus Çağı'nda orada kare kare kendi adanı yükselt.
 • Haritada bir sakine dokun: kim olduğunu ve nelere sahip olduğunu gör, alım, satım veya takas teklif et.
 • Tarlalarına ve şirketlerine ekip gönder. Her mesleğin kendi iş kıyafeti var.
 • Su arsalarında deniz yosunu yetiştir ve tarlalarını besle.
-• İstediğin kadar arsa sat, ekiniyle birlikte de olur. Sahipler misafir ücreti kazanır.
+• İstediğin kadar arsa sat, ekiniyle birlikte de olur.
 </tr-TR>
 <th>
+• แปลงน้ำใหม่ 2,328 แปลงจนถึงกำแพงน้ำแข็ง เมื่อถึงยุคมหาสมุทร สร้างเกาะของคุณเองที่นั่นได้ทีละช่อง
 • แตะผู้อยู่อาศัยบนแผนที่: ดูว่าเป็นใคร มีอะไรบ้าง แล้วเสนอซื้อ ขาย หรือแลก
 • ส่งทีมงานไปที่ไร่และบริษัท แต่ละอาชีพมีชุดทำงานของตัวเอง
 • ปลูกสาหร่ายบนแปลงน้ำและบำรุงไร่ของคุณ
-• ขายที่ดินได้ไม่จำกัด รวมถึงแปลงที่มีพืช เจ้าของได้รับค่าเยี่ยมชม
+• ขายที่ดินได้ไม่จำกัด รวมถึงแปลงที่มีพืช
 </th>
 <ta-IN>
+• பனிச்சுவர் வரை 2,328 புதிய நீர் மனைகள். பெருங்கடல் யுகத்தில் அங்கே கட்டம் கட்டமாக உங்கள் தீவை உருவாக்குங்கள்.
 • வரைபடத்தில் ஒரு குடியிருப்பாளரைத் தட்டவும்: அவர் யார், என்ன வைத்திருக்கிறார் என்று பார்த்து, வாங்க, விற்க அல்லது மாற்ற முன்மொழியுங்கள்.
 • வயல்களுக்கும் நிறுவனங்களுக்கும் குழுக்களை அனுப்புங்கள். ஒவ்வொரு தொழிலுக்கும் தனி உடை.
 • நீர் மனைகளில் கடற்பாசி வளர்த்து வயல்களுக்கு ஊட்டமளியுங்கள்.
-• எத்தனை மனைகளையும் விற்கலாம், பயிருடனும். உரிமையாளர்கள் விருந்தினர் கட்டணம் பெறுவர்.
+• எத்தனை மனைகளையும் விற்கலாம், பயிருடனும்.
 </ta-IN>
 <ko-KR>
+• 얼음벽까지 이어지는 새 물 부지 2,328곳. 해양 시대가 되면 그곳에 한 칸씩 나만의 섬을 만들 수 있어요.
 • 지도에서 주민을 누르면 누구인지, 무엇을 가졌는지 보고 구매, 판매, 교환을 제안할 수 있어요.
 • 밭과 회사에 작업반을 보내세요. 직업마다 작업복이 다릅니다.
 • 물 부지에서 해초를 길러 밭에 영양을 주세요.
-• 부지를 원하는 만큼, 작물째로도 팔 수 있어요. 소유자는 방문료를 받습니다.
+• 부지를 원하는 만큼, 작물째로도 팔 수 있어요.
 </ko-KR>
 <fil>
+• 2,328 bagong loteng tubig hanggang sa pader ng yelo. Sa Panahon ng Karagatan, itayo roon ang sarili mong isla, bawat parisukat.
 • I-tap ang residente sa mapa: tingnan kung sino siya at ano ang pag-aari niya, at mag-alok na bumili, magbenta o makipagpalit.
 • Magpadala ng mga tauhan sa bukid at kumpanya. May sariling damit ang bawat trabaho.
 • Magtanim ng halamang-dagat sa mga loteng tubig at patabain ang bukid.
-• Magbenta ng kahit ilang lote, pati may tanim. May bayad-bisita ang may-ari.
+• Magbenta ng kahit ilang lote, pati may tanim.
 </fil>
 <it-IT>
+• 2.328 nuovi lotti d'acqua fino al muro di ghiaccio. Nell'Era dell'Oceano crea lì la tua isola, casella per casella.
 • Tocca un residente sulla mappa: scopri chi è e cosa possiede, e proponi un acquisto, una vendita o uno scambio.
 • Manda squadre nei campi e nelle aziende. Ogni mestiere ha i suoi abiti da lavoro.
 • Coltiva alghe sui lotti d'acqua e nutri i tuoi campi.
-• Vendi quanti lotti vuoi, anche con il raccolto. I proprietari ricevono una quota ospite.
+• Vendi quanti lotti vuoi, anche con il raccolto.
 </it-IT>
 <bg>
+• 2328 нови водни парцела до ледената стена. В Океанската епоха издигни там свой остров, клетка по клетка.
 • Докосни жител на картата: виж кой е и какво притежава и предложи покупка, продажба или размяна.
 • Изпращай бригади на нивите и във фирмите. Всеки занаят има свое работно облекло.
 • Отглеждай водорасли във водни парцели и подхранвай нивите си.
-• Продавай колкото искаш парцели, и с реколтата. Собствениците получават такса за гост.
+• Продавай колкото искаш парцели, и с реколтата.
 </bg>

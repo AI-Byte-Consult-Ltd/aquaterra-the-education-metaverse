@@ -12,10 +12,10 @@ import { useSyncExternalStore } from "react";
 
 /** Actions that only read. Anything else changes the world and must reach the server. */
 const READS = new Set([
-  "bonds", "book", "briefing", "career", "census", "city", "council", "crafts", "decor", "districts", "estates",
-  "fields", "freight", "garage", "guilds", "hunt", "ideas", "info", "journal", "land", "laws", "map", "market",
+  "bonds", "book", "briefing", "career", "census", "city", "council", "crafts", "crews", "deals", "decor", "districts", "estates",
+  "fields", "freight", "garage", "guilds", "hunt", "ideas", "info", "island_me", "islands", "journal", "land", "laws", "map", "market",
   "me", "naming", "news", "offers", "overview", "piers", "pier_me", "players", "plot", "profile", "projects", "proposals",
-  "richlist", "sea", "search", "season", "sky", "social", "state", "stats", "status", "storage", "storm", "tech", "titles",
+  "resident", "richlist", "sea", "search", "season", "sky", "social", "state", "stats", "status", "storage", "storm", "tech", "titles",
   "today", "tower", "wallet", "where",
 ]);
 const KEEP_DAYS = 30;
