@@ -23,6 +23,7 @@ import { walkerAt, type Walker } from "../orders/workers";
 import { drawWorker } from "../orders/outfits";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
+import { fbm } from "./noise";
 import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
 import { convoys, thingAt, type Thing } from "../home/things";
 import { winterOn } from "../winter/season";
@@ -2634,8 +2635,8 @@ export class WorldRenderer {
 
   /**
    * The world as a round disk floating in space: the rock it rests on hanging below, its edge with the sea
-   * pouring over it into space, the open sea around the charted square (RIM_SEA tiles, kept for the lands to
-   * come, under a mist near the rim) and the ice wall along the rim. Drawn only: no tiles, plots or ids exist
+   * pouring over it into space, the open sea around the charted square (RIM_SEA tiles, under
+   * solid mist up to the rim: drawVeil) and the ice wall along the rim. Drawn only: no tiles, plots or ids exist
    * outside the charted square, and the disk is the same for every turn of the map.
    */
   private drawDisk(g: CanvasRenderingContext2D) {
@@ -2662,6 +2663,7 @@ export class WorldRenderer {
     g.arc(0, 0, a, 0, Math.PI * 2);
     g.fill();
     g.restore();
+    this.drawVeil(g);
     // the ice wall along the rim: the far side shows its inner face, the near side its outer face
     const face = (from: number, to: number, light: [string, string]) => {
       g.beginPath();
@@ -2693,6 +2695,44 @@ export class WorldRenderer {
   }
 
   /** Under the rim: the rock the disk rests on, its edge, and the sea pouring off it into space. */
+  /**
+   * The sea between the charted square and the ice wall lies under solid mist. The mist is one small picture in
+   * view tiles, a pixel a tile, laid flat on the sea; its ragged edge thins out before the square, so a charted
+   * tile is never covered. The same for every turn of the map, like the disk itself.
+   */
+  private drawVeil(g: CanvasRenderingContext2D) {
+    const S = this.world.size, side = S + 2 * RIM_SEA;
+    if (!this.veil || this.veil.day !== this.day) {
+      const img = document.createElement("canvas");
+      img.width = img.height = side;
+      const c = img.getContext("2d")!;
+      const px = c.createImageData(side, side);
+      const lit = 0.25 + 0.75 * this.day;
+      const cloud = fbm(77, 2);
+      for (let y = 0; y < side; y++)
+        for (let x = 0; x < side; x++) {
+          const a = veilAlpha(x - RIM_SEA, y - RIM_SEA, S);
+          if (a <= 0) continue;
+          // billows, lit from the far side, over slow swells of the whole bank
+          const n = billow(x, y), far = billow(x - 1.5, y - 1.5);
+          const l = Math.max(0.8, Math.min(1.05, 0.9 + n * 0.08 + (n - far) * 0.32 + cloud(x / 60, y / 60) * 0.05));
+          const o = (y * side + x) * 4;
+          px.data[o] = 218 * l * lit + 10 * (1 - lit);
+          px.data[o + 1] = 226 * l * lit + 16 * (1 - lit);
+          px.data[o + 2] = Math.min(255, 240 * l * lit + 40 * (1 - lit));
+          px.data[o + 3] = 255 * a;
+        }
+      c.putImageData(px, 0, 0);
+      this.veil = { day: this.day, img };
+    }
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.transform(TW / 2, TH / 2, -TW / 2, TH / 2, 0, 0);
+    g.drawImage(this.veil.img, -RIM_SEA, -RIM_SEA);
+    g.restore();
+  }
+  private veil: { day: number; img: HTMLCanvasElement } | null = null;
+
   private drawUnderside(g: CanvasRenderingContext2D, v: { x0: number; x1: number; y0: number; y1: number }) {
     const { a, b, cy } = this.rim();
     const night = this.isNight;
@@ -3065,6 +3105,37 @@ function fieldColor(i: number, size: number, h: number): RGB | null {
 /** A colour seen through mist: blended toward a pale blue-grey. */
 function mist(c: RGB, a: number): RGB {
   return [c[0] + (198 - c[0]) * a, c[1] + (206 - c[1]) * a, c[2] + (222 - c[2]) * a] as RGB;
+}
+
+/** Height of a bank of cumulus puffs, 0..1: big round domes with small ones on them. */
+function billow(x: number, y: number): number {
+  let h = 0;
+  for (const [cell, amp] of [[17, 0.68], [7, 0.32]]) {
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
+    let best = 0;
+    for (let j = -1; j <= 1; j++)
+      for (let i = -1; i <= 1; i++) {
+        const k = Math.imul(Math.imul(cx + i, 73856093) ^ Math.imul(cy + j, 19349663) ^ cell, 1274126177) >>> 0;
+        const dx = x / cell - (cx + i + (k & 255) / 255), dy = y / cell - (cy + j + ((k >>> 8) & 255) / 255);
+        const r = 0.75 + ((k >>> 16) & 255) / 1020;
+        best = Math.max(best, 1 - (dx * dx + dy * dy) / (r * r));
+      }
+    h += amp * Math.sqrt(best);
+  }
+  return h;
+}
+
+const veilEdge = fbm(78, 3);
+/**
+ * How thick the mist is over a tile of the uncharted sea, 0..1: none over the charted square of the given size
+ * (tiles 0..size-1), solid a few tiles beyond its edge, none past the rim of the disk.
+ */
+export function veilAlpha(x: number, y: number, size: number): number {
+  const out = Math.max(-1 - x, -1 - y, x - size, y - size);
+  if (out <= 0 || Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) > size / 2 + RIM_SEA) return 0;
+  const reach = Math.max(3, Math.min(14, 7 + 10 * veilEdge(x / 15, y / 15)));
+  const t = Math.min(1, out / reach);
+  return t * t * (3 - 2 * t);
 }
 
 /** Small seeded random numbers (mulberry32). */
