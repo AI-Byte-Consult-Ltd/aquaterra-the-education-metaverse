@@ -39,7 +39,11 @@ describe("guest fee", () => {
   });
   it("follows the owner of the plot", () => {
     const v = { fee: 5, free: 10, paid: [], max: 20, own: { "1": 8, "2": 0, "3": 20 } };
-    expect([1, 2, 3, 4].map((id) => guestFee(net(v), id))).toEqual([8, 0, 0, 5]);
+    expect([1, 2, 3, 4].map((id) => guestFee(net(v), id))).toEqual([8, null, 0, 5]);
+  });
+  it("is free until an owner sets a fee", () => {
+    const v = { fee: 0, free: 100, paid: [], max: 20, own: { "1": 8 } };
+    expect([1, 2].map((id) => guestFee(net(v), id))).toEqual([8, null]);
   });
 });
 

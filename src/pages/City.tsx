@@ -1741,7 +1741,7 @@ const City = () => {
                 onOwner={(h) => openResident.current(h)}
                 guest={economy.owners.has(selection.plot.id) && !economy.owners.get(selection.plot.id)!.mine ? guestFee(net, selection.plot.id) : null}
                 ownFee={
-                  session && net?.visit?.max && net.visit.fee > 0 && economy.owners.get(selection.plot.id)?.mine ? (
+                  session && net?.visit?.max && economy.owners.get(selection.plot.id)?.mine ? (
                     <GuestFeeEditor key={selection.plot.id} session={session} plotId={selection.plot.id} fee={plotFee(net, selection.plot.id)} max={net.visit.max} onSaved={loadNetwork} onExpired={signOut} />
                   ) : null
                 }

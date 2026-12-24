@@ -3,19 +3,23 @@
 -- n8n quirks: no double-dollar quotes (use $fn$), no positional parameters in the text,
 -- no dollar sign right before a quote, no apostrophes in comments.
 --
---  * Who ends a trip on the plot of another resident pays the owner visit_fee once (the travel tax comes out of it).
+--  * Visiting is free, unless the owner of the plot set a guest fee. Who ends a trip there pays it once (the travel tax
+--    comes out of it).
 --    The same guest pays the same plot at most once in 24 hours, however often they come back.
 --  * Free: my own plots, land of the state, and guests without enough free TIDE. Welcome TIDE is never taken, so a
 --    newcomer walks everywhere, and nobody can turn the welcome gift of a second account into their own TIDE.
---  * The owner sets the fee of each plot, 0 to visit_fee_max TIDE; until then it is visit_fee. A new owner starts anew.
+--  * The owner sets the fee of each plot, 0 to visit_fee_max TIDE; until then it is visit_fee, 0. A new owner starts anew.
 --    For 15 minutes after a raise guests still pay the old fee, so nobody pays more than the map showed them.
---  * visit_fee = 0 switches all guest fees off.
+--  * visit_fee_max = 0 switches all guest fees off.
 --  * A trip never fails because of the fee.
 
 INSERT INTO aquaterra_gov_params (key, value, min_value, max_value, label) VALUES
-  ('visit_fee', 5, 0, 100, 'Guest fee: TIDE a guest pays the owner when a trip ends on their plot, once a day'),
+  ('visit_fee', 0, 0, 100, 'Guest fee: TIDE on plots whose owner set no fee, once a day'),
   ('visit_fee_max', 20, 0, 100, 'Guest fee: the most TIDE an owner can ask on a plot')
 ON CONFLICT (key) DO NOTHING;
+-- the first day of 1.8.2 it was 5 on every plot; the old label tells that day, so a later vote on the value stays
+UPDATE aquaterra_gov_params SET value = 0, label = 'Guest fee: TIDE on plots whose owner set no fee, once a day'
+WHERE key = 'visit_fee' AND label = 'Guest fee: TIDE a guest pays the owner when a trip ends on their plot, once a day';
 
 CREATE TABLE IF NOT EXISTS aquaterra_plot_visits (
   guest text NOT NULL,
@@ -41,14 +45,14 @@ $fn$ SELECT COALESCE((SELECT value FROM aquaterra_gov_params WHERE key = 'visit_
 
 -- The fee of one plot as it is charged now.
 CREATE OR REPLACE FUNCTION aquaterra_visit_fee_of(pid int) RETURNS bigint LANGUAGE sql STABLE AS $fn$
-  SELECT CASE WHEN aquaterra_visit_fee() <= 0 THEN 0 ELSE COALESCE((
-    SELECT least(g.fee, aquaterra_visit_fee_max(), CASE WHEN g.set_at > now() - interval '15 minutes' THEN g.before_fee END)
-    FROM aquaterra_plot_guest_fees g JOIN aquaterra_plot_owners o ON o.plot_id = g.plot_id AND o.owner = g.owner WHERE g.plot_id = pid), aquaterra_visit_fee()) END::bigint
+  SELECT least(aquaterra_visit_fee_max(), COALESCE((
+    SELECT least(g.fee, CASE WHEN g.set_at > now() - interval '15 minutes' THEN g.before_fee END)
+    FROM aquaterra_plot_guest_fees g JOIN aquaterra_plot_owners o ON o.plot_id = g.plot_id AND o.owner = g.owner WHERE g.plot_id = pid), aquaterra_visit_fee()))::bigint
 $fn$;
 
 -- What a guest sees before the trip: the fee, and the plots already paid for today.
 CREATE OR REPLACE FUNCTION aquaterra_visit_rules(me text) RETURNS jsonb LANGUAGE sql STABLE AS $fn$
-  SELECT jsonb_build_object('fee', aquaterra_visit_fee(), 'free', CASE WHEN me IS NOT NULL THEN aquaterra_arc_free(me) END,
+  SELECT jsonb_build_object('fee', least(aquaterra_visit_fee(), aquaterra_visit_fee_max()), 'free', CASE WHEN me IS NOT NULL THEN aquaterra_arc_free(me) END,
     'max', aquaterra_visit_fee_max(),
     'own', COALESCE((SELECT jsonb_object_agg(g.plot_id, least(g.fee, aquaterra_visit_fee_max())) FROM aquaterra_plot_guest_fees g
       JOIN aquaterra_plot_owners o ON o.plot_id = g.plot_id AND o.owner = g.owner), '{}'::jsonb),
