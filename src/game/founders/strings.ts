@@ -7,6 +7,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const en = {
   title: "Founder sets",
@@ -191,5 +193,5 @@ const fr: FoundersStrings = {
   toWallet: "Ouvrir le portefeuille",
   failed: "Pas de connexion à la ville. Veuillez réessayer.",
 };
-const registry: Partial<Record<Language, FoundersStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, FoundersStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 export const foundersStrings = (lang: Language): FoundersStrings => registry[lang] ?? en;

@@ -8,6 +8,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 const tide = (v: number) => `${n(v)} TIDE`;
@@ -334,6 +336,6 @@ const fr: QuestsStrings = {
   },
 };
 
-const registry: Partial<Record<Language, QuestsStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, QuestsStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 
 export const questsStrings = (lang: Language): QuestsStrings => registry[lang] ?? en;

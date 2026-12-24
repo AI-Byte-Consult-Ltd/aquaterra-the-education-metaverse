@@ -1,6 +1,8 @@
 import type { Language } from "@/i18n/translations";
 import type { Dish } from "./api";
 import type { Find } from "./sprites";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 /** The forest and the kitchen. Counts stand after a colon, so no plural forms are needed. */
 const en = {
@@ -582,5 +584,5 @@ export const DISH_ICON: Record<Dish, string> = {
   nutcookies: "🍪", mushroomrice: "🍛", berryjam: "🫙", sweetnuts: "🍯", foreststew: "🥘", berrycake: "🍰",
 };
 
-const packs: Partial<Record<Language, ForageStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh };
+const packs: Partial<Record<Language, ForageStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh, th, tr };
 export const forageStrings = (language: Language): ForageStrings => packs[language] ?? en;

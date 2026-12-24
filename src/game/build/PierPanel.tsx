@@ -6,6 +6,8 @@ import type { Language } from "@/i18n/translations";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { Plot, World } from "@/game/world/generator";
 import { buildPier, pierSite, pierStep, PIER_NAMES, removePier, setPier, upgradePier, type Pier, type PierAccess, type PierError, type PierRules } from "./piers";
+import { th as pierTh } from "./pier.th";
+import { tr as pierTr } from "./pier.tr";
 
 const tide = (n: number) => `${n.toLocaleString("en")} TIDE`;
 
@@ -47,7 +49,7 @@ const pierEn = {
     network: "The construction office did not answer. Try again.",
   } satisfies Record<PierError, string>,
 };
-type PierText = typeof pierEn;
+export type PierText = typeof pierEn;
 const pierVi: PierText = {
   title: "Cầu tàu", none: "Lô này giáp nước: có thể dựng cầu tàu nhỏ, cầu tàu hoặc bến cảng trên bờ, cạnh ngôi nhà.", levels: ["", "Cầu tàu nhỏ", "Cầu tàu", "Bến cảng"],
   lengths: ["", "1 ô ra mặt nước", "2 ô ra mặt nước", "3 ô với đầu rộng cho thuyền"],
@@ -184,7 +186,7 @@ const pierKo: PierText = {
   errors: { session: "세션이 종료되었습니다. 다시 로그인하세요.", not_found: "이 부지는 아직 토지 등기소에 없습니다.", not_owner: "주인만 여기에 지을 수 있습니다.", not_coastal: "부두를 지으려면 물가의 부지가 필요합니다.", occupied: "이 부지에는 이미 부두가 있습니다.", nothing_here: "여기에는 부두가 없습니다.", max_level: "이미 항구입니다.", building: "지금 공사가 끝날 때까지 기다리세요.", water_owned: "부두가 다른 주민이 소유한 물 위로 뻗게 됩니다.", insufficient: "TIDE가 부족합니다. 환영 코인은 토지를 살 때만 쓸 수 있습니다.", amount: "요금이 이 부두의 한도를 넘습니다.", param: "값이 올바르지 않습니다.", network: "건설 사무소가 응답하지 않습니다. 다시 시도하세요." },
 };
 
-const pierRegistry: Partial<Record<Language, PierText>> = { en: pierEn, vi: pierVi, zh: pierZh, id: pierId, fr: pierFr, bg: pierBg, it: pierIt, de: pierDe, ar: pierAr, es: pierEs, pt: pierPt, ja: pierJa, ko: pierKo };
+const pierRegistry: Partial<Record<Language, PierText>> = { en: pierEn, vi: pierVi, zh: pierZh, id: pierId, fr: pierFr, bg: pierBg, it: pierIt, de: pierDe, ar: pierAr, es: pierEs, pt: pierPt, ja: pierJa, ko: pierKo, th: pierTh, tr: pierTr };
 export const pierStrings = (l: Language): PierText => pierRegistry[l] ?? pierEn;
 /** English texts, kept for older callers. */
 export const pierText = pierEn;

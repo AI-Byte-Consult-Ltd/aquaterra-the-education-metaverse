@@ -117,5 +117,27 @@ const ko: NativeStrings = {
   builtBody: (where) => `${where}의 건물이 완성되었습니다.`,
 };
 
-const registry: Partial<Record<Language, NativeStrings>> = { en, bg, de, fr, it, id, ar, es, pt, ja, ko };
+const th: NativeStrings = {
+  offline: "ออฟไลน์",
+  savedAt: (t: string) => `แสดงโลก ณ เวลา ${t}`,
+  noSaved: "แสดงข้อมูลที่อยู่ในอุปกรณ์นี้",
+  actions: "การกระทำต่าง ๆ จะใช้ได้อีกครั้งเมื่อคุณออนไลน์",
+  harvestTitle: "ผลผลิตพร้อมแล้ว",
+  harvestBody: (crop: string, where: string) => `${crop} ที่ ${where} เก็บเกี่ยวได้แล้ว`,
+  builtTitle: "ก่อสร้างเสร็จแล้ว",
+  builtBody: (where: string) => `อาคารของคุณที่ ${where} พร้อมแล้ว`,
+};
+
+const tr: NativeStrings = {
+  offline: "Çevrimdışı",
+  savedAt: (t: string) => `dünyanın şu andaki hâli: ${t}`,
+  noSaved: "bu cihazdaki kayıt gösteriliyor",
+  actions: "İnternet gelince işlemler yeniden çalışır.",
+  harvestTitle: "Hasat hazır",
+  harvestBody: (crop: string, where: string) => `${crop} hasat edilebilir. Yer: ${where}.`,
+  builtTitle: "İnşaat tamamlandı",
+  builtBody: (where: string) => `Binan hazır. Yer: ${where}.`,
+};
+
+const registry: Partial<Record<Language, NativeStrings>> = { en, bg, de, fr, it, id, ar, es, pt, ja, ko, th, tr };
 export const nativeStrings = (lang: Language | string | null | undefined): NativeStrings => registry[lang as Language] ?? en;

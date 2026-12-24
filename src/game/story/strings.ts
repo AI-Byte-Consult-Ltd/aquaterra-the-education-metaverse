@@ -13,6 +13,8 @@ import { fr } from "./strings.fr";
 import { id } from "./strings.id";
 import { vi } from "./strings.vi";
 import { zh } from "./strings.zh";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 
 export interface StoryStrings {
@@ -185,6 +187,6 @@ const en: StoryStrings = {
   errors: { session: "Please sign in again.", not_yet: "This is not open yet.", network: "No connection. Please try again." },
 };
 
-const registry: Partial<Record<Language, StoryStrings>> = { en, ru, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, StoryStrings>> = { en, ru, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 
 export const storyStrings = (lang: Language): StoryStrings => registry[lang] ?? en;

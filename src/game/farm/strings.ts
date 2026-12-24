@@ -8,6 +8,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 const cents = (v: number) => (Math.floor(v * 100 + 1e-6) / 100).toFixed(2);
@@ -691,6 +693,6 @@ const fr: FarmStrings = {
   },
 };
 
-const registry: Partial<Record<Language, FarmStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, FarmStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 
 export const farmStrings = (lang: Language): FarmStrings => registry[lang] ?? en;

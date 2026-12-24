@@ -9,7 +9,7 @@ import type { Plugin } from "vite";
  *
  * How: `import { es } from "./strings.es"` becomes an empty object kept under a key; the pack fills that object.
  */
-const LANG_FILE = /^(.+)\.(es|pt|ja|ko|it|de|ar|bg|fr|id|vi|zh)$/;
+const LANG_FILE = /^(.+)\.(es|pt|ja|ko|tr|th|it|de|ar|bg|fr|id|vi|zh)$/;
 const LIST = "virtual:aq-langs";
 const PACK = "virtual:aq-lang/";
 const slot = (key: string) => `((globalThis.__aqLang ??= {})[${JSON.stringify(key)}] ??= {})`;

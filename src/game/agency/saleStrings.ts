@@ -1,4 +1,6 @@
 import type { Language } from "@/i18n/translations";
+import { th } from "./saleStrings.th";
+import { tr } from "./saleStrings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -254,5 +256,5 @@ const zh: SaleStrings = {
   stay: "出售裝飾所得的 Tide 留在世界內:可以購買世界出售的一切,但不能轉出或提領。",
 };
 
-const packs: Partial<Record<Language, SaleStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh };
+const packs: Partial<Record<Language, SaleStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh, th, tr };
 export const saleStrings = (language: Language): SaleStrings => packs[language] ?? en;

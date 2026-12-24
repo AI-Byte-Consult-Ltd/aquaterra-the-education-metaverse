@@ -8,6 +8,8 @@ import { ja } from "./strings.ja";
 import { ko } from "./strings.ko";
 import { de } from "./strings.de";
 import { ar } from "./strings.ar";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const en = {
   coin: "Tide",
@@ -308,6 +310,6 @@ const fr: EconomyStrings = {
   },
 };
 
-const registry: Partial<Record<Language, EconomyStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko };
+const registry: Partial<Record<Language, EconomyStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };
 
 export const economyStrings = (lang: Language): EconomyStrings => registry[lang] ?? en;

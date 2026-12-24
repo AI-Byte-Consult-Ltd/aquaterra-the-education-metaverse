@@ -1,6 +1,8 @@
 /** Texts of the votes on residents' ideas. */
 import type { Language } from "@/i18n/translations";
 import type { VoteError } from "./votes";
+import { th } from "./voteStrings.th";
+import { tr } from "./voteStrings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -136,5 +138,5 @@ const ko: VoteStrings = {
   errors: { session: "다시 로그인하세요.", closed: "이 투표는 끝났습니다.", voted: "이미 투표했습니다.", voting: "투표가 이미 열려 있습니다.", council: "평의회 구성원만 투표를 열 수 있습니다.", not_found: "이 투표는 더 이상 없습니다.", network: "연결되지 않았습니다. 다시 시도하세요." },
 };
 
-export const voteRegistry: Partial<Record<Language, VoteStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko };
+export const voteRegistry: Partial<Record<Language, VoteStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko, th, tr };
 export const voteStrings = (lang: Language): VoteStrings => voteRegistry[lang] ?? en;

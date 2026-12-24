@@ -125,7 +125,7 @@ DECLARE
   lim int;
   st text;
   cats text[] := ARRAY['tech', 'economy', 'building', 'transport', 'nature', 'governance', 'play', 'nics', 'other'];
-  langs text[] := ARRAY['en', 'vi', 'zh', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru', 'es', 'pt', 'ja', 'ko'];
+  langs text[] := ARRAY['en', 'vi', 'zh', 'fr', 'it', 'de', 'id', 'ar', 'bg', 'ru', 'es', 'pt', 'ja', 'ko', 'tr', 'th'];
 BEGIN
   -- the training machine fetches ideas with their Council decision, oldest first, no names or emails
   IF act = 'ideas_export' THEN

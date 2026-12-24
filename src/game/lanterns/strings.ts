@@ -1,6 +1,8 @@
 /** Texts of the Lantern Pier, the ribbons, the Harbour Kitchen house and the place line on the map. */
 import type { Language } from "@/i18n/translations";
 import type { LanternError } from "./api";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -167,5 +169,5 @@ const ko: LanternStrings = {
   errors: { session: "다시 로그인하세요.", not_owner: "소유자만 리본을 고를 수 있습니다.", no_home: "아직 여기에 완성된 집이 없습니다.", colour: "다른 색을 고르세요.", network: "연결되지 않았습니다. 다시 시도하세요." },
 };
 
-export const lanternRegistry: Partial<Record<Language, LanternStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko };
+export const lanternRegistry: Partial<Record<Language, LanternStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko, th, tr };
 export const lanternStrings = (lang: Language): LanternStrings => lanternRegistry[lang] ?? en;

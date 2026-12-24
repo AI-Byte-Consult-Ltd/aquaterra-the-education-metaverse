@@ -1,0 +1,100 @@
+<en-US>
+• AquaTerra World now speaks Turkish and Thai: the whole game is translated.
+• To switch, open the menu (▦) in the world, then Language.
+</en-US>
+<zh-CN>
+• AquaTerra World 现已支持土耳其语和泰语：整个游戏都已翻译。
+• 切换语言：在世界中打开菜单（▦），然后选择“语言”。
+</zh-CN>
+<zh-TW>
+• AquaTerra World 現已支援土耳其語和泰語：整個遊戲都已翻譯。
+• 切換語言：在世界中打開選單（▦），然後選擇「語言」。
+</zh-TW>
+<hi-IN>
+• AquaTerra World अब तुर्की और थाई में भी है: पूरा गेम अनुवादित है।
+• भाषा बदलने के लिए दुनिया में मेन्यू (▦) खोलें, फिर भाषा चुनें।
+</hi-IN>
+<es-ES>
+• AquaTerra World ya habla turco y tailandés: todo el juego está traducido.
+• Para cambiar, abre el menú (▦) en el mundo y luego Idioma.
+</es-ES>
+<es-419>
+• AquaTerra World ya habla turco y tailandés: todo el juego está traducido.
+• Para cambiar, abre el menú (▦) en el mundo y luego Idioma.
+</es-419>
+<ar>
+• لعبة AquaTerra World متاحة الآن بالتركية والتايلاندية: اللعبة كلها مترجمة.
+• لتغيير اللغة، افتح القائمة (▦) في العالم ثم اختر اللغة.
+</ar>
+<fr-FR>
+• AquaTerra World parle désormais turc et thaï : tout le jeu est traduit.
+• Pour changer, ouvrez le menu (▦) dans le monde, puis Langue.
+</fr-FR>
+<bn-BD>
+• AquaTerra World এখন তুর্কি ও থাই ভাষায়ও আছে: পুরো গেমটি অনুবাদ করা হয়েছে।
+• ভাষা বদলাতে গেমের জগতে মেনু (▦) খুলুন, তারপর ভাষা বেছে নিন।
+</bn-BD>
+<pt-BR>
+• O AquaTerra World agora fala turco e tailandês: o jogo inteiro está traduzido.
+• Para trocar, abra o menu (▦) no mundo e depois Idioma.
+</pt-BR>
+<pt-PT>
+• O AquaTerra World já fala turco e tailandês: todo o jogo está traduzido.
+• Para mudar, abra o menu (▦) no mundo e depois Idioma.
+</pt-PT>
+<ur>
+• AquaTerra World اب ترکی اور تھائی زبان میں بھی ہے: پورے گیم کا ترجمہ ہو چکا ہے۔
+• زبان بدلنے کے لیے دنیا میں مینو (▦) کھولیں، پھر زبان منتخب کریں۔
+</ur>
+<id>
+• AquaTerra World kini berbahasa Turki dan Thai: seluruh game sudah diterjemahkan.
+• Untuk mengganti, buka menu (▦) di dunia, lalu Bahasa.
+</id>
+<de-DE>
+• AquaTerra World gibt es jetzt auch auf Türkisch und Thailändisch: Das ganze Spiel ist übersetzt.
+• Zum Wechseln in der Welt das Menü (▦) öffnen, dann Sprache.
+</de-DE>
+<ja-JP>
+• AquaTerra Worldがトルコ語とタイ語に対応しました。ゲーム全体が翻訳されています。
+• 切り替えるには、世界の画面でメニュー（▦）から「言語」を開いてください。
+</ja-JP>
+<mr-IN>
+• AquaTerra World आता तुर्की आणि थाई भाषेतही आहे: संपूर्ण गेम अनुवादित आहे.
+• भाषा बदलण्यासाठी जगात मेनू (▦) उघडा, नंतर भाषा निवडा.
+</mr-IN>
+<vi>
+• AquaTerra World nay có tiếng Thổ Nhĩ Kỳ và tiếng Thái: toàn bộ trò chơi đã được dịch.
+• Để đổi, mở menu (▦) trong thế giới, rồi chọn Ngôn ngữ.
+</vi>
+<te-IN>
+• AquaTerra World ఇప్పుడు టర్కిష్, థాయ్ భాషల్లోనూ ఉంది: ఆట మొత్తం అనువదించబడింది.
+• భాష మార్చడానికి ప్రపంచంలో మెనూ (▦) తెరిచి, భాషను ఎంచుకోండి.
+</te-IN>
+<tr-TR>
+• AquaTerra World artık Türkçe: oyunun tamamı çevrildi. Tayca da eklendi.
+• Dili değiştirmek için dünyada menüyü (▦) aç, sonra Dil bölümüne gir.
+</tr-TR>
+<th>
+• AquaTerra World มีภาษาไทยแล้ว: แปลทั้งเกม และเพิ่มภาษาตุรกีด้วย
+• เปลี่ยนภาษาได้โดยเปิดเมนู (▦) ในโลกของเกม แล้วเลือกภาษา
+</th>
+<ta-IN>
+• AquaTerra World இப்போது துருக்கிய மற்றும் தாய் மொழிகளிலும் உள்ளது: விளையாட்டு முழுவதும் மொழிபெயர்க்கப்பட்டுள்ளது.
+• மொழியை மாற்ற, உலகில் மெனுவை (▦) திறந்து மொழியைத் தேர்ந்தெடுக்கவும்.
+</ta-IN>
+<ko-KR>
+• AquaTerra World가 이제 튀르키예어와 태국어를 지원합니다. 게임 전체가 번역되었어요.
+• 언어를 바꾸려면 세계 화면에서 메뉴(▦)를 열고 언어를 선택하세요.
+</ko-KR>
+<fil>
+• May Turkish at Thai na ang AquaTerra World: naisalin ang buong laro.
+• Para magpalit, buksan ang menu (▦) sa mundo, saka ang Wika.
+</fil>
+<it-IT>
+• AquaTerra World ora parla turco e thailandese: tutto il gioco è tradotto.
+• Per cambiare, apri il menu (▦) nel mondo, poi Lingua.
+</it-IT>
+<bg>
+• AquaTerra World вече говори турски и тайски: цялата игра е преведена.
+• За смяна отвори менюто (▦) в света, после Език.
+</bg>

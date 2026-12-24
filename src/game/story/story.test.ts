@@ -15,7 +15,7 @@ const vote = { line: { who: null, text: "" }, note: "", a: { title: "", text: ""
 
 describe("chapter 1", () => {
   it("has words for every beat of every scene", () => {
-    for (const l of ["en", "ru", "vi", "zh", "id", "fr", "bg", "it", "de", "ar", "es", "pt", "ja", "ko"] as const) {
+    for (const l of ["en", "ru", "vi", "zh", "id", "fr", "bg", "it", "de", "ar", "es", "pt", "ja", "ko", "tr", "th"] as const) {
       const t = storyStrings(l);
       expect(t.titles).toHaveLength(SCENES.length);
       SCENES.forEach((s, i) => expect(t.scenes[i], `${l} ${t.titles[i]}`).toHaveLength(s.beats.length));

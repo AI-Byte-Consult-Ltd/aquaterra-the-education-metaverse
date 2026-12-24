@@ -1,0 +1,68 @@
+import type { RoadsError } from "./api";
+import type { RoadsStrings } from "./strings";
+
+const n = (v: number) => v.toLocaleString("en");
+const tide = (v: number) => `${n(v)} TIDE`;
+const pct = (v: number) => `${v.toLocaleString("en", { maximumFractionDigits: 1 })}%`;
+
+export const th: RoadsStrings = {
+  tide,
+  pct,
+  title: "ถนน",
+  backToWorld: "กลับสู่โลก",
+  intro:
+    "ถนนทุกสายระหว่างสองเขตมีเจ้าของได้ เจ้าของได้ค่าโดยสารของการเดินทางด้วยรถทุกเที่ยวบนถนนนั้นหลังหักภาษีการเดินทาง ถนนสึกหรอตามเวลาและการจราจร: ดูแลให้ดี มิฉะนั้น First Light Transit จะซ่อมโดยคิดค่าใช้จ่ายกับคุณ",
+  company: "First Light Transit",
+  companyIntro: "บริษัทขนส่งของรัฐ เป็นเจ้าของถนนที่ยังไม่มีใครซื้อ ได้ค่าผ่านทางของถนนเหล่านั้น และทำการซ่อมทั้งหมด",
+  companyBalance: "บัญชีบริษัท",
+  companyRoads: (k: number, sold: number) => `ถนนของตัวเอง ${n(k)} สาย ขายแล้ว ${n(sold)}`,
+  tolls: "ค่าผ่านทางที่ได้รับ",
+  repairsPaid: "จ่ายค่าซ่อม",
+  sales: "ยอดขายถนน",
+  rulesTitle: "ถนนทำงานอย่างไร",
+  rules: (l: Required<Record<string, number>>) => [
+    `ราคา: ${tide(l.road_price_base)} บวก ${tide(l.road_price_per_tile)} ต่อความยาวหนึ่งช่อง ซื้อด้วย TIDE ที่หามาได้ขณะอยู่ในเขตใดเขตหนึ่งของถนน ไม่เกิน ${n(l.road_max_per_citizen)} สายต่อคน`,
+    `การเดินทางด้วยรถทุกเที่ยว: ภาษีการเดินทาง ${pct(l.travel_tax_pct)} เข้าคลังของรัฐ ที่เหลือเป็นของเจ้าของ คุณขับบนถนนของตัวเองโดยจ่ายแค่ภาษี`,
+    `การสึกหรอ: ${pct(l.road_decay_day_pct)} ต่อวัน และ ${pct(l.road_wear_trip_pct)} ต่อเที่ยว ซ่อมเต็มจาก 0 ถึง 100% ใช้ ${pct(l.road_repair_full_pct)} ของราคา ซ่อมน้อยกว่าคิดตามสัดส่วน`,
+    `เมื่อสภาพต่ำกว่า ${pct(l.road_full_income_pct)} เจ้าของได้ส่วนแบ่งค่าโดยสารน้อยลง ที่เหลือเป็นของ First Light Transit`,
+    `เมื่อสภาพต่ำกว่า ${pct(l.road_auto_repair_pct)} First Light Transit จะซ่อมถนนโดยคิดค่าใช้จ่ายกับเจ้าของ หากเจ้าของจ่ายไม่ได้ ถนนกลับเป็นของรัฐ และเจ้าของได้คืน ${pct(l.road_takeover_refund_pct)} ของราคาหักค่าซ่อม`,
+    "ตัวเลขเหล่านี้เป็นกฎหมายของสภา",
+  ],
+  roadsHere: "ถนนของเขตนี้",
+  yoursShort: "คุณ",
+  allRoads: "ถนนและกฎทั้งหมด →",
+  mine: "ถนนของฉัน",
+  all: "ถนนทั้งหมด",
+  noMine: "คุณยังไม่มีถนน",
+  filterForSale: "เฉพาะที่ขายอยู่",
+  length: (d: number) => `${n(d)} ช่อง`,
+  condition: "สภาพ",
+  owner: "เจ้าของ",
+  stateOwned: "First Light Transit",
+  price: "ราคา",
+  tripsRevenue: (trips: number, rev: number) => `${n(trips)} เที่ยว · ได้ ${tide(rev)}`,
+  buy: (p: number) => `ซื้อในราคา ${tide(p)}`,
+  buyHere: "ต้องอยู่ในเขตใดเขตหนึ่งของถนนจึงจะซื้อได้",
+  priceAway: (p: number) => `ขาย: ${tide(p)} เดินทางไปเขตใดเขตหนึ่งของถนนเพื่อซื้อ`,
+  bought: (name: string) => `${name} เป็นของคุณแล้ว`,
+  repair: (c: number) => `ซ่อมถึง 100% ในราคา ${tide(c)}`,
+  repaired: (c: number) => `ซ่อมแล้วในราคา ${tide(c)}`,
+  fullRepair: "สภาพสมบูรณ์",
+  worn: "สึกหรอ: คุณได้ส่วนแบ่งค่าโดยสารน้อยลง",
+  critical: "ใกล้เส้นที่ต้องซ่อม",
+  spendable: (v: number) => `คุณใช้กับถนนได้ ${tide(v)}`,
+  signIn: "เข้าสู่ระบบเพื่อซื้อถนน",
+  errors: {
+    session: "เซสชันของคุณหมดอายุแล้ว กรุณาเข้าสู่ระบบอีกครั้ง",
+    not_found: "ไม่มีถนนนี้",
+    taken: "ถนนนี้มีเจ้าของแล้ว",
+    not_here: "ไปที่เขตใดเขตหนึ่งของถนนเพื่อซื้อ",
+    road_limit: "คุณมีถนนครบจำนวนสูงสุดต่อคนแล้ว",
+    insufficient: "Tide ที่หามาได้ไม่พอ",
+    not_owner: "นี่ไม่ใช่ถนนของคุณ",
+    repaired: "ถนนนี้ไม่ต้องซ่อม",
+    amount: "กรอกตัวเลขที่ถูกต้อง",
+    action: "ไม่รู้จักคำขอนี้",
+    network: "การเชื่อมต่อมีปัญหา ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
+  } satisfies Record<RoadsError, string>,
+};

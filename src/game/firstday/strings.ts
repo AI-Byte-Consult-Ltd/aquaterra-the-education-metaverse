@@ -1,5 +1,7 @@
 /** Texts of the first minutes: the one sign-up screen and the cards on the map. */
 import type { Language } from "@/i18n/translations";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 const n = (v: number) => v.toLocaleString("en");
 
@@ -543,5 +545,5 @@ const ko: FirstDayStrings = {
   close: "닫기",
 };
 
-export const firstDayRegistry: Partial<Record<Language, FirstDayStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko };
+export const firstDayRegistry: Partial<Record<Language, FirstDayStrings>> = { en, vi, zh, id, fr, it, de, ar, bg, es, pt, ja, ko, th, tr };
 export const firstDayStrings = (lang: Language): FirstDayStrings => firstDayRegistry[lang] ?? en;

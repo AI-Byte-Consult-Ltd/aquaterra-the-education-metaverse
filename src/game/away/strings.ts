@@ -1,4 +1,6 @@
 import type { Language } from "@/i18n/translations";
+import { th } from "./strings.th";
+import { tr } from "./strings.tr";
 
 /** Words of the card a resident sees after some time away. Counts stand after a colon, so no plural forms are needed. */
 const en = {
@@ -225,5 +227,5 @@ const zh: AwayStrings = {
   go: "回到我的世界",
 };
 
-const packs: Partial<Record<Language, AwayStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh };
+const packs: Partial<Record<Language, AwayStrings>> = { en, fr, bg, it, de, ar, es, pt, ja, ko, vi, id, zh, th, tr };
 export const awayStrings = (language: Language): AwayStrings => packs[language] ?? en;

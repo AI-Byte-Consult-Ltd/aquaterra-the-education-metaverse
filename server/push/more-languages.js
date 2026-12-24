@@ -1,4 +1,4 @@
-// Texts of the pushes in Spanish, Brazilian Portuguese, Japanese and Korean (1.7.8, Alexander 2026-12-23).
+// Texts of the pushes in Spanish, Brazilian Portuguese, Japanese and Korean (1.7.8, Alexander 2026-12-23), Turkish and Thai (1.8.1).
 // The nodes before this one answer in English for these languages; here the text of each such device is replaced.
 // A kind that is not listed stays in English. Everything else passes on unchanged.
 const raw = $('Take Queue').first().json.items;
@@ -63,6 +63,36 @@ const T = {
     neighbour: ['새 이웃이 생겼습니다', '{district}에 새 불빛이 켜졌습니다. 인사해 보세요.'],
     support_world: ['세계가 자라도록 도와주세요 🌊', '모든 Tide 팩은 AquaTerra에 새로운 장소를 만드는 데 쓰입니다. 12월 31일까지 두 배(+100% Tide)로 드립니다.'],
     langs: ['AquaTerra가 이제 한국어를 지원합니다 🌊', '게임 전체를 번역했습니다. 세계 화면에서 메뉴(▦)를 열고 언어에서 한국어를 선택하세요.'],
+  },
+  tr: {
+    transfer: ['Tide geldi', '{tide} TIDE aldın.'],
+    caravan: ['Yıldız Kervanı geldi', 'Zahir al-Najm 2 saat boyunca Yıldız Kapısı\'nda ticaret yapıyor.'],
+    storm: ['Fırtına yaklaşıyor', '{name} başladı. Şehre katıl ve kıyıyı savun.'],
+    promo: ['{title}: +%{pct} Tide', 'Şimdi her Tide paketinde %{pct} fazladan Tide var. Sınırlı süre için.'],
+    built: ['Binan tamamlandı', 'Artık gelir getiriyor. Arsanı aç.'],
+    income: ['Toplanacak gelirin var', 'Binaların TIDE kazandı. Arsandan topla.'],
+    boat_back: ['Teknen döndü', 'Avını içeri al: balıklar depona, belki bir de Buluntu.'],
+    harvest: ['Hasat hazır', 'Tarlan olgunlaştı. Çiftliğinde hasat et.'],
+    chest: ['Günlük sandığın bekliyor', 'Serinin {day}. günü: AquaTerra\'yı aç ve {tide} TIDE al. Bir gün kaçırırsan hafta baştan başlar.'],
+    first_field: ['Arazin boş duruyor', 'İlk tarlanı ek ve 200 TIDE al.'],
+    neighbour: ['Yeni bir komşun var', 'Yeni bir ışık yandı: {district}. Merhaba de.'],
+    support_world: ['Dünyanın büyümesine yardım et 🌊', 'Her Tide paketi AquaTerra\'da yeni yerler kurmamıza yardım eder. 31 Aralık\'a kadar iki katını alırsın: +%100 Tide.'],
+    langs: ['AquaTerra artık Türkçe 🌊', 'Oyunun tamamı çevrildi. Dünyada menüyü (▦) aç, Dil bölümüne gir ve Türkçe\'ye dokun.'],
+  },
+  th: {
+    transfer: ['ได้รับ Tide แล้ว', 'คุณได้รับ {tide} TIDE'],
+    caravan: ['คาราวานดวงดาวมาถึงแล้ว', 'Zahir al-Najm ค้าขายที่ประตูดวงดาวเป็นเวลา 2 ชั่วโมง'],
+    storm: ['พายุกำลังใกล้เข้ามา', '{name} เริ่มแล้ว ร่วมกับเมืองปกป้องชายฝั่ง'],
+    promo: ['{title}: Tide +{pct}%', 'ตอนนี้ทุกแพ็ก Tide มี Tide เพิ่มอีก {pct}% ในช่วงเวลาจำกัด'],
+    built: ['อาคารของคุณสร้างเสร็จแล้ว', 'ตั้งแต่นี้อาคารจะสร้างรายได้ เปิดที่ดินของคุณได้เลย'],
+    income: ['มีรายได้รอให้คุณรับ', 'อาคารของคุณทำ TIDE ได้แล้ว รับได้ที่ที่ดินของคุณ'],
+    boat_back: ['เรือของคุณกลับมาแล้ว', 'ขนปลาที่จับได้ขึ้นฝั่ง: ปลาเข้าคลังเก็บ และอาจมีของที่พบด้วย'],
+    harvest: ['ถึงเวลาเก็บเกี่ยว', 'แปลงของคุณสุกพร้อมแล้ว เก็บเกี่ยวได้ที่ฟาร์มของคุณ'],
+    chest: ['หีบรายวันรอคุณอยู่', 'วันที่ {day} ติดต่อกัน: เปิด AquaTerra แล้วรับ {tide} TIDE หากขาดไปหนึ่งวัน สัปดาห์จะเริ่มใหม่'],
+    first_field: ['ที่ดินของคุณยังว่างอยู่', 'ปลูกแปลงแรกแล้วรับ 200 TIDE'],
+    neighbour: ['คุณมีเพื่อนบ้านใหม่', 'มีแสงไฟดวงใหม่สว่างขึ้นที่ {district} แวะไปทักทายกัน'],
+    support_world: ['ช่วยให้โลกนี้เติบโต 🌊', 'ทุกแพ็ก Tide ช่วยให้เราสร้างสถานที่ใหม่ใน AquaTerra จนถึง 31 ธันวาคม คุณได้รับสองเท่า: Tide +100%'],
+    langs: ['AquaTerra มีภาษาไทยแล้ว 🌊', 'แปลทั้งเกมแล้ว ในโลกของเกม เปิดเมนู (▦) ไปที่ภาษา แล้วแตะ ไทย'],
   },
 };
 const by = new Map(items.map((it) => [it.id + '|' + it.token, it]));
