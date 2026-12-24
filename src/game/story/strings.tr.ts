@@ -58,7 +58,7 @@ export const tr: StoryStrings = {
     ],
   ],
   next: "İleri", skip: "Atla", close: "Kapat", later: "Sonra",
-  toTower: "Kuleye", openJournal: "Günlüğü aç",
+  toTower: "Kuleye", openJournal: "Günlüğü aç", toFirst: "İlk arsamı seç",
   pill: { start: "Günaydın", go: "Rıhtıma", lift: "Kulenin asansörüne", scene: "109. kata", page: "Günlükte yeni bir sayfa", end: "Sayfa tamamlandı", vote: "Günlüğün yerine karar ver" },
   tower: { plan: "Planda 108 kat, asansörde 109 düğme var. Sonuncusu ılık.", press: "Asansöre gir", journal: "109. kat: günlük" },
   journal: "Günlük",

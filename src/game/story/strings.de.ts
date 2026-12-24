@@ -58,7 +58,7 @@ export const de: StoryStrings = {
     ],
   ],
   next: "Weiter", skip: "Überspringen", close: "Schließen", later: "Später",
-  toTower: "Zum Turm", openJournal: "Journal öffnen",
+  toTower: "Zum Turm", openJournal: "Journal öffnen", toFirst: "Mein erstes Grundstück wählen",
   pill: { start: "Guten Morgen", go: "Zur Promenade", lift: "Zum Aufzug des Turms", scene: "In Stockwerk 109", page: "Eine neue Seite im Journal", end: "Die Seite ist vollständig", vote: "Entscheide, wohin das Journal gehört" },
   tower: { plan: "108 Stockwerke auf dem Plan, 109 Knöpfe im Aufzug. Der letzte ist warm.", press: "Aufzug betreten", journal: "Stockwerk 109: das Journal" },
   journal: "Das Journal",

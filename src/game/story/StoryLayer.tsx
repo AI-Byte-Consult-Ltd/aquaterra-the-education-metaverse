@@ -20,8 +20,10 @@ export function nextStep(story: Story): Shown | "tower" {
   return w === "end" ? "end" : "journal";
 }
 
-export default function StoryLayer({ shown, story, session, take, onShow, onTower, onPier, onVisit }: {
+export default function StoryLayer({ shown, story, session, take, newcomer, onShow, onTower, onPier, onVisit }: {
   shown: Shown; story: Story; session: string; take: (r: StoryResult) => StoryResult;
+  /** Owns no land yet: the scenes run without a stop and end at the first step on the map. */
+  newcomer: boolean;
   onShow: (s: Shown | null) => void; onTower: () => void; onPier: () => void; onVisit: () => void;
 }) {
   const { language } = useLanguage();
@@ -60,15 +62,15 @@ export default function StoryLayer({ shown, story, session, take, onShow, onTowe
     if (again) return show("journal");
     if (!(await tell(seenScene(session, language, shown)))) return show(null);
     if (!on) return show(null);
-    if (shown === 2) {
+    if (shown === 2 && !newcomer) {
       show(null);
       return onTower();
     }
-    show(shown === 5 ? "journal" : shown + 1);
+    show(shown < 5 ? shown + 1 : newcomer ? null : "journal");
   };
   return (
     <Stage key={shown} title={t.titles[shown - 1]} src={art.src} look={art.look} lines={sceneLines(shown, t, story.veteran)} glitter={shown === 1} lift={shown === 3}
-      done={again ? t.journal : shown === 2 ? t.toTower : shown === 5 ? t.openJournal : t.next} onDone={() => void leave(true)} onSkip={() => void leave(false)} />
+      done={again ? t.journal : shown === 2 ? t.toTower : shown === 5 ? (newcomer ? t.toFirst : t.openJournal) : t.next} onDone={() => void leave(true)} onSkip={() => void leave(false)} />
   );
 }
 

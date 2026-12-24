@@ -58,7 +58,7 @@ export const es: StoryStrings = {
     ],
   ],
   next: "Siguiente", skip: "Saltar", close: "Cerrar", later: "Más tarde",
-  toTower: "A la torre", openJournal: "Abrir el diario",
+  toTower: "A la torre", openJournal: "Abrir el diario", toFirst: "Elegir mi primer terreno",
   pill: { start: "Buenos días", go: "Al paseo marítimo", lift: "Al ascensor de la torre", scene: "Al piso 109", page: "Hay una página nueva en el diario", end: "La página está completa", vote: "Decide dónde estará el diario" },
   tower: { plan: "108 pisos en el plano, 109 botones en el ascensor. El último está tibio.", press: "Entrar en el ascensor", journal: "Piso 109: el diario" },
   journal: "El diario",

@@ -58,7 +58,7 @@ export const fr: StoryStrings = {
     ],
   ],
   next: "Suivant", skip: "Passer", close: "Fermer", later: "Plus tard",
-  toTower: "Vers la tour", openJournal: "Ouvrir le journal",
+  toTower: "Vers la tour", openJournal: "Ouvrir le journal", toFirst: "Choisir mon premier terrain",
   pill: { start: "Bonjour", go: "Vers le front de mer", lift: "Vers l'ascenseur de la tour", scene: "À l'étage 109", page: "Une nouvelle page dans le journal", end: "La page est complète", vote: "Décider où ira le journal" },
   tower: { plan: "108 étages sur le plan, 109 boutons dans l'ascenseur. Le dernier est tiède.", press: "Entrer dans l'ascenseur", journal: "Étage 109 : le journal" },
   journal: "Le journal",

@@ -27,6 +27,8 @@ export interface StoryStrings {
   scenes: string[][];
   next: string; skip: string; close: string; later: string;
   toTower: string; openJournal: string;
+  /** The last button for a resident without land: on to the first step on the map. */
+  toFirst: string;
   /** On the map. */
   pill: { start: string; go: string; lift: string; scene: string; page: string; end: string; vote: string };
   tower: { plan: string; press: string; journal: string };
@@ -99,7 +101,7 @@ const ru: StoryStrings = {
     ],
   ],
   next: "Дальше", skip: "Пропустить", close: "Закрыть", later: "Позже",
-  toTower: "К башне", openJournal: "Открыть журнал",
+  toTower: "К башне", openJournal: "Открыть журнал", toFirst: "Выбрать первый участок",
   pill: { start: "Доброе утро", go: "На набережную", lift: "К лифту башни", scene: "На этаж 109", page: "В журнале новая страница", end: "Страница собрана", vote: "Решить, где быть журналу" },
   tower: { plan: "Этажей на плане 108, кнопок в лифте 109. Последняя тёплая.", press: "Войти в лифт", journal: "Этаж 109: журнал" },
   journal: "Журнал",
@@ -172,7 +174,7 @@ const en: StoryStrings = {
     ],
   ],
   next: "Next", skip: "Skip", close: "Close", later: "Later",
-  toTower: "To the tower", openJournal: "Open the journal",
+  toTower: "To the tower", openJournal: "Open the journal", toFirst: "Choose my first land",
   pill: { start: "Good morning", go: "To the waterfront", lift: "To the tower lift", scene: "To floor 109", page: "A new page in the journal", end: "The page is complete", vote: "Decide where the journal belongs" },
   tower: { plan: "108 floors on the plan, 109 buttons in the lift. The last one is warm.", press: "Enter the lift", journal: "Floor 109: the journal" },
   journal: "The Journal",

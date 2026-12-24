@@ -11,7 +11,7 @@ import { foundersStrings } from "./strings";
 import { forgetFounders } from "./useFounders";
 
 /** A stele or the arch on the plaza: whose names are carved on it, and the way to add one. */
-export default function SteleCard({ id, session }: { id: SteleId; session: string | null }) {
+export default function SteleCard({ id, session, onNames }: { id: SteleId; session: string | null; /** The names as they are now, for the map. */ onNames?: (d: FoundersAnswer) => void }) {
   const { language } = useLanguage();
   const t = foundersStrings(language);
   const [data, setData] = useState<FoundersAnswer | null>(null);
@@ -24,6 +24,10 @@ export default function SteleCard({ id, session }: { id: SteleId; session: strin
       live = false;
     };
   }, [session]);
+  useEffect(() => {
+    if (data) onNames?.(data);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
   const names = data ? namesOn(id, data.people ?? [], data.friends ?? []) : [];
   const arch = id === "arch" ? data?.founders.arch : null;
 

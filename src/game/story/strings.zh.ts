@@ -58,7 +58,7 @@ export const zh: StoryStrings = {
     ],
   ],
   next: "繼續", skip: "略過", close: "關閉", later: "稍後",
-  toTower: "前往高塔", openJournal: "打開日誌",
+  toTower: "前往高塔", openJournal: "打開日誌", toFirst: "選擇第一塊土地",
   pill: { start: "早安", go: "前往濱海步道", lift: "前往高塔電梯", scene: "前往 109 樓", page: "日誌有新的一頁", end: "那一頁拼好了", vote: "決定日誌該放在哪裡" },
   tower: { plan: "平面圖上有 108 層，電梯裡有 109 個按鈕。最後一個是溫的。", press: "走進電梯", journal: "109 樓：日誌" },
   journal: "日誌",
