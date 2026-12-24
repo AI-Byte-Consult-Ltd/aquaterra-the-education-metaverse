@@ -17,7 +17,9 @@ import { useStory } from "@/game/story/useStory";
 import { lookForScrap } from "@/game/story/scraps";
 import StoryLayer, { StoryPill, TowerLift, nextStep, type Shown } from "@/game/story/StoryLayer";
 import SteleCard from "@/game/founders/SteleCard";
-import type { SteleId } from "@/game/founders/steles";
+import { plateNames, STELES, type SteleId } from "@/game/founders/steles";
+import { useFounders } from "@/game/founders/useFounders";
+import type { FoundersAnswer } from "@/game/exchange/api";
 import PlaceLine from "@/game/world/PlaceLine";
 import { nextVote, useVotes, type IdeaVote } from "@/game/ideas/votes";
 import { VotePill, VoteWindow } from "@/game/ideas/VoteCard";
@@ -309,6 +311,16 @@ const City = () => {
     if (r) [r.sales, r.saleWord] = [sales.signs, saleWord];
   }, [sales.signs, saleWord]);
   // the Lantern Pier: one lantern for every home of its district, and the ribbons residents chose
+  // the names on the signposts at the steles and the arch
+  const founderRoll = useFounders(session);
+  const steleNamesRef = useRef<WorldRenderer["steleNames"]>({});
+  const showNames = useCallback((d: FoundersAnswer) => {
+    steleNamesRef.current = Object.fromEntries(STELES.map((x) => [x.id, plateNames(x.id, d.people ?? [], d.friends ?? [])]));
+    if (rendererRef.current) rendererRef.current.steleNames = steleNamesRef.current;
+  }, []);
+  useEffect(() => {
+    if (founderRoll) showNames(founderRoll);
+  }, [founderRoll, showNames]);
   const [lanterns, setLanterns] = useState<Lanterns>({ homes: [], ribbons: new Map(), founders: new Map() });
   const lanternsRef = useRef(lanterns);
   const takeLanterns = useCallback((l: Lanterns) => {
@@ -760,6 +772,7 @@ const City = () => {
     if (import.meta.env.DEV) (window as unknown as { __world?: WorldRenderer }).__world = r;
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle, museum: tmuseum.title };
     r.steleLabels = { rome: tfound.steles.rome.name, egypt: tfound.steles.egypt.name, washington: tfound.steles.washington.name, arch: tfound.steles.arch.name };
+    r.steleNames = steleNamesRef.current;
     const size = () => {
       const rect = wrap.getBoundingClientRect();
       r.resize(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, 2));
@@ -1168,6 +1181,8 @@ const City = () => {
   // the story (src/game/story): the first scene comes by itself once, everything else waits behind the pill and in the tower
   const { story, take: takeStory } = useStory(status === "guest" ? null : session, language);
   const [shown, setShown] = useState<Shown | null>(null);
+  // no land yet: the story ends at the first step on the map, not in the tower or the journal (they wait behind the pill)
+  const landless = first.data?.stage === "plot" || (!!first.data && !firstOn && !!player && myPlotIds.length === 0);
   const toTower = () => select({ kind: "tower" }, true);
   const goOn = () => {
     if (!story) return;
@@ -1526,7 +1541,7 @@ const City = () => {
           </div>
         )}
         {shown !== null && story && session && (
-          <StoryLayer shown={shown} story={story} session={session} take={takeStory} onShow={setShown} onTower={toTower}
+          <StoryLayer shown={shown} story={story} session={session} take={takeStory} newcomer={landless} onShow={setShown} onTower={toTower}
             onPier={() => { setShown(null); showPier(myPier); }}
             onVisit={() => { setShown(null); select({ kind: "lanterns", district: myPier }); }} />
         )}
@@ -1826,7 +1841,7 @@ const City = () => {
                 );
               })()
             ) : selection.kind === "stele" ? (
-              <SteleCard key={selection.id} id={selection.id} session={session} />
+              <SteleCard key={selection.id} id={selection.id} session={session} onNames={showNames} />
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
             ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (

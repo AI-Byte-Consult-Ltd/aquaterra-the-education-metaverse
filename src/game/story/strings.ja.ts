@@ -58,7 +58,7 @@ export const ja: StoryStrings = {
     ],
   ],
   next: "次へ", skip: "スキップ", close: "閉じる", later: "あとで",
-  toTower: "塔へ", openJournal: "日誌を開く",
+  toTower: "塔へ", openJournal: "日誌を開く", toFirst: "最初の土地を選ぶ",
   pill: { start: "おはようございます", go: "海辺の通りへ", lift: "塔のエレベーターへ", scene: "109階へ", page: "日誌に新しいページ", end: "ページがそろいました", vote: "日誌の置き場所を決める" },
   tower: { plan: "図面では108階、エレベーターのボタンは109個。最後のボタンは温かい。", press: "エレベーターに乗る", journal: "109階：日誌" },
   journal: "日誌",

@@ -58,7 +58,7 @@ export const id: StoryStrings = {
     ],
   ],
   next: "Lanjut", skip: "Lewati", close: "Tutup", later: "Nanti",
-  toTower: "Ke menara", openJournal: "Buka jurnal",
+  toTower: "Ke menara", openJournal: "Buka jurnal", toFirst: "Pilih lahan pertamaku",
   pill: { start: "Selamat pagi", go: "Ke tepi laut", lift: "Ke lift menara", scene: "Ke lantai 109", page: "Halaman baru di jurnal", end: "Halaman sudah lengkap", vote: "Tentukan tempat jurnal" },
   tower: { plan: "108 lantai di denah, 109 tombol di lift. Yang terakhir hangat.", press: "Masuk ke lift", journal: "Lantai 109: jurnal" },
   journal: "Jurnal",

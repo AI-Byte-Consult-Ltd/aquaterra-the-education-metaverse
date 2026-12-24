@@ -32,6 +32,10 @@ export const namesOn = (id: SteleId, people: FounderName[], friends: FounderName
   return people.filter((p) => (p.tier ?? 0) >= (id === "rome" ? 1 : 3));
 };
 
+/** The names as the signpost at the stele shows them, oldest first. */
+export const plateNames = (id: SteleId, people: FounderName[], friends: FounderName[]) =>
+  namesOn(id, people, friends).map((x) => (id === "egypt" && x.n ? `#${x.n} ${x.name}` : x.name));
+
 type Pt = [number, number];
 type Tone = [number, number, number];
 /** Half a tile on screen: the map's isometric grid. */

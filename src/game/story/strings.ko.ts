@@ -58,7 +58,7 @@ export const ko: StoryStrings = {
     ],
   ],
   next: "다음", skip: "건너뛰기", close: "닫기", later: "나중에",
-  toTower: "타워로", openJournal: "일지 열기",
+  toTower: "타워로", openJournal: "일지 열기", toFirst: "첫 땅 고르기",
   pill: { start: "좋은 아침입니다", go: "바닷가 거리로", lift: "타워 엘리베이터로", scene: "109층으로", page: "일지에 새 페이지", end: "페이지가 모두 모였습니다", vote: "일지를 둘 곳 정하기" },
   tower: { plan: "도면에는 108층, 엘리베이터 버튼은 109개. 마지막 버튼은 따뜻합니다.", press: "엘리베이터 타기", journal: "109층: 일지" },
   journal: "일지",

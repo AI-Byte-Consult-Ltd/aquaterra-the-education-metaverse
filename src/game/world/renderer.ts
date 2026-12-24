@@ -9,7 +9,7 @@ import { LAGOON, baseColor, daylight, shade, spaceColor, treeColor, type RGB } f
 import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./view";
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
-import { drawFounderPost, type FounderMark } from "../founders/post";
+import { drawFounderPost, drawNamePost, plateRows, type FounderMark } from "../founders/post";
 import { drawSaleSign, drawSaleTag, type PlotSale } from "../agency/sign";
 import { nameColor } from "@/game/plus/colors";
 import { drawFind } from "@/game/forage/sprites";
@@ -45,6 +45,8 @@ const RIM_PX = 260;
 /** Depth of the rock the disk rests on, hanging into space. */
 const ROOT_PX = 8200;
 const MAX_SCALE = 4;
+/** From this zoom on the names stand before the steles. */
+const STELE_NAMES_SCALE = 1.1;
 /** Below this zoom the whole world is drawn from one pre-rendered image. */
 const OVERVIEW_SCALE = 0.3;
 
@@ -151,6 +153,9 @@ export class WorldRenderer {
   civicLabels: Partial<Record<CivicId, string>> = {};
   steleLabels: Partial<Record<SteleId, string>> = {};
   selectedStele: SteleId | null = null;
+  /** Names on the signposts at the steles, oldest first. */
+  steleNames: Partial<Record<SteleId, string[]>> = {};
+  private stelePosts: { id: SteleId; x0: number; x1: number; y0: number; y1: number }[] = [];
   /** Plots of residents with a founder set: a name plate and a lantern stand there. */
   private founders: ReadonlyMap<number, FounderMark> = new Map();
   /** Plots their owners sell: a board with the price stands there. The word on it, in the language of the page. */
@@ -782,6 +787,8 @@ export class WorldRenderer {
     if (th) return { kind: "thing", id: th };
     // the steles are slim and may stand before a building: the nearest to the viewer first
     const steles = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => q.py - p.py);
+    const post = this.stelePosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
+    if (post) return { kind: "stele", id: post.id };
     for (const { b, px, py } of steles) if (steleHit(b, wx, wy, px, py)) return { kind: "stele", id: b.id };
     for (const b of CIVIC) {
       const { px, py } = this.at(c + b.dx, c + b.dy);
@@ -866,6 +873,8 @@ export class WorldRenderer {
     this.drawSales();
     this.drawFinds(time);
     if (this.showLabels) this.drawLabels();
+    // over the names of the houses around: these are the names people look for
+    this.drawStelePosts();
     // my vehicles on the road go over the street names, like the traveller
     if (things) this.drawThings(time, things.filter((p) => p.spot));
     this.drawTraveller(time);
@@ -2869,6 +2878,23 @@ export class WorldRenderer {
     }
   }
 
+  /** The names of the founders and first friends before their steles, read without a tap. The letters never get smaller than on the labels. */
+  private drawStelePosts() {
+    this.stelePosts = [];
+    const s = this.camera.scale;
+    if (s < STELE_NAMES_SCALE) return;
+    const c = this.world.center;
+    const size = Math.max(3.4, 10.5 / s);
+    const spots = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => p.py - q.py);
+    for (const { b, px, py } of spots) {
+      const names = this.steleNames[b.id];
+      if (!names?.length) continue;
+      const rows = plateRows(names, s > 2 ? 3 : 1);
+      const y = py + 13 + size * 2.1 * rows.length * 0.5;
+      this.stelePosts.push({ id: b.id, ...drawNamePost(this.ctx, px, y, rows, size) });
+    }
+  }
+
   /** Mushrooms, berries and nuts between the trees, in a warm glow that breathes. */
   private drawFinds(time: number) {
     const { ctx } = this;
@@ -2979,7 +3005,8 @@ export class WorldRenderer {
         const label = this.steleLabels[b.id];
         if (!label) continue;
         const { px, py } = this.atPoint(w.center + b.dx, w.center + b.dy);
-        pill(label, px, py + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
+        const post = this.stelePosts.find((q) => q.id === b.id);
+        pill(label, px, (post ? post.y1 : py) + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
       }
     }
     // street names and house numbers when zoomed in

@@ -130,3 +130,36 @@ export function drawFounderPost(ctx: CanvasRenderingContext2D, x: number, y: num
   drawFounderLantern(ctx, w + 5.6, -18.6, tier, night);
   ctx.restore();
 }
+
+/** Rows on the signpost of a stele at most; the rest is counted on the last one. */
+const ROWS = 3;
+
+/** What the signpost of a stele says: the newest names (given oldest first), and how many more there are. */
+export function plateRows(names: string[], rows = ROWS): string[] {
+  if (names.length <= rows) return names;
+  if (rows < 2) return [`${names[names.length - 1]}  +${names.length - 1}`];
+  return [...names.slice(1 - rows), `+${names.length - rows + 1}`];
+}
+
+/**
+ * The names of a stele on the same carved plates as at a founder's home, one under another on two legs that stand at
+ * (x, y). Returns the box it takes, for taps.
+ */
+export function drawNamePost(ctx: CanvasRenderingContext2D, x: number, y: number, rows: string[], size: number) {
+  const step = size * 2.1;
+  const foot = size * 1.1;
+  const height = foot + rows.length * step;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.beginPath();
+  ctx.ellipse(x + size * 0.3, y, size * 3, size * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgb(84,54,32)";
+  for (const s of [-1, 1]) ctx.fillRect(x + s * size * 1.5 - size * 0.14, y - height + size * 0.4, size * 0.28, height - size * 0.4);
+  let half = 0;
+  rows.forEach((r, i) => {
+    half = Math.max(half, drawFounderPlate(ctx, x, y - height + step * (i + 0.5), r, size));
+  });
+  ctx.restore();
+  return { x0: x - half, x1: x + half, y0: y - height, y1: y };
+}

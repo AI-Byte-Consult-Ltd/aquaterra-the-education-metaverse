@@ -58,7 +58,7 @@ export const vi: StoryStrings = {
     ],
   ],
   next: "Tiếp", skip: "Bỏ qua", close: "Đóng", later: "Để sau",
-  toTower: "Đến tòa tháp", openJournal: "Mở nhật ký",
+  toTower: "Đến tòa tháp", openJournal: "Mở nhật ký", toFirst: "Chọn mảnh đất đầu tiên",
   pill: { start: "Chào buổi sáng", go: "Đến bến cảng", lift: "Đến thang máy của tháp", scene: "Lên tầng 109", page: "Có trang mới trong nhật ký", end: "Trang giấy đã đủ", vote: "Quyết định nơi đặt nhật ký" },
   tower: { plan: "Bản vẽ có 108 tầng, thang máy có 109 nút. Nút cuối còn ấm.", press: "Vào thang máy", journal: "Tầng 109: nhật ký" },
   journal: "Nhật ký",
