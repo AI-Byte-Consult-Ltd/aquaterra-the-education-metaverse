@@ -86,5 +86,5 @@ export const de: UiStrings = {
   promo: (pct: number, ends: string) => `Jedes Tide-Paket kommt mit ${pct}% extra Tide, die mit dem Kauf in deine Wallet kommen. Endet in ${ends}.`,
   planet: { loading: "Planet wird geladen…", none: "Kein Planet mit dieser Nummer." },
   notFound: { text: "Hoppla! Seite nicht gefunden", home: "Zur Startseite" },
-  state: { ideas: "Ideen für NICS", rich: "Reichste Bewohner", ideasTitle: "Ideen der Bewohner.", ideasBody: "NICS AI sammelt die Ideen der Bewohner für die Welt und gibt sie an den Rat weiter. Ratsmitglieder nehmen sie in die Entwicklung oder lehnen sie ab." },
+  state: { ideas: "Ideen für NICS", rich: "Reichste Bewohner", ideasTitle: "Ideen der Bewohner.", ideasBody: "NICS AI sammelt die Ideen der Bewohner für die Welt und gibt sie an den Rat weiter. Der Rat stellt sie zur Abstimmung, und die Bewohner entscheiden." },
 };

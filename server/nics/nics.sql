@@ -94,7 +94,7 @@ BEGIN
     RETURN aquaterra_nics_ideas(req);
   END IF;
   -- residents vote on ideas (votes.sql)
-  IF act IN ('idea_votes', 'idea_vote', 'idea_vote_open') THEN
+  IF act IN ('idea_votes', 'idea_vote', 'idea_vote_open', 'idea_veto') THEN
     RETURN aquaterra_nics_votes(req);
   END IF;
 

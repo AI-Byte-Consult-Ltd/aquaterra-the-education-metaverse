@@ -40,6 +40,14 @@ describe("the vote window on the map", () => {
     expect(nextVote(votes([], [vote({ id: 3, closed: true, passed: false, yes: 0, no: 0 })]), now)).toBeNull();
   });
 
+  it("shows a veto that came after the result was read", () => {
+    putOff(done, now);
+    const vetoed = { ...done, passed: false, vetoed: true, note: "Too costly" };
+    expect(nextVote(votes([], [vetoed]), now)?.vetoed).toBe(true);
+    putOff(vetoed, now);
+    expect(nextVote(votes([], [vetoed]), now)).toBeNull();
+  });
+
   it("speaks all fifteen languages", () => {
     const en = Object.keys(voteRegistry.en!).sort();
     expect(Object.keys(voteRegistry)).toHaveLength(15);

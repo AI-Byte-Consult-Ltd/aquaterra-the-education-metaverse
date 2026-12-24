@@ -85,5 +85,5 @@ export const ko: UiStrings = {
   promo: (pct, ends) => `모든 Tide 팩에 ${pct}%가 더해져 구매와 함께 지갑에 들어옵니다. 종료까지 ${ends}.`,
   planet: { loading: "행성을 불러오는 중…", none: "이 번호의 행성이 없습니다." },
   notFound: { text: "페이지를 찾을 수 없습니다", home: "홈으로 돌아가기" },
-  state: { ideas: "NICS에게 보내는 아이디어", rich: "부자 주민 순위", ideasTitle: "주민들의 아이디어.", ideasBody: "NICS AI가 세계를 위한 주민들의 아이디어를 모아 평의회에 전합니다. 평의회 구성원이 개발에 채택하거나 거절합니다." },
+  state: { ideas: "NICS에게 보내는 아이디어", rich: "부자 주민 순위", ideasTitle: "주민들의 아이디어.", ideasBody: "NICS AI가 세계를 위한 주민들의 아이디어를 모아 평의회에 전합니다. 평의회가 투표에 부치고 주민이 결정합니다." },
 };

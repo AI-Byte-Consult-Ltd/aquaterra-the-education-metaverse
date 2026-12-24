@@ -9,7 +9,7 @@ export const ko: IdeaStrings = {
   short: "아이디어",
   backToWorld: "세계로 돌아가기",
   intro:
-    "AquaTerra가 어떻게 발전하면 좋을지 NICS AI에게 알려 주세요. 새 구역, 미래의 기계, 더 나은 법률, 게임. NICS AI는 모든 아이디어를 읽고 주민의 요청을 기억해 First Light 평의회에 전달합니다. 평의회는 가장 좋은 것을 개발에 옮깁니다.",
+    "AquaTerra가 어떻게 발전하면 좋을지 NICS AI에게 알려 주세요. 새 구역, 미래의 기계, 더 나은 법률, 게임. NICS AI는 모든 아이디어를 읽고 주민의 요청을 기억해 First Light 평의회에 전달합니다. 평의회가 투표에 부치고, 무엇을 만들지는 주민이 결정합니다.",
   formTitle: "아이디어 공유하기",
   ideaTitle: "한 줄로 쓴 아이디어",
   ideaTitlePh: "섬 사이를 오가는 공중 트램",

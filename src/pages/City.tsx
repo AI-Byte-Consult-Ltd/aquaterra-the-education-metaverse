@@ -1198,6 +1198,7 @@ const City = () => {
     setVoteOpen(v);
   }, [mapFree, votes]);
   const waitingVote = votes?.signedIn ? votes.open.find((v) => !v.myVote) ?? null : null;
+  const ideasToVote = votes?.signedIn ? votes.open.filter((v) => !v.myVote).length : 0;
   /** The paid home goes on the first plot of mine that can take it (clearing the starter home of the map). */
   const buildFreeHome = async () => {
     if (!session) return;
@@ -1373,7 +1374,7 @@ const City = () => {
           label={t.menu}
           title={t.title}
           subtitle={t.menuSubtitle}
-          alert={toVote > 0 || !!caravan?.here}
+          alert={toVote > 0 || ideasToVote > 0 || !!caravan?.here}
           starter={
             newcomer
               ? {
@@ -1481,7 +1482,7 @@ const City = () => {
                 { to: "/projects", label: tp.short, icon: Hammer, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
                 { to: "/roads", label: tr.title, icon: RoadIcon, tone: "emerald" },
                 { to: "/orders", label: t.menuOrders, icon: ClipboardList, tone: "sky" },
-                { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan" },
+                { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan", count: ideasToVote },
                 { to: "/rich", label: t.menuRich, icon: Trophy, tone: "amber" },
               ],
             },

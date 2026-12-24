@@ -85,5 +85,5 @@ export const es: UiStrings = {
   promo: (pct, ends) => `Cada paquete de Tide trae un ${pct}% extra, que llega a tu cartera con la compra. Termina en ${ends}.`,
   planet: { loading: "Cargando el planeta…", none: "No hay ningún planeta con ese número." },
   notFound: { text: "Página no encontrada", home: "Volver al inicio" },
-  state: { ideas: "Ideas para NICS", rich: "Residentes más ricos", ideasTitle: "Ideas de los residentes.", ideasBody: "NICS AI reúne las ideas de los residentes para el mundo y las pasa al Consejo. Los miembros del Consejo las aceptan para desarrollarlas o las rechazan." },
+  state: { ideas: "Ideas para NICS", rich: "Residentes más ricos", ideasTitle: "Ideas de los residentes.", ideasBody: "NICS AI reúne las ideas de los residentes para el mundo y las pasa al Consejo. El Consejo las somete a votación y los residentes deciden." },
 };

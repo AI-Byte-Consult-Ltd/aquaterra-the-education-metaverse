@@ -38,8 +38,9 @@ export function VoteCard({ vote, onVoted }: { vote: IdeaVote; onVoted: (v: IdeaV
         <p dir="auto" className="mt-1 max-h-[24dvh] overflow-y-auto whitespace-pre-wrap break-words text-sm text-muted-foreground">{vote.body}</p>
       </div>
       {vote.closed && (
-        <p className={`rounded-lg border p-2.5 text-sm font-medium ${vote.passed ? "border-emerald-400/50 bg-emerald-400/10 text-emerald-200" : "border-border bg-muted/40"}`}>
-          {vote.passed ? t.passed : t.failed}
+        <p dir="auto" className={`rounded-lg border p-2.5 text-sm font-medium ${vote.vetoed ? "border-amber-400/50 bg-amber-400/10 text-amber-100" : vote.passed ? "border-emerald-400/50 bg-emerald-400/10 text-emerald-200" : "border-border bg-muted/40"}`}>
+          {vote.vetoed ? t.vetoed : vote.passed ? t.passed : t.failed}
+          {vote.vetoed && vote.note && <span className="mt-1 block break-words font-normal">{vote.note}</span>}
         </p>
       )}
       {!vote.closed && !vote.myVote && (
@@ -62,7 +63,7 @@ export function VoteCard({ vote, onVoted }: { vote: IdeaVote; onVoted: (v: IdeaV
           ) : (
             <Link to="/login?next=/ideas" className="flex h-11 items-center justify-center rounded-md bg-emerald-400 text-sm font-semibold text-black">{t.signIn}</Link>
           )}
-          <p className="text-xs text-muted-foreground">{t.rule} {t.until(date)}.</p>
+          <p className="text-xs text-muted-foreground">{t.rule} {t.vetoRule} {t.until(date)}.</p>
         </>
       )}
       {known && (
@@ -96,14 +97,14 @@ export function VoteWindow({ vote, onVoted, onClose }: { vote: IdeaVote; onVoted
     onClose();
   };
   return (
-    <div role="dialog" aria-label={vote.closed ? t.resultTitle : t.title}
+    <div role="dialog" aria-label={vote.vetoed ? t.vetoed : vote.closed ? t.resultTitle : t.title}
       className="absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-30 rounded-xl border border-cyan-300/50 bg-background/95 p-4 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4 md:inset-x-auto md:bottom-6 md:left-1/2 md:w-[26rem] md:-translate-x-1/2">
       <button onClick={close} aria-label={t.close} className="absolute end-2 top-2 flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground">
         <X className="h-4 w-4" />
       </button>
       <p className="mb-2 flex items-center gap-2 pe-8 text-sm font-semibold text-cyan-200">
         <Lightbulb className="h-4 w-4 shrink-0" />
-        {vote.closed ? t.resultTitle : t.title}
+        {vote.vetoed ? t.vetoed : vote.closed ? t.resultTitle : t.title}
       </p>
       <VoteCard vote={vote} onVoted={onVoted} />
       <div className="mt-3 flex items-center justify-between text-sm">

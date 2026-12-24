@@ -95,7 +95,7 @@ const en = {
   promo: (pct: number, ends: string) => `Every Tide pack comes with ${pct}% extra Tide, added to your wallet with the purchase. Ends in ${ends}.`,
   planet: { loading: "Loading the planet…", none: "No planet with this number." },
   notFound: { text: "Oops! Page not found", home: "Return to Home" },
-  state: { ideas: "Ideas for NICS", rich: "Richest residents", ideasTitle: "Ideas from residents.", ideasBody: "NICS AI collects the residents' ideas for the world and passes them to the Council. Council members take them into development or decline them." },
+  state: { ideas: "Ideas for NICS", rich: "Richest residents", ideasTitle: "Ideas from residents.", ideasBody: "NICS AI collects the residents' ideas for the world and passes them to the Council. The Council puts them to the vote, and the residents decide." },
 };
 
 export type UiStrings = typeof en;
@@ -124,7 +124,7 @@ const vi: UiStrings = {
   promoGet: "Nhận Tide",
   promo: (p, e) => `Mỗi gói Tide được tặng thêm ${p}% Tide, cộng vào ví khi mua. Kết thúc sau ${e}.`,
   planet: { loading: "Đang tải hành tinh…", none: "Không có hành tinh số này." }, notFound: { text: "Ôi! Không tìm thấy trang", home: "Về trang chủ" },
-  state: { ideas: "Ý tưởng cho NICS", rich: "Cư dân giàu nhất", ideasTitle: "Ý tưởng từ cư dân.", ideasBody: "NICS AI thu thập ý tưởng của cư dân cho thế giới và chuyển tới Hội đồng. Thành viên Hội đồng đưa chúng vào phát triển hoặc từ chối." },
+  state: { ideas: "Ý tưởng cho NICS", rich: "Cư dân giàu nhất", ideasTitle: "Ý tưởng từ cư dân.", ideasBody: "NICS AI thu thập ý tưởng của cư dân cho thế giới và chuyển tới Hội đồng. Hội đồng đưa ra bỏ phiếu và cư dân quyết định." },
 };
 const zh: UiStrings = {
   network: "無法連線到城市，請再試一次。", signIn: "登入", loading: "載入中…", profile: "個人資料",
@@ -150,7 +150,7 @@ const zh: UiStrings = {
   promoGet: "取得 Tide",
   promo: (p, e) => `每個 Tide 套組加贈 ${p}% Tide，購買時加入你的錢包。${e} 後結束。`,
   planet: { loading: "正在載入行星…", none: "沒有這個編號的行星。" }, notFound: { text: "糟糕！找不到頁面", home: "回到首頁" },
-  state: { ideas: "給 NICS 的點子", rich: "最富有的居民", ideasTitle: "居民的點子。", ideasBody: "NICS AI 收集居民對世界的點子並轉交議會。議員會把它們納入開發或婉拒。" },
+  state: { ideas: "給 NICS 的點子", rich: "最富有的居民", ideasTitle: "居民的點子。", ideasBody: "NICS AI 收集居民對世界的點子並轉交議會。議會交付投票，由居民決定。" },
 };
 const id: UiStrings = {
   network: "Tidak ada koneksi ke kota. Silakan coba lagi.", signIn: "Masuk", loading: "Memuat…", profile: "Profil",
@@ -176,7 +176,7 @@ const id: UiStrings = {
   promoGet: "Dapatkan Tide",
   promo: (p, e) => `Setiap paket Tide berisi ${p}% Tide tambahan, masuk ke dompetmu saat membeli. Berakhir dalam ${e}.`,
   planet: { loading: "Memuat planet…", none: "Tidak ada planet dengan nomor ini." }, notFound: { text: "Ups! Halaman tidak ditemukan", home: "Kembali ke Beranda" },
-  state: { ideas: "Ide untuk NICS", rich: "Warga terkaya", ideasTitle: "Ide dari warga.", ideasBody: "NICS AI mengumpulkan ide warga untuk dunia dan meneruskannya ke Dewan. Anggota Dewan memasukkannya ke pengembangan atau menolaknya." },
+  state: { ideas: "Ide untuk NICS", rich: "Warga terkaya", ideasTitle: "Ide dari warga.", ideasBody: "NICS AI mengumpulkan ide warga untuk dunia dan meneruskannya ke Dewan. Dewan mengajukannya ke pemungutan suara, dan warga yang memutuskan." },
 };
 const fr: UiStrings = {
   network: "Pas de connexion à la ville. Veuillez réessayer.", signIn: "Se connecter", loading: "Chargement…", profile: "Profil",
@@ -202,7 +202,7 @@ const fr: UiStrings = {
   promoGet: "Obtenir des Tide",
   promo: (p, e) => `Chaque pack de Tide contient ${p} % de Tide en plus, ajoutés à votre portefeuille à l'achat. Fin dans ${e}.`,
   planet: { loading: "Chargement de la planète…", none: "Aucune planète avec ce numéro." }, notFound: { text: "Oups ! Page introuvable", home: "Retour à l'accueil" },
-  state: { ideas: "Idées pour NICS", rich: "Résidents les plus riches", ideasTitle: "Idées des résidents.", ideasBody: "NICS AI recueille les idées des résidents pour le monde et les transmet au Conseil. Les membres du Conseil les mettent en développement ou les déclinent." },
+  state: { ideas: "Idées pour NICS", rich: "Résidents les plus riches", ideasTitle: "Idées des résidents.", ideasBody: "NICS AI recueille les idées des résidents pour le monde et les transmet au Conseil. Le Conseil les soumet au vote et les résidents décident." },
 };
 
 const registry: Partial<Record<Language, UiStrings>> = { en, vi, zh, id, fr, bg, it, de, ar, es, pt, ja, ko, th, tr };

@@ -9,7 +9,7 @@ export const ja: IdeaStrings = {
   short: "アイデア",
   backToWorld: "世界に戻る",
   intro:
-    "AquaTerraがどう発展すべきかをNICS AIに伝えましょう。新しい地区、未来の機械、より良い法律、ゲーム。NICS AIはすべてのアイデアを読み、住民の要望を覚え、First Light評議会に届けます。評議会は優れたものを開発に回します。",
+    "AquaTerraがどう発展すべきかをNICS AIに伝えましょう。新しい地区、未来の機械、より良い法律、ゲーム。NICS AIはすべてのアイデアを読み、住民の要望を覚え、First Light評議会に届けます。評議会が投票にかけ、何を作るかは住民が決めます。",
   formTitle: "アイデアを送る",
   ideaTitle: "アイデアをひとことで",
   ideaTitlePh: "島と島を結ぶ空中トラム",

@@ -9,7 +9,7 @@ export const pt: IdeaStrings = {
   short: "Ideias",
   backToWorld: "Voltar ao mundo",
   intro:
-    "Conte à NICS AI como AquaTerra deveria crescer: um novo distrito, uma máquina do futuro, uma lei melhor, um jogo. A NICS AI lê cada ideia, lembra o que os moradores pedem e passa as ideias ao Conselho de First Light. O Conselho leva as melhores para o desenvolvimento.",
+    "Conte à NICS AI como AquaTerra deveria crescer: um novo distrito, uma máquina do futuro, uma lei melhor, um jogo. A NICS AI lê cada ideia, lembra o que os moradores pedem e passa as ideias ao Conselho de First Light. O Conselho as coloca em votação, e os moradores decidem o que será construído.",
   formTitle: "Compartilhe uma ideia",
   ideaTitle: "A ideia em uma linha",
   ideaTitlePh: "Bondes flutuantes entre as ilhas",

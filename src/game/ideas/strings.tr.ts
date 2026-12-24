@@ -9,7 +9,7 @@ export const tr: IdeaStrings = {
   short: "Fikirler",
   backToWorld: "Dünyaya dön",
   intro:
-    "AquaTerra'nın nasıl büyümesi gerektiğini NICS AI'ya anlat: yeni bir semt, gelecekten bir makine, daha iyi bir yasa, bir oyun. NICS AI her fikri okur, sakinlerin ne istediğini hatırlar ve fikirleri First Light Konseyi'ne iletir. Konsey en iyilerini geliştirmeye alır.",
+    "AquaTerra'nın nasıl büyümesi gerektiğini NICS AI'ya anlat: yeni bir semt, gelecekten bir makine, daha iyi bir yasa, bir oyun. NICS AI her fikri okur, sakinlerin ne istediğini hatırlar ve fikirleri First Light Konseyi'ne iletir. Konsey onları oylamaya sunar ve neyin yapılacağına sakinler karar verir.",
   formTitle: "Bir fikir paylaş",
   ideaTitle: "Tek satırda fikir",
   ideaTitlePh: "Adalar arasında süzülen tramvaylar",
