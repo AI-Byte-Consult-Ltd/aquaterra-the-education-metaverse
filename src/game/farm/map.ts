@@ -50,6 +50,7 @@ const RIPE: Record<string, string> = {
   truffle: "#4a3428",
   vanilla: "#f3e3a2",
   pearl: "#f4f0ff",
+  kelp: "#4fd08a",
 };
 
 /** Crops that grow as bushes or small trees rather than low rows. */
@@ -84,7 +85,8 @@ export function drawFieldTile(
   const dim = night ? 0.65 : 1;
   ctx.save();
   ctx.globalAlpha = dim;
-  if (water) drawPen(ctx, P, i, f, stage, time);
+  if (water && f.crop === "kelp") drawKelp(ctx, P, i, stage, time);
+  else if (water) drawPen(ctx, P, i, f, stage, time);
   else if (f.crop === "rice") drawPaddy(ctx, P, i, stage, time);
   else if (f.crop === "pine") drawPines(ctx, P, i, stage, night);
   else drawRows(ctx, P, i, f, stage);
@@ -249,6 +251,37 @@ function drawPaddy(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => {
         ctx.quadraticCurveTo(q.x + 1.6 + sway, q.y - h - 0.6, q.x + 2.3 + sway, q.y - h + 1.6);
         ctx.stroke();
       }
+    }
+  }
+}
+
+/** Seaweed: ropes between floats, with ribbons that grow longer and sway in the current. */
+function drawKelp(ctx: CanvasRenderingContext2D, P: (u: number, v: number) => { x: number; y: number }, i: number, s: { grow: number; stage: FieldStage }, time: number) {
+  const dry = s.stage === "wilted";
+  const len = 1.2 + 5.4 * s.grow;
+  for (const v of [0.24, 0.5, 0.76]) {
+    const a = P(0.12, v), b = P(0.88, v);
+    ctx.strokeStyle = "rgba(240,235,210,0.85)";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    for (let k = 0; k < 6; k++) {
+      const q = P(0.2 + k * 0.12, v);
+      const sway = dry ? 0 : Math.sin(time / 800 + i + k * 0.9 + v * 7) * 1.1 * s.grow;
+      ctx.strokeStyle = dry ? "#7a7a4a" : s.stage === "ripe" ? (k % 2 ? RIPE.kelp : "#2f9e63") : k % 2 ? "#2f8f5a" : "#1f6f4a";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(q.x, q.y);
+      ctx.bezierCurveTo(q.x + 1.1, q.y + len * 0.35, q.x - 1.1 + sway, q.y + len * 0.7, q.x + sway, q.y + len);
+      ctx.stroke();
+    }
+    ctx.fillStyle = s.stage === "ripe" ? "#3ee07a" : dry ? "#9a9a9a" : "#ff8a3d";
+    for (const q of [a, b]) {
+      ctx.beginPath();
+      ctx.arc(q.x, q.y - 0.7, 1.2, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 }

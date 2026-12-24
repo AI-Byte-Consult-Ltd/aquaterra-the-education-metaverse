@@ -53,7 +53,8 @@ anchors = {a[0]: a for a in travel["anchors"]}
 reg = json.load(open(os.path.join(ROOT, "public", "land-registry.json")))["plots"]
 by_d = {}
 for p in reg:
-    by_d.setdefault(p[2], []).append(p)
+    if p[0] in anchors:  # land behind the veiled bridge is not in the public file
+        by_d.setdefault(p[2], []).append(p)
 sample = [p for ps in by_d.values() for p in ps[:3]]
 psql("INSERT INTO aquaterra_plots (id, address, district, tiles, price) SELECT (e->>0)::int, e->>1, e->>2, (e->>3)::int, (e->>4)::bigint FROM jsonb_array_elements("
      + lit(json.dumps(sample)) + "::jsonb) e")

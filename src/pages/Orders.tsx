@@ -10,6 +10,7 @@ import { Panel, btnMain } from "@/game/bank/ui";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { industryStrings } from "@/game/industry/strings";
 import { canDeliver, deliver, fetchCity, type CityView, type OrderError } from "@/game/orders/api";
+import { CrewBoard, useCrews } from "@/game/crew/CrewPanel";
 import { orderStrings } from "@/game/orders/strings";
 
 /** /orders: what the city needs today (NICS AI posts it), and the workforce of my homes. */
@@ -24,6 +25,7 @@ const Orders = () => {
   const [data, setData] = useState<CityView | null>(null);
   const [error, setError] = useState<OrderError | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
+  const crews = useCrews(session);
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -100,15 +102,17 @@ const Orders = () => {
           </Panel>
 
           <Panel title={t.workforce} icon={Users}>
-            <p className="text-sm text-muted-foreground">{t.workforceIntro(data.laws.basePct)}</p>
+            {crews.view ? <CrewBoard crews={crews} /> : <p className="text-sm text-muted-foreground">{t.workforceIntro(data.laws.basePct)}</p>}
             {me && (
               <>
+                {!crews.view && <>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-xl border border-border p-2"><p className="text-2xl font-bold">{t.n(me.people)}</p><p className="text-xs text-muted-foreground">{t.people}</p></div>
                   <div className="rounded-xl border border-border p-2"><p className="text-2xl font-bold">{t.n(me.jobs)}</p><p className="text-xs text-muted-foreground">{t.jobs}</p></div>
                   <div className="rounded-xl border border-border p-2"><p className={`text-2xl font-bold ${pct < 100 ? "text-amber-300" : "text-emerald-300"}`}>{pct}%</p><p className="text-xs text-muted-foreground">{t.output}</p></div>
                 </div>
                 <p className="text-sm">{t.outputNote(pct, me.people, me.jobs)}</p>
+                </>}
                 <div>
                   <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold"><Home className="h-4 w-4" />{t.homes}</h3>
                   {me.homes.length === 0 ? <p className="text-sm text-muted-foreground">{t.noHomes}</p> : (
@@ -117,7 +121,7 @@ const Orders = () => {
                     </ul>
                   )}
                 </div>
-                {me.works.length > 0 && (
+                {!crews.view && me.works.length > 0 && (
                   <ul className="space-y-0.5 text-sm">
                     {me.works.map((w) => (
                       <li key={w.kind}>{w.kind === "farm" ? t.farmJobs : w.kind === "seafarm" ? t.seaJobs : ti.works[w.kind] ?? w.kind} × {w.count} · {t.n(w.jobs)} {t.jobs.split(" ")[0].toLowerCase()}</li>

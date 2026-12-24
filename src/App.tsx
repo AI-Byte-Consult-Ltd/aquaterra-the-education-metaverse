@@ -72,6 +72,7 @@ import Ideas from "./pages/Ideas";
 import Agency from "./pages/Agency";
 import Mind from "./pages/Mind";
 import Rich from "./pages/Rich";
+import Offers from "./pages/Offers";
 import Bank from "./pages/Bank";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
@@ -175,6 +176,7 @@ const App = () => (
             <Route path="/agency" element={<Agency />} />
             <Route path="/mind" element={<Mind />} />
             <Route path="/rich" element={<Rich />} />
+            <Route path="/offers" element={<Offers />} />
             <Route path="/state/journal" element={<JournalPage />} />
             <Route path="/state/districts" element={<DistrictsPage />} />
             <Route path="/state/p/:id" element={<ProposalPage />} />

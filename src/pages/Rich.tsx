@@ -10,6 +10,7 @@ import { NobleMark } from "@/game/nobility/NobleMark";
 import { useNobles } from "@/game/nobility/hooks";
 import { FounderBadge } from "@/game/founders/FounderBadge";
 import { tierOf, useFounders } from "@/game/founders/useFounders";
+import ResidentCard from "@/game/people/ResidentCard";
 
 const medal = ["text-amber-300", "text-slate-200", "text-orange-400"];
 
@@ -21,6 +22,7 @@ const Rich = () => {
   const nobles = useNobles(session);
   const founders = useFounders(session);
   const [list, setList] = useState<RichList | null>(null);
+  const [who, setWho] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
 
   const load = useCallback(async () => {
@@ -58,8 +60,17 @@ const Rich = () => {
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1.5 truncate font-semibold">
                       {r.founder && <Crown className="h-4 w-4 shrink-0 text-amber-300" aria-label={t.founder} />}
-                      <span className="truncate">{r.name || t.unnamed}</span>
-                      {r.handle && <span className="shrink-0 text-xs font-normal text-cyan-300/80">@{r.handle}</span>}
+                      {r.handle && session ? (
+                        <button type="button" onClick={() => setWho(r.handle)} className="flex min-w-0 items-center gap-1.5 hover:underline">
+                          <span className="truncate">{r.name || t.unnamed}</span>
+                          <span className="shrink-0 text-xs font-normal text-cyan-300/80">@{r.handle}</span>
+                        </button>
+                      ) : (
+                        <>
+                          <span className="truncate">{r.name || t.unnamed}</span>
+                          {r.handle && <span className="shrink-0 text-xs font-normal text-cyan-300/80">@{r.handle}</span>}
+                        </>
+                      )}
                     </p>
                     <FounderBadge tier={tierOf(founders, r.handle)} />
                     {r.handle && nobles.filter((x) => x.handle === r.handle).map((x) => <NobleMark key={r.handle} noble={x} />)}
@@ -82,6 +93,8 @@ const Rich = () => {
           <p className="mt-3 text-xs text-muted-foreground">{t.total(list.total)} · {t.updated(list.at)}</p>
         </>
       )}
+
+      {who && session && <ResidentCard handle={who} session={session} onClose={() => setWho(null)} />}
 
       <div className="mt-8 rounded-2xl border border-primary/40 bg-primary/5 p-5">
         {session ? (

@@ -43,6 +43,8 @@ export interface NetworkInfo {
   fares: FareParams;
   prices: Record<"price_station" | "price_port" | "price_airport" | "max_hubs_per_citizen", number>;
   taxPct: number;
+  /** Guest fee for the owner of the plot where a trip ends (server/travel/visits.sql): the fee, my free TIDE, plots paid today. */
+  visit?: { fee: number; free: number | null; paid: number[] };
   hubs: HubInfo[];
   routes: [TransitMode, number, number, number][];
   /** Residents standing in each district (by id), counts only. */
@@ -67,6 +69,8 @@ export interface TripResult {
   fare: number;
   tax: number;
   balance: number;
+  /** guest fee paid to the owner of the plot */
+  visitFee?: number;
   /** districts reached for the first time on this trip, with the explorer prize paid */
   explorer?: { district: number; name: string; prize: number }[];
 }
@@ -105,5 +109,12 @@ export const travel = (session: string, legs: { mode: Mode; to?: number; plot?: 
 export const buyHub = (session: string, hub: string) => call<{ hub: string; price: number }>({ action: "buy_hub", session, hub });
 export const fetchTravelAdmin = (session: string) => call<TravelAdmin>({ action: "admin", session });
 export const setTravelParam = (session: string, key: string, value: number) => call<TravelAdmin>({ action: "admin_param", session, key, value });
+
+/** What I pay as a guest on a plot of another resident: 0 when it is free for me today, null when there is no such fee. */
+export function guestFee(net: NetworkInfo | null, plotId: number): number | null {
+  const v = net?.visit;
+  if (!v || v.fee <= 0) return null;
+  return v.paid.includes(plotId) || (v.free !== null && v.free < v.fee) ? 0 : v.fee;
+}
 
 export const toRoutes = (net: NetworkInfo | null): Route[] => (net?.routes ?? []).map(([mode, a, b, dist]) => ({ mode, a, b, dist }));

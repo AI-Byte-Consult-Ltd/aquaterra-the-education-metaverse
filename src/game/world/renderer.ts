@@ -20,6 +20,7 @@ import type { Mode } from "../travel/network";
 import { drawFieldTile, fieldStage, fieldTint, type FieldStage, type MapField } from "../farm/map";
 import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/avatars";
 import { walkerAt, type Walker } from "../orders/workers";
+import { drawWorker } from "../orders/outfits";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
 import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
@@ -56,7 +57,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 /** From this zoom on the finds of the forest are seen and can be picked. */
 const FIND_SCALE = 0.5;
@@ -783,6 +784,8 @@ export class WorldRenderer {
       const z = Math.max(0.55, Math.min(1.6, this.camera.scale)) / this.camera.scale * 1.7;
       if (Math.abs(wx - px) < 34 * z && wy < py + 14 * z && wy > py - 52 * z) return { kind: "caravan" };
     }
+    const who = this.pickResident(wx, wy);
+    if (who) return { kind: "resident", handle: who };
     const th = this.pickThing(wx, wy);
     if (th) return { kind: "thing", id: th };
     // the steles are slim and may stand before a building: the nearest to the viewer first
@@ -1067,6 +1070,22 @@ export class WorldRenderer {
     });
   }
 
+  /** The resident under a world point: a figure is small, so a finger gets some room around it. */
+  private pickResident(wx: number, wy: number): string | null {
+    const s = this.camera.scale;
+    if (!this.showResidents || s < 0.45) return null;
+    const near = 22 / s;
+    let best: { handle: string; d: number } | null = null;
+    for (const r of this.residents) {
+      if (!r.handle) continue;
+      const p = this.atPoint(r.fx - 0.5, r.fy - 0.5);
+      // the middle of the figure (its size on the screen: drawAvatar)
+      const d = Math.hypot(wx - p.px, wy - (p.py - (0.82 * Math.max(14, Math.min(26, 12 + 7 * s))) / s));
+      if (d < near && (!best || d < best.d)) best = { handle: r.handle, d };
+    }
+    return best?.handle ?? null;
+  }
+
   /** The thing under a world point (mine first), for taps on the map. */
   private pickThing(wx: number, wy: number): string | null {
     if (!this.pickThings || this.camera.scale <= 0.45 || !this.things.length) return null;
@@ -1144,37 +1163,12 @@ export class WorldRenderer {
     const list = this.workers
       .map((wk) => {
         const at = walkerAt(wk, time);
-        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase };
+        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind };
       })
       .filter(({ p }) => Math.abs(p.px - this.camera.cx) < w && Math.abs(p.py - this.camera.cy) < h)
       .sort((a, b) => a.p.py - b.p.py);
-    for (const { p, moving, ph } of list) {
-      const step = moving ? Math.sin(time / 140 + ph * 20) : 0;
-      const z = 1.3 * Math.max(0.55, Math.min(1, s)) * k;
-      const x = p.px;
-      const y = p.py;
-      ctx.fillStyle = "rgba(0,0,0,0.25)";
-      ctx.beginPath();
-      ctx.ellipse(x, y, 4 * z, 1.8 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1.6 * z;
-      ctx.beginPath();
-      ctx.moveTo(x - 1.2 * z, y - 5 * z);
-      ctx.lineTo(x - 1.2 * z - step * 1.6 * z, y);
-      ctx.moveTo(x + 1.2 * z, y - 5 * z);
-      ctx.lineTo(x + 1.2 * z + step * 1.6 * z, y);
-      ctx.stroke();
-      ctx.fillStyle = "#f97316";
-      ctx.fillRect(x - 2.6 * z, y - 11 * z, 5.2 * z, 6.5 * z);
-      ctx.fillStyle = "#f1c27d";
-      ctx.beginPath();
-      ctx.arc(x, y - 13.2 * z, 2.2 * z, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.arc(x, y - 14 * z, 2.6 * z, Math.PI, 0);
-      ctx.fill();
+    for (const { p, moving, ph, kind } of list) {
+      drawWorker(ctx, p.px, p.py, 1.3 * Math.max(0.55, Math.min(1, s)) * k, kind, moving ? Math.sin(time / 140 + ph * 20) : 0, ph * 97);
     }
   }
 

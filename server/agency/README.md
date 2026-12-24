@@ -16,3 +16,7 @@ webhook → Code node `validate.js` → Postgres `SELECT aquaterra_agency($1::js
   to the State Treasury; buyer pays the price (free Tide only) and, for land, `deal_duty_pct`. A resold plot earns
   income on min(price, registry price). Buyer limits: `max_plots_per_citizen`, `road_max_per_citizen`.
 - **Harvest barter**: crop for crop; each side pays `barter_tax_pct` (5) % of the Reserve value it receives (min 1 TIDE).
+
+## As many sales as you like (1.8.2)
+
+`sales.sql`, run after `decor.sql` and `server/industry/handover.sql`: no cap on open listings and bundles, and a plot with a crop can be sold, the crop goes to the buyer. Pledged plots and plots at a land auction still wait. The state buys a plot only without a crop. Test: `test_sales.py`.

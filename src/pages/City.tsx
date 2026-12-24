@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen } from "lucide-react";
+import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen, Handshake } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -53,7 +53,7 @@ import type { CivicId } from "@/game/world/civic";
 import { fetchCivic, fetchProposals, type Proposal } from "@/game/state/api";
 import { stateStrings } from "@/game/state/strings";
 import { chamberOf } from "@/game/state/ui";
-import { buyHub, fetchNetwork, travel, type HubInfo, type Location, type NetworkInfo } from "@/game/travel/api";
+import { buyHub, fetchNetwork, guestFee, travel, type HubInfo, type Location, type NetworkInfo } from "@/game/travel/api";
 import { TripPlayer, dropHue } from "@/game/travel/drop";
 import type { HubKind, Leg } from "@/game/travel/network";
 import { travelStrings } from "@/game/travel/strings";
@@ -95,6 +95,9 @@ import { seaStrings } from "@/game/sea/strings";
 import { farmStrings } from "@/game/farm/strings";
 import { agencyStrings } from "@/game/agency/strings";
 import { saleStrings } from "@/game/agency/saleStrings";
+import { fetchDeals, handleIn, waiting } from "@/game/people/api";
+import ResidentCard from "@/game/people/ResidentCard";
+import { peopleStrings } from "@/game/people/strings";
 import { useSales } from "@/game/agency/useSales";
 import PlotSale from "@/game/agency/PlotSale";
 import { RoadsHere } from "@/game/roads/RoadsHere";
@@ -217,6 +220,13 @@ const City = () => {
   const tt = travelStrings(language);
   // open votes, for the lights on the plaza buildings and their cards
   const [openVotes, setOpenVotes] = useState<Proposal[]>([]);
+  const [who, setWho] = useState<string | null>(null);
+  const [dealsWaiting, setDealsWaiting] = useState(0);
+  const openResident = useRef<(handle: string) => void>(() => undefined);
+  openResident.current = (handle) => (session ? setWho(handle) : settleIn());
+  useEffect(() => {
+    if (session && !who) void fetchDeals(session).then((r) => r.ok && setDealsWaiting(waiting(r.data)));
+  }, [session, who]);
   const [toVote, setToVote] = useState(0);
   useEffect(() => {
     let stop = false;
@@ -944,7 +954,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -986,6 +996,7 @@ const City = () => {
       if (pick?.kind === "find") pickFindRef.current(pick.slot);
       // on a walk a missed tap does not open plots
       else if (forestRef.current.walk && walkStart.current) return;
+      else if (pick?.kind === "resident") openResident.current(pick.handle);
       else if (pick?.kind === "caravan") navigate("/caravan");
       else if (pick?.kind === "lanterns") select({ kind: "lanterns", district: pick.district });
       else if (pick?.kind === "thing") select({ kind: "thing", id: pick.id });
@@ -1055,6 +1066,7 @@ const City = () => {
         setTravelling(false);
         setMe(res.data.me);
         placeDrop(res.data.me);
+        if (res.data.visitFee) toast(peopleStrings(language).guestPaid(res.data.visitFee), { icon: "🏡" });
         if (legs.length) toast.success(tt.arrived(res.data.me.district ?? city.districts[res.data.me.districtId]?.name ?? "", res.data.fare));
         for (const e of res.data.explorer ?? []) if (e.prize > 0) toast.success(tt.explorer(e.name, e.prize));
         void economy.refresh();
@@ -1067,7 +1079,7 @@ const City = () => {
         r.trip = new TripPlayer(segs, arrive);
       } else arrive();
     },
-    [session, me, net, city, signOut, tt, placeDrop, economy, loadNetwork],
+    [session, me, net, city, signOut, tt, placeDrop, economy, loadNetwork, language],
   );
 
   const findMe = () => {
@@ -1396,7 +1408,7 @@ const City = () => {
           label={t.menu}
           title={t.title}
           subtitle={t.menuSubtitle}
-          alert={toVote > 0 || ideasToVote > 0 || !!caravan?.here}
+          alert={toVote > 0 || dealsWaiting > 0 || ideasToVote > 0 || !!caravan?.here}
           starter={
             newcomer
               ? {
@@ -1449,6 +1461,7 @@ const City = () => {
                 { to: "/workshop", label: t.menuWorkshop, icon: Cog, tone: "amber" },
                 { to: "/freight", label: tfreight.short, icon: TrainFront, tone: "amber" },
                 { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },
+                ...(player ? [{ to: "/offers", label: peopleStrings(language).offers, icon: Handshake, tone: "amber" as const, count: dealsWaiting }] : []),
                 { to: "/estates", label: testate.short, icon: Castle, tone: "indigo" },
                 { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" },
                 { to: "/kitchen", label: tforage.short, icon: ChefHat, tone: "orange" },
@@ -1545,6 +1558,7 @@ const City = () => {
             onPier={() => { setShown(null); showPier(myPier); }}
             onVisit={() => { setShown(null); select({ kind: "lanterns", district: myPier }); }} />
         )}
+        {who && session && <ResidentCard handle={who} session={session} onClose={() => setWho(null)} />}
         {bench && <BenchBar lit={homesOf(city, lanterns.homes, bench).length} home={!!benchHome} onStand={standUp} />}
         {mapFree && voteOpen && (
           <VoteWindow
@@ -1709,6 +1723,8 @@ const City = () => {
                   />
                 }
                 myDistrict={me ? me.district ?? city.districts[me.districtId]?.name ?? "" : ""}
+                onOwner={(h) => openResident.current(h)}
+                guest={economy.owners.has(selection.plot.id) && !economy.owners.get(selection.plot.id)!.mine ? guestFee(net, selection.plot.id) : null}
                 walkFare={me && net ? boatsFare(tripMoves(city, net, locationPoint(me), [], selection.plot.anchor, me.districtId)) : 0}
                 onWalk={() => (session ? void go([], selection.plot) : settleIn())}
                 busy={travelling}
@@ -2038,6 +2054,10 @@ interface PlotCardProps {
   onSale: boolean;
   myDistrict: string;
   onWalk: () => void;
+  /** Opens the card of the owner. */
+  onOwner: (handle: string) => void;
+  /** Guest fee for standing here: 0 when free today, null when there is none. */
+  guest: number | null;
   /** TIDE for the boat when there is water between the resident and the plot; 0: a free walk. */
   walkFare: number;
   busy: boolean;
@@ -2048,7 +2068,8 @@ interface PlotCardProps {
   ta: string;
 }
 
-function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance, incomeBp, listed, onBuy, here, atPlot, sale, onSale, myDistrict, onWalk, walkFare, busy, tt, travel, ta }: PlotCardProps) {
+function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance, incomeBp, listed, onBuy, here, atPlot, sale, onSale, myDistrict, onWalk, onOwner, guest, walkFare, busy, tt, travel, ta }: PlotCardProps) {
+  const { language } = useLanguage();
   const d = plot.district >= 0 ? world.districts[plot.district] : undefined;
   const price = plotPrice(world, plot);
   const [buying, setBuying] = useState(false);
@@ -2058,10 +2079,10 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
   const dutyPct = laws?.deal_duty_pct ?? DEFAULT_LAWS.deal_duty_pct;
   const duty = dealDuty(price, dutyPct);
   const short = balance !== null && balance < price + duty ? price + duty - balance : 0;
-  const fact = (label: string, value: React.ReactNode, cls = "font-medium") => (
+  const fact = (label: string, value: React.ReactNode, cls = "font-medium", onTap?: () => void) => (
     <div className="min-w-0">
       <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className={`truncate text-sm ${cls}`}>{value}</dd>
+      <dd className={`truncate text-sm ${cls}`}>{onTap ? <button type="button" onClick={onTap} className="flex max-w-full items-center gap-1 hover:underline"><UserRound className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{value}</span></button> : value}</dd>
     </div>
   );
   const small = "inline-flex items-center gap-1 text-xs text-cyan-200 hover:underline disabled:opacity-50";
@@ -2080,6 +2101,7 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
             t.status,
             owner ? (owner.mine ? te.yours : te.ownedBy(owner.name)) : t.free,
             `font-medium ${owner ? (owner.mine ? "text-amber-300" : "text-rose-300") : "text-emerald-500"}`,
+            owner && !owner.mine && handleIn(owner.name) ? () => onOwner(handleIn(owner.name)!) : undefined,
           )}
           {!onSale && fact(te.price, te.tide(price), "font-semibold text-cyan-200")}
         </dl>
@@ -2139,6 +2161,7 @@ function PlotCard({ plot, world, t, te, fmt, onCopy, onOpen, tb, owner, balance,
             {walkFare > 0 ? tt.boatHere(walkFare) : tt.walkHere}
           </button>
         )}
+        {guest !== null && !atPlot && <span className="text-xs text-amber-100/90">🏡 {guest > 0 ? peopleStrings(language).guest(guest) : peopleStrings(language).guestFree}</span>}
         {atPlot && <span className="text-xs font-medium text-cyan-200">{tt.walked}</span>}
         {owner && !here && travel && pane !== "travel" && (
           <button onClick={() => setPane("travel")} className={small}>

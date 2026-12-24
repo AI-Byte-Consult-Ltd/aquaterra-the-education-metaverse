@@ -5,8 +5,9 @@
 import type { World } from "@/game/world/generator";
 import { fetchCity } from "./api";
 
-export interface StaffGroup { homes: [number, number][]; works: [number, number][] }
-export interface Walker { key: string; from: { x: number; y: number }; to: { x: number; y: number }; far: boolean; phase: number }
+/** works: [plot, jobs, kind, workers, output]; a server older than 1.8.2 sends only the first two. */
+export interface StaffGroup { homes: [number, number][]; works: [number, number, string?, number?, number?][] }
+export interface Walker { key: string; from: { x: number; y: number }; to: { x: number; y: number }; far: boolean; phase: number; /** the trade, for the clothes */ kind?: string }
 /** Per plot: people living there, or workers there of how many jobs. */
 export interface PlotStaff { people?: number; workers?: number; jobs?: number; output?: number }
 
@@ -40,9 +41,9 @@ export function staffPlan(world: World, groups: StaffGroup[]) {
     const rate = jobs > 0 ? Math.min(1, people / jobs) : 0;
     for (const [id, n] of g.homes) perPlot.set(id, { ...perPlot.get(id), people: n });
     const left = new Map(g.homes.map(([id, n]) => [id, n]));
-    for (const [wid, j] of g.works) {
-      const need = Math.round(j * rate);
-      perPlot.set(wid, { ...perPlot.get(wid), workers: need, jobs: j, output: jobs ? 0.5 + 0.5 * rate : 1 });
+    for (const [wid, j, kind, crew, output] of g.works) {
+      const need = crew ?? Math.round(j * rate);
+      perPlot.set(wid, { ...perPlot.get(wid), workers: need, jobs: j, output: output ?? (jobs ? 0.5 + 0.5 * rate : 1) });
       const w = at(wid);
       if (!w) continue;
       let todo = need;
@@ -66,8 +67,15 @@ export function staffPlan(world: World, groups: StaffGroup[]) {
             to: { x: w.x + 0.5 + (rand(k + 2) - 0.5) * 2.4, y: w.y + 0.5 + (rand(k + 3) - 0.5) * 2.4 },
             far,
             phase: rand(k + 4),
+            kind,
           });
         }
+      }
+      // the free city crew has no home here: its people stay at the workplace
+      for (let i = 0; i < todo && walkers.length < MAX_WALKERS; i++) {
+        const k = wid * 131 + i;
+        const spot = { x: w.x + 0.5 + (rand(k) - 0.5) * 2.4, y: w.y + 0.5 + (rand(k + 1) - 0.5) * 2.4 };
+        walkers.push({ key: `crew-${wid}-${i}`, from: spot, to: spot, far: true, phase: rand(k + 4), kind });
       }
     }
   }
