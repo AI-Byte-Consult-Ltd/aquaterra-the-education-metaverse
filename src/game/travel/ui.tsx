@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { tileAt } from "../world/tiles";
 import { Car, Coins, Footprints, Loader2, Plane, Sailboat, Ship, TrainFront, type LucideIcon } from "lucide-react";
 import type { World } from "@/game/world/generator";
 import type { HubInfo, Location, NetworkInfo } from "./api";
@@ -85,7 +86,7 @@ export const boatsFare = (moves: Move[]) => moves.reduce((s, m) => s + m.fare, 0
 /** The trip on the map, for the drop to play. */
 export function tripSegments(world: World, net: NetworkInfo, from: Point, legs: { mode: Mode; to: number }[], plotAnchor: Point | null, start: number): TripSegment[] {
   const n = world.size;
-  const idx = (p: Point) => Math.round(p.y) * n + Math.round(p.x);
+  const idx = (p: Point) => tileAt(n, Math.round(p.x), Math.round(p.y));
   const segs: TripSegment[] = [];
   const push = (mode: Mode, pts: Point[]) => {
     let len = 0;

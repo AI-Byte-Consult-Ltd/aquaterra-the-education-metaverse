@@ -5,6 +5,7 @@
  * on the server), talks to the server and prices boats the way the server does.
  */
 import { kindName, type Plot, type World } from "@/game/world/generator";
+import { tileAt, tileX, tileY } from "@/game/world/tiles";
 import { hasHouse } from "@/game/world/buildings";
 import { BUILD_ENDPOINT } from "./api";
 
@@ -77,17 +78,19 @@ export function pierSite(world: World, plot: Plot): PierSite | null {
   if (cache.has(plot.id)) return cache.get(plot.id)!;
   let best: PierSite | null = null;
   let bestScore = -Infinity;
-  if (hasHouse(plot)) {
+  // islands of residents have no piers: the land server does not count them as natural coast
+  if (hasHouse(plot) && plot.island === undefined) {
     const n = world.size;
     for (const t of plot.tiles) {
-      const x = t % n;
-      const y = (t - x) / n;
+      const x = tileX(n, t);
+      const y = tileY(n, t);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
         let run = 0;
         for (let k = 1; k <= 4; k++) {
           const xx = x + dx * k;
           const yy = y + dy * k;
-          if (xx < 0 || yy < 0 || xx >= n || yy >= n || !isWaterTile(world, yy * n + xx)) break;
+          const i = tileAt(n, xx, yy);
+          if (i < 0 || !isWaterTile(world, i)) break;
           run++;
         }
         if (!run) continue;
@@ -110,18 +113,19 @@ export function pierTiles(world: World, plot: Plot, level: number): { tile: numb
   const s = pierSite(world, plot);
   if (!s) return [];
   const n = world.size;
-  const x = s.shore % n;
-  const y = (s.shore - x) / n;
+  const x = tileX(n, s.shore);
+  const y = tileY(n, s.shore);
   const len = Math.min(s.run, level);
   const out: { tile: number; head: boolean }[] = [];
-  for (let k = 1; k <= len; k++) out.push({ tile: (y + s.dy * k) * n + (x + s.dx * k), head: k === len });
+  for (let k = 1; k <= len; k++) out.push({ tile: tileAt(n, x + s.dx * k, y + s.dy * k), head: k === len });
   if (level >= 3) {
     const ex = x + s.dx * len;
     const ey = y + s.dy * len;
     for (const sgn of [-1, 1]) {
       const xx = ex + s.dy * sgn;
       const yy = ey + s.dx * sgn;
-      if (xx >= 0 && yy >= 0 && xx < n && yy < n && isWaterTile(world, yy * n + xx)) out.push({ tile: yy * n + xx, head: true });
+      const i = tileAt(n, xx, yy);
+      if (i >= 0 && isWaterTile(world, i)) out.push({ tile: i, head: true });
     }
   }
   return out;

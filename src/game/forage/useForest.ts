@@ -1,3 +1,4 @@
+import { tileAt } from "@/game/world/tiles";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Plot, World } from "@/game/world/generator";
 import { hasHouse, type Built } from "@/game/world/buildings";
@@ -34,7 +35,7 @@ export function useForest(session: string | null, world: World, home: Plot | nul
       const plot = world.plots[id];
       const kind = built.get(id)?.kind;
       // a house stands on one tile, a tower or works take the whole plot
-      return kind && kind !== "empty" && kind !== "cottage" ? true : tile === plot.anchor.y * world.size + plot.anchor.x && (hasHouse(plot) || kind === "cottage");
+      return kind && kind !== "empty" && kind !== "cottage" ? true : tile === tileAt(world.size, plot.anchor.x, plot.anchor.y) && (hasHouse(plot) || kind === "cottage");
     });
   }, [world, day, x, y, built]);
   const finds = useMemo<MapFind[]>(() => (data?.finds ?? []).filter((f) => !f.taken && spots[f.slot]).map((f) => ({ slot: f.slot, kind: f.kind, ...spots[f.slot] })), [data, spots]);

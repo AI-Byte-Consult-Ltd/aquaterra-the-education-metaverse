@@ -199,7 +199,7 @@ const Industry = () => {
                   <span className="font-semibold">{t.works[x.key] ?? x.key}</span> → {good(x.product)}
                   <span className="text-muted-foreground">
                     {x.in1 ? ` · ${t.needs(x.in1Qty, good(x.in1))}${x.in2 ? ` + ${t.needs(x.in2Qty, good(x.in2))}` : ""}` : ""} · {x.rate}/tile/day · {t.tide(x.cost + x.permit)} · {t.place[x.place]}
-                    {x.biomes && x.place !== "water" ? ` · best: ${Object.entries(x.biomes).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([b]) => cap(b)).join(", ")}` : ""}
+                    {x.biomes && x.place !== "water" ? ` · best: ${Object.entries(x.biomes).filter(([b]) => !b.startsWith("island")).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([b]) => cap(b)).join(", ")}` : ""}
                   </span>
                 </li>
               ))}
