@@ -1,5 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
 
+/* our own pictures for some emoji (scripts/icon-font.py): an edible mushroom instead of the fly agaric */
+@font-face {
+  font-family: 'AquaTerra Icons';
+  src: url('./assets/fonts/aquaterra-icons.woff2') format('woff2');
+  unicode-range: U+1F344;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -90,17 +97,17 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', sans-serif;
+    font-family: 'AquaTerra Icons', 'Inter', sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'AquaTerra Icons', 'Outfit', sans-serif;
   }
 }
 
 @layer utilities {
   .font-display {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'AquaTerra Icons', 'Outfit', sans-serif;
   }
 
   .gradient-text {

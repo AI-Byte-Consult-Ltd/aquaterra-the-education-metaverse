@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Outfit', 'sans-serif'],
+        sans: ['AquaTerra Icons', 'Inter', 'sans-serif'],
+        display: ['AquaTerra Icons', 'Outfit', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

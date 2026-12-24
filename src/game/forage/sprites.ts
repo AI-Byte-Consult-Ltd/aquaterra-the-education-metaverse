@@ -1,3 +1,5 @@
+import picture from "./mushroom.json";
+
 export type Find = "mushroom" | "berries" | "nuts";
 
 type C = CanvasRenderingContext2D;
@@ -23,30 +25,19 @@ const leaf = (ctx: C, x: number, y: number, len: number, turn: number, color: st
   ctx.restore();
 };
 
+/** An edible boletus with a small one beside it, in a 100 x 100 box; scripts/icon-font.py makes the emoji from the same picture. */
+let layers: [string, Path2D][] | null = null;
 function mushroom(ctx: C, x: number, y: number, s: number) {
-  const stem = ctx.createLinearGradient(x - 2 * s, y, x + 2 * s, y);
-  stem.addColorStop(0, "#fff6e2");
-  stem.addColorStop(1, "#cdb68f");
-  ctx.fillStyle = stem;
-  ctx.beginPath();
-  ctx.moveTo(x - 1.3 * s, y - 5 * s);
-  ctx.quadraticCurveTo(x - 2.6 * s, y - 1 * s, x - 2 * s, y);
-  ctx.quadraticCurveTo(x, y + 0.9 * s, x + 2 * s, y);
-  ctx.quadraticCurveTo(x + 2.6 * s, y - 1 * s, x + 1.3 * s, y - 5 * s);
-  ctx.fill();
-  const cap = ctx.createLinearGradient(x - 4 * s, y - 9 * s, x + 4 * s, y - 4 * s);
-  cap.addColorStop(0, "#d98a4a");
-  cap.addColorStop(1, "#7c3f1c");
-  ctx.fillStyle = cap;
-  ctx.beginPath();
-  ctx.moveTo(x - 4.6 * s, y - 4.4 * s);
-  ctx.bezierCurveTo(x - 4.4 * s, y - 10.4 * s, x + 4.4 * s, y - 10.4 * s, x + 4.6 * s, y - 4.4 * s);
-  ctx.quadraticCurveTo(x, y - 3 * s, x - 4.6 * s, y - 4.4 * s);
-  ctx.fill();
-  ctx.fillStyle = "rgba(255,236,205,0.45)";
-  ctx.beginPath();
-  ctx.ellipse(x - 1.6 * s, y - 7.5 * s, 1.3 * s, 0.6 * s, -0.5, 0, Math.PI * 2);
-  ctx.fill();
+  layers ??= (picture as [string, string][]).map(([color, path]) => [color, new Path2D(path)]);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(0.138 * s, 0.138 * s);
+  ctx.translate(-50, -93);
+  for (const [color, path] of layers) {
+    ctx.fillStyle = color;
+    ctx.fill(path);
+  }
+  ctx.restore();
 }
 
 /** Something to gather in the forest; x, y is the ground under it, about 14 units tall at s = 1. */
@@ -56,8 +47,7 @@ export function drawFind(ctx: C, kind: Find, x: number, y: number, s: number) {
   ctx.ellipse(x, y + 0.3 * s, 6.5 * s, 2 * s, 0, 0, Math.PI * 2);
   ctx.fill();
   if (kind === "mushroom") {
-    mushroom(ctx, x + 3.6 * s, y - 0.4 * s, 0.62 * s);
-    mushroom(ctx, x - 1.2 * s, y, s);
+    mushroom(ctx, x, y, s);
   } else if (kind === "berries") {
     for (const [a, l] of [[-2.7, 7], [-2.1, 8], [-1.5, 8], [-0.9, 8], [-0.4, 7]] as const) leaf(ctx, x, y - 0.5 * s, l * s, a, a < -1.6 ? "#4f9a4a" : "#3a7c3c");
     for (const [dx, dy] of [[-3.4, -3.6], [3.3, -3.4], [-1, -5.6], [1.7, -6], [0.1, -2.6]] as const) ball(ctx, x + dx * s, y + dy * s, 1.75 * s, "#a9c4ff", "#2c3f9e");
