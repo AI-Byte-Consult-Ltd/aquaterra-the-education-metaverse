@@ -15,3 +15,5 @@ Same webhook as farms (n8n **[73 PUBLIC] AquaTerra Farm**): `aquaterra_farm()` h
 ## Crews (1.8.2)
 
 `crews.sql`, run after `city.sql` and the farm: a free base crew of 2 for every landowner, crews sent to one place (a full crew gives 100%, a double crew 125%, shift of 4 hours), and crews hired for TIDE (field, company, builders). Without any choice free people share all jobs as before. Test: `test_crews.py`. What each trade wears on the map: `src/game/orders/outfits.ts`.
+
+`server/tech/progress.sql` (homes move into the next era without demolition, tool sets per land, trained workers) adds its part to the farm, city, crew, level and industry functions. Run it again after any rerun of `build.sql`, `levels.sql`, `industry.sql`, `farm.sql`, `city.sql` or `crews.sql`; it is safe to repeat. Test: `server/tech/test_progress.py`.

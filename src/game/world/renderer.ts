@@ -1209,12 +1209,12 @@ export class WorldRenderer {
     const list = this.workers
       .map((wk) => {
         const at = walkerAt(wk, time);
-        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind };
+        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind, look: wk.look };
       })
       .filter(({ p }) => Math.abs(p.px - this.camera.cx) < w && Math.abs(p.py - this.camera.cy) < h)
       .sort((a, b) => a.p.py - b.p.py);
-    for (const { p, moving, ph, kind } of list) {
-      drawWorker(ctx, p.px, p.py, 1.3 * Math.max(0.55, Math.min(1, s)) * k, kind, moving ? Math.sin(time / 140 + ph * 20) : 0, ph * 97);
+    for (const { p, moving, ph, kind, look } of list) {
+      drawWorker(ctx, p.px, p.py, 1.3 * Math.max(0.55, Math.min(1, s)) * k, kind, moving ? Math.sin(time / 140 + ph * 20) : 0, ph * 97, look);
     }
   }
 
@@ -1764,6 +1764,20 @@ export class WorldRenderer {
             }
           }
           break;
+        }
+      }
+      // sky gardens, one for each building level, lit at night
+      for (let g = 1; g <= (t.grade ?? 0); g++) {
+        const z = (H * g) / ((t.grade ?? 0) + 1);
+        if (z < zFrom + 2) continue;
+        const [q0, q1] = [at(0, z), at(1, z)];
+        for (const [dy, w, color] of [[0, 2.4, shade([70, 146, 78], this.day, k)], [1.6, 0.8, night ? "rgba(255,220,140,0.95)" : frame]] as const) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = w;
+          ctx.beginPath();
+          ctx.moveTo(q0.x, q0.y + dy);
+          ctx.lineTo(q1.x, q1.y + dy);
+          ctx.stroke();
         }
       }
     };
