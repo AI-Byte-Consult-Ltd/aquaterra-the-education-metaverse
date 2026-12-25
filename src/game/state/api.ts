@@ -239,3 +239,10 @@ export const CHAMBERS = {
 } as const satisfies Record<string, readonly Body[]>;
 export type Chamber = keyof typeof CHAMBERS;
 export const isChamber = (c: string | undefined): c is Chamber => !!c && c in CHAMBERS;
+
+/** The road to the Council: steps, their numbers, and where the signed-in citizen stands. */
+export interface Ladder {
+  mayorAt: number; seatAt: number; guildAt: number; councilDays: number; councilVotes: number; councilAt: number; ready: number;
+  me: { days: number; ready: boolean; service: boolean; resident: boolean } | null;
+}
+export const fetchLadder = (session: string | null) => call<Ladder>({ action: "ladder", ...s(session) });

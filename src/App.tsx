@@ -24,6 +24,7 @@ import Wallet from "./pages/Wallet";
 import MyPlots from "./pages/MyPlots";
 import StateHome from "./pages/state/StateHome";
 import ChamberPage from "./pages/state/ChamberPage";
+import VotesPage from "./pages/state/VotesPage";
 import ProposalPage from "./pages/state/ProposalPage";
 import ProposePage from "./pages/state/ProposePage";
 import { DistrictsPage, JournalPage, LawsPage } from "./pages/state/RecordsPages";
@@ -179,6 +180,7 @@ const App = () => (
             <Route path="/offers" element={<Offers />} />
             <Route path="/state/journal" element={<JournalPage />} />
             <Route path="/state/districts" element={<DistrictsPage />} />
+            <Route path="/state/votes" element={<VotesPage />} />
             <Route path="/state/p/:id" element={<ProposalPage />} />
             <Route path="/state/:chamber" element={<ChamberPage />} />
             <Route path="/arcade" element={<ArcadeHome />} />

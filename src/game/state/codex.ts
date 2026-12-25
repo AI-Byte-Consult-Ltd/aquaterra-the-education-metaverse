@@ -25,13 +25,14 @@ export interface CodexNumbers {
   signatures: number; signatureDays: number; votingDays: number; nominationDays: number; ballotDays: number;
   mayorAt: number; seatAt: number; guildAt: number; lotPer: number; councilAt: number;
   deputyDays: number; mayorDays: number; councilDays: number; directorDays: number;
+  councilOfficeDays: number; councilVotes: number;
   payCouncil: number; payDirector: number; payDeputy: number; payMayor: number;
 }
 
 export type Chapter = "constitution" | "power" | "making" | "laws" | "budget" | "growth";
 export const CHAPTERS: Chapter[] = ["constitution", "power", "making", "laws", "budget", "growth"];
 export type Office = "deputy" | "lot" | "guild" | "mayor" | "council" | "director";
-export type Decision = "first_field" | "farm_growth" | "farm_rest" | "storm_goal" | "council_votes";
+export type Decision = "first_field" | "farm_growth" | "farm_rest" | "storm_goal" | "council_votes" | "council_ladder";
 export type GrowthStep = "live" | "work" | "build" | "together";
 
 export interface CodexStrings {
@@ -128,7 +129,7 @@ export const en: CodexStrings = {
     guild: { title: "Deputy of a guild", how: (n) => `Join or found a guild. At ${n.guildAt} members it gets a seat, and its members elect the deputy.`, does: "Speaks for the guild in the Assembly." },
     lot: { title: "Deputy by lot", how: (n) => `Choose a citizen name and wait for luck: one seat is drawn for every ${n.lotPer} residents.`, does: "Votes in the Assembly like every deputy." },
     mayor: { title: "Mayor", how: (n) => `Live in a district with at least ${n.mayorAt} residents and win its election.`, does: "Speaks for the district and gives an opinion on new districts and borders." },
-    council: { title: "Councillor", how: () => "Any resident can stand. The Assembly elects eight Councillors.", does: "Has the last vote on laws and budgets." },
+    council: { title: "Councillor", how: (n) => `The last step. Serve at least ${n.councilOfficeDays} days as Mayor, elected deputy or Director, then stand. The Assembly elects eight Councillors; a seat needs at least ${n.councilVotes} votes, never unopposed.`, does: "Has the last vote on laws and budgets." },
     director: { title: "Director", how: () => "Somebody proposes you for a post. The Assembly and then the Council vote.", does: "Pays out the budget, completes buildings, publishes notices." },
   },
   term: (d) => `${d} days`,
@@ -162,6 +163,7 @@ export const en: CodexStrings = {
     farm_rest: { title: "Farms work without workers", text: "A farm without workers still brings in most of its harvest, so a newcomer can live from the land." },
     storm_goal: { title: "Storms count those who are here", text: "The goal of a storm depends on the residents who come back to the game, not on everyone who ever signed up." },
     council_votes: { title: "No law without the Council", text: "A law voted by the citizens takes effect only when the Council has voted for it as well. Silence is not consent." },
+    council_ladder: { title: "The Council is the last step", text: "A citizen may stand for an elected seat of the Council of First Light only after serving in office as a Mayor, an elected deputy or a Director. Nobody takes a Council seat unopposed or without votes. Service accounts of the game do not stand for office." },
   },
   now: "now",
   income30: "Income, 30 days",
