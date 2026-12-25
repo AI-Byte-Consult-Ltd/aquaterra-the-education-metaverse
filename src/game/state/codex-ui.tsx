@@ -21,7 +21,7 @@ export function codexNumbers(s: StateInfo | null): CodexNumbers {
     nominationDays: v("nomination_days", 3), ballotDays: v("ballot_days", 4),
     mayorAt: v("mayor_residents", 10), seatAt: v("district_seat_residents", 100), guildAt: v("guild_seat_members", 5),
     lotPer: v("lot_residents_per_seat", 20), councilAt: v("council_election_residents", 20),
-    deputyDays: v("deputy_term_days", 90), mayorDays: v("mayor_term_days", 90), councilDays: v("council_term_days", 180), directorDays: v("director_term_days", 180),
+    deputyDays: v("deputy_term_days", 90), mayorDays: v("mayor_term_days", 90), councilDays: v("council_term_days", 180), directorDays: v("director_term_days", 180), councilOfficeDays: v("council_min_office_days", 30), councilVotes: v("council_min_votes", 3),
     payCouncil: v("salary_council", 50), payDirector: v("salary_directorate", 40), payDeputy: v("salary_assembly", 20), payMayor: v("salary_mayor", 20),
   };
 }

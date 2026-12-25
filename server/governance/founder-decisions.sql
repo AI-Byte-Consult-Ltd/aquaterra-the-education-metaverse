@@ -15,6 +15,8 @@ SELECT x.code, 'founder', 'founder', x.title, x.body, x.param_key, x.at::timesta
   ('storm_goal', 'Storms count those who are here',
    'The goal of a storm depends on the residents who come back to the game, not on everyone who ever signed up.', NULL, '2026-12-22 00:46+00'),
   ('council_votes', 'No law without the Council',
-   'A law voted by the citizens takes effect only when the Council has voted for it as well. Silence is not consent.', NULL, '2026-12-22 00:54+00')
+   'A law voted by the citizens takes effect only when the Council has voted for it as well. Silence is not consent.', NULL, '2026-12-22 00:54+00'),
+  ('council_ladder', 'The Council is the last step',
+   'A citizen may stand for an elected seat of the Council of First Light only after serving in office as a Mayor, an elected deputy or a Director. Nobody takes a Council seat unopposed or without votes. Service accounts of the game do not stand for office.', 'council_min_office_days', '2026-12-25 21:10+00')
 ) x(code, title, body, param_key, at)
 ON CONFLICT (code) DO NOTHING;
