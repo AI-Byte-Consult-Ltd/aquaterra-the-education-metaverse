@@ -64,6 +64,7 @@ const pages = [
   ["/state/assembly", "Assembly of AquaTerra", "The Assembly of AquaTerra: deputies of the residents and the proposals they vote on."],
   ["/state/mayors", "Mayors of AquaTerra", "The mayors of the districts of AquaTerra World and their chamber."],
   ["/state/directorate", "Directorate of AquaTerra", "The Directorate carries out the laws of the AquaTerra Commonwealth."],
+  ["/state/votes", "Votes on laws of AquaTerra", "What residents of AquaTerra World are deciding right now: open votes, petitions and referendums."],
   ["/state/referendums", "Referendums of AquaTerra", "Questions that every resident of AquaTerra World votes on."],
   ["/state/elections", "Elections in AquaTerra", "How residents of AquaTerra World stand for office, and the ballots open now."],
   ["/state/districts", "Districts of AquaTerra and how they are governed", "The districts of AquaTerra World, their votes and their mayors."],
