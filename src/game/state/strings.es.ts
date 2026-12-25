@@ -240,6 +240,7 @@ export const es: StateStrings = {
 "G1: en los demás casos sí, siguiendo a los órganos de los ciudadanos.",
 ],
   errors: {
+    reason: "Escribe un motivo.", amend: "Esta propuesta no se puede enmendar ahora, o tu enmienda sigue en espera.",
     session: "Tu sesión ha terminado. Vuelve a iniciar sesión.",
     forbidden: "No tienes el cargo necesario para esto.",
     not_found: "No encontrado.",

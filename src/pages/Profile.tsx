@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Anchor, ArrowLeft, Check, Coins, Crown, Globe2, Loader2, MapPin, LogOut, UserRound, Users, Landmark, Trash2 } from "lucide-react";
+import { Anchor, Check, Coins, Crown, Globe2, Loader2, MapPin, LogOut, UserRound, Users, Landmark, Trash2 } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { isStaff, safeNext, saveDisplayName, validDisplayName, type AccountError } from "@/game/account/api";
@@ -74,10 +75,9 @@ const Profile = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="flex items-center justify-between gap-2 px-4 py-3">
-        <Link to="/world" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <BackLink to="/world">
           {t.brand}
-        </Link>
+        </BackLink>
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pb-16 pt-6 md:items-center md:pt-0">
         <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur">

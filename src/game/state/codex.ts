@@ -32,7 +32,7 @@ export interface CodexNumbers {
 export type Chapter = "constitution" | "power" | "making" | "laws" | "budget" | "growth";
 export const CHAPTERS: Chapter[] = ["constitution", "power", "making", "laws", "budget", "growth"];
 export type Office = "deputy" | "lot" | "guild" | "mayor" | "council" | "director";
-export type Decision = "first_field" | "farm_growth" | "farm_rest" | "storm_goal" | "council_votes" | "council_ladder";
+export type Decision = "first_field" | "farm_growth" | "farm_rest" | "storm_goal" | "council_votes" | "council_ladder" | "founder_veto";
 export type GrowthStep = "live" | "work" | "build" | "together";
 
 export interface CodexStrings {
@@ -120,7 +120,7 @@ export const en: CodexStrings = {
     { title: "Mayors and Directors", text: ["Every district with enough residents elects its Mayor.", "A President and three Directors carry out the laws. The Assembly and the Council appoint them."] },
     { title: "Guilds", text: [`A guild with ${n.guildAt} members has a seat in the Assembly. Its members elect the deputy. One guild, one seat.`] },
     { title: "Tide and the Treasury", text: ["There are 50,000,000 TIDE, and no one can make more.", "Taxes go to the State Treasury. Every payment of the state is public."] },
-    { title: "The Founder", text: ["The Founder may make a decision without a vote. It goes into the statute book under the Founder's name.", "The Founder may repeal a law written in words. If a decision sets a number that is open to a vote, citizens can change it by law."] },
+    { title: "The Founder", text: ["The Founder may make a decision without a vote. It goes into the statute book under the Founder's name.", "The Founder may repeal a law written in words. If a decision sets a number that is open to a vote, citizens can change it by law.", "Only the Founder may veto a proposal or an amendment, always with a reason that everyone can read. There is no veto on elections."] },
     { title: "NICS AI", text: ["NICS AI votes in the Council by public rules and gives a reason for every vote."] },
     { title: "Changing this Constitution", text: ["A change needs two thirds of the Assembly, the Council, and a vote of all citizens. Article 1 can never be changed."] },
   ],
@@ -164,6 +164,7 @@ export const en: CodexStrings = {
     storm_goal: { title: "Storms count those who are here", text: "The goal of a storm depends on the residents who come back to the game, not on everyone who ever signed up." },
     council_votes: { title: "No law without the Council", text: "A law voted by the citizens takes effect only when the Council has voted for it as well. Silence is not consent." },
     council_ladder: { title: "The Council is the last step", text: "A citizen may stand for an elected seat of the Council of First Light only after serving in office as a Mayor, an elected deputy or a Director. Nobody takes a Council seat unopposed or without votes. Service accounts of the game do not stand for office." },
+    founder_veto: { title: "The veto of the Founder", text: "Only the Founder may veto a proposal or an amendment while it is open. A veto always has a reason, and everyone can read it. There is no veto on elections." },
   },
   now: "now",
   income30: "Income, 30 days",

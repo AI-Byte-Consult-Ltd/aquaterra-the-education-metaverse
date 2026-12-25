@@ -73,7 +73,7 @@ export const tr: UiStrings = {
     workforce: "İş gücü ve şehir siparişleri",
     jobs: (workers: number, jobs: number, pct: number) => `${jobs} işten ${workers} tanesi dolu · üretim %${pct}`,
     moreHomes: ". Daha çok ev, daha çok işçi getirir.",
-    demolish: (pct: number) => `Yıkım, malzemenin %${pct} kadarını depona geri verir.`,
+    demolish: (pct: number) => `Yıkım, malzemenin %${pct} kadarını ve 1 ile 12 arası alet depona geri verir.`,
   },
   firstResident: {
     label: "İlk Sakin",

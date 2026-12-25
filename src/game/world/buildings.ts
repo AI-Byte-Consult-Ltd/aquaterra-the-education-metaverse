@@ -64,6 +64,8 @@ export interface Tower {
   heights: number[];
   /** Tile that carries the top (spire, crown...). */
   crown: number;
+  /** Building level 0..5: sky gardens up the facade. */
+  grade?: number;
 }
 
 export interface Building {
@@ -307,6 +309,8 @@ export interface Built {
   design: number;
   /** When the work in progress is finished, epoch seconds. */
   readyAt: number;
+  /** Building level 0..5 bought in Estates (server/levels). */
+  grade?: number;
 }
 
 /** Floors of each skyscraper level. */
@@ -330,9 +334,15 @@ export function designCottage(world: World, plot: Plot, design: number): Buildin
  */
 export function builtBuilding(world: World, plot: Plot, b: Built, now = Date.now() / 1000): Building | null {
   if (b.kind === "empty") return null;
-  if (b.kind === "cottage") return designCottage(world, plot, b.design);
+  if (b.kind === "cottage") {
+    const home = designCottage(world, plot, b.design);
+    if (b.grade) home.cottage!.level = b.grade;
+    return home;
+  }
   const done = b.readyAt <= now ? b.level : b.level - 1;
-  return designTower(world, plot, done >= 1 ? LEVEL_FLOORS[done] : 1, b.design);
+  const tower = designTower(world, plot, done >= 1 ? LEVEL_FLOORS[done] : 1, b.design);
+  if (b.grade) tower.tower!.grade = b.grade;
+  return tower;
 }
 
 /** Water and mountain plots take no building. */

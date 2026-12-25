@@ -70,6 +70,8 @@ export interface Cottage {
   kitchen?: number;
   /** Era of the city technology tree (eras.ts): its ornament is drawn on top. */
   era?: number;
+  /** Building level 0..5 (server/levels): the home and its garden grow with it. */
+  level?: number;
 }
 
 /** What makes a cottage look different at a glance. */
@@ -229,6 +231,8 @@ interface Box {
   glazing?: Glazing;
   /** Roof slab reaching past the walls. */
   overhang?: number;
+  /** A pointed roof over a roof room. */
+  cap?: boolean;
 }
 
 /** Volumes of each form in tile units (-0.5..0.5); the front corner (+u, +v) is left for the garden. */
@@ -305,6 +309,8 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
   };
   const flipBox = (b: Box): Box => turnRect(c.flip ? { ...b, u0: b.v0, u1: b.v1, v0: b.u0, v1: b.u1 } : b);
   const boxes = volumes(c).map(flipBox);
+  const level = c.level ?? 0;
+  const front = boxes.find((b) => b.main) ?? boxes[0];
   const sw = (u0: number, u1: number, v0: number, v1: number) =>
     turnRect(c.flip ? { u0: v0, u1: v1, v0: u0, v1: u1 } : { u0, u1, v0, v1 });
   const flat = (r: { u0: number; u1: number; v0: number; v1: number }, z: number, fill: string) =>
@@ -358,10 +364,19 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
     ctx.stroke();
   }
 
+  if (level >= 1) garden(false);
+
   const order = [...boxes].sort((a, b) => a.u0 + a.u1 + a.v0 + a.v1 - (b.u0 + b.u1 + b.v0 + b.v1) || a.z0 - b.z0);
   for (const b of order) drawBox(b);
+  door();
+  if (level >= 3) {
+    // from Premium on: a room above the roof
+    const pitched = c.roof === "gable" || c.roof === "hip";
+    drawBox({ u0: front.u0 + 0.03, u1: front.u0 + 0.24, v0: front.v0 + 0.03, v1: front.v0 + 0.24, z0: front.z0 + front.h, h: level >= 5 ? 1.7 : 1.15, mat: 1, glazing: "panes", cap: pitched });
+  }
 
   shrubs.filter(([u, v]) => u + v >= 0.2).forEach(shrub);
+  if (level >= 1) garden(true);
   if (winter) {
     // lights along the eaves of the main volume
     const b = boxes.find((x) => x.main) ?? boxes[0];
@@ -369,6 +384,119 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
     drawLights(ctx, [P(b.u0, b.v1, z), P(b.u1, b.v1, z), P(b.u1, b.v0, z)], pal.night, Math.abs(Math.round(px)));
   }
   if (c.era) ornament(boxes.find((b) => b.main) ?? boxes[0]);
+
+  /** The front door with a step, on the wall that faces the garden. */
+  function door() {
+    const b = front;
+    if (b.z0 > 0 || (b.glazing ?? c.glazing) === "full") return;
+    const L = b.u1 - b.u0;
+    const [a, e] = [b.u0 + L * 0.44, b.u0 + L * 0.44 + 0.085];
+    flat({ u0: a - 0.02, u1: e + 0.02, v0: b.v1, v1: b.v1 + 0.05 }, 0.5, pal.coping);
+    poly([P(a, b.v1, 0), P(e, b.v1, 0), P(e, b.v1, FP * 0.74), P(a, b.v1, FP * 0.74)], pal.frame);
+    poly([P(a + 0.015, b.v1, 0), P(e - 0.015, b.v1, 0), P(e - 0.015, b.v1, FP * 0.68), P(a + 0.015, b.v1, FP * 0.68)], pal.night ? pal.glassL : pal.wall2L);
+  }
+
+  /** What a home gains with its level: path and flowers, a fence with lamps, a fountain and trees, gold at the top. */
+  function garden(near: boolean) {
+    const dot = (u: number, v: number, z: number, r: number, fill: string) => {
+      const q = P(u, v, z);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(q[0], q[1], r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    const fence = (pts: [number, number][]) => {
+      ctx.strokeStyle = pal.coping;
+      ctx.lineWidth = 0.45;
+      ctx.beginPath();
+      for (const z of [1, 2]) pts.forEach(([u, v], k) => (k ? ctx.lineTo(...P(u, v, z)) : ctx.moveTo(...P(u, v, z))));
+      for (let k = 0; k + 1 < pts.length; k++)
+        for (let s = 0; s <= 6; s++) {
+          const [u, v] = [pts[k][0] + ((pts[k + 1][0] - pts[k][0]) * s) / 6, pts[k][1] + ((pts[k + 1][1] - pts[k][1]) * s) / 6];
+          ctx.moveTo(...P(u, v, 0));
+          ctx.lineTo(...P(u, v, 2.5));
+        }
+      ctx.stroke();
+    };
+    const lamp = (u: number, v: number) => {
+      ctx.strokeStyle = pal.frame;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(...P(u, v, 0));
+      ctx.lineTo(...P(u, v, 5));
+      ctx.stroke();
+      if (pal.night) dot(u, v, 5.4, 3, "rgba(255,214,130,0.3)");
+      dot(u, v, 5.4, 0.9, pal.night ? "rgb(255,232,170)" : "rgb(250,240,205)");
+    };
+    if (!near) {
+      if (level >= 2) fence([[-0.48, 0.48], [-0.48, -0.48], [0.48, -0.48]]);
+      if (level >= 4)
+        for (const [u, v] of [[-0.46, -0.3], [-0.3, -0.47]] as const) {
+          dot(u, v, 5, 3.1, pal.shrubDark);
+          dot(u, v, 7.4, 2.3, pal.shrub);
+        }
+      return;
+    }
+    // the path to the door, flowers on both sides
+    const x = front.u0 + (front.u1 - front.u0) * 0.44 + 0.04;
+    if (front.v1 < 0.4) flat({ u0: x - 0.03, u1: x + 0.03, v0: front.v1 + 0.05, v1: 0.48 }, 0.6, pal.coping);
+    const bloom = winter ? ["#e8f1f8", "#c9dcea"] : ["#ff6f91", "#ffd166", "#f4f1ff", "#c77dff"];
+    for (let k = 0; k < 4 + level * 2; k++) {
+      const side = k % 2 ? 0.075 : -0.075;
+      dot(x + side + ((k * 7) % 3) * 0.012 * Math.sign(side), Math.min(0.46, front.v1 + 0.09) + ((0.46 - Math.min(0.46, front.v1 + 0.09)) * k) / (4 + level * 2), 1, 0.75, bloom[(k >> 1) % bloom.length]);
+    }
+    if (level >= 4) {
+      // a round fountain in the front corner
+      const q = P(0.34, 0.34, 0.4);
+      ctx.fillStyle = pal.coping;
+      ctx.beginPath();
+      ctx.ellipse(q[0], q[1], 3.6, 1.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pal.water;
+      ctx.beginPath();
+      ctx.ellipse(q[0], q[1] - 0.3, 2.8, 1.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(225,246,255,0.9)";
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      for (const dx of [-1.7, 1.7]) {
+        ctx.moveTo(q[0], q[1] - 0.6);
+        ctx.quadraticCurveTo(q[0] + dx * 0.5, q[1] - 6, q[0] + dx, q[1] - 0.6);
+      }
+      ctx.stroke();
+    }
+    if (level >= 2) {
+      fence([[-0.48, 0.48], [x - 0.07, 0.48]]);
+      fence([[x + 0.07, 0.48], [0.48, 0.48], [0.48, -0.48]]);
+      lamp(x - 0.07, 0.48);
+      lamp(x + 0.07, 0.48);
+    }
+    if (level >= 5) {
+      // Iconic: gold along the eaves
+      const z = (front.z0 + front.h) * FP;
+      ctx.strokeStyle = pal.night ? "rgba(255,214,110,1)" : "rgb(226,178,66)";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(...P(front.u0, front.v1, z));
+      ctx.lineTo(...P(front.u1, front.v1, z));
+      ctx.lineTo(...P(front.u1, front.v0, z));
+      ctx.stroke();
+      dot(front.u0 + 0.135, front.v0 + 0.135, z + 1.7 * FP + 5, 2.6, "rgba(255,214,110,0.35)");
+      dot(front.u0 + 0.135, front.v0 + 0.135, z + 1.7 * FP + 5, 1.1, "rgb(255,214,110)");
+    }
+  }
+
+  /** Rows of tiles on a sloping roof: between two edges, eaves (a, b) to ridge (d, e). */
+  function tiles(a: [number, number], b: [number, number], d: [number, number], e: [number, number]) {
+    ctx.strokeStyle = "rgba(0,0,0,0.16)";
+    ctx.lineWidth = 0.35;
+    ctx.beginPath();
+    for (const k of [0.25, 0.5, 0.75]) {
+      ctx.moveTo(a[0] + (d[0] - a[0]) * k, a[1] + (d[1] - a[1]) * k);
+      ctx.lineTo(b[0] + (e[0] - b[0]) * k, b[1] + (e[1] - b[1]) * k);
+    }
+    ctx.stroke();
+  }
 
   /** What marks the era of the house, drawn above its main volume. */
   function ornament(b: Box) {
@@ -560,6 +688,11 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
       if (c.roof === "shed") shedRoof(b, top);
       else if (c.roof === "gable") gableRoof(b, zt, longU, rise);
       else hipRoof(b, zt, longU, rise * 0.8);
+    } else if (b.cap) {
+      const top = P((b.u0 + b.u1) / 2, (b.v0 + b.v1) / 2, zt + 5);
+      const [l, m, r] = [P(b.u0 - 0.02, b.v1 + 0.02, zt), P(b.u1 + 0.02, b.v1 + 0.02, zt), P(b.u1 + 0.02, b.v0 - 0.02, zt)];
+      poly([l, m, top], pal.roofL);
+      poly([m, r, top], pal.roofR);
     } else flatRoof(b, zt);
   }
 
@@ -608,6 +741,7 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
       const vm = (b.v0 + b.v1) / 2;
       poly([P(b.u0, b.v0, zt), P(b.u1, b.v0, zt), P(b.u1, vm, zt + r), P(b.u0, vm, zt + r)], pal.roofBack);
       poly([P(b.u0, b.v1, zt), P(b.u1, b.v1, zt), P(b.u1, vm, zt + r), P(b.u0, vm, zt + r)], pal.roofL);
+      tiles(P(b.u0, b.v1, zt), P(b.u1, b.v1, zt), P(b.u0, vm, zt + r), P(b.u1, vm, zt + r));
       poly([P(b.u1, b.v0, zt), P(b.u1, b.v1, zt), P(b.u1, vm, zt + r)], b.mat ? pal.wall2R : pal.wallR);
       if (c.form === "barn") poly([P(b.u1, b.v0 + 0.06, zt), P(b.u1, b.v1 - 0.06, zt), P(b.u1, vm, zt + r - 2)], pal.glassR);
       if (c.chimney) chimney(b.u0 + 0.14, vm - 0.04, zt + r * 0.75, r);
@@ -615,6 +749,7 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
       const um = (b.u0 + b.u1) / 2;
       poly([P(b.u0, b.v0, zt), P(b.u0, b.v1, zt), P(um, b.v1, zt + r), P(um, b.v0, zt + r)], pal.roofBack);
       poly([P(b.u1, b.v0, zt), P(b.u1, b.v1, zt), P(um, b.v1, zt + r), P(um, b.v0, zt + r)], pal.roofR);
+      tiles(P(b.u1, b.v0, zt), P(b.u1, b.v1, zt), P(um, b.v0, zt + r), P(um, b.v1, zt + r));
       poly([P(b.u0, b.v1, zt), P(b.u1, b.v1, zt), P(um, b.v1, zt + r)], b.mat ? pal.wall2L : pal.wallL);
       if (c.form === "barn") poly([P(b.u0 + 0.06, b.v1, zt), P(b.u1 - 0.06, b.v1, zt), P(um, b.v1, zt + r - 2)], pal.glassL);
       if (c.chimney) chimney(um - 0.04, b.v0 + 0.14, zt + r * 0.75, r);
@@ -636,10 +771,12 @@ export function drawCottage(ctx: CanvasRenderingContext2D, px: number, py: numbe
       poly([c00, c01, R1], pal.roofBack);
       poly([c01, c11, R2, R1], pal.roofL);
       poly([c10, c11, R2], pal.roofR);
+      tiles(c01, c11, R1, R2);
     } else {
       poly([c00, c01, R2, R1], pal.roofBack);
       poly([c00, c10, R1], pal.roofBack);
       poly([c10, c11, R2, R1], pal.roofR);
+      tiles(c10, c11, R1, R2);
       poly([c01, c11, R2], pal.roofL);
     }
     if (c.chimney) chimney(longU ? b.u0 + d + 0.04 : um + 0.06, longU ? vm + 0.06 : b.v0 + d + 0.04, zt + r * 0.6, r);

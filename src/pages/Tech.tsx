@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Check, Coins, Cpu, FlaskConical, Gift, Loader2, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -14,6 +14,12 @@ import { farmStrings, goodName } from "@/game/farm/strings";
 import { eraProgress, fetchTech, giveGood, giveTide, type EraState, type TechError, type TechTree } from "@/game/tech/api";
 import { techStrings, type TechStrings } from "@/game/tech/strings";
 import { eraTone, EraHomes, EraTowers } from "@/game/tech/EraArt";
+import { progressStrings } from "@/game/tech/progressStrings";
+import { ToolsPanel, useProgress, WorkersPanel } from "@/game/tech/ProgressPanels";
+import { EstateBoard } from "@/game/levels/EstateBoard";
+
+const TABS = ["eras", "homes", "tools", "workers"] as const;
+const TAB_ICONS = ["🏛️", "🏡", "🛠️", "👷"];
 
 function Bar({ p, glow }: { p: number; glow?: boolean }) {
   return (
@@ -136,6 +142,10 @@ export default function Tech() {
   const fs = farmStrings(language);
   const good = (k: string) => goodName(fs, k);
   const { session, signOut } = useAccount();
+  const tp = progressStrings(language);
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((x) => x === params.get("tab")) ?? "eras";
+  const progress = useProgress(session);
   const [tree, setTree] = useState<TechTree | null>(null);
   const [realm, setRealm] = useState("founding");
   const [busy, setBusy] = useState<string | null>(null);
@@ -162,14 +172,23 @@ export default function Tech() {
   return (
     <Shell title={t.title} icon={FlaskConical} back={{ to: "/world", label: t.backToWorld }} accent="text-cyan-300">
       <main className="mx-auto max-w-3xl space-y-4 px-4 pb-safe pb-12">
-        <p className="text-sm text-muted-foreground">{t.intro}</p>
+        <div className="grid grid-cols-4 gap-1.5" role="tablist">
+          {TABS.map((k, i) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setParams(k === "eras" ? {} : { tab: k }, { replace: true })}
+              className={`min-w-0 rounded-xl border px-1 py-2 text-center text-xs font-semibold ${tab === k ? "border-cyan-300 bg-cyan-400/15 text-cyan-100" : "border-border text-muted-foreground"}`}>
+              <span className="block text-2xl leading-tight" aria-hidden>{TAB_ICONS[i]}</span><span className="block truncate">{tp.tabs[i]}</span>
+            </button>
+          ))}
+        </div>
+        {tab === "eras" && <p className="text-sm text-muted-foreground">{t.intro}</p>}
+        {tab === "homes" && <p className="text-sm text-muted-foreground">{tp.homes}</p>}
         {!session && (
           <p className="text-sm">
             <Link to="/login" className="text-cyan-300 underline">{t.signIn}</Link>
           </p>
         )}
         {session && tree?.free != null && <p className="text-xs text-muted-foreground">{t.free(tree.free)}</p>}
-        {!tree ? (
+        {tab !== "eras" ? (session && (tab === "homes" ? <EstateBoard /> : tab === "tools" ? <ToolsPanel progress={progress} /> : <WorkersPanel progress={progress} />)) : !tree ? (
           <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
         ) : (
           <>

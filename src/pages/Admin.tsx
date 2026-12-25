@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Crown, Loader2 } from "lucide-react";
+import { Crown, Loader2 } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchPlayers, isStaff, type AccountError, type PlayerRow } from "@/game/account/api";
 import { accountLocale, accountStrings } from "@/game/account/strings";
+import PlayerSearch from "@/game/account/PlayerSearch";
 import AdminEconomy from "@/game/economy/AdminEconomy";
 import { AdminTreasury } from "@/game/bank/ui";
 import AdminBuild from "@/game/build/AdminBuild";
@@ -48,10 +50,9 @@ const Admin = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="flex items-center gap-2 px-4 py-3">
-        <Link to="/profile" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <BackLink to="/profile">
           {t.profile}
-        </Link>
+        </BackLink>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-16">
         <h1 className="font-display text-2xl font-bold">{t.adminTitle}</h1>
@@ -67,6 +68,7 @@ const Admin = () => {
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t.loading}</p>
         ) : (
           <>
+            {session && <PlayerSearch session={session} />}
             <div className="mb-4 flex gap-3">
               <div className="rounded-xl border border-border px-4 py-3">
                 <div className="text-xs text-muted-foreground">{t.total}</div>

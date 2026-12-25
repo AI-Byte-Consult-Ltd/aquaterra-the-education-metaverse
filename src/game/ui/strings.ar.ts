@@ -73,7 +73,7 @@ export const ar: UiStrings = {
     workforce: "القوى العاملة وطلبات المدينة",
     jobs: (workers: number, jobs: number, pct: number) => `شُغلت ${workers} من ${jobs} وظيفة · الإنتاج ${pct}%`,
     moreHomes: ". منازل أكثر تجلب عمالًا أكثر.",
-    demolish: (pct: number) => `الهدم يعيد ${pct}% من المواد إلى مخزنك.`,
+    demolish: (pct: number) => `الهدم يعيد ${pct}% من المواد ومن 1 إلى 12 أداة إلى مخزنك.`,
   },
   firstResident: {
     label: "المقيم الأول",

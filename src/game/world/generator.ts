@@ -156,6 +156,13 @@ const isWater = (k: number) => WATER.has(k);
 const BUILDABLE = new Set<number>([K.land, K.forest, K.hill, K.beach]);
 const ROADLIKE = new Set<number>([K.road, K.street, K.bridge, K.plaza]);
 
+let shared: World | null = null;
+/**
+ * The world of the game, generated once while the app is open: raising it takes seconds on a phone, and the map page
+ * is opened again and again. Islands of residents are put on it in place (src/game/islands/world.ts).
+ */
+export const sharedWorld = (): World => (shared ??= generateWorld(DEFAULT_WORLD));
+
 export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
   const { size, seed } = params;
   const L = params.landSize;

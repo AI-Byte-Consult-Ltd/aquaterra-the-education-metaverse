@@ -7,7 +7,7 @@ import { IDEA_BY } from "@/game/lanterns/pier";
 import { voteStrings } from "@/game/ideas/voteStrings";
 import { drawKitchenHouse, KITCHEN_DESIGN } from "@/game/world/kitchenHouse";
 import { packStrings } from "@/game/exchange/packs";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { Anchor, Box, Building2, Car, Coins, Factory, Hammer, Home, Loader2, RotateCcw, RotateCw, Scale, Sprout, Trash2, Users, X, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -99,6 +99,8 @@ interface Props {
   pierRules: PierRules;
   onChanged: () => Promise<void>;
   onClose: () => void;
+  /** Selling and buying this plot, and the way to my next one. */
+  trade?: ReactNode;
   /** The lanterns of the pier and the ribbons of homes (src/game/lanterns). */
   lanterns?: Lanterns;
   onLanterns?: (l: Lanterns) => void;
@@ -149,7 +151,7 @@ function PlotWorkers({ world, plot, crews }: { world: World; plot: Plot; crews: 
 }
 
 /** The plot opened on (almost) the whole screen: the main place where residents build. */
-export default function PlotView({ world, plot, built, rules, freeHome, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, lanterns, onLanterns, things = [], home, arrangeStart, onArrange, onHomeChanged, islands = null, hue = 200 }: Props) {
+export default function PlotView({ world, plot, built, rules, freeHome, mine, owner, session, t, tw, piers, pierRules, onChanged, onClose, trade, lanterns, onLanterns, things = [], home, arrangeStart, onArrange, onHomeChanged, islands = null, hue = 200 }: Props) {
   const [landPlan, setLandPlan] = useState<Cell[]>([]);
   const [pierPreview, setPierPreview] = useState<number | null>(null);
   const { language } = useLanguage();
@@ -293,6 +295,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
               {plot.district >= 0 ? world.districts[plot.district].name : tw.openSea} · {(plot.tiles.length * 400).toLocaleString("en")} {tw.m2}
             </p>
           </div>
+          {trade}
           {/* everything this plot can do, one tap away */}
           {yours && (
             <div className="grid grid-cols-2 gap-1.5 text-sm">

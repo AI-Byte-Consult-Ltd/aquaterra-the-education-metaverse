@@ -13,6 +13,7 @@ import { COLS, RAINBOW_DISTRICT, TIERS, TIER_COLOR, landName, parseCell } from "
 import { loadTerrain, zoneAtCell, type Terrain } from "@/game/rainbowland/terrain";
 import { IMG_H, IMG_W, PAD, drawBase, drawScene, toImage, tokenAtImage, cellAtImage, type View } from "@/game/rainbowland/render";
 import { rainbowStrings } from "@/game/rainbowland/strings";
+import ContinentPlot from "@/game/rainbowland/ContinentPlot";
 import TradePanel from "@/game/rainbowland/TradePanel";
 import { fetchNetwork, toRoutes, travel, type Location, type NetworkInfo } from "@/game/travel/api";
 import { DEFAULT_FARES, planTrips, type Plan } from "@/game/travel/network";
@@ -207,7 +208,7 @@ const Rainbowland = () => {
       focus(tok);
       select(tok);
     }
-  }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map, params.get("token")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // pointer: drag to pan, pinch to zoom, tap to pick
   useEffect(() => {
@@ -387,6 +388,7 @@ const Rainbowland = () => {
                   {cell.claimed ? (
                     <>
                       <p className="font-medium text-emerald-300">{cell.mine ? t.mine : t.owned(cell.owner ?? "")}</p>
+                      {cell.plotId != null && <ContinentPlot key={cell.plotId} plotId={cell.plotId} mine={cell.mine} onChanged={() => { select(selected); setMapRev((n) => n + 1); }} />}
                       {cell.mine && session && selected != null && (
                         <TradePanel key={selected} token={selected} session={session} t={t} onDone={() => {
                           setMapRev((v) => v + 1);

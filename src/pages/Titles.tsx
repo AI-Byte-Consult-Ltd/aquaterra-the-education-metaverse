@@ -93,7 +93,17 @@ const Titles = () => {
         <p className="mt-3 font-semibold text-amber-300"><bdi>{full(shown)}</bdi>{ownTitle(look.tradition, shown)?.script && <> <bdi className="font-normal text-amber-200/70">{ownTitle(look.tradition, shown)!.script}</bdi></>}</p>
         <p className="font-display text-2xl font-bold">{me?.name || t.yourName}</p>
         {me?.district && <p className="text-sm text-muted-foreground">{me.district}</p>}
-        <p className="mt-3 text-xs text-muted-foreground">{t.seen}</p>
+        {mine || !data ? (
+          <p className="mt-3 text-xs text-muted-foreground">{t.seen}</p>
+        ) : (
+          // the arms of a resident without a title are only a picture: say so, or it reads as a title they hold
+          <>
+            <p className="mx-auto mt-4 max-w-sm rounded-xl border border-dashed border-amber-300/60 bg-amber-300/10 px-3 py-2 text-base font-semibold text-amber-100">{t.preview}</p>
+            {me && me.free >= cost(shown) && (
+              <button type="button" disabled={busy} onClick={() => setAsking(shown)} className={`${cta} mt-3 w-full sm:w-auto`}>{full(shown)} · {t.tide(cost(shown))}</button>
+            )}
+          </>
+        )}
         {worn && !same(worn, look) && (
           <button type="button" disabled={busy} onClick={() => void act(() => saveArms(session!, look), t.saved)} className={`${cta} mt-4 w-full sm:w-auto`}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}{t.save}

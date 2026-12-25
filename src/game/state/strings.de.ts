@@ -241,6 +241,7 @@ export const de: StateStrings = {
     "G1: Sonst Ja, den Gremien der Bürger folgend.",
   ],
   errors: {
+    reason: "Schreibe einen Grund.", amend: "Dieser Vorschlag kann jetzt nicht geändert werden, oder deine Änderung wartet noch.",
     session: "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     forbidden: "Du hast nicht das Amt dafür.",
     not_found: "Nicht gefunden.",

@@ -39,7 +39,6 @@ export const de: StormStrings = {
     `Was du gibst, kommt aus der Reserve zurück, mal dem Fortschritt der Stadt (bis 100%).`,
     `Schichten zahlen ${n(tide)} TIDE pro Punkt auf dieselbe Weise.`,
     `Wird das Ziel erreicht: +${n(pct)}% obendrauf, und die drei größten Helfer bekommen ${top.map(n).join(" / ")} TIDE mehr.`,
-    `Nichts, was du gebaut hast, kann beschädigt werden. Ein verfehltes Ziel bedeutet nur kleinere Belohnungen.`,
   ],
   you: (p: number) => `Deine Hilfe in diesem Sturm: ${n(p)} Punkte`,
   earned: (v: number) => `Mit Stürmen verdient: ${n(v)} TIDE`,

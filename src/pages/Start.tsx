@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Play } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
-import { DEFAULT_WORLD, generateWorld } from "@/game/world/generator";
+import { sharedWorld } from "@/game/world/generator";
 import { WorldRenderer } from "@/game/world/renderer";
 import { fetchBuildMap, toBuilt } from "@/game/build/api";
 import { startStrings } from "@/game/start/strings";
@@ -40,7 +40,7 @@ const Start = () => {
   const [ready, setReady] = useState(false);
   const [tip, setTip] = useState(() => Math.floor(Math.random() * t.tips.length));
 
-  const city = useMemo(() => generateWorld(DEFAULT_WORLD), []);
+  const city = useMemo(sharedWorld, []);
 
   useEffect(() => markStartSeen(), []);
 

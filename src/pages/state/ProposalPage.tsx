@@ -2,6 +2,9 @@ import { useParams } from "react-router-dom";
 import { Cpu, ScrollText } from "lucide-react";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchProposal } from "@/game/state/api";
+import { Amendments } from "@/game/state/Amendments";
+import { amendWords, fillAll } from "@/game/state/amendWords";
+import { useLanguage } from "@/i18n/LanguageContext";
 import { ErrorLine, Loading, Path, Shell, StatusPill, VoteBox, useLoad, useStateT } from "@/game/state/ui";
 
 /** One proposal or election: its path, the vote, the roll call and the result. */
@@ -9,6 +12,7 @@ const ProposalPage = () => {
   const { id } = useParams();
   const { t, date, when } = useStateT();
   const { session } = useAccount();
+  const w = amendWords(useLanguage().language);
   const pid = Number(id);
   const load = useLoad(() => fetchProposal(session, pid), [session, pid]);
   const p = load.data?.proposal;
@@ -38,6 +42,8 @@ const ProposalPage = () => {
             </section>
           )}
 
+          {p.kind !== "election" && <Amendments p={p} onChange={(np) => load.setData({ proposal: np })} />}
+
           {p.kind === "election" && (p.candidateList?.length ?? 0) > 0 && (p.status !== "voting" || p.stageBody === "nomination") && (
             <section>
               <h2 className="mb-2 font-display font-bold">{t.candidates}</h2>
@@ -45,7 +51,7 @@ const ProposalPage = () => {
                 {p.candidateList!.map((c) => (
                   <li key={c.n} className="flex items-center justify-between rounded-lg border border-border p-2 text-sm">
                     <span><span className="font-medium">{c.name}</span>{c.statement && <span className="text-muted-foreground"> · {c.statement}</span>}</span>
-                    {c.votes != null && <span className="text-muted-foreground">{t.votesN(c.votes)}</span>}
+                    {c.votes != null && <span className="text-muted-foreground">{t.votesN(c.votes)}{p.against && p.againstVotes ? ` · ${fillAll(w.againstN, p.againstVotes[c.n] ?? 0)}` : ""}</span>}
                   </li>
                 ))}
               </ul>

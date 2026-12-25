@@ -49,6 +49,7 @@ const WorldMenu = ({
   title,
   subtitle,
   sections,
+  first,
   top,
   alert,
   starter,
@@ -58,6 +59,8 @@ const WorldMenu = ({
   title: string;
   subtitle: string;
   sections: MenuSection[];
+  /** the row at the very top: what residents open most */
+  first: MenuItem[];
   /** shown above the tiles: profile and balance on phones */
   top?: ReactNode;
   /** a dot on the button: something waits inside */
@@ -88,7 +91,7 @@ const WorldMenu = ({
     }
   };
   const hidden = starter ? sections.reduce((a, x) => a + x.items.length, 0) : 0;
-  const shown: MenuSection[] = starter ? [{ title: starter.title, items: starter.items }, ...(all ? sections : [])] : sections;
+  const shown: MenuSection[] = [{ title: "", items: first }, ...(starter ? [{ title: starter.title, items: starter.items }, ...(all ? sections : [])] : sections)];
   return (
     <>
       <button
@@ -119,7 +122,7 @@ const WorldMenu = ({
           <nav className="flex shrink-0 flex-col gap-4 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {shown.map((s) => (
               <section key={s.title}>
-                <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{s.title}</h3>
+                {s.title && <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{s.title}</h3>}
                 {s.compact ? (
                   <div className="flex flex-wrap gap-1.5">
                     {s.items.map((it) => {

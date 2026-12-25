@@ -5,9 +5,9 @@
 import type { World } from "@/game/world/generator";
 import { fetchCity } from "./api";
 
-/** works: [plot, jobs, kind, workers, output]; a server older than 1.8.2 sends only the first two. */
-export interface StaffGroup { homes: [number, number][]; works: [number, number, string?, number?, number?][] }
-export interface Walker { key: string; from: { x: number; y: number }; to: { x: number; y: number }; far: boolean; phase: number; /** the trade, for the clothes */ kind?: string }
+/** works: [plot, jobs, kind, workers, output, look]; look = grade of the trade x 10 + step of the tools. a server older than 1.8.2 sends only the first two. */
+export interface StaffGroup { homes: [number, number][]; works: [number, number, string?, number?, number?, number?][] }
+export interface Walker { key: string; from: { x: number; y: number }; to: { x: number; y: number }; far: boolean; phase: number; /** the trade, for the clothes */ kind?: string; look?: number }
 /** Per plot: people living there, or workers there of how many jobs. */
 export interface PlotStaff { people?: number; workers?: number; jobs?: number; output?: number }
 
@@ -41,7 +41,7 @@ export function staffPlan(world: World, groups: StaffGroup[]) {
     const rate = jobs > 0 ? Math.min(1, people / jobs) : 0;
     for (const [id, n] of g.homes) perPlot.set(id, { ...perPlot.get(id), people: n });
     const left = new Map(g.homes.map(([id, n]) => [id, n]));
-    for (const [wid, j, kind, crew, output] of g.works) {
+    for (const [wid, j, kind, crew, output, look] of g.works) {
       const need = crew ?? Math.round(j * rate);
       perPlot.set(wid, { ...perPlot.get(wid), workers: need, jobs: j, output: output ?? (jobs ? 0.5 + 0.5 * rate : 1) });
       const w = at(wid);
@@ -68,6 +68,7 @@ export function staffPlan(world: World, groups: StaffGroup[]) {
             far,
             phase: rand(k + 4),
             kind,
+            look,
           });
         }
       }
@@ -75,7 +76,7 @@ export function staffPlan(world: World, groups: StaffGroup[]) {
       for (let i = 0; i < todo && walkers.length < MAX_WALKERS; i++) {
         const k = wid * 131 + i;
         const spot = { x: w.x + 0.5 + (rand(k) - 0.5) * 2.4, y: w.y + 0.5 + (rand(k + 1) - 0.5) * 2.4 };
-        walkers.push({ key: `crew-${wid}-${i}`, from: spot, to: spot, far: true, phase: rand(k + 4), kind });
+        walkers.push({ key: `crew-${wid}-${i}`, from: spot, to: spot, far: true, phase: rand(k + 4), kind, look });
       }
     }
   }
@@ -83,7 +84,7 @@ export function staffPlan(world: World, groups: StaffGroup[]) {
 }
 
 /** Where a walker is now: home, on the way, at work (most of the time), on the way back. */
-export function walkerAt(w: Walker, time: number) {
+export function walkerAt(w: Walker, time: number): { x: number; y: number; moving: boolean; commuting?: boolean } {
   const T = 120_000;
   const t = ((time / T + w.phase) % 1 + 1) % 1;
   if (w.far) {
@@ -92,10 +93,10 @@ export function walkerAt(w: Walker, time: number) {
   }
   const lerp = (u: number) => ({ x: w.from.x + (w.to.x - w.from.x) * u, y: w.from.y + (w.to.y - w.from.y) * u });
   if (t < 0.1) return { ...w.from, moving: false };
-  if (t < 0.3) return { ...lerp((t - 0.1) / 0.2), moving: true };
+  if (t < 0.3) return { ...lerp((t - 0.1) / 0.2), moving: true, commuting: true };
   if (t < 0.8) {
     const a = (t - 0.3) * 40;
     return { x: w.to.x + Math.sin(a) * 0.3, y: w.to.y + Math.cos(a * 0.7) * 0.2, moving: true };
   }
-  return { ...lerp(1 - (t - 0.8) / 0.2), moving: true };
+  return { ...lerp(1 - (t - 0.8) / 0.2), moving: true, commuting: true };
 }

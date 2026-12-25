@@ -8,6 +8,7 @@ import { Shell } from "@/game/state/ui";
 import { buyVehicle, enterRace, fetchGarage, finishRoutes, startRoute, type Garage as G, type GarageError, type GarageResult } from "@/game/garage/api";
 import { garageStrings } from "@/game/garage/strings";
 import { farmStrings } from "@/game/farm/strings";
+import { stepWords } from "@/game/ui/stepWords";
 import { Choice } from "@/components/Choice";
 
 const TABS = ["garage", "routes", "race"] as const;
@@ -18,6 +19,7 @@ export default function Garage() {
   const { language } = useLanguage();
   const t = garageStrings(language);
   const goods = farmStrings(language);
+  const w = stepWords(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<G | null>(null);
   const [tab, setTab] = useState<Tab>(() => {
@@ -27,7 +29,7 @@ export default function Garage() {
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [plan, setPlan] = useState({ vehicle: "", good: "", units: 0, to: 0 });
+  const [plan, setPlan] = useState({ vehicle: "", good: "", units: null as string | null, to: 0 });
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 15000);
@@ -60,10 +62,14 @@ export default function Garage() {
   const types = useMemo(() => Object.fromEntries((data?.vehicles ?? []).map((v) => [v.key, v])), [data]);
   const busyVehicles = new Set((me?.runs ?? []).filter((r) => !r.done).map((r) => r.vehicle));
   const free = (me?.garage ?? []).filter((k) => !busyVehicles.has(k));
-  const vehicle = types[plan.vehicle] ?? types[free[0] ?? ""];
+  // a vehicle that has just left gives way to a free one, so the form is ready for the next load
+  const vehicle = types[free.includes(plan.vehicle) ? plan.vehicle : free[0] ?? plan.vehicle];
   const good = me?.store.find((s) => s.good === plan.good) ?? me?.store[0];
   const dest = me?.destinations.find((d) => d.id === plan.to) ?? me?.destinations[0];
-  const units = Math.min(plan.units || Math.min(good?.units ?? 0, vehicle?.hold ?? 0), good?.units ?? 0, vehicle?.hold ?? 0);
+  const most = Math.min(good?.units ?? 0, vehicle?.hold ?? 0);
+  // the number is kept as typed, so it can be erased and written anew; the limit is applied when the field is left and when sending
+  const typed = plan.units ?? String(most || "");
+  const units = Math.min(Number(typed) || 0, most);
   const prem = dest && good ? dest.premium + (dest.wanted.includes(good.good) ? data!.rules.wantedPct : 0) : 0;
   const hours = dest && vehicle ? Math.min(data!.rules.maxHours, Math.max(data!.rules.minHours, dest.dist / vehicle.speed)) : 0;
   const arrived = (me?.runs ?? []).filter((r) => !r.done && r.ends * 1000 <= now).length;
@@ -127,21 +133,26 @@ export default function Garage() {
                   <>
                     <div className="grid gap-3 sm:grid-cols-4">
                       <label className="text-xs text-muted-foreground">{t.pickVehicle}
-                        <Choice value={vehicle?.key ?? ""} onChange={(e) => setPlan({ ...plan, vehicle: e.target.value, units: 0 })}
+                        <Choice value={vehicle?.key ?? ""} onChange={(e) => setPlan({ ...plan, vehicle: e.target.value, units: null })}
                           className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
-                          {me.garage.map((k) => <option key={k} value={k} disabled={busyVehicles.has(k)} data-icon={t.emoji[k]}>{t.vehicle[k]}</option>)}
+                          {me.garage.map((k) => <option key={k} value={k} disabled={busyVehicles.has(k)} data-icon={t.emoji[k]} data-note={busyVehicles.has(k) ? w.out : undefined}>{t.vehicle[k]}</option>)}
                         </Choice>
                       </label>
                       <label className="text-xs text-muted-foreground">{t.pickGood}
-                        <Choice value={good?.good ?? ""} onChange={(e) => setPlan({ ...plan, good: e.target.value, units: 0 })}
+                        <Choice value={good?.good ?? ""} onChange={(e) => setPlan({ ...plan, good: e.target.value, units: null })}
                           className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground">
                           {me.store.map((s) => <option key={s.good} value={s.good} data-icon={goods.icons[s.good] ?? "📦"} data-note={t.n(s.units)}>{goods.crops[s.good] ?? s.good}</option>)}
                         </Choice>
                       </label>
                       <label className="text-xs text-muted-foreground">{t.pickUnits}
-                        <input type="number" min={1} max={Math.min(good?.units ?? 0, vehicle?.hold ?? 0)} value={units || ""}
-                          onChange={(e) => setPlan({ ...plan, units: Math.max(0, Math.trunc(Number(e.target.value) || 0)) })}
-                          className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground" />
+                        <span className="mt-1 flex gap-1.5">
+                          <input type="text" inputMode="numeric" value={typed} onFocus={(e) => e.currentTarget.select()}
+                            onChange={(e) => setPlan({ ...plan, units: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                            onBlur={() => Number(typed) > most && setPlan({ ...plan, units: String(most) })}
+                            className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-foreground" />
+                          <button type="button" onClick={() => setPlan({ ...plan, units: String(most) })}
+                            className="shrink-0 rounded-lg border border-orange-400/50 px-2.5 text-xs font-semibold text-orange-200">{w.all} · {t.n(most)}</button>
+                        </span>
                       </label>
                       <label className="text-xs text-muted-foreground">{t.pickTo}
                         <Choice value={dest?.id ?? 0} onChange={(e) => setPlan({ ...plan, to: Number(e.target.value) })}
@@ -159,6 +170,7 @@ export default function Garage() {
                         onClick={() => void act("go", () => startRoute(session!, vehicle!.key, dest!.id, good!.good, units))}
                         className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{t.go}</button>
                     </div>
+                    {free.length === 0 && <p className="mt-2 text-xs text-amber-200">{w.allBusy}</p>}
                   </>
                 )}
               </div>

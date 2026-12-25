@@ -73,7 +73,7 @@ export const de: UiStrings = {
     workforce: "Arbeitskräfte und Stadtaufträge",
     jobs: (workers: number, jobs: number, pct: number) => `${workers} von ${jobs} Arbeitsplätzen besetzt · Leistung ${pct}%`,
     moreHomes: ". Mehr Häuser bringen mehr Arbeiter.",
-    demolish: (pct: number) => `Ein Abriss gibt ${pct}% der Materialien in dein Lager zurück.`,
+    demolish: (pct: number) => `Ein Abriss gibt ${pct}% der Materialien und 1 bis 12 Werkzeuge in dein Lager zurück.`,
   },
   firstResident: {
     label: "Erster Bewohner",

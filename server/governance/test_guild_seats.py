@@ -179,7 +179,7 @@ check(seats() == 10 and psql("SELECT count(*) FROM aquaterra_gov_seats WHERE gui
 # --- decisions of the Founder
 laws = lambda: call("gov", "Ava", action="laws")["laws"]
 F = {l["code"]: l for l in laws()}
-check(len(F) == 5 and all(l["source"] == "founder" and l["inForce"] for l in F.values()), "five decisions, once each")
+check(len(F) == 6 and all(l["source"] == "founder" and l["inForce"] for l in F.values()), "six decisions, once each")
 check(F["farm_rest"]["value"] == 70, "a decision about a number shows the number in force")
 check(call("gov", "Ava", action="founder_law", title="I decide", body="Everything belongs to me now.")["error"] == "forbidden", "only the Founder decides alone")
 check(call("gov", "Alexander", action="founder_law", title="No", body="Too short a title here.")["error"] == "title", "a title is needed")

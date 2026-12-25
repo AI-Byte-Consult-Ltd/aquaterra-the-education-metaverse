@@ -251,6 +251,7 @@ export const tr: StateStrings = {
   ],
   // errors
   errors: {
+    reason: "Bir gerekçe yaz.", amend: "Bu öneri şu anda değiştirilemez veya senin değişikliğin hâlâ bekliyor.",
     session: "Oturumun sona erdi. Lütfen tekrar giriş yap.",
     forbidden: "Bunun için gereken görevde değilsin.",
     not_found: "Bulunamadı.",

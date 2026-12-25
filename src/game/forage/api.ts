@@ -14,6 +14,10 @@ export interface Recipe {
   crops: Record<string, number>;
   /** Cooked at least once: it stands in the cookbook. */
   done: boolean;
+  /** Harvest bonus of the food in percent, hours of company work, TIDE of the Reserve (from 2026-12-26). */
+  pct?: number;
+  hours?: number;
+  tide?: number;
 }
 
 /** The forest and the kitchen of a resident (server/forage/forage.sql). */
@@ -26,16 +30,22 @@ export interface Forage {
   /** Cooked, not served yet. */
   ready: { id: number; dish: Dish }[];
   /** Served in the last seven days; `from` is the neighbour who brought it. */
-  table: { id: number; dish: Dish; from: string | null }[];
+  table: { id: number; dish: Dish; from: string | null; used?: "field" | "company" | null; canFeed?: boolean; mastery?: number }[];
   /** Nearest neighbours who had no plate from me today. */
   neighbours: { plotId: number; name: string; address: string }[];
   garden: boolean;
+  /** Ten dishes cooked are one point, ten points at most: food for workers is that many percent stronger. */
+  mastery?: number;
+  cookedTotal?: number;
+  /** Fields and companies a meal would reach now. */
+  fields?: number;
+  companies?: number;
 }
 
-export type ForageError = "session" | "nothing" | "taken" | "neighbour" | "network";
-export type ForageResult = { ok: true; data: Forage & { cooked?: number; garden?: boolean; given?: number; to?: string } } | { ok: false; error: ForageError };
+export type ForageError = "session" | "nothing" | "taken" | "neighbour" | "nobody" | "network";
+export type ForageResult = { ok: true; data: Forage & { cooked?: number; garden?: boolean; given?: number; to?: string; paid?: number; fed?: number } } | { ok: false; error: ForageError };
 
-const KNOWN = new Set<string>(["session", "nothing", "taken", "neighbour"]);
+const KNOWN = new Set<string>(["session", "nothing", "taken", "neighbour", "nobody"]);
 
 async function call(session: string, body: Record<string, unknown>): Promise<ForageResult> {
   try {
@@ -57,3 +67,5 @@ export const gatherFind = (session: string, slot: number) => call(session, { act
 export const cookDish = (session: string, dish: Dish) => call(session, { action: "cook", item: dish });
 export const keepDish = (session: string, id: number) => call(session, { action: "dishkeep", id });
 export const giveDish = (session: string, id: number, plotId: number) => call(session, { action: "dishgive", id, plotId });
+export const sellDish = (session: string, id: number) => call(session, { action: "dishsell", id });
+export const feedWorkers = (session: string, id: number, works: "fields" | "companies") => call(session, { action: "dishfeed", id, works });

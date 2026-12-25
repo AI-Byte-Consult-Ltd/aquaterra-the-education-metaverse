@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChefHat, Loader2, Sprout, Trees } from "lucide-react";
+import { ChefHat, Coins, Factory, Loader2, Sprout, Trees, Wheat } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { farmStrings } from "@/game/farm/strings";
-import { cookDish, fetchForage, giveDish, keepDish, type Forage, type ForageResult, type Recipe } from "@/game/forage/api";
+import { feedWords } from "@/game/forage/feedWords";
+import { fillAll } from "@/game/state/amendWords";
+import { cookDish, feedWorkers, fetchForage, giveDish, keepDish, sellDish, type Forage, type ForageResult, type Recipe } from "@/game/forage/api";
 import { findIcon } from "@/game/forage/icons";
 import type { Find } from "@/game/forage/sprites";
 import { DISH_ICON, forageStrings } from "@/game/forage/strings";
@@ -19,6 +21,7 @@ const short = (name: string) => name.split(" @")[0];
 export default function Kitchen() {
   const { language } = useLanguage();
   const t = forageStrings(language);
+  const w = feedWords(language);
   const tf = farmStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<Forage | null>(null);
@@ -29,12 +32,12 @@ export default function Kitchen() {
     if (r.ok === false) {
       if (r.error === "session") return signOut();
       setFailed(true);
-      toast.error(r.error === "nothing" ? t.store : r.error === "neighbour" ? t.treated : t.network);
+      toast.error(r.error === "nothing" ? t.store : r.error === "neighbour" ? t.treated : r.error === "nobody" ? w.nobody : t.network);
       return;
     }
     setFailed(false);
     setData(r.data);
-  }, [signOut, t]);
+  }, [signOut, t, w]);
 
   useEffect(() => {
     if (session) void fetchForage(session).then(show);
@@ -55,6 +58,28 @@ export default function Kitchen() {
 
   const ready = data?.ready[data.ready.length - 1];
   const cooked = data?.recipes.filter((r) => r.done).length ?? 0;
+  const info = (dish: Recipe["key"]) => data?.recipes.find((r) => r.key === dish);
+  /** The two ways to feed workers with a dish; `m` is the mastery of whoever cooked it. */
+  const feed = (id: number, dish: Recipe["key"], m: number) => {
+    const r = info(dish);
+    if (!r?.pct || !data) return null;
+    const tile = "flex min-h-11 items-center gap-3 rounded-xl border border-emerald-300/40 bg-emerald-400/10 px-3 py-2 text-left disabled:opacity-40";
+    const go = (kind: "fields" | "companies") => void act("feed", () => feedWorkers(session!, id, kind), () => toast.success(w.fed));
+    const hours = Math.round(r.hours! * (100 + m)) / 100;
+    return (
+      <>
+        <button disabled={!!busy || !data.fields} className={tile} onClick={() => go("fields")}>
+          <Wheat className="h-6 w-6 shrink-0 text-emerald-200" />
+          <span><b className="block text-sm">{w.fields}</b><span className="text-xs text-emerald-100/90">{fillAll(w.fieldsNote, r.pct + m, data.fields ?? 0)}</span></span>
+        </button>
+        <button disabled={!!busy || !data.companies} className={tile} onClick={() => go("companies")}>
+          <Factory className="h-6 w-6 shrink-0 text-emerald-200" />
+          <span><b className="block text-sm">{w.works}</b><span className="text-xs text-emerald-100/90">{fillAll(w.worksNote, hours, data.companies ?? 0)}</span></span>
+        </button>
+        {!data.fields && !data.companies && <p className="text-xs text-muted-foreground">{w.nobody}</p>}
+      </>
+    );
+  };
   const gold = "min-h-11 rounded-xl bg-amber-300 px-4 py-2.5 text-sm font-bold text-black disabled:opacity-40";
   const plain = "min-h-11 rounded-xl border border-amber-200/40 px-4 py-2.5 text-sm font-bold text-amber-100 disabled:opacity-40";
 
@@ -75,22 +100,33 @@ export default function Kitchen() {
             <section className="mb-4 rounded-2xl border border-amber-200/30 bg-card/60 p-4 text-center">
               <div className="text-7xl leading-tight" aria-hidden>{DISH_ICON[ready.dish]}</div>
               <h2 className="text-lg font-bold">{t.readyTitle(t.dishes[ready.dish])}</h2>
-              {data.neighbours.length > 0 ? (
-                <>
-                  <p className="font-semibold text-amber-100">{t.who}</p>
-                  <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{t.plate}</p>
-                </>
-              ) : (
-                <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{t.treated}</p>
-              )}
+              <p className="font-semibold text-amber-100">{info(ready.dish)?.pct ? w.ask : t.who}</p>
               <div className="mx-auto mt-3 flex max-w-md flex-col gap-2">
-                {data.neighbours.slice(0, 3).map((n) => (
-                  <button key={n.plotId} disabled={!!busy} className={gold}
-                    onClick={() => void act("give", () => giveDish(session, ready.id, n.plotId), () => toast.success(t.given(short(n.name))))}>
-                    {t.take(short(n.name), n.address)}
-                  </button>
-                ))}
-                <button disabled={!!busy} className={plain} onClick={() => void act("keep", () => keepDish(session, ready.id), () => toast.success(t.kept))}>{t.keep}</button>
+                {feed(ready.id, ready.dish, data.mastery ?? 0)}
+                {data.neighbours.length > 0 ? (
+                  <div className="rounded-xl border border-amber-200/30 p-3">
+                    <b className="text-sm">{w.treat}</b>
+                    <p className="mb-2 text-xs text-muted-foreground">{info(ready.dish)?.tide ? fillAll(w.treatNote, info(ready.dish)!.tide!) : t.plate}</p>
+                    <div className="flex flex-col gap-2">
+                      {data.neighbours.slice(0, 3).map((n) => (
+                        <button key={n.plotId} disabled={!!busy} className={gold}
+                          onClick={() => void act("give", () => giveDish(session, ready.id, n.plotId), (d) => toast.success(t.given(short(n.name)), { description: (d as { paid?: number }).paid ? fillAll(w.paid, (d as { paid?: number }).paid!) : undefined }))}>
+                          {t.take(short(n.name), n.address)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">{t.treated}</p>
+                )}
+                <div className="flex gap-2">
+                  {info(ready.dish)?.tide && (
+                    <button disabled={!!busy} className={`${plain} flex flex-1 items-center justify-center gap-2`} onClick={() => void act("sell", () => sellDish(session, ready.id), () => toast.success(fillAll(w.sold, info(ready.dish)!.tide!)))}>
+                      <Coins className="h-4 w-4 shrink-0" />{w.sell}: {info(ready.dish)!.tide} TIDE
+                    </button>
+                  )}
+                  <button disabled={!!busy} className={`${plain} flex-1`} onClick={() => void act("keep", () => keepDish(session, ready.id), () => toast.success(t.kept))}>{t.keep}</button>
+                </div>
               </div>
               {data.ready.length > 1 && (
                 <p className="mt-3 text-sm text-muted-foreground">{t.waiting}: {data.ready.slice(0, -1).map((d) => DISH_ICON[d.dish]).join(" ")}</p>
@@ -112,6 +148,15 @@ export default function Kitchen() {
             <Link to="/farm" className={`${plain} flex flex-1 items-center justify-center gap-2 text-center`}><Sprout className="h-4 w-4 shrink-0" />{t.farm}</Link>
           </div>
 
+          {data.mastery != null && (
+            <section className="mb-4 rounded-2xl border border-emerald-300/25 bg-emerald-400/5 p-3">
+              <h2 className="text-sm font-bold">{fillAll(w.mastery, data.mastery)}</h2>
+              <div className="mt-2 flex gap-1" aria-hidden>
+                {Array.from({ length: 10 }, (_, i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < data.mastery! ? "bg-emerald-300" : "bg-white/10"}`} />)}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">{data.mastery >= 10 ? w.max : fillAll(w.next, data.mastery, 10 - ((data.cookedTotal ?? 0) % 10))}</p>
+            </section>
+          )}
           <ul className="grid gap-2 md:grid-cols-2">
             {data.recipes.map((r) => {
               const list = ingredients(r);
@@ -129,6 +174,13 @@ export default function Kitchen() {
                         </span>
                       ))}
                     </div>
+                    {r.pct && (
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1"><Wheat className="h-3.5 w-3.5" />+{r.pct + (data.mastery ?? 0)}%</span>
+                        <span className="flex items-center gap-1"><Factory className="h-3.5 w-3.5" />{r.hours} h</span>
+                        <span className="flex items-center gap-1"><Coins className="h-3.5 w-3.5" />{r.tide} TIDE</span>
+                      </p>
+                    )}
                     {missing.length > 0 && <p className="mt-1 text-xs text-rose-200/90">{t.missing(missing.map((i) => `${i.name} ${i.need - i.have}`).join(", "))}</p>}
                   </div>
                   {missing.length === 0 && (
@@ -153,12 +205,16 @@ export default function Kitchen() {
             ) : (
               <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {data.table.map((d) => (
-                  <li key={d.id} className="flex items-center gap-2 rounded-xl bg-white/5 p-2 text-sm">
-                    <span className="text-3xl" aria-hidden>{DISH_ICON[d.dish]}</span>
-                    <span className="min-w-0">
-                      <span className="block font-medium leading-tight">{t.dishes[d.dish]}</span>
-                      {d.from && <span className="block truncate text-xs text-amber-200">{t.from(short(d.from))}</span>}
-                    </span>
+                  <li key={d.id} className={`rounded-xl bg-white/5 p-2 text-sm ${d.canFeed ? "col-span-full" : ""}`}>
+                    <div className="flex items-center gap-2">
+                      <span className="text-3xl" aria-hidden>{DISH_ICON[d.dish]}</span>
+                      <span className="min-w-0">
+                        <span className="block font-medium leading-tight">{t.dishes[d.dish]}</span>
+                        {d.from && <span className="block truncate text-xs text-amber-200">{t.from(short(d.from))}</span>}
+                        {d.used && <span className="block text-xs text-emerald-200">{d.used === "field" ? w.usedField : w.usedCompany}</span>}
+                      </span>
+                    </div>
+                    {d.canFeed && <div className="mt-2 grid gap-2 sm:grid-cols-2">{feed(d.id, d.dish, d.mastery ?? 0)}</div>}
                   </li>
                 ))}
               </ul>

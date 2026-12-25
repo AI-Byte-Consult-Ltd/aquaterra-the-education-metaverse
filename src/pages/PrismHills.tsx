@@ -12,6 +12,7 @@ import { fetchPrismCell, fetchPrismMap, type PrismCell, type PrismMap, type Rain
 import { PRISM_DISTRICT, PRISM_PRICE_PER_CELL, PRISM_TOTAL, parcelName, parsePrism, prismX, prismY } from "@/game/rainbowland/prism";
 import { toImage, type View } from "@/game/rainbowland/render";
 import { PIMG_H as IMG_H, PIMG_W as IMG_W, PPAD as PAD, BAY_ROW, SIZE_COLOR, drawPrismBase, drawPrismScene, prismAtImage } from "@/game/rainbowland/prismRender";
+import ContinentPlot from "@/game/rainbowland/ContinentPlot";
 import { prismStrings } from "@/game/rainbowland/strings";
 import { fetchNetwork, toRoutes, travel, type Location, type NetworkInfo } from "@/game/travel/api";
 import { DEFAULT_FARES, planTrips, type Plan } from "@/game/travel/network";
@@ -181,7 +182,7 @@ const PrismHills = () => {
       focus(tok);
       select(tok);
     }
-  }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map, params.get("token")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // pointer: drag to pan, pinch to zoom, tap to pick
   useEffect(() => {
@@ -334,7 +335,10 @@ const PrismHills = () => {
                 <>
                   <p>{t.plotSize(cell.tiles)} · {t.plotValue(cell.price)}</p>
                   {cell.claimed ? (
-                    <p className="font-medium text-emerald-300">{cell.mine ? t.mine : t.owned(cell.owner ?? "")}</p>
+                    <>
+                      <p className="font-medium text-emerald-300">{cell.mine ? t.mine : t.owned(cell.owner ?? "")}</p>
+                      {cell.plotId != null && <ContinentPlot key={cell.plotId} plotId={cell.plotId} mine={cell.mine} onChanged={() => select(selected)} />}
+                    </>
                   ) : (
                     <>
                       <p className="text-muted-foreground">{t.mist}</p>

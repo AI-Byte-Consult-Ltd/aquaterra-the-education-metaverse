@@ -72,7 +72,7 @@ export const ja: UiStrings = {
     workforce: "労働力と都市の注文",
     jobs: (workers, jobs, pct) => `仕事${jobs}件中${workers}件が充足 · 生産${pct}%`,
     moreHomes: "。家が増えると働き手も増えます。",
-    demolish: (pct) => `取り壊すと資材の${pct}%が倉庫に戻ります。`,
+    demolish: (pct) => `取り壊すと資材の${pct}%と工具1～12個が倉庫に戻ります。`,
   },
   firstResident: {
     label: "最初の住民",

@@ -14,7 +14,7 @@ import { useSyncExternalStore } from "react";
 const READS = new Set([
   "bonds", "book", "briefing", "career", "census", "city", "council", "crafts", "crews", "deals", "decor", "districts", "estates",
   "fields", "freight", "garage", "guilds", "hunt", "ideas", "info", "island_me", "islands", "journal", "land", "laws", "map", "market",
-  "me", "naming", "news", "offers", "overview", "piers", "pier_me", "players", "plot", "profile", "projects", "proposals",
+  "me", "naming", "news", "offers", "overview", "piers", "pier_me", "players", "plot", "profile", "progress", "projects", "proposals",
   "resident", "richlist", "sea", "search", "season", "sky", "social", "state", "stats", "status", "storage", "storm", "tech", "titles",
   "today", "tower", "wallet", "where",
 ]);

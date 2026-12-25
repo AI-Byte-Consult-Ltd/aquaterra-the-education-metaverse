@@ -73,7 +73,7 @@ export const bg: UiStrings = {
     workforce: "Работна сила и поръчки на града",
     jobs: (workers: number, jobs: number, pct: number) => `${workers} от ${jobs} работни места заети · производство ${pct}%`,
     moreHomes: ". Повече домове носят повече работници.",
-    demolish: (pct: number) => `Събарянето връща ${pct}% от материалите в склада ви.`,
+    demolish: (pct: number) => `Събарянето връща ${pct}% от материалите и от 1 до 12 инструмента в склада ви.`,
   },
   firstResident: {
     label: "Пръв жител",

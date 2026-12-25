@@ -8,7 +8,7 @@ export const tr: TitleStrings = {
   title: "Unvanlar ve armalar",
   about: "İsteyenler için bir onur",
   intro: "Unvan bir onurdur. Oy ya da gelir vermez. Ödediğin tutar Rezerv'e döner.",
-  seen: "Başkaları seni böyle görür",
+  seen: "Başkaları seni böyle görür", preview: "Bu bir önizleme. Henüz bir unvanın yok.",
   yourName: "Adın",
   tradition: "Gelenek",
   field: "Zemin",
