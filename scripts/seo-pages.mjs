@@ -68,6 +68,7 @@ const pages = [
   ["/state/elections", "Elections in AquaTerra", "How residents of AquaTerra World stand for office, and the ballots open now."],
   ["/state/districts", "Districts of AquaTerra and how they are governed", "The districts of AquaTerra World, their votes and their mayors."],
   ["/state/journal", "Journal of the AquaTerra Commonwealth", "The public record of laws, votes and appointments in AquaTerra World."],
+  ["/state/votes", "Votes on laws in AquaTerra World", "Every open vote on laws, taxes, budgets and districts of the AquaTerra Commonwealth."],
   ["/state/codex/power", "How to win office in AquaTerra", "Deputy, Mayor, Councillor, Director: how a resident of AquaTerra World wins office."],
   ["/state/codex/making", "How a law is made in AquaTerra", "From the idea of a resident to a rule of the game, step by step."],
   ["/state/codex/laws", "Laws in force in AquaTerra", "Votes of the citizens and decisions of the Founder that are in force now."],
