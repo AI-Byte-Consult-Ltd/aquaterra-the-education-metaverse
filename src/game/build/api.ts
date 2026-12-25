@@ -35,8 +35,8 @@ export interface BuildRules {
   floors: number[];
 }
 
-/** [plot id, kind, level, design, ready at (epoch seconds)] */
-export type BuiltRow = [number, Built["kind"], number, number, number];
+/** [plot id, kind, level, design, ready at (epoch seconds), building level of Estates] */
+export type BuiltRow = [number, Built["kind"], number, number, number, number?];
 
 export interface MyBuilding {
   plotId: number;
@@ -80,7 +80,7 @@ const call = async <T>(body: Record<string, unknown>): Promise<Result<T>> => {
 };
 
 export const toBuilt = (rows: BuiltRow[]): Map<number, Built> =>
-  new Map(rows.map(([id, kind, level, design, readyAt]) => [id, { kind, level, design, readyAt }]));
+  new Map(rows.map(([id, kind, level, design, readyAt, grade]) => [id, { kind, level, design, readyAt, grade }]));
 
 export const fetchBuildMap = () => call<{ buildings: BuiltRow[]; rules: BuildRules }>({ action: "map" });
 export const fetchMyBuildings = (session: string) => call<{ mine: MyBuilding[]; free: number; rules: BuildRules; /** The home of the Starter Pack waits to be built. */ freeHome?: boolean }>({ action: "me", session });
