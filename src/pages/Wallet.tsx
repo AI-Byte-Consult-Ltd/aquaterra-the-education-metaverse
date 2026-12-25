@@ -1,7 +1,9 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { isStoreBuild } from "@/lib/storeBuild";
 import { Link } from "react-router-dom";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Coins, Globe2, Loader2, MapPin, Send, Sparkles } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Coins, Globe2, Loader2, MapPin, Send, Sparkles } from "lucide-react";
+import { plotPath } from "@/game/build/plotPath";
+import { BackLink } from "@/components/BackLink";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -77,10 +79,9 @@ const Wallet = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="flex items-center justify-between gap-2 px-4 py-3">
-        <Link to="/world" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <BackLink to="/world">
           {ta.brand}
-        </Link>
+        </BackLink>
         <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground">
           {ta.profile}
         </Link>
@@ -121,7 +122,7 @@ const Wallet = () => {
             <ul className="max-h-64 space-y-1.5 overflow-auto">
               {wallet?.plots.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2.5 py-2 text-sm">
-                  <Link to={`/world?at=${encodeURIComponent(p.address)}&open=1`} className="flex min-w-0 items-center gap-1.5 hover:text-primary">
+                  <Link to={plotPath(p, true)} className="flex min-w-0 items-center gap-1.5 hover:text-primary">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-300" />
                     <span className="truncate font-medium">{p.address}</span>
                     <span className="hidden truncate text-xs text-muted-foreground sm:inline">· {p.district}</span>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen, Handshake } from "lucide-react";
+import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen, Handshake, Vote } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -27,7 +27,7 @@ import PlaceLine from "@/game/world/PlaceLine";
 import { nextVote, useVotes, type IdeaVote } from "@/game/ideas/votes";
 import { VotePill, VoteWindow } from "@/game/ideas/VoteCard";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { DEFAULT_WORLD, findPlotByAddress, findStreets, generateWorld, type Kind, type Plot, type Street, type World } from "@/game/world/generator";
+import { findPlotByAddress, findStreets, sharedWorld, type Kind, type Plot, type Street, type World } from "@/game/world/generator";
 import { buildingFor, builtBuilding, hasHouse, nftBuilding, type Building, type Built } from "@/game/world/buildings";
 import PlotView from "@/game/build/PlotView";
 import { useIslands, workTiles } from "@/game/islands/useIslands";
@@ -105,6 +105,10 @@ import { GuestFeeEditor } from "@/game/people/GuestFeeEditor";
 import { peopleStrings } from "@/game/people/strings";
 import { useSales } from "@/game/agency/useSales";
 import PlotSale from "@/game/agency/PlotSale";
+import PlotStepper from "@/game/build/PlotStepper";
+import { isAbroad, plotPath } from "@/game/build/plotPath";
+import type { OwnedPlot } from "@/game/economy/api";
+import { stepWords } from "@/game/ui/stepWords";
 import { RoadsHere } from "@/game/roads/RoadsHere";
 import { useBankT } from "@/game/bank/ui";
 import { avatarOf, fetchResidents, type ResidentsMap } from "@/game/residents/api";
@@ -186,6 +190,9 @@ const HUB_TILES: Partial<Record<Kind, [number, HubKind]>> = {
   ocean: [2, "port"],
   beach: [2, "port"],
 };
+
+/** What the map showed when it was last open: it is there at once when the resident comes back, and then refreshed. */
+const seen: { built: Map<number, Built>; nft: Map<number, Building> } = { built: new Map(), nft: new Map() };
 
 const City = () => {
   const { language } = useLanguage();
@@ -369,7 +376,7 @@ const City = () => {
   const economy = useEconomy();
   const tb = buildStrings(language);
   // what residents built, from the construction office
-  const [built, setBuilt] = useState<Map<number, Built>>(new Map());
+  const [built, setBuilt] = useState<Map<number, Built>>(seen.built);
   const builtRef = useRef(built);
   const [buildRules, setBuildRules] = useState<BuildRules | null>(null);
   const [myBuildings, setMyBuildings] = useState<MyBuilding[]>([]);
@@ -422,7 +429,7 @@ const City = () => {
     const [m, mine] = await Promise.all([fetchBuildMap(), session ? fetchMyBuildings(session) : Promise.resolve(null)]);
     if (m.ok) {
       const next = toBuilt(m.data.buildings);
-      builtRef.current = next;
+      builtRef.current = seen.built = next;
       setBuilt(next);
       setBuildRules(m.data.rules);
       rendererRef.current?.setBuilt(next);
@@ -448,7 +455,7 @@ const City = () => {
   useEffect(() => {
     if (status === "guest") void refreshLand();
   }, [status, refreshLand]);
-  const city = useMemo(() => generateWorld(DEFAULT_WORLD), []);
+  const city = useMemo(sharedWorld, []);
   // a veiled land opens by itself once its city project is done (the Bridge charts Terra Incognita):
   // the mist lifts, its districts are named on the map and its plots can be picked and bought
   const [veilGen, setVeilGen] = useState(0);
@@ -681,12 +688,13 @@ const City = () => {
     [home.nft],
   );
   const nftLooks = useMemo(() => {
+    if (!home.nft) return seen.nft;
     const out = new Map<number, Building>();
-    for (const m of home.nft?.map ?? []) {
+    for (const m of home.nft.map) {
       const p = city.plots[m.plotId];
       if (p && BUILDING_KINDS.includes(m.kind)) out.set(m.plotId, nftBuilding(city, p, { asset: m.asset, name: m.name, kind: m.kind }));
     }
-    return out;
+    return (seen.nft = out);
   }, [city, home.nft]);
   const nftLooksRef = useRef(nftLooks);
   nftLooksRef.current = nftLooks;
@@ -879,6 +887,7 @@ const City = () => {
       // links name the address, which never changes; ids may shift as the world grows
       next.delete("plot");
       next.delete("open");
+      next.delete("from");
       if (s?.kind === "plot") next.set("at", s.plot.address);
       else next.delete("at");
       setParams(next, { replace: true });
@@ -900,6 +909,7 @@ const City = () => {
     select({ kind: "monument", id: null });
   };
 
+  const fromPlots = useRef(params.get("from") === "plots");
   // deep link: /world?at=12 Coral Street (older links: ?plot=123)
   useEffect(() => {
     if (selection) return;
@@ -925,6 +935,33 @@ const City = () => {
     if (params.get("open") === "1") setPlotOpen(plot);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landGen]);
+
+  /** Another plot of mine, in the window or on the map as now. Plots of other continents have a map of their own. */
+  const goToPlot = (p: OwnedPlot) => {
+    const plot = isAbroad(p.id) ? undefined : (findPlotByAddress(city, p.address) ?? city.plots[p.id]);
+    if (!plot) return navigate(plotPath(p));
+    if (plotOpen) setPlotOpen(plot);
+    setArrangeStart(false);
+    select({ kind: "plot", plot }, true);
+  };
+  /** Selling and buying, the same on the card of the map and in the window of the plot; for my own land also the way to my next plot. */
+  const plotTrade = (plot: Plot) => (
+    <>
+      {economy.owners.get(plot.id)?.mine && <PlotStepper plots={economy.wallet?.plots ?? []} current={plot.id} label={t.menuPlots} onGo={goToPlot} />}
+      <PlotSale
+        plotId={plot.id}
+        mine={!!economy.owners.get(plot.id)?.mine}
+        listing={sales.listings.get(plot.id) ?? null}
+        laws={sales.laws}
+        free={sales.free}
+        decor={things.filter((x) => x.mine && x.group === "decor" && !x.nft && x.plotId === plot.id).length}
+        session={session}
+        onSignIn={settleIn}
+        onExpired={signOut}
+        onChanged={async () => void (await Promise.all([sales.refresh(), economy.refresh()]))}
+      />
+    </>
+  );
 
   // --- rotation: buttons, Q / E keys, right-drag, two-finger twist -----------
   const rotate = useCallback((dir: 1 | -1) => rendererRef.current?.rotate(dir), []);
@@ -1454,7 +1491,6 @@ const City = () => {
                   title: th.menuStart,
                   items: [
                     ...landItem,
-                    ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
                     { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" as const },
                     { to: "/sea", label: tsea.short, icon: Fish, tone: "sky" as const },
                     { to: "/garage", label: tgarage.short, icon: Car, tone: "orange" as const },
@@ -1486,6 +1522,11 @@ const City = () => {
               </>
             ) : undefined
           }
+          first={[
+            ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
+            { to: "/state", label: stepWords(language).voting, icon: Vote, tone: "emerald", count: toVote },
+            { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan", count: ideasToVote },
+          ]}
           support={canSupport ? { label: tsupport.menu, onOpen: () => setSupportOpen(true) } : undefined}
           sections={[
             {
@@ -1505,14 +1546,13 @@ const City = () => {
                 { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" },
                 { to: "/kitchen", label: tforage.short, icon: ChefHat, tone: "orange" },
                 { to: "/bonds", label: tbonds.short, icon: Briefcase, tone: "violet" },
-                ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
               ],
             },
             {
               title: t.menuCity,
               items: [
                 ...(player ? [{ to: "/career", label: t.menuCareer, icon: Award, tone: "cyan" as const }] : []),
-                { to: "/state", label: ts.commonwealthShort, icon: Landmark, tone: "amber", count: toVote },
+                { to: "/state", label: ts.commonwealthShort, icon: Landmark, tone: "amber" },
                 { to: "/state/codex", label: tcodex.title, icon: BookOpen, tone: "amber" },
                 { to: "/titles", label: ttitles.title, icon: Crown, tone: "amber" },
                 { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
@@ -1557,7 +1597,6 @@ const City = () => {
                 { to: "/projects", label: tp.short, icon: Hammer, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
                 { to: "/roads", label: tr.title, icon: RoadIcon, tone: "emerald" },
                 { to: "/orders", label: t.menuOrders, icon: ClipboardList, tone: "sky" },
-                { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan", count: ideasToVote },
                 { to: "/rich", label: t.menuRich, icon: Trophy, tone: "amber" },
               ],
             },
@@ -1752,20 +1791,7 @@ const City = () => {
                 here={me ? canBuyHere(city, net, me, selection.plot) : true}
                 atPlot={me?.plotId === selection.plot.id}
                 onSale={sales.listings.has(selection.plot.id)}
-                sale={
-                  <PlotSale
-                    plotId={selection.plot.id}
-                    mine={!!economy.owners.get(selection.plot.id)?.mine}
-                    listing={sales.listings.get(selection.plot.id) ?? null}
-                    laws={sales.laws}
-                    free={sales.free}
-                    decor={things.filter((x) => x.mine && x.group === "decor" && !x.nft && x.plotId === selection.plot.id).length}
-                    session={session}
-                    onSignIn={settleIn}
-                    onExpired={signOut}
-                    onChanged={async () => void (await Promise.all([sales.refresh(), economy.refresh()]))}
-                  />
-                }
+                sale={plotTrade(selection.plot)}
                 myDistrict={me ? me.district ?? city.districts[me.districtId]?.name ?? "" : ""}
                 onOwner={(h) => openResident.current(h)}
                 guest={economy.owners.has(selection.plot.id) && !economy.owners.get(selection.plot.id)!.mine ? guestFee(net, selection.plot.id) : null}
@@ -2001,7 +2027,10 @@ const City = () => {
               return next;
             });
           }}
+          trade={plotTrade(plotOpen)}
           onClose={() => {
+            // opened from the list of my plots: back to that list, where the next one is a tap away
+            if (fromPlots.current) return navigate("/plots");
             // one close: back to the map, not to the small card that was under the window
             setPlotOpen(null);
             setArrangeStart(false);

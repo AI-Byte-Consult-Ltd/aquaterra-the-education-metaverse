@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { isStoreBuild } from "@/lib/storeBuild";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Loader2, Mail, Wallet } from "lucide-react";
+import { Loader2, Mail, Wallet } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchMe, googleSignIn, requestCode, safeNext, validEmail, verifyCode, type AccountError, type Player } from "@/game/account/api";
@@ -119,10 +120,9 @@ const Login = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="flex items-center gap-2 px-4 py-3">
-        <Link to={isStoreBuild ? "/start" : "/"} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <BackLink to={isStoreBuild ? "/start" : "/"}>
           {t.back}
-        </Link>
+        </BackLink>
       </header>
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-sm rounded-2xl border border-border bg-card/80 p-6 shadow-2xl backdrop-blur">

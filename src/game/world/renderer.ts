@@ -107,9 +107,12 @@ export class WorldRenderer {
   private ground: HTMLCanvasElement;
   private gctx: CanvasRenderingContext2D;
   private groundKey = "";
-  private overview: HTMLCanvasElement | null = null;
-  /** Overview of the previous rotation, so turning back is instant. */
-  private prevOverview: { rot: Rotation; img: HTMLCanvasElement } | null = null;
+  /**
+   * The whole world drawn once, which takes seconds on a phone: the last two are kept by what they show, also when the
+   * map page closes, so coming back to the map, turning back or a refresh that changed nothing draws nothing anew.
+   */
+  private static overviews = new WeakMap<World, Map<string, HTMLCanvasElement>>();
+  private builtKey = "";
   private overviewOrigin = { x: 0, y: 0 };
   private kinds: Kind[];
   private elev: Float32Array;
@@ -475,8 +478,6 @@ export class WorldRenderer {
     });
     this.cottageColors = this.buildings.map((b) => (b?.cottage ? cottagePalette(b.cottage, this.day, this.winter) : null));
     this.groundKey = "";
-    this.overview = null;
-    this.prevOverview = null;
   }
 
   /** Put a plot's building on its tiles (or clear them). */
@@ -525,6 +526,10 @@ export class WorldRenderer {
     }
     this.builtIds = new Set([...built.keys(), ...this.nftLooks.keys()]);
     this.lastBuilt = built;
+    this.builtKey = [
+      ...[...built].map(([id, b]) => `${id}${b.kind[0]}${b.level}.${b.design}${b.readyAt <= now ? "" : "~"}`),
+      ...[...this.nftLooks].map(([id, b]) => `${id}n${b.wall}${b.roofColor}`),
+    ].join();
     this.refreshDaylight();
   }
 
@@ -725,9 +730,6 @@ export class WorldRenderer {
     this.camera.cx = isoX(nx, ny);
     this.camera.cy = isoY(nx, ny) - e;
     this.groundKey = "";
-    const prev = this.prevOverview;
-    this.prevOverview = this.overview ? { rot: turn(this.rot, dir === 1 ? -1 : 1), img: this.overview } : null;
-    this.overview = prev?.rot === this.rot ? prev.img : null;
     this.hoverPlot = null;
     // the clock starts on the first frame of the new view, which can take a moment to draw
     this.turning = { from, dir, start: -1 };
@@ -1288,15 +1290,27 @@ export class WorldRenderer {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
+  /** Everything the overview shows; daylight in steps of a twentieth. */
+  private overviewKey(): string {
+    const land = this.landTiles().map((t) => `${t}:${this.kinds[t]}`).join();
+    const fog = this.fogTile.reduce((a, x) => a + x, 0);
+    return [this.rot, Math.round(this.day * 20), this.day < 0.5, this.winter, this.showBuildings, fog, land, this.builtKey].join("|");
+  }
+
   /** The whole world rendered once at a small scale. */
   private getOverview(): HTMLCanvasElement {
-    if (this.overview) return this.overview;
+    const kept = WorldRenderer.overviews.get(this.world) ?? new Map<string, HTMLCanvasElement>();
+    WorldRenderer.overviews.set(this.world, kept);
+    const key = this.overviewKey();
     const n = this.world.size;
     const s = OVERVIEW_SCALE;
     const minX = isoX(0, n);
     const maxX = isoX(n, 0);
     const minY = -90;
     const maxY = isoY(n, n) + TH;
+    this.overviewOrigin = { x: minX, y: minY };
+    const have = kept.get(key);
+    if (have) return have;
     const c = document.createElement("canvas");
     c.width = Math.ceil((maxX - minX) * s);
     c.height = Math.ceil((maxY - minY) * s);
@@ -1304,8 +1318,8 @@ export class WorldRenderer {
     // transparent around the island diamond: the misty frontier ring drawn under it stays visible
     g.setTransform(s, 0, 0, s, -minX * s, -minY * s);
     this.drawTiles(g, { x0: 0, x1: n - 1, y0: 0, y1: n - 1 }, false);
-    this.overview = c;
-    this.overviewOrigin = { x: minX, y: minY };
+    kept.set(key, c);
+    if (kept.size > 2) kept.delete(kept.keys().next().value!);
     return c;
   }
 
@@ -2442,9 +2456,9 @@ export class WorldRenderer {
         const px = ((x - y) * TW) / 2;
         const py = ((x + y) * TH) / 2 - this.elev[t];
         const top = [px, py], right = [px + TW / 2, py + TH / 2], bottom = [px, py + TH], left = [px - TW / 2, py + TH / 2];
+        // never closed: a fill closes it, and closePath() gets slower with every tile already in the path
         to.fill.moveTo(px, py);
         for (const [cx, cy] of [right, bottom, left]) to.fill.lineTo(cx, cy);
-        to.fill.closePath();
         const side = (nx: number, ny: number, a: number[], b: number[]) => {
           const next = this.worldAt(nx, ny);
           if (own.has(next)) return;

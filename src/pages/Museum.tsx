@@ -4,7 +4,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Glasses, Loader2, Sparkles, X } from "lucide-react";
+import { Glasses, Loader2, Sparkles, X } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { useMyAvatar } from "@/game/residents/useMyAvatar";
@@ -114,9 +115,7 @@ export default function Museum() {
       {/* top bar */}
       <div className="pt-safe pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
         <div className="pointer-events-auto flex items-center gap-2">
-          <Link to="/world" aria-label={t.back} className="flex h-9 w-9 items-center justify-center rounded-full border border-cyan-300/40 bg-black/50 backdrop-blur hover:border-cyan-200">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
+          <BackLink to="/world" label={t.back} className="flex h-9 w-9 items-center justify-center rounded-full border border-cyan-300/40 bg-black/50 backdrop-blur hover:border-cyan-200" />
           <div className="rounded-xl border border-cyan-300/30 bg-black/45 px-3 py-1.5 backdrop-blur">
             <h1 className="font-display text-sm font-bold tracking-wide text-cyan-100 sm:text-base">{t.title}</h1>
             <p className="text-[11px] text-white/65">
