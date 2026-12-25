@@ -61,6 +61,7 @@ load(R("governance", "functions.sql"))
 load(R("governance", "api.sql"))
 for _ in range(2):
     load(R("governance", "council-ladder-2026-12-25.sql"))
+    load(R("governance", "council-ladder-2-2026-12-25.sql"))
 
 S = {}
 
@@ -123,11 +124,30 @@ check(psql("SELECT count(*) FROM aquaterra_gov_seats WHERE holder_email = 'rev@x
 psql("DELETE FROM aquaterra_gov_seats WHERE kind = 'lot'")
 psql("UPDATE aquaterra_gov_params SET value = 1000 WHERE key = 'lot_residents_per_seat'")
 
-# --- Ava becomes Mayor; that is a step, not yet the Council
+# --- Ava becomes Mayor unopposed: a step without votes gives no service
 check(call("gov", "Ava", action="stand", id=mid_)["ok"], "Ava stands for Mayor")
 time_is_up(mid_)
 check(psql("SELECT mayor_email FROM aquaterra_districts WHERE id = 0") == "ava@x", "Ava is Mayor")
-check(call("gov", "Ava", action="ladder")["me"]["days"] == 1, "her first day in office is recorded")
+check(call("gov", "Ava", action="ladder")["me"]["days"] == 0, "unopposed: no days of service")
+
+# --- a Mayor elected by fresh accounts gains nothing either; by seasoned citizens she does
+def mayor_ballot(voters):
+    psql("UPDATE aquaterra_districts SET mayor_email = NULL, mayor_term_ends = NULL WHERE id = 0")
+    psql("UPDATE aquaterra_gov_proposals SET closed_at = now() - interval '2 days' WHERE kind = 'election' AND payload->>'office' = 'mayor'")
+    tick()
+    m = int(mayor_open())
+    call("gov", "Ava", action="stand", id=m); call("gov", "Gus", action="stand", id=m)
+    time_is_up(m)
+    for n in voters:
+        check(call("gov", n, action="vote", id=m, choice="1")["ok"], f"{n} votes for Ava")
+    time_is_up(m)
+    return m
+mayor_ballot(["Ben", "Cleo", "Dan"])
+check(psql("SELECT mayor_email FROM aquaterra_districts WHERE id = 0") == "ava@x", "Ava wins the ballot")
+check(call("gov", "Ava", action="ladder")["me"]["days"] == 0, "three votes of fresh accounts: no service")
+psql("UPDATE aquaterra_players SET created_at = now() - interval '30 days' WHERE email <> 'rev@x'")
+mayor_ballot(["Ben", "Cleo", "Dan"])
+check(call("gov", "Ava", action="ladder")["me"]["days"] == 1, "three seasoned votes: her first day of service")
 check(council_open() == "", "one day in office does not open the Council")
 
 # --- after 30 days in office the Council election opens, and only Ava may stand

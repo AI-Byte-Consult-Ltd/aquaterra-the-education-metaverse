@@ -16,7 +16,7 @@ const en = {
   steps: (l: Ladder) => [
     { t: "Resident", d: "Choose a citizen name and a home district. You can vote in every election and on every law." },
     { t: "Mayor, deputy or Director", d: `A district elects its Mayor at ${l.mayorAt} residents and its deputy at ${l.seatAt}. A guild gets a deputy at ${l.guildAt} members. The Assembly and the Council appoint Directors.` },
-    { t: "Council of First Light", d: `After ${l.councilDays} days in one of those offices you may stand. The Assembly elects Councillors; a seat needs at least ${l.councilVotes} votes, never unopposed.` },
+    { t: "Council of First Light", d: `After ${l.councilDays} days in one of those offices you may stand. Only an office won with at least ${l.councilVotes} votes of long-standing citizens counts, not one taken unopposed. A Council seat needs at least ${l.councilVotes} votes too.` },
   ],
   youDays: (d: number, need: number) => `You have served ${d} of ${need} days in office.`,
   youReady: "You may stand for the Council.",
