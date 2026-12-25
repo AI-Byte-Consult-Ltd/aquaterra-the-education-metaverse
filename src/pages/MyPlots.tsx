@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Anchor, ArrowLeft, Building2, Factory, Globe2, Home, MapPin, Search, Sprout } from "lucide-react";
+import { Anchor, Building2, Factory, Globe2, Home, MapPin, Search, Sprout } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
 import { fetchMyBuildings, type MyBuilding } from "@/game/build/api";
 import { fetchMyPiers, type MyPier } from "@/game/build/piers";
+import { byPlace, isAbroad, plotPath } from "@/game/build/plotPath";
 import { pierStrings } from "@/game/build/PierPanel";
 import { fetchMyFarm } from "@/game/farm/api";
 import { fetchCatalog } from "@/game/industry/api";
@@ -17,6 +19,9 @@ import { Choice } from "@/components/Choice";
 type Filter = "all" | "empty" | "built" | "farm" | "works" | "pier";
 
 const FILTERS: Filter[] = ["all", "empty", "built", "farm", "works", "pier"];
+
+/** What was searched and how far the list was scrolled, while the app is open. */
+const kept: { q: string; filter: Filter; district: string; scroll: number } = { q: "", filter: "all", district: "", scroll: 0 };
 
 /**
  * All plots of the signed-in resident in one list: what stands on each, and the way
@@ -35,9 +40,20 @@ const MyPlots = () => {
   const [piers, setPiers] = useState<Map<number, MyPier>>(new Map());
   const [farms, setFarms] = useState<Map<number, string>>(new Map());
   const [works, setWorks] = useState<Map<number, string>>(new Map());
-  const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [district, setDistrict] = useState("");
+  const [q, setQ] = useState(kept.q);
+  const [filter, setFilter] = useState<Filter>(kept.filter);
+  const [district, setDistrict] = useState(kept.district);
+  useEffect(() => {
+    Object.assign(kept, { q, filter, district });
+  }, [q, filter, district]);
+  // back from a plot: the list is where it was left
+  const ready = !!wallet;
+  useEffect(() => {
+    if (ready) window.scrollTo(0, kept.scroll);
+    const note = () => (kept.scroll = window.scrollY);
+    window.addEventListener("scroll", note, { passive: true });
+    return () => window.removeEventListener("scroll", note);
+  }, [ready]);
 
   useEffect(() => {
     if (!session) return;
@@ -65,19 +81,17 @@ const MyPlots = () => {
         if (filter === "pier") return piers.has(p.id);
         return true;
       })
-      .sort((a, b) => a.district.localeCompare(b.district) || a.address.localeCompare(b.address, "en", { numeric: true }));
+      .sort(byPlace);
   }, [plots, q, filter, district, buildings, farms, works, piers]);
 
   if (!session) return null;
-  const at = (address: string, open: boolean) => `/world?at=${encodeURIComponent(address)}${open ? "&open=1" : ""}`;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="flex items-center justify-between gap-2 px-4 py-3">
-        <Link to="/world" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <BackLink to="/world">
           AquaTerra
-        </Link>
+        </BackLink>
         <Link to="/profile" className="text-sm text-muted-foreground hover:text-foreground">
           {ui.profile}
         </Link>
@@ -173,10 +187,10 @@ const MyPlots = () => {
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1.5 pl-5 sm:pl-0">
-                    <Link to={at(p.address, false)} className="flex h-9 items-center rounded-md border border-border px-3 text-sm hover:border-primary">
+                    <Link to={plotPath(p)} className="flex h-9 items-center rounded-md border border-border px-3 text-sm hover:border-primary">
                       {t.onMap}
                     </Link>
-                    <Link to={at(p.address, true)} className="flex h-9 items-center rounded-md bg-cyan-400 px-3 text-sm font-semibold text-black hover:bg-cyan-300">
+                    <Link to={isAbroad(p.id) ? plotPath(p) : `${plotPath(p, true)}&from=plots`} className="flex h-9 items-center rounded-md bg-cyan-400 px-3 text-sm font-semibold text-black hover:bg-cyan-300">
                       {t.openPlot}
                     </Link>
                   </div>

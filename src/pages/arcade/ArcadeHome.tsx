@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Brain, CheckCircle2, Coins, Cpu, Gamepad2, KeyRound, ListChecks, Loader2, MapPin, Scale, Trophy } from "lucide-react";
+import { Brain, CheckCircle2, ChevronDown, Coins, Cpu, Gamepad2, KeyRound, ListChecks, Loader2, MapPin, Scale, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -9,16 +9,20 @@ import { claimQuest, fetchArcadeMap, fetchArcadeMe, type ArcadeMap, type ArcadeM
 import { arcadeStrings } from "@/game/arcade/strings";
 import { mapLink, placeName, useRegistry } from "@/game/arcade/registry";
 import { Shell } from "@/game/state/ui";
+import { fill, stepWords } from "@/game/ui/stepWords";
 
 /** /arcade — quests, ranking, open attractions, your attractions and NICS AI's journal. */
 const ArcadeHome = () => {
   const { language } = useLanguage();
   const t = arcadeStrings(language);
+  const words = stepWords(language);
   const { session, signOut } = useAccount();
   const economy = useEconomy();
   const reg = useRegistry();
   const [map, setMap] = useState<ArcadeMap | null>(null);
   const [me, setMe] = useState<ArcadeMe | null>(null);
+  /** The journal is folded to its newest entry until it is opened. */
+  const [journal, setJournal] = useState(false);
   const [claiming, setClaiming] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -184,16 +188,25 @@ const ArcadeHome = () => {
 
       {map && (
         <section className="mb-6 rounded-xl border border-cyan-300/30 bg-cyan-400/5 p-4">
-          <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-bold"><Brain className="h-5 w-5 text-cyan-300" />{t.mind}</h2>
+          <button type="button" aria-expanded={journal} onClick={() => setJournal(!journal)} className="mb-2 flex min-h-10 w-full items-center gap-2 text-start font-display text-lg font-bold">
+            <Brain className="h-5 w-5 shrink-0 text-cyan-300" />
+            <span className="flex-1">{t.mind}</span>
+            <ChevronDown className={`h-5 w-5 shrink-0 text-cyan-200 transition-transform ${journal ? "rotate-180" : ""}`} />
+          </button>
           <p className="mb-3 text-sm text-muted-foreground">{t.mindNote}</p>
           <ul className="space-y-2 text-sm">
-            {map.mind.map((m) => (
+            {(journal ? map.mind : map.mind.slice(0, 1)).map((m) => (
               <li key={m.day} className="rounded-md bg-background/50 p-2.5">
                 <span className="mr-2 text-xs font-semibold text-cyan-200">{m.day}</span>
                 {m.text}
               </li>
             ))}
           </ul>
+          {map.mind.length > 1 && (
+            <button type="button" onClick={() => setJournal(!journal)} className="mt-2 min-h-9 text-sm font-semibold text-cyan-200 hover:underline">
+              {journal ? words.journalLess : fill(words.journalAll, map.mind.length)}
+            </button>
+          )}
         </section>
       )}
 

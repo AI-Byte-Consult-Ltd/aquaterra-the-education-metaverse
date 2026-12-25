@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, Building, Check, Cpu, Crown, Landmark, Loader2, Map, MinusCircle, Scale, Users, Vote, X } from "lucide-react";
+import { Building, Check, Cpu, Crown, Landmark, Loader2, Map, MinusCircle, Scale, Users, Vote, X } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -56,10 +57,9 @@ export function Shell({ children, back, title, icon: Icon, accent = "text-amber-
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="flex items-center gap-2 px-4 py-3">
-        <Link to={b.to} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <BackLink to={b.to}>
           {b.label}
-        </Link>
+        </BackLink>
       </header>
       <main className="mx-auto max-w-4xl px-4 pb-16">
         <div className={`mb-5 flex items-center gap-2 ${accent}`}>

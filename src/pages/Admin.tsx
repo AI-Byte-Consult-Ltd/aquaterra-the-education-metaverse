@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Crown, Loader2 } from "lucide-react";
+import { Crown, Loader2 } from "lucide-react";
+import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchPlayers, isStaff, type AccountError, type PlayerRow } from "@/game/account/api";
@@ -48,10 +49,9 @@ const Admin = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="flex items-center gap-2 px-4 py-3">
-        <Link to="/profile" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" />
+        <BackLink to="/profile">
           {t.profile}
-        </Link>
+        </BackLink>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-16">
         <h1 className="font-display text-2xl font-bold">{t.adminTitle}</h1>
