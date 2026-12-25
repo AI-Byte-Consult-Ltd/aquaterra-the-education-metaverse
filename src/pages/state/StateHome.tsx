@@ -11,6 +11,7 @@ import { useBankT } from "@/game/bank/ui";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { uiStrings } from "@/game/ui/strings";
 import { Choice } from "@/components/Choice";
+import { ElectionsAndVotes } from "@/game/state/ladder";
 
 /** The Commonwealth: your citizenship, the chambers, the treasury and the journal. */
 const StateHome = () => {
@@ -34,6 +35,8 @@ const StateHome = () => {
     return c;
   }, [open.data]);
   const petitions = (open.data?.proposals ?? []).filter((p) => p.status === "signatures").length;
+  const electionsOpen = (open.data?.proposals ?? []).filter((p) => p.kind === "election" && p.status === "voting").length;
+  const votesOpen = (open.data?.proposals ?? []).filter((p) => p.kind !== "election" && p.status === "voting").length;
 
   const s = state.data;
   return (
@@ -48,6 +51,8 @@ const StateHome = () => {
           <span className="block text-sm text-muted-foreground">{codex.subtitle}</span>
         </span>
       </Link>
+
+      <ElectionsAndVotes elections={electionsOpen} votes={votesOpen} />
 
       {/* citizenship */}
       <section className="mb-6 rounded-xl border border-border bg-card/40 p-4">
