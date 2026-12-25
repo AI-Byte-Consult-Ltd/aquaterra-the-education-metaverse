@@ -1,0 +1,100 @@
+<en-US>
+• The map is free on your phone: messages close quickly by themselves, or with a tap.
+• News folds into a bell, the map buttons into one button and your next goal into a small line. Tap to open them again.
+</en-US>
+<zh-CN>
+• 手机上的地图更清爽：消息会很快自动关闭，点一下也能关闭。
+• 新消息收进铃铛，地图按钮收成一个按钮，下一个目标收成一小行。点一下即可再次打开。
+</zh-CN>
+<zh-TW>
+• 手機上的地圖更清爽：訊息會很快自動關閉，點一下也能關閉。
+• 新消息收進鈴鐺，地圖按鈕收成一個按鈕，下一個目標收成一小行。點一下即可再次打開。
+</zh-TW>
+<hi-IN>
+• फ़ोन पर मैप अब खुला है: संदेश जल्दी अपने आप या एक टैप से बंद हो जाते हैं।
+• खबरें घंटी में, मैप के बटन एक बटन में और अगला लक्ष्य एक छोटी पंक्ति में सिमट जाते हैं। फिर खोलने के लिए टैप करें।
+</hi-IN>
+<es-ES>
+• El mapa queda libre en el móvil: los mensajes se cierran pronto solos o con un toque.
+• Las novedades se pliegan en una campana, los botones del mapa en uno solo y tu próximo objetivo en una línea. Toca para abrirlos de nuevo.
+</es-ES>
+<es-419>
+• El mapa queda libre en el celular: los mensajes se cierran pronto solos o con un toque.
+• Las novedades se pliegan en una campana, los botones del mapa en uno solo y tu próximo objetivo en una línea. Toca para abrirlos de nuevo.
+</es-419>
+<ar>
+• الخريطة مكشوفة على هاتفك: تُغلق الرسائل سريعًا وحدها أو بلمسة.
+• تُطوى الأخبار في جرس، وأزرار الخريطة في زر واحد، وهدفك التالي في سطر صغير. المسها لفتحها من جديد.
+</ar>
+<fr-FR>
+• La carte est dégagée sur téléphone : les messages se ferment vite, seuls ou d'un toucher.
+• Les nouvelles se rangent dans une cloche, les boutons de la carte en un seul et votre prochain objectif sur une ligne. Touchez pour les rouvrir.
+</fr-FR>
+<bn-BD>
+• ফোনে মানচিত্র এখন খোলা: বার্তা দ্রুত নিজে থেকে বা এক ট্যাপে বন্ধ হয়।
+• খবর ঘণ্টায়, ম্যাপের বোতাম একটি বোতামে আর পরের লক্ষ্য ছোট এক লাইনে গুটিয়ে যায়। আবার খুলতে ট্যাপ করুন।
+</bn-BD>
+<pt-BR>
+• O mapa fica livre no celular: as mensagens fecham rápido sozinhas ou com um toque.
+• As novidades ficam em um sino, os botões do mapa em um só e sua próxima meta em uma linha. Toque para abrir de novo.
+</pt-BR>
+<pt-PT>
+• O mapa fica livre no telemóvel: as mensagens fecham depressa sozinhas ou com um toque.
+• As novidades ficam num sino, os botões do mapa num só e o teu próximo objetivo numa linha. Toca para abrir de novo.
+</pt-PT>
+<ur>
+• فون پر نقشہ اب صاف ہے: پیغامات جلد خود بخود یا ایک بار چھونے سے بند ہو جاتے ہیں۔
+• خبریں گھنٹی میں، نقشے کے بٹن ایک بٹن میں اور اگلا ہدف ایک چھوٹی سطر میں سمٹ جاتا ہے۔ دوبارہ کھولنے کے لیے چھوئیں۔
+</ur>
+<id>
+• Peta di ponsel kini lega: pesan cepat tertutup sendiri atau dengan satu ketukan.
+• Kabar terlipat ke lonceng, tombol peta ke satu tombol, dan tujuan berikutnya ke satu baris kecil. Ketuk untuk membukanya lagi.
+</id>
+<de-DE>
+• Freie Karte auf dem Handy: Meldungen schließen sich schnell von selbst oder per Tipp.
+• Neuigkeiten klappen in eine Glocke, die Kartentasten in eine Taste und dein nächstes Ziel in eine Zeile. Tippe, um sie wieder zu öffnen.
+</de-DE>
+<ja-JP>
+• スマホで地図が見やすくなりました。メッセージはすぐに自動で閉じ、タップでも閉じます。
+• お知らせはベルに、地図のボタンは1つに、次の目標は小さな1行にまとまります。タップでまた開けます。
+</ja-JP>
+<mr-IN>
+• फोनवर नकाशा आता मोकळा: संदेश लवकर आपोआप किंवा एका टॅपने बंद होतात.
+• बातम्या घंटेत, नकाशाची बटणे एका बटणात आणि पुढचे ध्येय एका छोट्या ओळीत मिटते. पुन्हा उघडण्यासाठी टॅप करा.
+</mr-IN>
+<vi>
+• Bản đồ thoáng hơn trên điện thoại: thông báo tự đóng nhanh hoặc đóng khi chạm.
+• Tin mới thu vào chuông, các nút bản đồ thu vào một nút, mục tiêu tiếp theo thu thành một dòng nhỏ. Chạm để mở lại.
+</vi>
+<te-IN>
+• ఫోన్‌లో మ్యాప్ ఇప్పుడు స్పష్టంగా ఉంటుంది: సందేశాలు త్వరగా వాటంతట అవే లేదా ఒక్క ట్యాప్‌తో మూసుకుంటాయి.
+• వార్తలు గంటలోకి, మ్యాప్ బటన్లు ఒకే బటన్‌లోకి, తదుపరి లక్ష్యం చిన్న వరుసలోకి ముడుచుకుంటాయి. మళ్లీ తెరవడానికి నొక్కండి.
+</te-IN>
+<tr-TR>
+• Telefonda harita artık açık: mesajlar kısa sürede kendiliğinden ya da bir dokunuşla kapanır.
+• Haberler bir zile, harita düğmeleri tek düğmeye, sıradaki hedefin küçük bir satıra katlanır. Yeniden açmak için dokun.
+</tr-TR>
+<th>
+• แผนที่บนมือถือโล่งขึ้น: ข้อความปิดเองอย่างรวดเร็ว หรือแตะเพื่อปิด
+• ข่าวใหม่พับเก็บในกระดิ่ง ปุ่มแผนที่รวมเป็นปุ่มเดียว และเป้าหมายถัดไปเหลือบรรทัดเล็ก ๆ แตะเพื่อเปิดอีกครั้ง
+</th>
+<ta-IN>
+• ஃபோனில் வரைபடம் இப்போது தெளிவாகத் தெரியும்: செய்திகள் விரைவில் தானாகவோ ஒரு தட்டலிலோ மூடும்.
+• செய்திகள் மணிக்குள்ளும், வரைபடப் பொத்தான்கள் ஒரே பொத்தானுக்குள்ளும், அடுத்த இலக்கு சிறு வரியாகவும் மடங்கும். மீண்டும் திறக்கத் தட்டவும்.
+</ta-IN>
+<ko-KR>
+• 휴대폰에서 지도가 시원하게 보여요. 메시지는 금방 저절로 닫히고, 눌러서 닫을 수도 있어요.
+• 새 소식은 종 모양으로, 지도 버튼은 버튼 하나로, 다음 목표는 작은 한 줄로 접혀요. 누르면 다시 열립니다.
+</ko-KR>
+<fil>
+• Malinaw na ang mapa sa telepono: mabilis na nagsasara ang mga mensahe nang kusa o sa isang tap.
+• Natitiklop ang balita sa isang kampana, ang mga button ng mapa sa iisang button, at ang susunod na layunin sa maliit na linya. I-tap para buksan muli.
+</fil>
+<it-IT>
+• La mappa è libera sul telefono: i messaggi si chiudono presto da soli o con un tocco.
+• Le novità si ripiegano in una campanella, i pulsanti della mappa in uno solo e il prossimo obiettivo in una riga. Tocca per riaprirli.
+</it-IT>
+<bg>
+• Картата е свободна на телефона: съобщенията се затварят бързо сами или с докосване.
+• Новините се сгъват в камбанка, бутоните на картата в един бутон, а следващата цел в малък ред. Докосни, за да ги отвориш пак.
+</bg>

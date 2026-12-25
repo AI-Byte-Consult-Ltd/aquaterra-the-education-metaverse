@@ -1,12 +1,24 @@
 /** The one next goal from NICS, over the map: what to do now, what it gives, one button. Folds to a small pill. */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Cpu, Target } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { PEEK_MS, useTapAway } from "@/game/world/Overlay";
 import type { GoalKey } from "./goals";
 import { STEP_OF_GOAL, type FirstSteps } from "./firstSteps";
 import { homeStrings } from "./strings";
 
 const FOLD = "aquaterra-goal-folded";
+/** The last goal that a phone has already shown in full. */
+const SEEN = "aquaterra-goal-seen";
+
+const seenOnPhone = (goal: GoalKey) => {
+  try {
+    return window.innerWidth < 768 && localStorage.getItem(SEEN) === goal;
+  } catch {
+    return false;
+  }
+};
 
 export default function NextGoal({ goal, title, text, extra, steps, onAction, className = "" }: {
   goal: GoalKey; /** Instead of the usual words of the goal. */ title?: string; text?: string; extra?: string; steps?: FirstSteps | null; onAction: (g: GoalKey) => void; className?: string;
@@ -15,7 +27,7 @@ export default function NextGoal({ goal, title, text, extra, steps, onAction, cl
   const t = homeStrings(language);
   const [folded, setFolded] = useState(() => {
     try {
-      return sessionStorage.getItem(FOLD) === goal;
+      return sessionStorage.getItem(FOLD) === goal || seenOnPhone(goal);
     } catch {
       return false;
     }
@@ -30,11 +42,30 @@ export default function NextGoal({ goal, title, text, extra, steps, onAction, cl
       /* ignore */
     }
   };
+  // on a phone a new goal shows for a moment and folds; a tap on the map folds it too
+  const phone = useIsMobile();
+  const card = useRef<HTMLDivElement>(null);
+  const byHand = useRef(false);
+  useEffect(() => {
+    if (!phone || folded) return;
+    try {
+      localStorage.setItem(SEEN, goal);
+    } catch {
+      /* ignore */
+    }
+    if (byHand.current) return;
+    const id = window.setTimeout(() => setFolded(true), PEEK_MS);
+    return () => window.clearTimeout(id);
+  }, [phone, folded, goal]);
+  useTapAway(card, phone && !folded, () => setFolded(true));
   if (folded)
     return (
       <button
-        onClick={() => fold(false)}
-        className={`flex h-8 max-w-[70%] items-center gap-1.5 rounded-full border border-cyan-300/60 bg-background/85 px-3 text-xs font-semibold text-cyan-100 shadow-[0_0_14px_-4px_rgba(34,211,238,0.8)] backdrop-blur ${className}`}
+        onClick={() => {
+          byHand.current = true;
+          fold(false);
+        }}
+        className={`flex h-11 max-w-full md:h-8 items-center gap-1.5 rounded-full border border-cyan-300/60 bg-background/85 px-3 text-xs font-semibold text-cyan-100 shadow-[0_0_14px_-4px_rgba(34,211,238,0.8)] backdrop-blur ${className}`}
       >
         <Target className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
         <span className="truncate">{title ?? g.title}</span>
@@ -46,7 +77,7 @@ export default function NextGoal({ goal, title, text, extra, steps, onAction, cl
   const stepKey = STEP_OF_GOAL[goal];
   const step = stepKey && showSteps ? steps.steps.find((x) => x.step === stepKey && !x.paid) : undefined;
   return (
-    <div className={`w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-cyan-300/50 bg-background/90 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-2 ${className}`}>
+    <div ref={card} className={`absolute bottom-full left-0 z-10 mb-2 w-[min(22rem,calc(100vw-1.5rem))] md:static md:mb-0 rounded-xl border border-cyan-300/50 bg-background/90 p-3 shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-2 ${className}`}>
       <div className="flex items-start gap-2.5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400/40 to-violet-500/40 shadow-[0_0_12px_rgba(34,211,238,0.5)]">
           <Cpu className="h-4.5 w-4.5 text-cyan-100" />

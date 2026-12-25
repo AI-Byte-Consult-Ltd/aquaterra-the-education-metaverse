@@ -74,8 +74,8 @@ const StoreTide = () => {
       return;
     }
     toast.success(t.added(((r.tide ?? p.tide) + promoBonus(promo, r.tide ?? p.tide)).toLocaleString("en")));
-    if (p.starter) toast(tp.homeReady, { action: { label: tp.buildHome, onClick: () => navigate("/world") }, duration: 12000 });
-    if (p.sku === WINTER_SKU) toast(tp.winterReady, { action: { label: tp.toDecor, onClick: () => navigate("/decor") }, duration: 12000 });
+    if (p.starter) toast(tp.homeReady, { action: { label: tp.buildHome, onClick: () => navigate("/world") }, duration: 6000 });
+    if (p.sku === WINTER_SKU) toast(tp.winterReady, { action: { label: tp.toDecor, onClick: () => navigate("/decor") }, duration: 6000 });
     void refresh();
     void load();
   };

@@ -36,5 +36,5 @@ export async function lookForScrap(session: string | null, language: Language, p
   if (!r.ok) return;
   setSearching(r.story);
   window.dispatchEvent(new CustomEvent(FOUND, { detail: r }));
-  if (r.got) toast(storyStrings(language).scrap, { icon: "📜", duration: 7000 });
+  if (r.got) toast(storyStrings(language).scrap, { icon: "📜", duration: 4000 });
 }

@@ -155,7 +155,7 @@ const Farm = () => {
     if (!r.ok) return fail(r.error);
     setMe(r.data);
     // a harvest is worth showing: the toast offers to share it with an invite
-    toast.success(done(r.data), r.data.harvested ? { duration: 9000, action: { label: t.share, onClick: shareHarvest } } : undefined);
+    toast.success(done(r.data), r.data.harvested ? { duration: 6000, action: { label: t.share, onClick: shareHarvest } } : undefined);
     void refresh();
   };
 

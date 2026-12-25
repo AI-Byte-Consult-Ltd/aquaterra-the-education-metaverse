@@ -49,7 +49,7 @@ const PromoNotice = () => {
         toast(language === "en" ? `${promo.title}: +${promo.bonusPct}% Tide` : u.promoTitle(promo.bonusPct), {
           description: u.promoToast(promo.bonusPct, (5000).toLocaleString("en"), (5000 + promoBonus(promo, 5000)).toLocaleString("en")),
           id: TOAST,
-          duration: 20000,
+          duration: 6000,
           action: { label: u.promoGet, onClick: () => navigate("/wallet") },
         });
       };
