@@ -10,6 +10,8 @@ import { groundTurnMatrix, toViewPoint, turn, viewMaps, type Rotation } from "./
 import { RIM_SEA, inRing, onDisk, tileAt, tileCount, tileX, tileY } from "./tiles";
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
+import { MONUMENTS, PARK, PARK_MID, PARK_NAME, PARK_PLOTS, PARK_ZOOM, inPark, monumentHit, type MonumentId } from "../founders/monuments";
+import { drawPark, monumentSpots, parkFront } from "../founders/park";
 import { drawFounderPost, drawNamePost, plateRows, type FounderMark } from "../founders/post";
 import { drawSaleSign, drawSaleTag, type PlotSale } from "../agency/sign";
 import { nameColor } from "@/game/plus/colors";
@@ -53,7 +55,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: MonumentId } | { kind: "park" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 /** From this zoom on the finds of the forest are seen and can be picked. */
 const FIND_SCALE = 0.5;
@@ -153,6 +155,12 @@ export class WorldRenderer {
   /** Names on the signposts at the steles, oldest first. */
   steleNames: Partial<Record<SteleId, string[]>> = {};
   private stelePosts: { id: SteleId; x0: number; x1: number; y0: number; y1: number }[] = [];
+  /** Expo Park: the names of the monuments, their owners, and what the plate of a free one says. */
+  monumentLabels: Partial<Record<MonumentId, string>> = {};
+  monumentOwners: Partial<Record<MonumentId, string>> = {};
+  monumentFree = "";
+  selectedMonument: MonumentId | null = null;
+  private monumentPosts: { id: MonumentId; x0: number; x1: number; y0: number; y1: number }[] = [];
   /** Plots of residents with a founder set: a name plate and a lantern stand there. */
   private founders: ReadonlyMap<number, FounderMark> = new Map();
   /** Plots their owners sell: a board with the price stands there. The word on it, in the language of the page. */
@@ -757,7 +765,7 @@ export class WorldRenderer {
    * Where the map is looking, for the line "district › street": the chosen plot, else the plot nearest to the middle
    * of the screen (or to the height sy, when a card covers a part of the map). Null while the whole land is in view, over open water and under the mist.
    */
-  placeHere(sy = this.height / 2): Plot | { pier: string } | null {
+  placeHere(sy = this.height / 2): Plot | { pier: string } | { park: true } | null {
     this.placeY = sy;
     if (this.camera.scale <= PLACE_SCALE || this.turning) return null;
     const w = this.world;
@@ -774,6 +782,7 @@ export class WorldRenderer {
     if (i < 0) return null;
     const cx = tileX(n, i);
     const cy = tileY(n, i);
+    if (inPark(cx, cy)) return { park: true };
     let best: Plot | null = null;
     let near = Infinity;
     for (let y = Math.max(0, cy - PLACE_REACH); y <= Math.min(n - 1, cy + PLACE_REACH); y++) {
@@ -821,6 +830,9 @@ export class WorldRenderer {
     const post = this.stelePosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
     if (post) return { kind: "stele", id: post.id };
     for (const { b, px, py } of steles) if (steleHit(b, wx, wy, px, py)) return { kind: "stele", id: b.id };
+    const plate = this.monumentPosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
+    if (plate) return { kind: "monument", id: plate.id };
+    for (const { m, px, py } of monumentSpots((x, y) => this.atPoint(x, y)).reverse()) if (monumentHit(m, wx, wy, px, py)) return { kind: "monument", id: m.id };
     for (const b of CIVIC) {
       const { px, py } = this.at(c + b.dx, c + b.dy);
       if (civicHit(wx, wy, px, py)) return { kind: "civic", id: b.id };
@@ -847,6 +859,7 @@ export class WorldRenderer {
         const y = tileY(n, i);
         // the ice and the space beyond it
         if (!onDisk(n, x, y)) return null;
+        if (inPark(x, y)) return { kind: "park" };
         const deck = this.lanternAt.get(i);
         if (deck) return { kind: "lanterns", district: deck.district };
         const plot = w.plotOf[i];
@@ -866,7 +879,7 @@ export class WorldRenderer {
     const { ctx, camera } = this;
     const s = camera.scale;
     const world = [this.dpr * s, 0, 0, this.dpr * s, this.dpr * (this.width / 2 - camera.cx * s), this.dpr * (this.height / 2 - camera.cy * s)] as const;
-    const key = `${camera.cx}|${camera.cy}|${s}|${this.width}|${this.height}|${this.dpr}|${this.day}|${this.showBuildings}|${this.selectedCivic}|${this.selectedStele}|${[...this.busyCivic].join()}`;
+    const key = `${camera.cx}|${camera.cy}|${s}|${this.width}|${this.height}|${this.dpr}|${this.day}|${this.showBuildings}|${this.selectedCivic}|${this.selectedStele}|${this.selectedMonument}|${this.winter}|${[...this.busyCivic].join()}`;
     if (key !== this.groundKey) {
       const g = this.gctx;
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -888,6 +901,7 @@ export class WorldRenderer {
         this.drawCivicBuildings(g);
       }
       if (s <= 0.55) this.drawSeaGrid(g);
+      this.drawExpoPark(g);
       this.drawIceFront(g);
       this.groundKey = key;
     }
@@ -901,7 +915,7 @@ export class WorldRenderer {
       this.drawOwned();
     this.highlight(this.hoverPlot, "rgba(255,255,255,0.28)", null);
     this.liftNow = { id: null, h: 0 };
-    if (this.liftSelected && this.selectedPlot !== null && s > 0.3) this.drawLifted(time);
+    if (this.liftSelected && this.selectedPlot !== null && s > 0.3 && !this.parkPlot(this.selectedPlot)) this.drawLifted(time);
     else this.highlight(this.selectedPlot, "rgba(120,240,255,0.5)", "rgba(160,250,255,0.95)");
     const things = s > 0.45 && this.things.length ? this.thingsInView() : null;
     if (things) this.drawThings(time, things.filter((p) => !p.spot));
@@ -1302,6 +1316,21 @@ export class WorldRenderer {
     const spots = CIVIC.map((b) => ({ ...this.at(c + b.dx, c + b.dy), draw: (x: number, y: number) => drawCivic(ctx, b.id, x, y, night, this.selectedCivic === b.id, this.busyCivic.has(b.id)) }));
     for (const s of STELES) spots.push({ ...this.atPoint(c + s.dx, c + s.dy), draw: (x, y) => drawStele(ctx, s.id, x, y, night, this.selectedStele === s.id) });
     spots.sort((p, q) => p.py - q.py).forEach((s) => s.draw(s.px, s.py));
+  }
+
+  /** Is this one of the water plots under Expo Park? */
+  private parkPlot(id: number) {
+    return PARK_PLOTS.includes(this.world.plots[id]?.address ?? "");
+  }
+
+  /** Expo Park over its water plots, when it is in sight. */
+  private drawExpoPark(g: CanvasRenderingContext2D) {
+    const s = this.camera.scale;
+    const { px, py } = this.atPoint(PARK_MID.x, PARK_MID.y);
+    const half = ((PARK.x1 - PARK.x0 + PARK.y1 - PARK.y0) / 2 + 3) * (TW / 2);
+    if (Math.abs(px - this.camera.cx) - half > this.width / 2 / s) return;
+    if (py + half / 2 < this.camera.cy - this.height / 2 / s || py - half / 2 - 240 > this.camera.cy + this.height / 2 / s) return;
+    drawPark(g, (x, y) => this.atPoint(x, y), { night: this.isNight, winter: this.winter, density: s * this.dpr, detail: s > 0.4, selected: this.selectedMonument });
   }
 
   /** Islands and sea farms of the ring on the far view, whose picture of the world holds the charted square alone. */
@@ -2404,7 +2433,8 @@ export class WorldRenderer {
     const next = { owned: this.owned, rot: this.rot, mine: shape(), others: shape() };
     for (const [id, mine] of this.owned) {
       const plot = this.world.plots[id];
-      if (!plot) continue;
+      // Expo Park is for everybody: no owner's lines across it
+      if (!plot || this.parkPlot(id)) continue;
       const to = mine ? next.mine : next.others;
       const own = new Set(plot.tiles);
       for (const t of plot.tiles) {
@@ -2521,7 +2551,7 @@ export class WorldRenderer {
       ctx.lineWidth = TH;
       ctx.lineCap = "round";
       ctx.stroke();
-    } else this.highlight(place.id, "rgba(120,240,255,0.5)", null);
+    } else if (!("park" in place)) this.highlight(place.id, "rgba(120,240,255,0.5)", null);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.beginPath();
     ctx.arc(this.width / 2, this.placeY, 4, 0, Math.PI * 2);
@@ -2987,10 +3017,15 @@ export class WorldRenderer {
   /** The names of the founders and first friends before their steles, read without a tap. The letters never get smaller than on the labels. */
   private drawStelePosts() {
     this.stelePosts = [];
+    this.monumentPosts = [];
     const s = this.camera.scale;
     if (s < STELE_NAMES_SCALE) return;
     const c = this.world.center;
     const size = Math.max(3.4, 10.5 / s);
+    for (const { m, px, py } of monumentSpots((x, y) => this.atPoint(x, y))) {
+      const text = this.monumentOwners[m.id] ?? (s > 1.7 ? this.monumentFree : "");
+      if (text) this.monumentPosts.push({ id: m.id, ...drawNamePost(this.ctx, px, py + m.half * 0.5 * PARK_ZOOM + size * 2.6, [text], size) });
+    }
     const spots = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => p.py - q.py);
     for (const { b, px, py } of spots) {
       const names = this.steleNames[b.id];
@@ -3112,6 +3147,20 @@ export class WorldRenderer {
         if (!label) continue;
         const { px, py } = this.atPoint(w.center + b.dx, w.center + b.dy);
         const post = this.stelePosts.find((q) => q.id === b.id);
+        pill(label, px, (post ? post.y1 : py) + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
+      }
+    }
+    // Expo Park: its name from afar, the names of the monuments close up
+    if (s > 0.12 && s < 1.7) {
+      const { px, py } = parkFront((x, y) => this.atPoint(x, y));
+      pill(PARK_NAME, px, py + 24 * k, s > 0.3 ? 12 : 11, "#fff3cf", "rgba(120,74,14,0.88)");
+    }
+    if (s > 1.7) {
+      for (const m of MONUMENTS) {
+        const label = this.monumentLabels[m.id];
+        if (!label) continue;
+        const { px, py } = this.atPoint(PARK_MID.x + m.dx, PARK_MID.y + m.dy);
+        const post = this.monumentPosts.find((q) => q.id === m.id);
         pill(label, px, (post ? post.y1 : py) + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
       }
     }

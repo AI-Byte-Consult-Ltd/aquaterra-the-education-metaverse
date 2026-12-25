@@ -18,6 +18,9 @@ import { lookForScrap } from "@/game/story/scraps";
 import StoryLayer, { StoryPill, TowerLift, nextStep, type Shown } from "@/game/story/StoryLayer";
 import SteleCard from "@/game/founders/SteleCard";
 import { plateNames, STELES, type SteleId } from "@/game/founders/steles";
+import { isPark, MONUMENTS, PARK_MID, type MonumentId } from "@/game/founders/monuments";
+import { monumentStrings } from "@/game/founders/monumentStrings";
+import MonumentCard from "@/game/founders/MonumentCard";
 import { useFounders } from "@/game/founders/useFounders";
 import type { FoundersAnswer } from "@/game/exchange/api";
 import PlaceLine from "@/game/world/PlaceLine";
@@ -156,6 +159,8 @@ type Selection =
   | { kind: "tower"; id?: TowerId }
   | { kind: "civic"; id: CivicId }
   | { kind: "stele"; id: SteleId }
+  /** Expo Park: one of its monuments, or the park itself. */
+  | { kind: "monument"; id: MonumentId | null }
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
@@ -207,6 +212,7 @@ const City = () => {
   const landDrive = useLandDrive(session, landKey);
   const tplus = plusStrings(language);
   const tfound = foundersStrings(language);
+  const tmon = monumentStrings(language);
   const tdecor = decorStrings(language);
   const tforage = forageStrings(language);
   const tbonds = bondStrings(language);
@@ -327,9 +333,11 @@ const City = () => {
   // the names on the signposts at the steles and the arch
   const founderRoll = useFounders(session);
   const steleNamesRef = useRef<WorldRenderer["steleNames"]>({});
+  const monumentOwnersRef = useRef<WorldRenderer["monumentOwners"]>({});
   const showNames = useCallback((d: FoundersAnswer) => {
     steleNamesRef.current = Object.fromEntries(STELES.map((x) => [x.id, plateNames(x.id, d.people ?? [], d.friends ?? [])]));
-    if (rendererRef.current) rendererRef.current.steleNames = steleNamesRef.current;
+    monumentOwnersRef.current = Object.fromEntries((d.monuments ?? []).filter((m) => m.sold && m.name).map((m) => [m.id, m.name]));
+    if (rendererRef.current) [rendererRef.current.steleNames, rendererRef.current.monumentOwners] = [steleNamesRef.current, monumentOwnersRef.current];
   }, []);
   useEffect(() => {
     if (founderRoll) showNames(founderRoll);
@@ -788,6 +796,9 @@ const City = () => {
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle, museum: tmuseum.title };
     r.steleLabels = { rome: tfound.steles.rome.name, egypt: tfound.steles.egypt.name, washington: tfound.steles.washington.name, arch: tfound.steles.arch.name };
     r.steleNames = steleNamesRef.current;
+    r.monumentLabels = Object.fromEntries(MONUMENTS.map((m) => [m.id, tmon.items[m.id][0]]));
+    r.monumentOwners = monumentOwnersRef.current;
+    r.monumentFree = tmon.free;
     const size = () => {
       const rect = wrap.getBoundingClientRect();
       r.resize(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, 2));
@@ -849,6 +860,7 @@ const City = () => {
       r.secondSelected = s?.kind === "tower" && s.id === "second-light";
       r.selectedCivic = s?.kind === "civic" ? s.id : null;
       r.selectedStele = s?.kind === "stele" ? s.id : null;
+      r.selectedMonument = s?.kind === "monument" ? s.id : null;
       r.selectedThing = s?.kind === "thing" ? s.id : null;
       if (focus && s?.kind === "hub" && netRef.current) {
         const h = netRef.current.hubs.find((x) => x.id === s.id);
@@ -881,6 +893,13 @@ const City = () => {
     select({ kind: "lanterns", district });
   };
 
+  const showPark = () => {
+    const phone = window.innerWidth < 768;
+    rendererRef.current?.focusPoint(PARK_MID.x, PARK_MID.y, phone ? 0.62 : 1.15);
+    rendererRef.current?.pan(0, phone ? -window.innerHeight * 0.16 : 60);
+    select({ kind: "monument", id: null });
+  };
+
   // deep link: /world?at=12 Coral Street (older links: ?plot=123)
   useEffect(() => {
     if (selection) return;
@@ -889,6 +908,7 @@ const City = () => {
     const plot = at ? findPlotByAddress(city, at) : params.get("plot") && Number.isInteger(id) ? city.plots[id] : undefined;
     const pier = at ? pierDistrict(at) : null;
     if (pier) showPier(pier);
+    if (at && isPark(at)) showPark();
     if (plot) select({ kind: "plot", plot }, true);
     // from My plots: straight into the plot window
     if (plot && params.get("open") === "1") setPlotOpen(plot);
@@ -970,7 +990,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" || pick?.kind === "monument" || pick?.kind === "park" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -1021,6 +1041,8 @@ const City = () => {
       else if (pick?.kind === "tower") select({ kind: "tower", id: pick.id });
       else if (pick?.kind === "civic") select({ kind: "civic", id: pick.id });
       else if (pick?.kind === "stele") select({ kind: "stele", id: pick.id });
+      else if (pick?.kind === "monument") select({ kind: "monument", id: pick.id });
+      else if (pick?.kind === "park") select({ kind: "monument", id: null });
       else if (pick?.kind === "tile") {
         const [reach, hubKind] = HUB_TILES[pick.tile] ?? [0, null];
         const hub = reach
@@ -1324,6 +1346,7 @@ const City = () => {
     setStreets([]);
     const pier = pierDistrict(query);
     if (pier) return showPier(pier);
+    if (isPark(query)) return showPark();
     const plot = findPlotByAddress(city, query);
     if (!plot) {
       // a district name: fly to its town centre
@@ -1884,6 +1907,8 @@ const City = () => {
               })()
             ) : selection.kind === "stele" ? (
               <SteleCard key={selection.id} id={selection.id} session={session} onNames={showNames} />
+            ) : selection.kind === "monument" ? (
+              <MonumentCard id={selection.id} session={session} onPick={(id) => select({ kind: "monument", id })} onNames={showNames} />
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
             ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (

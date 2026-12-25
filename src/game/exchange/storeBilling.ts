@@ -37,9 +37,10 @@ export interface StorePack { sku: string; tide: number; label: string; price: st
 export const WINTER_SKU = "winter_pack";
 /** The founder sets by tier (server/founders/sets.sql), sold on /founders. */
 export const SET_SKU: Record<1 | 2 | 3 | 4, string> = { 1: "founder_friend", 2: "founding_citizen", 3: "light_keeper", 4: "friends_arch" };
-export const isSetSku = (sku: string) => Object.values(SET_SKU).includes(sku);
-/** Sent with every store_packs call: packs this version can show (the server lists the Winter Pack from 173, the founder sets from 178). */
-const APP_V = 178;
+/** Sets, the arch and the monuments of Expo Park (mon_*): all of them are sold on /founders. */
+export const isSetSku = (sku: string) => sku.startsWith("mon_") || Object.values(SET_SKU).includes(sku);
+/** Sent with every store_packs call: packs this version can show (the server lists the Winter Pack from 173, the founder sets from 178, the monuments from 192). */
+const APP_V = 192;
 export type StoreError = "unavailable" | "store_off" | "cancelled" | "daily_limit" | "session" | "network" | "token" | "pack" | "pending" | "starter_used";
 
 let service: Promise<DigitalGoodsService | null> | null = null;
