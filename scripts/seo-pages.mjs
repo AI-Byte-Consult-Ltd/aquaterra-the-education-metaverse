@@ -29,7 +29,7 @@ const pages = [
   ["/rich", "Richest residents of AquaTerra", "The honest rich list of AquaTerra World residents by Tide and land."],
   ["/rainbowland", "Rainbowland continent", "Rainbowland, the continent of the original LAND NFTs, rebuilt inside AquaTerra World."],
   ["/prism-hills", "Prism Hills", "Prism Hills, the AquaTerra home of the Polygon LAND holders."],
-  ["/founders", "Founder sets of AquaTerra World: your name in stone", "Four founder sets with a name on the monuments of First Light plaza: the Roman column, the Egyptian obelisk, the White obelisk and the Arch of the First Friends. Beauty only, no votes and no income."],
+  ["/founders", "Founder sets of AquaTerra World: your name in stone", "Ten one-of-a-kind monuments in Expo Park, from the Great Pyramid to the Desert Star Spire, each with the name of one supporter, and the founder sets of First Light plaza. Beauty only, no votes and no income."],
   ["/bank", "Bank of First Light: deposits and loans in AquaTerra", "The bank of the AquaTerra Commonwealth keeps Tide deposits, lends against land and finances building. Its rates are laws of the Council."],
   ["/roads", "Roads of AquaTerra: own a road and earn its fares", "Every road between two districts can be owned. The owner earns the fare of every car trip on it and keeps it in repair."],
   ["/orbit", "Orbit: mine the Solar System above AquaTerra", "Planets, moons and asteroids above AquaTerra World hold 10,000 mining claims. Bring a claim home and mine its resource every day."],

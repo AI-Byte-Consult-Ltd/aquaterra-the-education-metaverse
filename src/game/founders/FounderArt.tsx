@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { drawStele, STELES, type SteleId } from "./steles";
+import { drawMonument, MONUMENTS, type MonumentId } from "./monuments";
 import { drawFounderPost, type FounderTier } from "./post";
 
 const isNight = () => {
@@ -53,6 +54,23 @@ export function SteleArt({ id, className = "" }: { id: SteleId; className?: stri
     ctx.translate(w / 2, h - 7 - 9 * z);
     ctx.scale(z, z);
     drawStele(ctx, id, 0, 0, night);
+  }, [id]);
+  return <canvas ref={ref} className={className} aria-hidden />;
+}
+
+/** A monument of Expo Park, by day or by night like outside. */
+export function MonumentArt({ id, className = "" }: { id: MonumentId; className?: string }) {
+  const ref = useDrawing((ctx, w, h) => {
+    const night = isNight();
+    const m = MONUMENTS.find((x) => x.id === id)!;
+    sky(ctx, w, h, night);
+    const pad = Math.min(14, h * 0.08);
+    const z = Math.min((h - 2 * pad) / (m.height + m.half * 0.6), (w - pad) / (m.half * 2.15), h / 70);
+    ctx.fillStyle = night ? "rgba(40,70,64,0.9)" : "rgba(126,182,92,0.9)";
+    ctx.beginPath();
+    ctx.ellipse(w / 2, h - pad - m.half * 0.5 * z, m.half * 1.35 * z, m.half * 0.68 * z, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawMonument(ctx, id, w / 2, h - pad - m.half * 0.55 * z, night, z);
   }, [id]);
   return <canvas ref={ref} className={className} aria-hidden />;
 }

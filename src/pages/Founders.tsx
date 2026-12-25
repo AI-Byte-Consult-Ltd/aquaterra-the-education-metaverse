@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Bitcoin, Check, CreditCard, Gem, Loader2, LogIn, Wallet } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Bitcoin, Check, CreditCard, Gem, Loader2, LogIn, MapPin, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
-import { buyByCard, buyByCrypto, fetchFounders, type FounderSet, type FoundersAnswer } from "@/game/exchange/api";
+import { buyByCard, buyByCrypto, fetchFounders, holdFounder, type FounderSet, type FoundersAnswer, type Monument, type Pack } from "@/game/exchange/api";
 import { exchangeStrings } from "@/game/exchange/strings";
 import { buyStorePack, loadStorePacks, SET_SKU, settleStorePurchases } from "@/game/exchange/storeBilling";
 import { foundersStrings } from "@/game/founders/strings";
-import { PostArt, SteleArt } from "@/game/founders/FounderArt";
+import { MonumentArt, PostArt, SteleArt } from "@/game/founders/FounderArt";
+import { PARK_NAME } from "@/game/founders/monuments";
+import { monumentStrings } from "@/game/founders/monumentStrings";
 import { namesOn, type SteleId } from "@/game/founders/steles";
 import { forgetFounders } from "@/game/founders/useFounders";
 import { uiStrings } from "@/game/ui/strings";
@@ -20,13 +22,18 @@ const coin = (m: number) => (m / 1e6).toLocaleString("en", { maximumFractionDigi
 const STELE: Record<FounderSet["tier"], SteleId> = { 1: "rome", 2: "egypt", 3: "washington", 4: "arch" };
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50";
 
+/** What stands before the pay buttons: a set, the arch or a monument. */
+interface Item extends Pack { sku: string; open: boolean; held?: boolean; owned: boolean; monument?: boolean; soldOut?: boolean }
+
 /**
- * The three founder sets and the arch, which stands beside them (server/founders/sets.sql). On the website a set is a pack of the exchange (card or crypto,
+ * The founder sets (server/founders/sets.sql) and the ten monuments of Expo Park, each sold once (monuments.sql).
+ * What still waits for a name is shown large; what has its owner is a small tile with the name of the supporter. On the website a set is a pack of the exchange (card or crypto,
  * followed on /wallet like any Tide purchase); in a store app it is a product of that store, with the store's price.
  */
 export default function Founders() {
   const { language } = useLanguage();
   const t = foundersStrings(language);
+  const tm = monumentStrings(language);
   const te = exchangeStrings(language);
   const { session, player } = useAccount();
   const navigate = useNavigate();
@@ -57,6 +64,7 @@ export default function Founders() {
     };
   }, [session, load]);
 
+  const buyError = (e: keyof typeof te.errors) => (e === "founder_closed" ? tm.held : te.errors[e]);
   const payCard = async (pack: number) => {
     if (!session) return;
     const tab = window.open("", "_blank");
@@ -66,7 +74,8 @@ export default function Founders() {
     setBusy(null);
     if (!r.ok || !r.data.order.checkoutUrl) {
       tab?.close();
-      return void toast.error(r.ok ? te.errors.provider : te.errors[r.error]);
+      void load();
+      return void toast.error(r.ok ? te.errors.provider : buyError(r.error));
     }
     if (tab) tab.location.href = r.data.order.checkoutUrl;
     else window.location.assign(r.data.order.checkoutUrl);
@@ -79,19 +88,29 @@ export default function Founders() {
     setBusy(c + pack);
     const r = await buyByCrypto(session, pack, c);
     setBusy(null);
-    if (!r.ok) return void toast.error(te.errors[r.error]);
+    if (!r.ok) {
+      void load();
+      return void toast.error(buyError(r.error));
+    }
     toast.message(t.waitingCrypto);
     navigate("/wallet");
   };
   const payStore = async (sku: string) => {
     if (!session) return;
     setBusy(sku);
+    // one of a kind: keep it for this resident before the store takes the money
+    const held = await holdFounder(session, sku);
+    if (!held.ok) {
+      setBusy(null);
+      toast.error(held.error === "founder_closed" ? tm.held : te.errors[held.error]);
+      return void load();
+    }
     const r = await buyStorePack(session, sku);
     setBusy(null);
     if (typeof r === "string") {
-      if (r !== "cancelled") toast.error(r === "starter_used" ? t.owned : te.store.errors[r]);
+      if (r !== "cancelled") toast.error(r === "starter_used" ? tm.held : te.store.errors[r]);
     } else {
-      toast.success(t.thanks);
+      toast.success(sku.startsWith("mon_") ? tm.thanks : t.thanks);
       forgetFounders();
     }
     void load();
@@ -105,10 +124,11 @@ export default function Founders() {
   const sets = [...(offer?.sets ?? []), ...(offer?.archSet ? [offer.archSet] : [])];
   const owned = (s: FounderSet) => (s.tier === 4 ? !!offer?.arch : tier >= s.tier);
 
-  const pay = (s: FounderSet) => {
-    if (owned(s)) return <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300"><Check className="h-4 w-4" />{t.owned}</p>;
+  const pay = (s: Item) => {
+    if (s.owned) return <p className="flex items-center gap-2 text-sm font-semibold text-emerald-300"><Check className="h-4 w-4" />{t.owned}</p>;
     if (!offer?.enabled) return <p className="text-sm text-amber-100/80">{t.notNow}</p>;
-    if ((s.tier === 2 || s.tier === 3) && offer.left <= 0 && !s.open) return <p className="text-sm font-semibold text-amber-100">{t.soldOut}</p>;
+    if (s.held) return <p className="text-sm text-amber-100/80">{tm.held}</p>;
+    if (s.soldOut) return <p className="text-sm font-semibold text-amber-100">{t.soldOut}</p>;
     if (!session)
       return (
         <Link to="/login?next=/founders" className={`${btn} w-full bg-amber-400 text-slate-950 hover:bg-amber-300`}>
@@ -117,7 +137,7 @@ export default function Founders() {
         </Link>
       );
     if (isStoreBuild) {
-      const sku = SET_SKU[s.tier];
+      const { sku } = s;
       const price = prices?.get(sku);
       if (prices && !price) return <p className="text-sm text-amber-100/80">{t.notNow}</p>;
       return (
@@ -129,7 +149,7 @@ export default function Founders() {
     if (!s.open)
       return (
         <div className="space-y-2">
-          <p className="text-sm text-amber-100">{t.waitingCrypto}</p>
+          {!s.monument && <p className="text-sm text-amber-100">{t.waitingCrypto}</p>}
           <Link to="/wallet" className={`${btn} w-full bg-white/10 text-white hover:bg-white/20`}><Wallet className="h-4 w-4" />{t.toWallet}</Link>
         </div>
       );
@@ -151,6 +171,55 @@ export default function Founders() {
     );
   };
 
+  const setItem = (s: FounderSet): Item => ({ ...s, sku: SET_SKU[s.tier], owned: owned(s), soldOut: (s.tier === 2 || s.tier === 3) && !!offer && offer.left <= 0 && !s.open });
+  const isGone = (s: FounderSet) => !!s.single && !!s.sold;
+  const monuments = data?.monuments ?? [];
+  const namesAt = (s: FounderSet) => namesOn(STELE[s.tier], people, data?.friends ?? []);
+  const priceOf = (sku: string, cents: number) => (isStoreBuild ? prices?.get(sku) : eur(cents));
+
+  // the link of a monument on the map leads to its card here
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (data && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "center" });
+  }, [data, hash]);
+
+  const card = (key: string, art: ReactNode, name: string, price: string | undefined, gets: string[], item: Item, more?: ReactNode, text?: string) => (
+    <section key={key} id={key} className="flex scroll-mt-20 flex-col overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-b from-slate-800/80 to-slate-950">
+      <div className="relative">{art}</div>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="font-display text-xl font-bold text-amber-100">{name}</h3>
+          {price && <span className="shrink-0 font-display text-lg font-bold text-amber-300">{price}</span>}
+        </div>
+        {text && <p className="text-sm text-muted-foreground">{text}</p>}
+        <ul className="flex-1 space-y-1.5 text-sm text-amber-50/95">
+          {[...gets, `${item.tide.toLocaleString("en")} TIDE`].map((g) => (
+            <li key={g} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />{g}</li>
+          ))}
+        </ul>
+        {pay(item)}
+        {more}
+      </div>
+    </section>
+  );
+
+  /** A thing with its owner: a small square like the harvest on the farm. */
+  const tile = (key: string, art: ReactNode, name: string, who: string[]) => (
+    <li key={key} title={[name, ...who].join(" · ")} className="overflow-hidden rounded-xl border border-amber-300/40 bg-slate-900/80">
+      {art}
+      <div className="p-2 text-center">
+        <p className="line-clamp-2 text-[11px] leading-tight text-amber-100/80">{name}</p>
+        {who.map((x) => <bdi key={x} className="mt-1 block truncate font-serif text-sm font-semibold italic text-amber-200">{x}</bdi>)}
+      </div>
+    </li>
+  );
+  const small = "block aspect-square w-full";
+  const gone = [
+    ...sets.filter(isGone).map((s) => tile(`set${s.tier}`, <SteleArt id={STELE[s.tier]} className={small} />, title[s.tier - 1], namesAt(s).map((x) => x.name))),
+    ...monuments.filter((m) => m.sold).map((m) => tile(m.id, <MonumentArt id={m.id} className={small} />, tm.items[m.id][0], m.name ? [m.name] : [])),
+  ];
+  const monumentItem = (m: Monument): Item => ({ ...m, owned: m.mine, monument: true });
+
   return (
     <Shell title={t.title} icon={Gem} accent="text-amber-300">
       <section className="relative mb-5 overflow-hidden rounded-2xl border border-amber-300/50 bg-gradient-to-br from-slate-900 via-indigo-950 to-amber-950/70 p-5">
@@ -164,28 +233,28 @@ export default function Founders() {
       {!data ? (
         failed ? <p className="text-sm">{t.failed}</p> : <Loader2 className="h-6 w-6 animate-spin text-amber-200" />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {sets.map((s) => {
-            const names = namesOn(STELE[s.tier], people, data.friends ?? []);
-            const price = isStoreBuild ? prices?.get(SET_SKU[s.tier]) : eur(s.eurCents);
-            return (
-              <section key={s.tier} className="flex flex-col overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-b from-slate-800/80 to-slate-950">
-                <div className="relative">
+        <div className="space-y-6">
+          {gone.length > 0 && (
+            <section>
+              <h2 className="mb-2 font-display text-lg font-bold text-amber-100">{tm.sold}</h2>
+              <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-8">{gone}</ul>
+            </section>
+          )}
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {sets.filter((s) => !isGone(s)).map((s) => {
+              const names = namesAt(s);
+              return card(
+                `set${s.tier}`,
+                <>
                   <SteleArt id={STELE[s.tier]} className="block h-64 w-full" />
                   {s.tier !== 4 && <PostArt tier={s.tier} name={(player?.displayName ?? "").trim() || title[s.tier - 1]} className="pointer-events-none absolute bottom-1 end-1 h-20 w-36" />}
-                </div>
-                <div className="flex flex-1 flex-col gap-3 p-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-display text-xl font-bold text-amber-100">{title[s.tier - 1]}</h3>
-                    {price && <span className="shrink-0 font-display text-lg font-bold text-amber-300">{price}</span>}
-                  </div>
-                  <ul className="flex-1 space-y-1.5 text-sm text-amber-50/95">
-                    {[...gets[s.tier - 1], `${s.tide.toLocaleString("en")} TIDE`].map((g) => (
-                      <li key={g} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />{g}</li>
-                    ))}
-                  </ul>
+                </>,
+                title[s.tier - 1],
+                priceOf(SET_SKU[s.tier], s.eurCents),
+                gets[s.tier - 1],
+                setItem(s),
+                <>
                   {s.tier === 2 && offer && offer.left > 0 && <p className="text-sm font-semibold text-amber-200">{t.left(offer.left, offer.seats)}</p>}
-                  {pay(s)}
                   <div className="border-t border-border/60 pt-3">
                     <h4 className="text-xs font-semibold uppercase tracking-wide text-amber-200/80">{t.steles[STELE[s.tier]].name}</h4>
                     {names.length === 0 ? <p className="mt-1 text-xs text-muted-foreground">{t.nobody}</p> : (
@@ -199,10 +268,21 @@ export default function Founders() {
                       </ol>
                     )}
                   </div>
-                </div>
-              </section>
-            );
-          })}
+                </>,
+              );
+            })}
+          </div>
+          {monuments.length > 0 && (
+            <section>
+              <h2 className="font-display text-xl font-bold text-amber-100">{tm.title}</h2>
+              <p className="mt-1 max-w-2xl text-sm text-amber-50/90">{tm.text}</p>
+              <Link to={`/world?at=${encodeURIComponent(PARK_NAME)}`} className={`${btn} mt-3 bg-white/10 text-white hover:bg-white/20`}><MapPin className="h-4 w-4 text-amber-300" />{tm.see}</Link>
+              <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                {monuments.filter((m) => !m.sold).map((m) =>
+                  card(m.id, <MonumentArt id={m.id} className="block h-64 w-full" />, tm.items[m.id][0], priceOf(m.sku, m.eurCents), tm.gets, monumentItem(m), undefined, tm.items[m.id][1]))}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </Shell>

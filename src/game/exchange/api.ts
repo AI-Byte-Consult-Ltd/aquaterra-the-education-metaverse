@@ -6,6 +6,7 @@
  * credit are decided by the server; this file only asks.
  */
 
+import type { MonumentId } from "@/game/founders/monuments";
 import type { FounderName } from "@/game/founders/steles";
 
 export const EXCHANGE_ENDPOINT = (import.meta.env.VITE_EXCHANGE_ENDPOINT as string | undefined) || "https://n8n.aibyteconsult.com/webhook/aquaterra-exchange";
@@ -147,7 +148,26 @@ const call = async <T>(body: Record<string, unknown>): Promise<Result<T>> => {
 
 export const fetchExchange = (session: string | null) => call<ExchangeInfo>({ action: "offers", session: session ?? "" });
 /** The founder sets (server/founders/sets.sql); the numbered seats #1-100 belong to sets 2 and 3. */
-export interface FounderSet extends Pack { tier: 1 | 2 | 3 | 4; open: boolean }
+export interface FounderSet extends Pack {
+  tier: 1 | 2 | 3 | 4;
+  open: boolean;
+  /** sold only once (server/founders/monuments.sql) */
+  single?: boolean;
+  sold?: boolean;
+  /** somebody else is paying for it right now */
+  held?: boolean;
+}
+/** A monument of Expo Park: one copy in the world, with one owner. */
+export interface Monument extends Pack {
+  id: MonumentId;
+  sku: string;
+  sold: boolean;
+  mine: boolean;
+  name: string | null;
+  handle: string | null;
+  held: boolean;
+  open: boolean;
+}
 export interface FoundersOffer extends Pack {
   enabled: boolean;
   seats: number;
@@ -166,8 +186,10 @@ export interface FoundersOffer extends Pack {
   sets?: FounderSet[];
 }
 export interface FounderSeat { n: number; name: string; handle: string | null; at: string }
-export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[] }
+export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[]; monuments?: Monument[] }
 export const fetchFounders = (session: string | null) => call<FoundersAnswer>({ action: "founders", session: session ?? "" });
+/** Keeps a thing that exists once for me while the store takes the payment; fails with founder_closed when it is gone. */
+export const holdFounder = (session: string, sku: string) => call<FoundersAnswer>({ action: "founders", session, sku });
 /** Puts my name on the Arch of the First Friends, or takes it off. */
 export const signArch = (session: string, on: boolean) => call<FoundersAnswer>({ action: "arch_sign", session, value: on ? 1 : 0 });
 export const buyByCard = (session: string, pack: number) => call<{ order: TideOrder }>({ action: "buy_card", session, pack });
