@@ -128,6 +128,7 @@ import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import FirstDayCard from "@/game/firstday/FirstDayCard";
 import { useFirstDay } from "@/game/firstday/api";
+import { MapTools, NewsStack } from "@/game/world/Overlay";
 import NextGoal from "@/game/home/NextGoal";
 import AwayCard from "@/game/away/AwayCard";
 import { awayWorthShowing, fetchAway, type Away } from "@/game/away/api";
@@ -1550,14 +1551,14 @@ const City = () => {
           <div className="font-medium text-foreground">{t.stats(landPlots, charted.length - landPlots, city.districts.filter((d) => !isFogDistrict(city, d.id)).length, city.airports.length, city.stations.length)}</div>
           <div className="hidden md:block">{t.hint}</div>
         </PlaceLine>
-        <div className="absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2">
+        <NewsStack>
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
           {mapFree && !voteOpen && story && <StoryPill story={story} onClick={goOn} />}
           {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}
           {mapFree && !voteOpen && forest.finds.length > 0 && <ForestPill left={forest.finds.length} onClick={() => setWalk(true)} />}
           {mapFree && !voteOpen && waitingVote && <VotePill onClick={() => setVoteOpen(waitingVote)} />}
-        </div>
+        </NewsStack>
         {mapFree && !voteOpen && myHome && <HomeArrow home={myHome} renderer={rendererRef} onGo={() => rendererRef.current?.focusTile(myHome.anchor.x, myHome.anchor.y, 1.4)} />}
         {streets.length > 0 && (
           <div className="absolute left-3 right-14 top-3 z-20 max-w-sm overflow-hidden rounded-lg border border-border bg-background/95 shadow-2xl backdrop-blur">
@@ -1586,34 +1587,7 @@ const City = () => {
           />
         )}
 
-        {me && (
-          <button
-            onClick={findMe}
-            title={tt.findMe}
-            className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-full border border-cyan-300/50 bg-background/85 px-3 py-1.5 text-sm backdrop-blur hover:border-cyan-200"
-          >
-            <AvatarPreview avatar={avatar} size={22} className="-my-1 shrink-0" rank={rankRef.current} />
-            <span className="truncate">{travelling ? tt.going : tt.youAreIn(me.district ?? city.districts[me.districtId]?.name ?? "")}</span>
-          </button>
-        )}
-
-        {crowd && (
-          <button
-            onClick={() => setShowCrowd((v) => !v)}
-            title={showCrowd ? tres.hideResidents : tres.showResidents}
-            aria-pressed={showCrowd}
-            className={`absolute left-3 flex max-w-[70%] items-center gap-2 rounded-full border bg-background/85 px-3 py-1 text-xs backdrop-blur ${me ? "bottom-14" : "bottom-3"} ${showCrowd ? "border-emerald-300/50" : "border-border text-muted-foreground"}`}
-          >
-            <span className={`h-2 w-2 shrink-0 rounded-full ${crowd.online ? "bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400" : "bg-muted-foreground"}`} />
-            <span className="truncate">
-              {crowd.online ? tres.online(crowd.online) : tres.aloneNow}
-              {crowd.recent > crowd.online && <span className="hidden sm:inline">{` · ${tres.recent(crowd.recent)}`}</span>}
-            </span>
-            <Users className="h-3.5 w-3.5 shrink-0 opacity-70" />
-          </button>
-        )}
-
-        <div className="absolute right-3 top-3 flex flex-col gap-1.5">
+        <MapTools>
           {[
             { icon: ZoomIn, label: "+", on: () => zoom(1.4) },
             { icon: ZoomOut, label: "−", on: () => zoom(1 / 1.4) },
@@ -1629,12 +1603,12 @@ const City = () => {
               onClick={on}
               aria-label={label}
               title={label}
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background/85 backdrop-blur hover:border-primary"
+              className="flex h-11 w-11 items-center justify-center rounded-md border border-border bg-background/85 backdrop-blur hover:border-primary md:h-9 md:w-9"
             >
               <Icon className="h-4 w-4" />
             </button>
           ))}
-        </div>
+        </MapTools>
 
         {session && firstOn && first.data && !tourOpen && !offerOpen && !selection && !plotOpen && (
           <div className="absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex justify-center md:inset-x-auto md:right-3">
@@ -1642,15 +1616,47 @@ const City = () => {
               onSessionEnd={signOut} finale={finale} onFinale={setFinale} onClose={() => setFinale(null)} />
           </div>
         )}
-        {!bench && player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && !supportCard.shown && (
-          <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
-            <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
-              extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
-          </div>
-        )}
+        {/* one row at the bottom of a phone; on a wide screen each has its own corner */}
+        <div className={`pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] items-end gap-2 md:contents [&>*]:pointer-events-auto ${status === "guest" || selection ? "hidden" : "flex"}`}>
+          {me && (
+            <button
+              onClick={findMe}
+              title={tt.findMe}
+              aria-label={tt.findMe}
+              className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-cyan-300/50 bg-background/85 px-2.5 text-sm backdrop-blur hover:border-cyan-200 md:absolute md:bottom-3 md:left-3 md:h-auto md:max-w-[70%] md:px-3 md:py-1.5"
+            >
+              <AvatarPreview avatar={avatar} size={22} className="-my-1 shrink-0" rank={rankRef.current} />
+              <span className="hidden truncate md:inline">{travelling ? tt.going : tt.youAreIn(me.district ?? city.districts[me.districtId]?.name ?? "")}</span>
+            </button>
+          )}
+
+          {crowd && (
+            <button
+              onClick={() => setShowCrowd((v) => !v)}
+              title={showCrowd ? tres.hideResidents : tres.showResidents}
+              aria-pressed={showCrowd}
+              aria-label={crowd.online ? tres.online(crowd.online) : tres.aloneNow}
+              className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border bg-background/85 px-3 text-xs backdrop-blur md:absolute md:left-3 md:h-auto md:max-w-[70%] md:gap-2 md:py-1 ${me ? "md:bottom-14" : "md:bottom-3"} ${showCrowd ? "border-emerald-300/50" : "border-border text-muted-foreground"}`}
+            >
+              <span className={`h-2 w-2 shrink-0 rounded-full ${crowd.online ? "bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400" : "bg-muted-foreground"}`} />
+              <span className="tabular-nums md:hidden">{crowd.online}</span>
+              <span className="hidden truncate md:inline">
+                {crowd.online ? tres.online(crowd.online) : tres.aloneNow}
+                {crowd.recent > crowd.online && <span>{` · ${tres.recent(crowd.recent)}`}</span>}
+              </span>
+              <Users className="h-3.5 w-3.5 shrink-0 opacity-70" />
+            </button>
+          )}
+          {!bench && player && first.data && !firstOn && status !== "guest" && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !voteOpen && !supportCard.shown && (
+            <div className="min-w-0 md:absolute md:bottom-3 md:right-3 md:z-10">
+              <NextGoal key={goal} goal={goal} steps={firstSteps} title={freeHome && goal === "house" ? tpack.buildHome : undefined} text={freeHome && goal === "house" ? tpack.homeReady : undefined}
+                extra={goal === "income" ? `${pendingIncome.toLocaleString("en")} TIDE` : undefined} onAction={onGoal} />
+            </div>
+          )}
+        </div>
 
         {supportCard.shown && (
-          <div className="absolute bottom-[6.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
+          <div className="absolute bottom-[4.25rem] left-3 z-10 md:bottom-3 md:left-auto md:right-3">
             <SupportCard onClose={supportCard.close} onOpen={() => { supportCard.close(); setSupportOpen(true); }} />
           </div>
         )}

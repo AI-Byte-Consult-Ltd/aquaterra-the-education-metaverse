@@ -7,7 +7,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
 
   return (
+    // a tap anywhere on a message closes it; its own buttons still do their work
+    <div onClick={(e) => (e.target as HTMLElement).closest("[data-sonner-toast]") && !(e.target as HTMLElement).closest("button, a") && toast.dismiss()}>
     <Sonner
+      duration={3000}
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
       toastOptions={{
@@ -21,6 +24,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       {...props}
     />
+    </div>
   );
 };
 
