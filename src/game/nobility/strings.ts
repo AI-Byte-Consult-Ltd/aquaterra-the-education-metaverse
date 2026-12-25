@@ -10,7 +10,7 @@ const en = {
   title: "Titles and arms",
   about: "An honour for those who want one",
   intro: "A title is an honour. It gives no votes and no income. What you pay goes back to the Reserve.",
-  seen: "This is how others see you",
+  seen: "This is how others see you", preview: "This is a preview. You have no title yet.",
   yourName: "Your name",
   tradition: "Tradition",
   field: "Field",
@@ -50,7 +50,7 @@ export type TitleStrings = typeof en;
 
 const vi: TitleStrings = {
   title: "Tước vị và huy hiệu", about: "Vinh dự cho ai muốn có", intro: "Tước vị là một vinh dự. Nó không cho phiếu bầu và không cho thu nhập. Số tiền bạn trả quay về Quỹ Dự trữ.",
-  seen: "Người khác sẽ thấy bạn như thế này", yourName: "Tên của bạn", tradition: "Truyền thống", field: "Nền", charge: "Hình", colours: "Màu sắc", colour: (i) => ["Nền", "Họa tiết", "Hình"][i],
+  seen: "Người khác sẽ thấy bạn như thế này", preview: "Đây là bản xem trước. Bạn chưa có tước vị.", yourName: "Tên của bạn", tradition: "Truyền thống", field: "Nền", charge: "Hình", colours: "Màu sắc", colour: (i) => ["Nền", "Họa tiết", "Hình"][i],
   ladder: "Chọn tước vị", matched: "Các bậc được xếp theo thứ tự trong từng truyền thống. Giá ở đâu cũng như nhau.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `Thêm ${n(v)} TIDE để thăng bậc`, yours: "Tước vị của bạn", passed: "Dưới tước vị của bạn", onePerDistrict: "Mỗi quận một người", duchyTaken: "Quận của bạn đã có công tước",
   buy: "Nhận tước vị này", ask: (x) => `Trở thành ${x}?`, askText: (c, l) => `Bạn trả ${n(c)} TIDE và còn ${n(l)}. TIDE không được hoàn lại. Huy hiệu và truyền thống có thể đổi miễn phí bất cứ lúc nào.`,
@@ -64,7 +64,7 @@ const vi: TitleStrings = {
 
 const zh: TitleStrings = {
   title: "爵位與紋章", about: "給想要的人的一份榮譽", intro: "爵位是一種榮譽，不帶來選票，也不帶來收入。你支付的 TIDE 會回到儲備金。",
-  seen: "別人看到的你", yourName: "你的名字", tradition: "傳統", field: "底紋", charge: "圖案", colours: "顏色", colour: (i) => ["底色", "底紋", "圖案"][i],
+  seen: "別人看到的你", preview: "這是預覽。你還沒有爵位。", yourName: "你的名字", tradition: "傳統", field: "底紋", charge: "圖案", colours: "顏色", colour: (i) => ["底色", "底紋", "圖案"][i],
   ladder: "選擇爵位", matched: "各傳統的等級按其內部次序對應，價格完全相同。",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `晉升需 ${n(v)} TIDE`, yours: "你的爵位", passed: "低於你的爵位", onePerDistrict: "每區一位", duchyTaken: "你的區已有公爵",
   buy: "取得此爵位", ask: (x) => `成為${x}？`, askText: (c, l) => `你將支付 ${n(c)} TIDE，剩餘 ${n(l)}。TIDE 不會退還。紋章和傳統可隨時免費更改。`,
@@ -78,7 +78,7 @@ const zh: TitleStrings = {
 
 const id: TitleStrings = {
   title: "Gelar dan lambang", about: "Kehormatan bagi yang menginginkannya", intro: "Gelar adalah kehormatan. Gelar tidak memberi suara dan tidak memberi pendapatan. Yang kamu bayar kembali ke Cadangan.",
-  seen: "Beginilah orang lain melihatmu", yourName: "Namamu", tradition: "Tradisi", field: "Latar", charge: "Gambar", colours: "Warna", colour: (i) => ["Latar", "Pola", "Gambar"][i],
+  seen: "Beginilah orang lain melihatmu", preview: "Ini pratinjau. Kamu belum punya gelar.", yourName: "Namamu", tradition: "Tradisi", field: "Latar", charge: "Gambar", colours: "Warna", colour: (i) => ["Latar", "Pola", "Gambar"][i],
   ladder: "Pilih gelar", matched: "Tingkat dicocokkan menurut urutannya dalam setiap tradisi. Harganya sama di mana pun.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE untuk naik`, yours: "Gelarmu", passed: "Di bawah gelarmu", onePerDistrict: "Satu untuk tiap distrik", duchyTaken: "Distrikmu sudah punya adipati",
   buy: "Ambil gelar ini", ask: (x) => `Menjadi ${x}?`, askText: (c, l) => `Kamu membayar ${n(c)} TIDE dan tersisa ${n(l)}. TIDE tidak dikembalikan. Lambang dan tradisi bisa diganti gratis kapan saja.`,
@@ -92,7 +92,7 @@ const id: TitleStrings = {
 
 const fr: TitleStrings = {
   title: "Titres et blasons", about: "Un honneur pour ceux qui le souhaitent", intro: "Un titre est un honneur. Il ne donne ni voix ni revenu. Ce que vous payez retourne à la Réserve.",
-  seen: "Voici comment les autres vous voient", yourName: "Votre nom", tradition: "Tradition", field: "Champ", charge: "Figure", colours: "Couleurs", colour: (i) => ["Champ", "Motif", "Figure"][i],
+  seen: "Voici comment les autres vous voient", preview: "Ceci est un aperçu. Vous n'avez pas encore de titre.", yourName: "Votre nom", tradition: "Tradition", field: "Champ", charge: "Figure", colours: "Couleurs", colour: (i) => ["Champ", "Motif", "Figure"][i],
   ladder: "Choisissez un titre", matched: "Les rangs sont associés selon leur ordre dans chaque tradition. Le prix est le même partout.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE pour monter`, yours: "Votre titre", passed: "Sous votre titre", onePerDistrict: "Un seul par quartier", duchyTaken: "Votre quartier a déjà son duc",
   buy: "Prendre ce titre", ask: (x) => `Devenir ${x} ?`, askText: (c, l) => `Vous payez ${n(c)} TIDE et il vous en reste ${n(l)}. Les TIDE ne sont pas rendus. Le blason et la tradition se changent gratuitement à tout moment.`,
@@ -106,7 +106,7 @@ const fr: TitleStrings = {
 
 const de: TitleStrings = {
   title: "Titel und Wappen", about: "Eine Ehre für alle, die sie möchten", intro: "Ein Titel ist eine Ehre. Er bringt keine Stimmen und kein Einkommen. Was du zahlst, geht zurück in die Reserve.",
-  seen: "So sehen dich andere", yourName: "Dein Name", tradition: "Tradition", field: "Feld", charge: "Figur", colours: "Farben", colour: (i) => ["Feld", "Muster", "Figur"][i],
+  seen: "So sehen dich andere", preview: "Das ist eine Vorschau. Du hast noch keinen Titel.", yourName: "Dein Name", tradition: "Tradition", field: "Feld", charge: "Figur", colours: "Farben", colour: (i) => ["Feld", "Muster", "Figur"][i],
   ladder: "Wähle einen Titel", matched: "Die Stufen sind nach ihrer Reihenfolge in jeder Tradition zugeordnet. Der Preis ist überall gleich.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE zum Aufstieg`, yours: "Dein Titel", passed: "Unter deinem Titel", onePerDistrict: "Einer je Bezirk", duchyTaken: "Dein Bezirk hat schon einen Herzog",
   buy: "Diesen Titel nehmen", ask: (x) => `${x} werden?`, askText: (c, l) => `Du zahlst ${n(c)} TIDE und behältst ${n(l)}. Die TIDE werden nicht erstattet. Wappen und Tradition kannst du jederzeit kostenlos ändern.`,
@@ -120,7 +120,7 @@ const de: TitleStrings = {
 
 const bg: TitleStrings = {
   title: "Титли и гербове", about: "Чест за тези, които я искат", intro: "Титлата е чест. Тя не дава нито гласове, нито доход. Платеното се връща в Резерва.",
-  seen: "Така ви виждат другите", yourName: "Вашето име", tradition: "Традиция", field: "Поле", charge: "Фигура", colours: "Цветове", colour: (i) => ["Поле", "Шарка", "Фигура"][i],
+  seen: "Така ви виждат другите", preview: "Това е преглед. Още нямате титла.", yourName: "Вашето име", tradition: "Традиция", field: "Поле", charge: "Фигура", colours: "Цветове", colour: (i) => ["Поле", "Шарка", "Фигура"][i],
   ladder: "Изберете титла", matched: "Степените са съпоставени по реда им във всяка традиция. Цената е една и съща навсякъде.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE за издигане`, yours: "Вашата титла", passed: "Под вашата титла", onePerDistrict: "По един за всеки квартал", duchyTaken: "Вашият квартал вече има херцог",
   buy: "Вземете тази титла", ask: (x) => `Искате ли титлата ${x}?`, askText: (c, l) => `Плащате ${n(c)} TIDE и ви остават ${n(l)}. TIDE не се връщат. Гербът и традицията могат да се сменят безплатно по всяко време.`,
@@ -134,7 +134,7 @@ const bg: TitleStrings = {
 
 const it: TitleStrings = {
   title: "Titoli e stemmi", about: "Un onore per chi lo desidera", intro: "Un titolo è un onore. Non dà voti né reddito. Quello che paghi torna alla Riserva.",
-  seen: "Così ti vedono gli altri", yourName: "Il tuo nome", tradition: "Tradizione", field: "Campo", charge: "Figura", colours: "Colori", colour: (i) => ["Campo", "Motivo", "Figura"][i],
+  seen: "Così ti vedono gli altri", preview: "Questa è un'anteprima. Non hai ancora un titolo.", yourName: "Il tuo nome", tradition: "Tradizione", field: "Campo", charge: "Figura", colours: "Colori", colour: (i) => ["Campo", "Motivo", "Figura"][i],
   ladder: "Scegli un titolo", matched: "I gradi sono abbinati secondo il loro ordine in ogni tradizione. Il prezzo è uguale ovunque.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE per salire`, yours: "Il tuo titolo", passed: "Sotto il tuo titolo", onePerDistrict: "Uno per ogni quartiere", duchyTaken: "Il tuo quartiere ha già il suo duca",
   buy: "Prendi questo titolo", ask: (x) => `Diventare ${x}?`, askText: (c, l) => `Paghi ${n(c)} TIDE e te ne restano ${n(l)}. I TIDE non vengono restituiti. Stemma e tradizione si cambiano gratis in ogni momento.`,
@@ -148,7 +148,7 @@ const it: TitleStrings = {
 
 const ar: TitleStrings = {
   title: "الألقاب والشعارات", about: "شرف لمن يرغب فيه", intro: "اللقب شرف. لا يمنح أصواتًا ولا دخلًا. وما تدفعه يعود إلى الاحتياطي.",
-  seen: "هكذا يراك الآخرون", yourName: "اسمك", tradition: "التقليد", field: "الخلفية", charge: "الرمز", colours: "الألوان", colour: (i) => ["الخلفية", "النقش", "الرمز"][i],
+  seen: "هكذا يراك الآخرون", preview: "هذه معاينة. ليس لديك لقب بعد.", yourName: "اسمك", tradition: "التقليد", field: "الخلفية", charge: "الرمز", colours: "الألوان", colour: (i) => ["الخلفية", "النقش", "الرمز"][i],
   ladder: "اختر لقبًا", matched: "رُتبت الدرجات حسب تسلسلها في كل تقليد. والسعر واحد في الجميع.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE للترقية`, yours: "لقبك", passed: "أدنى من لقبك", onePerDistrict: "واحد لكل حي", duchyTaken: "لحيّك دوق بالفعل",
   buy: "احصل على هذا اللقب", ask: (x) => `هل تريد لقب ${x}؟`, askText: (c, l) => `تدفع ${n(c)} TIDE ويبقى لديك ${n(l)}. لا تُسترد TIDE. ويمكن تغيير الشعار والتقليد مجانًا في أي وقت.`,
@@ -162,7 +162,7 @@ const ar: TitleStrings = {
 
 const es: TitleStrings = {
   title: "Títulos y escudos", about: "Un honor para quien lo desee", intro: "Un título es un honor. No da votos ni ingresos. Lo que pagas vuelve a la Reserva.",
-  seen: "Así te ven los demás", yourName: "Tu nombre", tradition: "Tradición", field: "Campo", charge: "Figura", colours: "Colores", colour: (i) => ["Campo", "Patrón", "Figura"][i],
+  seen: "Así te ven los demás", preview: "Es una vista previa. Todavía no tienes título.", yourName: "Tu nombre", tradition: "Tradición", field: "Campo", charge: "Figura", colours: "Colores", colour: (i) => ["Campo", "Patrón", "Figura"][i],
   ladder: "Elige un título", matched: "Los rangos se corresponden por su orden en cada tradición. El precio es el mismo en todas.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE para ascender`, yours: "Tu título", passed: "Por debajo de tu título", onePerDistrict: "Uno por distrito", duchyTaken: "Tu distrito ya tiene duque",
   buy: "Tomar este título", ask: (title) => `¿Tomar el título de ${title}?`, askText: (cost, left) => `Pagas ${n(cost)} TIDE y te quedan ${n(left)}. El TIDE no se devuelve. Tu escudo y tu tradición se pueden cambiar gratis cuando quieras.`,
@@ -176,7 +176,7 @@ const es: TitleStrings = {
 
 const pt: TitleStrings = {
   title: "Títulos e brasões", about: "Uma honra para quem quiser", intro: "Um título é uma honra. Não dá votos nem renda. O que você paga volta para a Reserva.",
-  seen: "É assim que os outros veem você", yourName: "Seu nome", tradition: "Tradição", field: "Campo", charge: "Figura", colours: "Cores", colour: (i) => ["Campo", "Padrão", "Figura"][i],
+  seen: "É assim que os outros veem você", preview: "Isto é uma prévia. Você ainda não tem um título.", yourName: "Seu nome", tradition: "Tradição", field: "Campo", charge: "Figura", colours: "Cores", colour: (i) => ["Campo", "Padrão", "Figura"][i],
   ladder: "Escolha um título", matched: "Os graus correspondem pela ordem em cada tradição. O preço é o mesmo em todas.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `${n(v)} TIDE para subir`, yours: "Seu título", passed: "Abaixo do seu título", onePerDistrict: "Um por distrito", duchyTaken: "Seu distrito já tem duque",
   buy: "Assumir este título", ask: (title) => `Assumir o título de ${title}?`, askText: (cost, left) => `Você paga ${n(cost)} TIDE e fica com ${n(left)}. O TIDE não é devolvido. Seu brasão e sua tradição podem ser mudados de graça quando quiser.`,
@@ -190,7 +190,7 @@ const pt: TitleStrings = {
 
 const ja: TitleStrings = {
   title: "称号と紋章", about: "望む人のための栄誉", intro: "称号は栄誉であり、票も収入も得られません。支払った額はリザーブに戻ります。",
-  seen: "ほかの人にはこう見えます", yourName: "あなたの名前", tradition: "伝統", field: "盾の地", charge: "図柄", colours: "色", colour: (i) => ["地", "模様", "図柄"][i],
+  seen: "ほかの人にはこう見えます", preview: "これはプレビューです。まだ爵位はありません。", yourName: "あなたの名前", tradition: "伝統", field: "盾の地", charge: "図柄", colours: "色", colour: (i) => ["地", "模様", "図柄"][i],
   ladder: "称号を選ぶ", matched: "位はそれぞれの伝統の順序に合わせて対応しています。価格はどこでも同じです。",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `昇格まで${n(v)} TIDE`, yours: "あなたの称号", passed: "現在の称号より下", onePerDistrict: "1地区に1人", duchyTaken: "あなたの地区にはすでに公爵がいます",
   buy: "この称号を得る", ask: (title) => `「${title}」の称号を得ますか？`, askText: (cost, left) => `${n(cost)} TIDEを支払い、残りは${n(left)}です。TIDEは返却されません。紋章と伝統はいつでも無料で変更できます。`,
@@ -204,7 +204,7 @@ const ja: TitleStrings = {
 
 const ko: TitleStrings = {
   title: "칭호와 문장", about: "원하는 이를 위한 영예", intro: "칭호는 영예입니다. 표도 수입도 주지 않습니다. 낸 금액은 리저브로 돌아갑니다.",
-  seen: "다른 사람에게 보이는 모습", yourName: "내 이름", tradition: "전통", field: "방패 바탕", charge: "도안", colours: "색", colour: (i) => ["바탕", "무늬", "도안"][i],
+  seen: "다른 사람에게 보이는 모습", preview: "미리보기입니다. 아직 작위가 없습니다.", yourName: "내 이름", tradition: "전통", field: "방패 바탕", charge: "도안", colours: "색", colour: (i) => ["바탕", "무늬", "도안"][i],
   ladder: "칭호 고르기", matched: "단계는 각 전통의 순서에 맞춰 대응합니다. 가격은 어디서나 같습니다.",
   tide: (v) => `${n(v)} TIDE`, toRise: (v) => `승급에 ${n(v)} TIDE`, yours: "내 칭호", passed: "내 칭호보다 아래", onePerDistrict: "구역마다 한 명", duchyTaken: "내 구역에는 이미 공작이 있습니다",
   buy: "이 칭호 받기", ask: (title) => `${title} 칭호를 받을까요?`, askText: (cost, left) => `${n(cost)} TIDE를 내고 ${n(left)}이(가) 남습니다. TIDE는 돌려받지 못합니다. 문장과 전통은 언제든 무료로 바꿀 수 있습니다.`,

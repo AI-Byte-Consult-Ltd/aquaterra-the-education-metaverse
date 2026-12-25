@@ -6,6 +6,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchPlayers, isStaff, type AccountError, type PlayerRow } from "@/game/account/api";
 import { accountLocale, accountStrings } from "@/game/account/strings";
+import PlayerSearch from "@/game/account/PlayerSearch";
 import AdminEconomy from "@/game/economy/AdminEconomy";
 import { AdminTreasury } from "@/game/bank/ui";
 import AdminBuild from "@/game/build/AdminBuild";
@@ -67,6 +68,7 @@ const Admin = () => {
           <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{t.loading}</p>
         ) : (
           <>
+            {session && <PlayerSearch session={session} />}
             <div className="mb-4 flex gap-3">
               <div className="rounded-xl border border-border px-4 py-3">
                 <div className="text-xs text-muted-foreground">{t.total}</div>

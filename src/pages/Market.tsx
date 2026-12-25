@@ -15,6 +15,7 @@ import {
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { marketStrings } from "@/game/market/strings";
 import Barter from "@/game/agency/Barter";
+import LandPrices from "@/game/market/LandPrices";
 
 /** A holiday crop out of its season is still sold with the harvest. */
 const sectionOf = (c: Crop) => (c.source === "season" ? "farm" : c.source ?? "farm");
@@ -175,6 +176,8 @@ const Market = () => {
               })}
             </ul>
           )}
+
+          <LandPrices />
 
           <div id="trade" className="scroll-mt-4">
             <Panel title={selCrop ? name(selCrop.key) : t.book} icon={Store}>

@@ -1,12 +1,20 @@
 -- AquaTerra 1.9.2: what a resident does in the game, for the staff only (/admin). One-off migration (never per request). Safe to run again.
+-- playercard {text}: up to 12 residents whose name, @handle or email holds the text.
 -- playercard {handle}: joined, last seen, land, purse, what happened in 30 days by kind and the last moves of the ledger.
 CREATE OR REPLACE FUNCTION aquaterra_playercard(req jsonb) RETURNS jsonb LANGUAGE plpgsql STABLE AS $fn$
-DECLARE me text; my_role text; w aquaterra_players;
+DECLARE me text; my_role text; w aquaterra_players; q text;
 BEGIN
   SELECT p.email, p.role INTO me, my_role FROM aquaterra_sessions s JOIN aquaterra_players p ON p.email = s.email
    WHERE s.token_hash = encode(sha256(convert_to(COALESCE(req->>'session', ''), 'UTF8')), 'hex') AND s.expires_at > now();
   IF me IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'session', 'status', 401); END IF;
   IF COALESCE(my_role, '') NOT IN ('founder', 'admin') THEN RETURN jsonb_build_object('ok', false, 'error', 'forbidden', 'status', 403); END IF;
+  q := lower(btrim(replace(left(COALESCE(req->>'text', ''), 60), '@', '')));
+  IF q <> '' THEN
+    RETURN jsonb_build_object('ok', true, 'found', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', z.display_name, 'handle', z.handle, 'joined', z.created_at) ORDER BY z.k, z.created_at DESC) FROM (
+      SELECT p.display_name, p.handle, p.created_at, CASE WHEN q IN (p.handle, lower(p.display_name)) THEN 0 WHEN starts_with(p.handle, q) OR starts_with(lower(p.display_name), q) THEN 1 ELSE 2 END k
+      FROM aquaterra_players p WHERE p.handle IS NOT NULL AND p.email NOT LIKE '%@deleted.invalid'
+        AND (position(q IN p.handle) > 0 OR position(q IN lower(COALESCE(p.display_name, ''))) > 0 OR position(q IN lower(p.email)) > 0) ORDER BY 4, 3 DESC LIMIT 12) z), '[]'::jsonb));
+  END IF;
   SELECT * INTO w FROM aquaterra_players WHERE handle = lower(COALESCE(req->>'handle', ''));
   IF w.email IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'not_found'); END IF;
   RETURN jsonb_build_object('ok', true, 'card', jsonb_build_object(

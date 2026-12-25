@@ -7,6 +7,8 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { deleteChat, fetchSocial, likePlot, reportChat, sendChat, signGuestbook, type Social as S, type SocialError, type SocialPlot, type SocialResult } from "@/game/social/api";
+import { findResidents, openTag, putTag, splitTags, type Found } from "@/game/social/mention";
+import { stepWords } from "@/game/ui/stepWords";
 import { nameColor } from "@/game/plus/colors";
 import { socialStrings } from "@/game/social/strings";
 
@@ -23,6 +25,9 @@ export default function Social() {
   const [district, setDistrict] = useState<number | null>(null);
   const [text, setText] = useState("");
   const [notes, setNotes] = useState<Record<number, string>>({});
+  const [found, setFound] = useState<Found[]>([]);
+  const box = useRef<HTMLInputElement | null>(null);
+  const w = stepWords(language);
   const bottom = useRef<HTMLDivElement | null>(null);
 
   const show = useCallback((r: SocialResult, quiet = false) => {
@@ -46,6 +51,23 @@ export default function Social() {
   }, [tab, session, district, show]);
   const lastId = data?.messages.at(-1)?.id;
   useEffect(() => { bottom.current?.scrollIntoView({ block: "nearest" }); }, [lastId]);
+
+  // calling a resident: the names under the box follow what is written after @
+  const tag = openTag(text);
+  useEffect(() => {
+    if (!session || !tag) return setFound([]);
+    let live = true;
+    const id = window.setTimeout(() => void findResidents(session, tag).then((r) => live && setFound(r)), 250);
+    return () => {
+      live = false;
+      window.clearTimeout(id);
+    };
+  }, [session, tag]);
+  const call = (next: string) => {
+    setText(next);
+    setFound([]);
+    box.current?.focus();
+  };
 
   const act = async (key: string, run: () => Promise<SocialResult>) => {
     setBusy(key);
@@ -117,7 +139,7 @@ export default function Social() {
               <div key={m.id} className={`group flex ${m.mine ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.mine ? "rounded-br-sm bg-teal-600/80 text-white" : "rounded-bl-sm bg-muted"}`}>
                   {!m.mine && <p className="text-[11px] font-semibold text-teal-300" style={{ color: nameColor(m.color) }}>{m.name}</p>}
-                  <p className="whitespace-pre-wrap break-words">{m.msg}</p>
+                  <p className="whitespace-pre-wrap break-words">{splitTags(m.msg).map((x, i) => (x[0] === "@" ? <span key={i} className="font-semibold text-cyan-200">{x}</span> : x))}</p>
                   <div className="mt-0.5 flex items-center justify-end gap-2 text-[10px] opacity-70">
                     <span>{t.ago(now - m.at)}</span>
                     {me && (m.mine ? (
@@ -132,19 +154,28 @@ export default function Social() {
             ))}
             <div ref={bottom} />
           </div>
+          {me && found.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 border-t border-border p-3 pb-0">
+              {found.map((f) => (
+                <button key={f.handle} type="button" onClick={() => call(putTag(text, f.handle))} className="min-h-9 rounded-full bg-muted px-3 text-sm">
+                  <span className="font-semibold">{f.name}</span> <span className="text-muted-foreground">@{f.handle}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {me ? (
             <form className="flex gap-2 border-t border-border p-3" onSubmit={(e) => {
               e.preventDefault();
               if (!text.trim()) return;
               void act("send", () => sendChat(session!, text, district)).then((ok) => { if (ok) setText(""); });
             }}>
-              <input value={text} maxLength={data.rules.msgMax} onChange={(e) => setText(e.target.value)} placeholder={t.placeholder}
+              <input ref={box} value={text} maxLength={data.rules.msgMax} onChange={(e) => setText(e.target.value)} placeholder={t.placeholder}
                 className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm" />
               <button type="submit" disabled={busy !== null || !text.trim()}
                 className="flex items-center gap-1 rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"><Send className="h-4 w-4" />{t.send}</button>
             </form>
           ) : null}
-          <p className="px-3 pb-3 text-[11px] text-muted-foreground">{t.chatRules(data.rules.msgMax)}</p>
+          <p className="px-3 pb-3 text-[11px] text-muted-foreground">{me ? `${w.tagHint} ` : ""}{t.chatRules(data.rules.msgMax)}</p>
         </div>
       ) : tab === "visit" ? (
         <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
