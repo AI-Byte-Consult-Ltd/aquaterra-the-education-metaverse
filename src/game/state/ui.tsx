@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { sign, stand, vote, withdraw, type Body, type Chamber, type GovError, type Proposal, type Result } from "./api";
+import { amendWords } from "./amendWords";
 import { stateLocale, stateStrings, type StateStrings } from "./strings";
 
 export const useStateT = () => {
@@ -144,6 +145,7 @@ function TallyBar({ y, n, a, e }: { y: number; n: number; a: number; e: number }
 /** Voting, signing and standing for one proposal. The server decides who may do what. */
 export function VoteBox({ p, onChange, compact = false }: { p: Proposal; onChange: (p: Proposal) => void; compact?: boolean }) {
   const { t, when } = useStateT();
+  const w = amendWords(useLanguage().language);
   const { session, signOut } = useAccount();
   const location = useLocation();
   const [busy, setBusy] = useState<string | null>(null);
@@ -221,21 +223,30 @@ export function VoteBox({ p, onChange, compact = false }: { p: Proposal; onChang
       <div className="space-y-2">
         <p className="text-xs text-muted-foreground">{t.closes(when(p.stageEnds))} · {t.secretBallot}</p>
         {compact && <p className="text-xs text-muted-foreground">{p.candidates ?? 0} {t.candidates.toLowerCase()}</p>}
+        {!compact && p.against && <p className="text-sm">{w.ballotHelp}</p>}
         {!session ? login : !p.me?.canVote ? (
           <p className="text-xs text-muted-foreground">{t.notYourVote}</p>
         ) : (
           !compact && (
             <ul className="space-y-1.5">
               {list.map((c) => (
-                <li key={c.n} className={`flex items-center justify-between gap-2 rounded-lg border p-2 ${p.me?.vote === String(c.n) ? "border-emerald-400/70 bg-emerald-400/10" : "border-border"}`}>
+                <li key={c.n} className={`flex items-center justify-between gap-2 rounded-lg border p-2 ${p.me?.vote === String(c.n) ? "border-emerald-400/70 bg-emerald-400/10" : p.myAgainst?.includes(c.n) ? "border-rose-400/70 bg-rose-400/10" : "border-border"}`}>
                   <div className="min-w-0">
                     <div className="font-medium">{c.name}</div>
                     {c.statement && <div className="truncate text-xs text-muted-foreground">{c.statement}</div>}
                   </div>
-                  <button disabled={!!busy} onClick={() => act(`c${c.n}`, () => vote(session, p.id, String(c.n)))} className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md bg-emerald-500 px-3 text-sm font-semibold text-black hover:bg-emerald-400 disabled:opacity-50">
-                    {busy === `c${c.n}` ? <Loader2 className="h-4 w-4 animate-spin" /> : p.me?.vote === String(c.n) ? <Check className="h-4 w-4" /> : null}
-                    {t.voteFor}
-                  </button>
+                  <div className="flex shrink-0 gap-1.5">
+                    <button disabled={!!busy} aria-pressed={p.me?.vote === String(c.n)} onClick={() => act(`c${c.n}`, () => vote(session, p.id, String(c.n)))} className={`inline-flex h-10 items-center gap-1 rounded-md px-3 text-sm font-semibold disabled:opacity-50 ${p.against && p.me?.vote !== String(c.n) ? "border border-emerald-400/70 text-emerald-300 hover:bg-emerald-400/10" : "bg-emerald-500 text-black hover:bg-emerald-400"}`}>
+                      {busy === `c${c.n}` ? <Loader2 className="h-4 w-4 animate-spin" /> : p.me?.vote === String(c.n) ? <Check className="h-4 w-4" /> : null}
+                      {p.against ? w.pro : t.voteFor}
+                    </button>
+                    {p.against && (
+                      <button disabled={!!busy} aria-pressed={!!p.myAgainst?.includes(c.n)} onClick={() => act(`n${c.n}`, () => vote(session, p.id, `-${c.n}`))} className={`inline-flex h-10 items-center gap-1 rounded-md px-3 text-sm font-semibold disabled:opacity-50 ${p.myAgainst?.includes(c.n) ? "bg-rose-500 text-black hover:bg-rose-400" : "border border-rose-400/70 text-rose-300 hover:bg-rose-400/10"}`}>
+                        {busy === `n${c.n}` ? <Loader2 className="h-4 w-4 animate-spin" /> : p.myAgainst?.includes(c.n) ? <X className="h-4 w-4" /> : null}
+                        {w.contra}
+                      </button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

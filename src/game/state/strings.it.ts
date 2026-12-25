@@ -241,6 +241,7 @@ export const it: StateStrings = {
     "G1: altrimenti sì, seguendo gli organi dei cittadini.",
   ],
   errors: {
+    reason: "Scrivi un motivo.", amend: "Questa proposta non si può modificare ora, oppure il tuo emendamento è ancora in attesa.",
     session: "La tua sessione è scaduta. Accedi di nuovo.",
     forbidden: "Non ricopri la carica necessaria.",
     not_found: "Non trovato.",

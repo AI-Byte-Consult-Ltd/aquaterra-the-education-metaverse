@@ -11,11 +11,11 @@ export const GOV_ENDPOINT = (import.meta.env.VITE_GOV_ENDPOINT as string | undef
 export type GovError =
   | "session" | "forbidden" | "not_found" | "closed" | "not_eligible" | "no_name" | "no_home" | "cooldown" | "office" | "too_many"
   | "kind" | "title" | "body" | "district" | "param" | "amount" | "address" | "floors" | "name" | "post" | "citizen" | "choice"
-  | "funds" | "ledger" | "action" | "law" | "network";
+  | "funds" | "ledger" | "action" | "law" | "reason" | "amend" | "network";
 
 const KNOWN = new Set<GovError>([
   "session", "forbidden", "not_found", "closed", "not_eligible", "no_name", "no_home", "cooldown", "office", "too_many",
-  "kind", "title", "body", "district", "param", "amount", "address", "floors", "name", "post", "citizen", "choice", "funds", "ledger", "action", "law",
+  "kind", "title", "body", "district", "param", "amount", "address", "floors", "name", "post", "citizen", "choice", "funds", "ledger", "action", "law", "reason", "amend",
 ]);
 
 export type Result<T> = { ok: true; data: T; error?: undefined } | { ok: false; data?: undefined; error: GovError };
@@ -47,7 +47,7 @@ export interface StageResult extends Partial<Tally> {
   skipped?: boolean;
   unopposed?: boolean;
   winners?: string[];
-  candidates?: { name: string; votes: number }[];
+  candidates?: { name: string; votes: number; against?: number }[];
   at: string;
 }
 
@@ -73,6 +73,26 @@ export interface Proposal {
   me: { canVote: boolean; vote: string | null; signed: boolean; canSign: boolean; stood: boolean; isAuthor: boolean } | null;
   rollCall?: { stage: number; name: string; ai: boolean; choice: string; reason: string | null; at: string }[];
   candidateList?: { n: number; name: string; statement: string; votes: number | null }[];
+  /** From 2026-12-26 (server/governance/amendments-2026-12-26.sql). */
+  canAmend?: boolean;
+  canVeto?: boolean;
+  /** In this election citizens may also vote against a candidate. */
+  against?: boolean;
+  myAgainst?: number[];
+  againstVotes?: Record<string, number> | null;
+  amendments?: Amendment[];
+  versions?: { n: number; title: string; body: string; signatures: number; votes: number; until: string }[];
+}
+
+export interface Amendment {
+  id: number;
+  author: string;
+  title: string;
+  body: string;
+  reason: string;
+  status: "pending" | "accepted" | "declined" | "vetoed";
+  note: string | null;
+  at: string;
 }
 
 export interface Param {
@@ -217,6 +237,13 @@ export const sign = (session: string, id: number) => call<{ proposal: Proposal }
 export const withdraw = (session: string, id: number) => call<{ proposal: Proposal }>({ action: "withdraw", session, id });
 export const vote = (session: string, id: number, choice: string, reason?: string) =>
   call<{ proposal: Proposal }>({ action: "vote", session, id, choice, ...(reason ? { reason } : {}) });
+export const amend = (session: string, id: number, title: string, body: string, reason: string) =>
+  call<{ proposal: Proposal }>({ action: "amend", session, id, title, body, reason });
+/** The author answers an amendment. "yes" changes the text and starts signatures and votes again. */
+export const amendAnswer = (session: string, id: number, choice: "yes" | "no") => call<{ proposal: Proposal }>({ action: "amend_answer", session, id, choice });
+/** Only the Founder; the reason is public. */
+export const vetoProposal = (session: string, id: number, reason: string) => call<{ proposal: Proposal }>({ action: "veto", session, id, reason });
+export const vetoAmendment = (session: string, id: number, reason: string) => call<{ proposal: Proposal }>({ action: "amend_veto", session, id, reason });
 export const stand = (session: string, id: number, statement: string) => call<{ proposal: Proposal }>({ action: "stand", session, id, statement });
 export const disburse = (session: string, line: number, to: string, amount: number, memo: string) =>
   call<{ ok: true }>({ action: "disburse", session, line, to, amount, memo });

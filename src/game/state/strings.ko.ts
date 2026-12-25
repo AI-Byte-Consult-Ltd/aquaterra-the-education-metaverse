@@ -240,6 +240,7 @@ export const ko: StateStrings = {
 "G1: 그 밖에는 시민 기관을 따라 찬성.",
 ],
   errors: {
+    reason: "이유를 적어 주세요.", amend: "지금은 이 제안을 수정할 수 없거나 당신의 수정안이 아직 대기 중입니다.",
     session: "세션이 종료되었습니다. 다시 로그인하세요.",
     forbidden: "이 일을 할 공직을 맡고 있지 않습니다.",
     not_found: "찾을 수 없습니다.",
