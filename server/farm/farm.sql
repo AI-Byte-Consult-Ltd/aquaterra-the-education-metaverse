@@ -313,7 +313,7 @@ BEGIN
   -- Offices and district bonds: server/bonds/bonds.sql, same webhook.
   IF act IN ('bonds', 'bondbuy', 'bondredeem', 'officeopen', 'officecollect') THEN RETURN aquaterra_bonds(req); END IF;
   -- Storm Watch, the city co-op event: server/storm/storm.sql, same webhook.
-  IF act IN ('storm', 'stormshift', 'stormgive', 'stormfund') THEN RETURN aquaterra_storm(req); END IF;
+  IF act IN ('storm', 'stormshift', 'stormgive', 'stormfund', 'stormrepair') THEN RETURN aquaterra_storm(req); END IF;
   -- Garage, trade routes and races: server/garage/garage.sql, same webhook.
   IF act IN ('garage', 'vehiclebuy', 'routego', 'routedone', 'raceenter') THEN RETURN aquaterra_garage(req); END IF;
   -- Decor, Atelier and bundles: server/decor/decor.sql, same webhook.

@@ -65,7 +65,7 @@ check(psql("SELECT count(*) FROM aquaterra_notices WHERE email = 'gus@x' AND kin
 barn("wheat", 50)
 v = do("eda", "cook", item="nutbread")
 check(v["neighbours"] == [] and do("eda", "dishgive", id=v["cooked"], plotId=4001)["error"] == "neighbour", "one plate a day")
-check(do("eda", "dishkeep", id=v["cooked"])["table"][0] == {"id": v["cooked"], "dish": "nutbread", "from": None}, "on my own table")
+check(do("eda", "dishkeep", id=v["cooked"])["table"][0] == {"id": v["cooked"], "dish": "nutbread", "from": None, "used": None, "canFeed": False, "mastery": 0}, "on my own table")
 
 # the whole book
 psql("UPDATE aquaterra_forage_bag SET units = 99 WHERE email = 'eda@x'")
@@ -83,5 +83,60 @@ check(call("eda", action="decorbuy", item="kitchengarden")["ok"] is False, "cann
 # the next day
 psql("UPDATE aquaterra_forage_taken SET day = day - 1")
 check(not any(f["taken"] for f in do("eda")["finds"]), "new finds every day")
-check(total() == start, "no Tide moved")
+check(total() == start, "no Tide made or lost")
+
+# --- what a dish is good for (2026-12-26)
+bal = lambda e: int(psql(f"SELECT balance FROM aquaterra_wallets WHERE account = '{e}'"))
+prices = {r["key"]: (r["pct"], r["hours"], r["tide"]) for r in v["recipes"]}
+check(prices["foresttea"] == (10, 2, 4) and prices["berrycake"] == (20, 4, 11), f"from 10%, 2 h, 4 TIDE to 20%, 4 h, 11 TIDE {prices}")
+psql("UPDATE aquaterra_wallets SET income_day = NULL") if psql("SELECT count(*) FROM information_schema.columns WHERE table_name = 'aquaterra_wallets' AND column_name = 'income_day'") == "1" else None
+b0 = bal("eda@x")
+v = do("eda", "cook", item="berrycake")
+dish = v["cooked"]
+v = do("eda", "dishsell", id=dish)
+check(v["ok"] and v["paid"] == 11 and bal("eda@x") == b0 + 11, f"sold for 11 TIDE {v}")
+check(do("eda", "dishsell", id=dish)["error"] == "not_found" and do("eda", "dishfeed", id=dish, works="fields")["error"] == "not_found", "a sold dish is gone")
+check(all(d["id"] != dish for d in v["ready"] + v["table"]), "not on a table either")
+
+psql("DELETE FROM aquaterra_farm_fields")
+v = do("eda", "cook", item="berrycake")
+dish = v["cooked"]
+check(do("eda", "dishfeed", id=dish, works="fields")["error"] == "nobody", "no field, nobody to feed")
+check(do("eda", "dishfeed", id=dish, works="companies")["error"] == "nobody", "no company either")
+check(do("gus", "dishfeed", id=dish, works="fields")["error"] == "not_found", "not the dish of another cook")
+for i in range(4):
+    psql(f"INSERT INTO aquaterra_plots (id, address, district, ax, ay, tiles, price) VALUES ({7000 + i}, 'Field {i}', 'Nowhere', {i}, 900, 64, 10)")
+    psql(f"INSERT INTO aquaterra_plot_owners (plot_id, owner, price_paid) VALUES ({7000 + i}, 'eda@x', 10)")
+    psql(f"INSERT INTO aquaterra_farm_fields (plot_id, owner, crop, units, seed_paid, ready_at) VALUES ({7000 + i}, 'eda@x', 'wheat', {100 + 100 * i}, 1, now() + interval '1 day')")
+units = lambda: [int(x) for x in psql("SELECT units FROM aquaterra_farm_fields ORDER BY plot_id").split()]
+m = do("eda")["mastery"]
+check(m == 1, f"more than ten dishes cooked: one point of mastery, got {m}")
+v = do("eda", "dishfeed", id=dish, works="fields")
+check(v["ok"] and v["fed"] == 3 and units() == [100, 242, 363, 484], f"20% and one point on the three best fields {units()}")
+check(v["table"][0]["used"] == "field" and v["fields"] == 1, f"one field left to feed {v['fields']}")
+v = do("eda", "cook", item="foresttea")
+check(do("eda", "dishfeed", id=v["cooked"], works="fields")["fed"] == 1 and units() == [111, 242, 363, 484], "a field is fed once per sowing")
+
+# companies
+psql("INSERT INTO aquaterra_works (plot_id, owner, kind, factor, since) SELECT 7000 + g, 'eda@x', (SELECT key FROM aquaterra_works_types WHERE in1 IS NULL ORDER BY key LIMIT 1), 1, now() - interval '1 hour' FROM generate_series(0, 1) g")
+psql("UPDATE aquaterra_works SET since = now() - interval '60 hours' WHERE plot_id = 7001")
+v = do("eda", "cook", item="berrycake")
+v = do("eda", "dishfeed", id=v["cooked"], works="companies")
+check(v["ok"] and v["fed"] == 1, f"a company that already waits for its owner is not fed {v.get('error')}")
+h = float(psql("SELECT extract(epoch FROM now() - since) / 3600 FROM aquaterra_works WHERE plot_id = 7000"))
+check(abs(h - 1 - 4 * 1.01) < 0.02, f"four hours of work at once {h}")
+
+# a plate: the cook is paid, the neighbour feeds workers
+psql("UPDATE aquaterra_dishes SET served_at = served_at - interval '1 day'")
+v = do("eda", "cook", item="berrycake")
+b0 = bal("eda@x")
+v = do("eda", "dishgive", id=v["cooked"], plotId=4001)
+check(v["ok"] and v["paid"] == 11 and bal("eda@x") == b0 + 11, "the cook gets 11 TIDE")
+gid = v["given"]
+psql("INSERT INTO aquaterra_farm_fields (plot_id, owner, crop, units, seed_paid, ready_at) VALUES (4001, 'gus@x', 'wheat', 1000, 1, now() + interval '1 day')")
+t = [d for d in do("gus")["table"] if d["id"] == gid][0]
+check(t["canFeed"] is True and t["mastery"] == 2, f"Gus may feed his workers {t}")
+v = do("gus", "dishfeed", id=gid, works="fields")
+check(v["ok"] and int(psql("SELECT units FROM aquaterra_farm_fields WHERE plot_id = 4001")) == 1220, "with the mastery of the cook")
+check(do("gus", "dishfeed", id=gid, works="fields")["error"] == "not_found", "a plate is eaten once")
 print(f"forage: {test_decor.passed} checks passed")

@@ -38,7 +38,6 @@ export const pt: StormStrings = {
 `A Reserva devolve o que você dá, multiplicado pelo avanço da cidade (até 100%).`,
 `Os turnos pagam ${n(tide)} TIDE por ponto do mesmo jeito.`,
 `Se a meta for atingida: +${n(pct)}% a mais, e os três que mais ajudaram recebem mais ${top.map(n).join(" / ")} TIDE.`,
-`Nada do que você construiu pode ser danificado. Se a meta não for atingida, as recompensas só ficam menores.`,
 ],
   you: (p) => `Sua ajuda nesta tempestade: ${n(p)} pontos`,
   earned: (v) => `Ganho em tempestades: ${n(v)} TIDE`,

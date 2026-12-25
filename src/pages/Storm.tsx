@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CloudLightning, Coins, Hammer, Loader2, Package, Trophy } from "lucide-react";
+import { CloudLightning, Coins, Hammer, Home, Loader2, Package, ShieldAlert, ShieldCheck, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
-import { fetchStorm, stormFund, stormGive, stormShift, type Storm as S, type StormError, type StormResult } from "@/game/storm/api";
+import { fetchStorm, stormFund, stormGive, stormRepair, stormShift, type Storm as S, type StormError, type StormResult } from "@/game/storm/api";
 import { stormStrings } from "@/game/storm/strings";
+import { damageWords } from "@/game/storm/damageWords";
+import { fillAll } from "@/game/state/amendWords";
 import { farmStrings } from "@/game/farm/strings";
 import { Choice } from "@/components/Choice";
 
@@ -16,6 +18,7 @@ const DROPS = Array.from({ length: 36 }, (_, i) => ({ left: (i * 37) % 100, dela
 export default function Storm() {
   const { language } = useLanguage();
   const t = stormStrings(language);
+  const w = damageWords(language);
   const goods = farmStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<S | null>(null);
@@ -37,7 +40,8 @@ export default function Storm() {
     }
     setData(r.data);
     if (r.data.added) toast.success(t.toast.added(r.data.added), { icon: "🌊" });
-  }, [signOut, t]);
+    if (r.data.repaired) toast.success(w.done, { icon: "🏠" });
+  }, [signOut, t, w]);
 
   useEffect(() => { void fetchStorm(session).then(show); }, [session, show]);
 
@@ -98,6 +102,37 @@ export default function Storm() {
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
           <div>
+            {me && !!me.repairs?.length && (
+              <section className="mb-5 rounded-xl border border-rose-400/50 bg-rose-500/5 p-4">
+                <h3 className="mb-2 flex items-center gap-2 font-semibold"><Home className="h-4 w-4 text-rose-300" />{w.repairs}</h3>
+                <ul className="space-y-2">
+                  {me.repairs.map((r) => (
+                    <li key={r.plotId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/50 p-2 text-sm">
+                      <span className="min-w-0"><Link to={`/land/${r.plotId}`} className="font-medium hover:text-primary">{r.address}</Link>
+                        <span className="block text-xs text-muted-foreground">{fillAll(w.tools, r.tools, r.haveTools)}</span></span>
+                      <button type="button" disabled={busy !== null || r.tide > me.free} onClick={() => void act(`r${r.plotId}`, () => stormRepair(session!, r.plotId))}
+                        className="min-h-10 rounded-lg bg-rose-400 px-3 text-sm font-semibold text-rose-950 disabled:opacity-40">{fillAll(w.repair, r.tide)}</button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {data.rules.safePoints != null && (
+              <section className="mb-5 rounded-xl border border-border bg-card/60 p-4">
+                <h3 className="mb-2 font-semibold">{w.title}</h3>
+                {me && data.rules.damage && (me.safe || !!me.atRisk) && (
+                  <p className={`mb-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold ${me.safe ? "bg-emerald-500/15 text-emerald-200" : "bg-amber-500/15 text-amber-200"}`}>
+                    {me.safe ? <ShieldCheck className="h-5 w-5 shrink-0" /> : <ShieldAlert className="h-5 w-5 shrink-0" />}
+                    {me.safe ? w.isSafe : fillAll(w.atRisk, me.atRisk!, Math.max(0, data.rules.safePoints - me.points))}
+                  </p>
+                )}
+                <ul className="space-y-1.5 text-sm text-muted-foreground">
+                  {([["🎯", fillAll(w.goal, t.n(st.target))], ["🛡️", fillAll(w.safe, data.rules.safePoints)], ["🌾", fillAll(w.miss, data.rules.lossMin ?? 10, data.rules.lossMax ?? 30)],
+                    ["🏠", w.house], ["🌱", w.fresh]] as const).map(([icon, line]) => <li key={icon} className="flex gap-2"><span aria-hidden>{icon}</span>{line}</li>)}
+                </ul>
+                {!data.rules.damage && <p className="mt-2 text-sm font-medium text-sky-200">{w.first}</p>}
+              </section>
+            )}
             {me && (
               <>
                 <h3 className="mb-2 font-semibold">{t.help}</h3>

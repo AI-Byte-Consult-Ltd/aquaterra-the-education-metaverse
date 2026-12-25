@@ -39,7 +39,6 @@ export const tr: StormStrings = {
     `Verdiğin, şehrin ilerlemesi oranında (en fazla %100) Rezerv'den geri gelir.`,
     `Vardiyalar aynı şekilde puan başına ${n(tide)} TIDE öder.`,
     `Hedefe ulaşılırsa: üstüne +%${n(pct)}, en çok yardım eden üç kişiye ayrıca ${top.map(n).join(" / ")} TIDE.`,
-    `Yaptığın hiçbir şey zarar görmez. Kaçırılan hedef yalnızca daha küçük ödül demektir.`,
   ],
   you: (p: number) => `Bu fırtınadaki yardımın: ${n(p)} puan`,
   earned: (v: number) => `Fırtınalardan kazanılan: ${n(v)} TIDE`,
