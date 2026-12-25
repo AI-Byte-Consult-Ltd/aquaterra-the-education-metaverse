@@ -1,0 +1,175 @@
+<en-US>
+• Kitchen: feed your workers with a dish, treat a neighbour or sell it.
+• Storms can now harm harvests, roads and houses. Help the city and yours stay safe.
+• Suggest amendments to proposals and vote for or against candidates.
+• Expo Park: ten one-of-a-kind monuments.
+• City Technology, land prices by district, @names in City Square.
+</en-US>
+<zh-CN>
+• 厨房：用菜肴喂饱工人、招待邻居或出售。
+• 风暴现在会损坏收成、道路和房屋。帮助城市，你的财产就安全。
+• 可以对提案提出修正，并对候选人投赞成或反对票。
+• 博览公园：十座独一无二的纪念碑。
+• 城市科技、各区地价、城市广场 @点名。
+</zh-CN>
+<zh-TW>
+• 廚房：用菜餚餵飽工人、招待鄰居或出售。
+• 風暴現在會損壞收成、道路和房屋。幫助城市，你的財產就安全。
+• 可以對提案提出修正，並對候選人投贊成或反對票。
+• 博覽公園：十座獨一無二的紀念碑。
+• 城市科技、各區地價、城市廣場 @點名。
+</zh-TW>
+<hi-IN>
+• रसोई: पकवान से अपने कामगारों को खिलाएँ, पड़ोसी को दें या बेचें।
+• तूफ़ान अब फ़सल, सड़कें और घर बिगाड़ सकते हैं। शहर की मदद करें, आपका सब सुरक्षित रहेगा।
+• प्रस्तावों में बदलाव सुझाएँ, उम्मीदवार के पक्ष या विपक्ष में वोट दें।
+• एक्सपो पार्क: दस अनोखे स्मारक।
+• शहर की तकनीक, ज़िलों में ज़मीन के दाम, चौक में @नाम।
+</hi-IN>
+<es-ES>
+• Cocina: alimenta a tus trabajadores con un plato, invita a un vecino o véndelo.
+• Las tormentas ya dañan cosechas, caminos y casas. Ayuda a la ciudad y lo tuyo estará a salvo.
+• Propón enmiendas y vota a favor o en contra de los candidatos.
+• Expo Park: diez monumentos únicos.
+• Tecnología, precio del suelo por distrito y @nombres en la plaza.
+</es-ES>
+<es-419>
+• Cocina: alimenta a tus trabajadores con un plato, invita a un vecino o véndelo.
+• Las tormentas ya dañan cosechas, caminos y casas. Ayuda a la ciudad y lo tuyo estará a salvo.
+• Propón enmiendas y vota a favor o en contra de los candidatos.
+• Expo Park: diez monumentos únicos.
+• Tecnología, precio del suelo por distrito y @nombres en la plaza.
+</es-419>
+<ar>
+• المطبخ: أطعم عمّالك بطبق، أو أكرم جارًا، أو بعه.
+• العواصف قد تضر الآن بالمحصول والطرق والبيوت. ساعد المدينة يسلم ما تملكه.
+• اقترح تعديلات على المقترحات وصوّت مع المرشح أو ضده.
+• حديقة إكسبو: عشرة نُصُب فريدة.
+• تقنيات المدينة، أسعار الأرض حسب الحي، ومناداة @الأسماء في الساحة.
+</ar>
+<fr-FR>
+• Cuisine : nourrissez vos ouvriers avec un plat, offrez-le à un voisin ou vendez-le.
+• Les tempêtes abîment récoltes, routes et maisons. Aidez la ville et vos biens seront à l'abri.
+• Proposez des amendements, votez pour ou contre les candidats.
+• Expo Park : dix monuments uniques.
+• Technologie, prix du terrain par quartier, @noms sur la place.
+</fr-FR>
+<bn-BD>
+• রান্নাঘর: রান্না দিয়ে কর্মীদের খাওয়ান, প্রতিবেশীকে দিন বা বিক্রি করুন।
+• ঝড় এখন ফসল, রাস্তা ও বাড়ির ক্ষতি করতে পারে। শহরকে সাহায্য করলে আপনার সব নিরাপদ।
+• প্রস্তাবে সংশোধনী দিন, প্রার্থীর পক্ষে বা বিপক্ষে ভোট দিন।
+• এক্সপো পার্ক: দশটি অনন্য স্মৃতিস্তম্ভ।
+• শহরের প্রযুক্তি, এলাকাভিত্তিক জমির দাম, চত্বরে @নাম।
+</bn-BD>
+<pt-BR>
+• Cozinha: alimente seus trabalhadores com um prato, ofereça a um vizinho ou venda.
+• As tempestades agora danificam colheitas, estradas e casas. Ajude a cidade e o que é seu fica seguro.
+• Sugira emendas e vote a favor ou contra os candidatos.
+• Expo Park: dez monumentos únicos.
+• Tecnologia, preço da terra por distrito e @nomes na praça.
+</pt-BR>
+<pt-PT>
+• Cozinha: alimenta os teus trabalhadores com um prato, oferece-o a um vizinho ou vende-o.
+• As tempestades agora danificam colheitas, estradas e casas. Ajuda a cidade e o que é teu fica seguro.
+• Sugere emendas e vota a favor ou contra os candidatos.
+• Expo Park: dez monumentos únicos.
+• Tecnologia, preço do terreno por distrito e @nomes na praça.
+</pt-PT>
+<ur>
+• باورچی خانہ: کھانے سے اپنے مزدوروں کو کھلائیں، پڑوسی کو دیں یا بیچیں۔
+• طوفان اب فصل، سڑکوں اور گھروں کو نقصان پہنچا سکتے ہیں۔ شہر کی مدد کریں، آپ کا سب محفوظ رہے گا۔
+• تجاویز میں ترمیم پیش کریں، امیدوار کے حق یا خلاف ووٹ دیں۔
+• ایکسپو پارک: دس منفرد یادگاریں۔
+• شہر کی ٹیکنالوجی، علاقوں میں زمین کی قیمت، چوک میں @نام۔
+</ur>
+<id>
+• Dapur: beri makan pekerja dengan masakan, jamu tetangga, atau jual.
+• Badai kini bisa merusak panen, jalan, dan rumah. Bantu kota dan milikmu aman.
+• Usulkan perubahan pada proposal, pilih setuju atau menolak kandidat.
+• Expo Park: sepuluh monumen yang hanya ada satu.
+• Teknologi Kota, harga tanah per distrik, @nama di alun-alun.
+</id>
+<de-DE>
+• Küche: Versorge deine Arbeiter mit einem Gericht, lade Nachbarn ein oder verkaufe es.
+• Stürme schaden jetzt Ernte, Straßen und Häusern. Hilf der Stadt und dein Besitz bleibt sicher.
+• Schlage Änderungen vor, stimme für oder gegen Kandidaten.
+• Expo Park: zehn einzigartige Denkmäler.
+• Stadttechnik, Bodenpreise je Bezirk, @Namen auf dem Platz.
+</de-DE>
+<ja-JP>
+• キッチン：料理で働く人に食事を。ご近所へのおすそわけや販売も。
+• 嵐が収穫、道、家を傷めるようになりました。街を助ければあなたの財産は守られます。
+• 提案への修正案と、候補者への賛成・反対投票。
+• エキスポパーク：世界に1つずつの記念碑が10基。
+• 都市の技術、地区ごとの地価、広場での@呼びかけ。
+</ja-JP>
+<mr-IN>
+• स्वयंपाकघर: पदार्थाने कामगारांना जेवू घाला, शेजाऱ्याला द्या किंवा विका.
+• वादळे आता पीक, रस्ते आणि घरांचे नुकसान करू शकतात. शहराला मदत करा, तुमचे सुरक्षित राहील.
+• प्रस्तावांत बदल सुचवा, उमेदवाराच्या बाजूने किंवा विरोधात मत द्या.
+• एक्स्पो पार्क: दहा अनोखी स्मारके.
+• शहर तंत्रज्ञान, भागानुसार जमिनीचे दर, चौकात @नाव.
+</mr-IN>
+<vi>
+• Bếp: dùng món ăn nuôi công nhân, đãi hàng xóm hoặc bán.
+• Bão nay có thể làm hại mùa màng, đường và nhà. Giúp thành phố thì tài sản của bạn an toàn.
+• Đề nghị sửa đề xuất, bỏ phiếu thuận hoặc chống ứng viên.
+• Expo Park: mười tượng đài độc nhất.
+• Công nghệ thành phố, giá đất theo khu, gọi @tên ở quảng trường.
+</vi>
+<te-IN>
+• వంటగది: వంటకంతో పనివారికి భోజనం పెట్టండి, పొరుగువారికి ఇవ్వండి లేదా అమ్మండి.
+• తుఫానులు ఇప్పుడు పంట, రోడ్లు, ఇళ్లకు నష్టం చేయగలవు. నగరానికి సాయం చేస్తే మీవి భద్రం.
+• ప్రతిపాదనలకు సవరణలు సూచించండి, అభ్యర్థికి అనుకూలంగా లేదా వ్యతిరేకంగా ఓటేయండి.
+• ఎక్స్‌పో పార్క్: పది అరుదైన స్మారకాలు.
+• నగర సాంకేతికత, ప్రాంతాల భూమి ధరలు, @పేర్లు.
+</te-IN>
+<tr-TR>
+• Mutfak: yemekle işçilerini doyur, komşuna ikram et ya da sat.
+• Fırtınalar artık hasada, yollara ve evlere zarar verebilir. Şehre yardım et, malın güvende kalsın.
+• Önerilere değişiklik öner, adaya evet ya da hayır oyu ver.
+• Expo Park: eşi olmayan on anıt.
+• Şehir Teknolojisi, bölgelere göre arsa fiyatı, meydanda @adlar.
+</tr-TR>
+<th>
+• ครัว: ใช้อาหารเลี้ยงคนงาน แบ่งเพื่อนบ้าน หรือขาย
+• พายุทำลายผลผลิต ถนน และบ้านได้แล้ว ช่วยเมืองแล้วทรัพย์สินของคุณจะปลอดภัย
+• เสนอแก้ไขข้อเสนอ และโหวตเห็นด้วยหรือคัดค้านผู้สมัคร
+• เอ็กซ์โปพาร์ก: อนุสาวรีย์หนึ่งเดียวในโลกสิบแห่ง
+• เทคโนโลยีเมือง ราคาที่ดินแต่ละเขต และเรียก @ชื่อ ในจัตุรัส
+</th>
+<ta-IN>
+• சமையலறை: உணவால் பணியாளர்களுக்கு உணவளியுங்கள், அண்டை வீட்டாருக்குக் கொடுங்கள் அல்லது விற்கவும்.
+• புயல்கள் இப்போது விளைச்சல், சாலை, வீடுகளைச் சேதப்படுத்தும். நகரத்துக்கு உதவினால் உங்களுடையது பாதுகாப்பு.
+• முன்மொழிவுகளில் திருத்தம் கூறுங்கள், வேட்பாளரை ஆதரித்து அல்லது எதிர்த்து வாக்களியுங்கள்.
+• எக்ஸ்போ பார்க்: பத்து தனித்துவ நினைவுச்சின்னங்கள்.
+• நகரத் தொழில்நுட்பம், நில விலை, @பெயர்கள்.
+</ta-IN>
+<ko-KR>
+• 부엌: 요리로 일꾼을 먹이고, 이웃에게 대접하거나 팔 수 있어요.
+• 폭풍이 이제 수확, 길, 집을 망가뜨릴 수 있어요. 도시를 도우면 내 재산은 안전해요.
+• 제안에 수정안을 내고 후보에게 찬성이나 반대 투표를 하세요.
+• 엑스포 파크: 세상에 하나뿐인 기념비 10개.
+• 도시 기술, 구역별 땅값, 광장에서 @이름 부르기.
+</ko-KR>
+<fil>
+• Kusina: pakainin ang mga manggagawa gamit ang luto, ihandog sa kapitbahay o ibenta.
+• Kaya nang sirain ng bagyo ang ani, daan at bahay. Tulungan ang lungsod at ligtas ang sa iyo.
+• Magmungkahi ng susog, bumoto pabor o laban sa kandidato.
+• Expo Park: sampung monumentong walang katulad.
+• Teknolohiya ng Lungsod, presyo ng lupa, @pangalan sa plasa.
+</fil>
+<it-IT>
+• Cucina: sfama i tuoi lavoratori con un piatto, offrilo a un vicino o vendilo.
+• Le tempeste ora danneggiano raccolti, strade e case. Aiuta la città e i tuoi beni sono al sicuro.
+• Proponi emendamenti e vota a favore o contro i candidati.
+• Expo Park: dieci monumenti unici.
+• Tecnologia, prezzo dei terreni per distretto, @nomi in piazza.
+</it-IT>
+<bg>
+• Кухня: нахрани работниците си с ястие, почерпи съсед или го продай.
+• Бурите вече вредят на реколтата, пътищата и къщите. Помогни на града и твоето е в безопасност.
+• Предлагай поправки и гласувай за или против кандидат.
+• Експо парк: десет уникални паметника.
+• Градски технологии, цена на земята по райони, @имена на площада.
+</bg>
