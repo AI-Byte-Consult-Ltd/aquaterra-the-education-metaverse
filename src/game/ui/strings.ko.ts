@@ -72,7 +72,7 @@ export const ko: UiStrings = {
     workforce: "노동력과 도시 주문",
     jobs: (workers, jobs, pct) => `일자리 ${jobs}개 중 ${workers}개 채움 · 생산 ${pct}%`,
     moreHomes: ". 집이 늘면 일꾼도 늘어납니다.",
-    demolish: (pct) => `철거하면 자재의 ${pct}%가 창고로 돌아옵니다.`,
+    demolish: (pct) => `철거하면 자재의 ${pct}%와 공구 1~12개가 창고로 돌아옵니다.`,
   },
   firstResident: {
     label: "첫 주민",

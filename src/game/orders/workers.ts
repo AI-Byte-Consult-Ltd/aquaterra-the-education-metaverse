@@ -84,7 +84,7 @@ export function staffPlan(world: World, groups: StaffGroup[]) {
 }
 
 /** Where a walker is now: home, on the way, at work (most of the time), on the way back. */
-export function walkerAt(w: Walker, time: number) {
+export function walkerAt(w: Walker, time: number): { x: number; y: number; moving: boolean; commuting?: boolean } {
   const T = 120_000;
   const t = ((time / T + w.phase) % 1 + 1) % 1;
   if (w.far) {
@@ -93,10 +93,10 @@ export function walkerAt(w: Walker, time: number) {
   }
   const lerp = (u: number) => ({ x: w.from.x + (w.to.x - w.from.x) * u, y: w.from.y + (w.to.y - w.from.y) * u });
   if (t < 0.1) return { ...w.from, moving: false };
-  if (t < 0.3) return { ...lerp((t - 0.1) / 0.2), moving: true };
+  if (t < 0.3) return { ...lerp((t - 0.1) / 0.2), moving: true, commuting: true };
   if (t < 0.8) {
     const a = (t - 0.3) * 40;
     return { x: w.to.x + Math.sin(a) * 0.3, y: w.to.y + Math.cos(a * 0.7) * 0.2, moving: true };
   }
-  return { ...lerp(1 - (t - 0.8) / 0.2), moving: true };
+  return { ...lerp(1 - (t - 0.8) / 0.2), moving: true, commuting: true };
 }

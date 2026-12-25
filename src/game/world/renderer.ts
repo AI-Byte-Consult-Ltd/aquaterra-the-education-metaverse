@@ -19,11 +19,12 @@ import { drawFind } from "@/game/forage/sprites";
 import type { MapFind } from "@/game/forage/useForest";
 import { drawTrail, type Point, type TripPlayer } from "../travel/drop";
 import { drawVehicle, flightHeight, isVehicle } from "../travel/vehicles";
-import type { Mode } from "../travel/network";
+import { isWater, type Mode } from "../travel/network";
+import { ashore } from "../travel/ashore";
 import { drawFieldTile, fieldStage, fieldTint, type FieldStage, type MapField } from "../farm/map";
 import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/avatars";
 import { walkerAt, type Walker } from "../orders/workers";
-import { drawWorker } from "../orders/outfits";
+import { drawRaft, drawWorker } from "../orders/outfits";
 import { drawCaravan } from "../caravan/draw";
 import { fogLand, isFogTile } from "./fog";
 import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
@@ -363,6 +364,7 @@ export class WorldRenderer {
 
   /** Read the ground of these tiles again: islands were raised or a plan changed (src/game/islands). */
   refreshLand(tiles: number[]) {
+    this.shore.clear();
     if (!tiles.length) return;
     for (const t of tiles) {
       this.kinds[t] = this.landPlan.get(t)?.kind ?? KINDS[this.world.kind[t]];
@@ -1081,7 +1083,9 @@ export class WorldRenderer {
       if (next && Math.abs(next.px - here.px) > 2 * k) this.facing = next.px > here.px ? 1 : -1;
       if (this.trip.done) this.trip = null;
     }
-    const { px, py } = this.atPoint(me.x, me.y);
+    const on = this.trip ? { x: me.x, y: me.y, afloat: false } : this.stand(me.x, me.y);
+    if (on.afloat) mode = "boat";
+    const { px, py } = this.atPoint(on.x, on.y);
     if (this.follow && !this.turning) {
       this.camera.cx += (px - this.camera.cx) * 0.12;
       this.camera.cy += (py - this.camera.cy) * 0.12;
@@ -1124,7 +1128,8 @@ export class WorldRenderer {
     let best: { handle: string; d: number } | null = null;
     for (const r of this.residents) {
       if (!r.handle) continue;
-      const p = this.atPoint(r.fx - 0.5, r.fy - 0.5);
+      const on = this.stand(r.fx - 0.5, r.fy - 0.5);
+      const p = this.atPoint(on.x, on.y);
       // the middle of the figure (its size on the screen: drawAvatar)
       const d = Math.hypot(wx - p.px, wy - (p.py - (0.82 * Math.max(14, Math.min(26, 12 + 7 * s))) / s));
       if (d < near && (!best || d < best.d)) best = { handle: r.handle, d };
@@ -1209,14 +1214,29 @@ export class WorldRenderer {
     const list = this.workers
       .map((wk) => {
         const at = walkerAt(wk, time);
-        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind, look: wk.look };
+        const t = tileAt(this.world.size, Math.floor(at.x), Math.floor(at.y));
+        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind, look: wk.look, wet: t >= 0 && isWater(this.world.kind[t]), rowing: !wk.far && at.commuting };
       })
       .filter(({ p }) => Math.abs(p.px - this.camera.cx) < w && Math.abs(p.py - this.camera.cy) < h)
       .sort((a, b) => a.p.py - b.p.py);
-    for (const { p, moving, ph, kind, look } of list) {
-      drawWorker(ctx, p.px, p.py, 1.3 * Math.max(0.55, Math.min(1, s)) * k, kind, moving ? Math.sin(time / 140 + ph * 20) : 0, ph * 97, look);
+    for (const { p, moving, ph, kind, look, wet, rowing } of list) {
+      const z = 1.3 * Math.max(0.55, Math.min(1, s)) * k;
+      const step = moving ? Math.sin(time / 140 + ph * 20) : 0;
+      // on the water: a raft at the workplace, a rowing boat on the way; the legs stand still, the deck rocks
+      const deck = wet ? drawRaft(ctx, p.px, p.py, z, time + ph * 9000, rowing) : 0;
+      drawWorker(ctx, p.px, p.py + deck, z, kind, wet ? step * 0.25 : step, ph * 97, look);
     }
   }
+
+  /** Where a figure stands: ashore, or afloat in open water. The answer for a tile stays the same until the ground changes. */
+  private stand(x: number, y: number) {
+    const key = `${Math.round(x)},${Math.round(y)}`;
+    let at = this.shore.get(key);
+    if (!at) this.shore.set(key, (at = ashore(this.world, Math.round(x), Math.round(y))));
+    const moved = at.x !== Math.round(x) || at.y !== Math.round(y);
+    return moved ? { x: at.x + (x - Math.round(x)), y: at.y + (y - Math.round(y)), afloat: false } : { x, y, afloat: at.afloat };
+  }
+  private shore = new Map<string, ReturnType<typeof ashore>>();
 
   /** Other residents where they stand: names when close enough, quieter when away. */
   private drawResidents(time: number) {
@@ -1229,10 +1249,18 @@ export class WorldRenderer {
     const named = s >= 0.9;
     // far back to front, so nearer figures stand in front
     const list = this.residents
-      .map((r) => ({ r, p: this.atPoint(r.fx - 0.5, r.fy - 0.5) }))
+      .map((r) => {
+        const at = this.stand(r.fx - 0.5, r.fy - 0.5);
+        return { r, p: this.atPoint(at.x, at.y), afloat: at.afloat };
+      })
       .filter(({ p }) => Math.abs(p.px - cx) < w && Math.abs(p.py - cy) < h)
       .sort((a, b) => a.p.py - b.p.py);
-    for (const { r, p } of list) {
+    for (const { r, p, afloat } of list) {
+      if (afloat) {
+        drawVehicle(ctx, "boat", p.px, p.py, s, time, { facing: 1, lift: 0, pitch: 0, hue: r.hue, label: named && (r.online || s >= 1.6) ? r.name : undefined, unit: 0.7 * roadUnit(s) }, (x, y, size) =>
+          drawAvatar(ctx, x, y, s, { style: r.style, hue: r.hue }, time, { size: size * 0.8, rank: r.rank ?? 0, dim: !r.online }));
+        continue;
+      }
       const noble = r.handle ? this.titles.byHandle.get(r.handle) : undefined;
       const name = noble ? `${noble.title} ${r.name}` : r.name;
       drawAvatar(ctx, p.px, p.py, s, { style: r.style, hue: r.hue }, time, {

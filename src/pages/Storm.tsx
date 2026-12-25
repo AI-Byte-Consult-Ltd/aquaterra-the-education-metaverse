@@ -108,7 +108,7 @@ export default function Storm() {
                 <ul className="space-y-2">
                   {me.repairs.map((r) => (
                     <li key={r.plotId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background/50 p-2 text-sm">
-                      <span className="min-w-0"><Link to={`/land/${r.plotId}`} className="font-medium hover:text-primary">{r.address}</Link>
+                      <span className="min-w-0"><Link to={`/world?plot=${r.plotId}`} className="font-medium hover:text-primary">{r.address}</Link>
                         <span className="block text-xs text-muted-foreground">{fillAll(w.tools, r.tools, r.haveTools)}</span></span>
                       <button type="button" disabled={busy !== null || r.tide > me.free} onClick={() => void act(`r${r.plotId}`, () => stormRepair(session!, r.plotId))}
                         className="min-h-10 rounded-lg bg-rose-400 px-3 text-sm font-semibold text-rose-950 disabled:opacity-40">{fillAll(w.repair, r.tide)}</button>

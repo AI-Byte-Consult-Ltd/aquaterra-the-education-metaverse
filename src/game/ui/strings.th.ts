@@ -73,7 +73,7 @@ export const th: UiStrings = {
     workforce: "แรงงานและคำสั่งซื้อของเมือง",
     jobs: (workers: number, jobs: number, pct: number) => `มีคนทำงาน ${workers} จาก ${jobs} ตำแหน่ง · กำลังผลิต ${pct}%`,
     moreHomes: " บ้านมากขึ้นนำคนงานมามากขึ้น",
-    demolish: (pct: number) => `การรื้อคืนวัสดุ ${pct}% เข้าคลังเก็บของคุณ`,
+    demolish: (pct: number) => `การรื้อคืนวัสดุ ${pct}% และเครื่องมือ 1 ถึง 12 ชิ้นเข้าคลังเก็บของคุณ`,
   },
   firstResident: {
     label: "ผู้อยู่อาศัยกลุ่มแรก",
