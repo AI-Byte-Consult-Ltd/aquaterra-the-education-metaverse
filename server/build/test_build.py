@@ -105,6 +105,15 @@ check(build("Ava", action="build", plotId=water, kind="cottage")["error"] == "no
 check(build("Ava", action="build", plotId=small, kind="tower")["error"] == "tower_site", "small plots take no skyscraper")
 check(build("Ava", action="build", plotId=small, kind="castle")["error"] == "kind", "unknown kind refused")
 check(build("Ava", action="build", plotId=plain_tower, kind="tower")["error"] == "occupied", "starter house must be replaced on purpose")
+# the patch for the live server gives the same rule to a function that still had the old one
+psql("""DO $do$ DECLARE s text := pg_get_functiondef('aquaterra_build(jsonb)'::regprocedure); BEGIN
+  EXECUTE replace(s, 'b.plot_id IS NOT NULL OR NOT COALESCE((req->>''replace'')::boolean, false))', 'NOT COALESCE((req->>''replace'')::boolean, false))'); END $do$""")
+check(psql("SELECT position('b.plot_id IS NOT NULL OR NOT COALESCE' IN prosrc) FROM pg_proc WHERE proname = 'aquaterra_build'") == "0", "the old rule for the test of the patch")
+psql("""DO $do$ DECLARE s text := pg_get_functiondef('aquaterra_build(jsonb)'::regprocedure); BEGIN
+  EXECUTE replace(s, 'AND (NOT COALESCE((req->>''replace'')::boolean, false))', 'AND NOT COALESCE((req->>''replace'')::boolean, false)'); END $do$""")
+for _ in range(2):
+    load(os.path.join(HERE, "demolish_first.sql"))
+check(psql("SELECT position('b.plot_id IS NOT NULL OR NOT COALESCE' IN prosrc) > 0 FROM pg_proc WHERE proname = 'aquaterra_build'") == "t", "the patch is in")
 check(build("Ava", action="upgrade", plotId=centre_tower)["error"] == "kind", "nothing to raise yet")
 
 # --- a cottage on open land: cost to the Reserve, permit to the State Treasury
@@ -166,10 +175,14 @@ check(bal("ava@x") == a0 + inv // 2 + 260 * 7 - round(260 * 7 * 0.14), "refund p
 check(build("Ava", action="sell", plotId=centre_tower)["error"] == "nothing_here", "nothing left to sell")
 r = build("Ava", action="demolish", plotId=plain_tower)
 check(r["ok"] and r["fee"] == 20, "starter house demolished for the fee")
-r = build("Ava", action="build", plotId=small, kind="tower", replace=True)
-check(r["error"] == "tower_site", "still no skyscraper on small land")
+a0 = bal("ava@x")
 r = build("Ava", action="build", plotId=small, kind="cottage", design=1, replace=True)
-check(r["ok"] and r["fee"] == 20 and r["building"][3] == 1, "cottage replaced by another design")
+check(r["error"] == "occupied" and bal("ava@x") == a0, "a house I built is taken down first, and nothing is paid")
+r = build("Ava", action="demolish", plotId=small)
+check(r["ok"] and r["fee"] == 20 and r["building"][1] == "empty", "the old cottage is down")
+check(build("Ava", action="build", plotId=small, kind="tower")["error"] == "tower_site", "still no skyscraper on small land")
+r = build("Ava", action="build", plotId=small, kind="cottage", design=1)
+check(r["ok"] and r["building"][3] == 1, "then another design goes up")
 
 # --- poor residents and welcome coins
 psql("INSERT INTO aquaterra_ledger (kind, to_account, amount) VALUES ('welcome', 'ben@x', 5000)")

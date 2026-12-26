@@ -64,7 +64,7 @@ export const de: BuildStrings = {
     not_buildable: "Auf diesem Grundstück kann nichts gebaut werden.",
     tower_site: "Ein Wolkenkratzer braucht mindestens 2,000 m² Land.",
     kind: "Das kann hier nicht gebaut werden.",
-    occupied: "Hier steht etwas. Bestätige, um es zu ersetzen.",
+    occupied: "Hier steht noch ein altes Haus. Reiße es zuerst ab, dann baue das neue.",
     nothing_here: "Hier gibt es nichts zu entfernen.",
     building: "Warte, bis die laufenden Arbeiten fertig sind.",
     max_level: "Dieser Wolkenkratzer ist schon auf der höchsten Stufe.",

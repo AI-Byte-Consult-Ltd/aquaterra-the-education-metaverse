@@ -64,7 +64,7 @@ export const tr: BuildStrings = {
     not_buildable: "Bu arsaya bir şey yapılamaz.",
     tower_site: "Gökdelen için en az 2.000 m² arazi gerekir.",
     kind: "Bu, buraya yapılamaz.",
-    occupied: "Burada bir şey duruyor. Değiştirmek için onayla.",
+    occupied: "Burada eski bir ev var. Önce onu yık, sonra yenisini yap.",
     nothing_here: "Kaldırılacak bir şey yok.",
     building: "Şu anki iş bitene kadar bekle.",
     max_level: "Bu gökdelen zaten en üst kademede.",

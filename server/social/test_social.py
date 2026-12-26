@@ -54,6 +54,7 @@ load(R("heritage", "heritage.sql"))
 load(R("residents", "residents.sql"))
 for _ in range(2):
     load(os.path.join(HERE, "social.sql"))
+    load(os.path.join(HERE, "bell.sql"))
 check(psql("SELECT count(*) FROM pg_proc WHERE proname = 'aquaterra_farm' AND prosrc LIKE '%aquaterra_social(req)%'") == "1", "farm routes social once")
 
 S = {}
@@ -122,6 +123,26 @@ v = call("cat", action="social")
 check([p["id"] for p in v["popular"]][:2] == [12, 11] and v["popular"][0]["likes"] == 2 and v["me"]["likes"] == 2, "popular plots")
 v = call("ann", action="like", plotId=12)
 check(v["unliked"] == 12 and v["popular"][0]["likes"] == 1, "like toggles")
+
+# the bell: likes, Tide from residents, fees of guests
+bell = lambda who, kind: J(f"SELECT COALESCE(json_agg(text ORDER BY id), '[]') FROM aquaterra_notices WHERE email = {lit(who)} AND kind = {lit(kind)}")
+check(bell("cat@x", "like") == ["Ann likes your plot 12 Main St.", "Bob likes your plot 12 Main St."], f"likes ring {bell('cat@x', 'like')}")
+call("ann", action="like", plotId=12)
+call("ann", action="like", plotId=12)
+check(len(bell("cat@x", "like")) == 2, "the heart pressed again and again rings once a day")
+call("bob", action="like", plotId=11)
+call("bob", action="like", plotId=11)
+check(bell("bob@x", "like") == [], "my own like does not ring")
+mv = lambda a, b, n, k, memo: psql(f"SELECT aquaterra_move({lit(a)}, {lit(b)}, {n}, {lit(k)}, 10, {memo}, {lit(a)})")
+mv("cat@x", "ann@x", 1500, "transfer", "'For the tea'")
+mv("cat@x", "ann@x", 5, "transfer", "NULL")
+check(bell("ann@x", "transfer") == ['Cat sent you 1,500 TIDE. "For the tea"', "Cat sent you 5 TIDE."], f"Tide rings {bell('ann@x', 'transfer')}")
+mv("cat@x", "ann@x", 9, "fare", "'Guest fee, 10 Main St'")
+mv("cat@x", "ann@x", 4, "fare", "'Mooring, 10 Main St'")
+mv("cat@x", "ann@x", 4, "fare", "'Bus'")
+mv("treasury", "ann@x", 4, "transfer", "NULL")
+check(bell("ann@x", "guest") == ["Cat visited 10 Main St and paid you 9 TIDE.", "Cat moored at your pier, 10 Main St, and paid you 4 TIDE."] and len(bell("ann@x", "transfer")) == 2,
+      f"guests ring, buses and the state do not {bell('ann@x', 'guest')}")
 
 # chat
 check(call("ann", action="chat", text="   ")["error"] == "empty", "empty")

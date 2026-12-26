@@ -108,6 +108,11 @@ export class WorldRenderer {
   private ground: HTMLCanvasElement;
   private gctx: CanvasRenderingContext2D;
   private groundKey = "";
+  private daylightAt = 0;
+  private lanternsKey = "";
+  private nftKey = "[]";
+  /** The land or the NFT buildings changed: the houses are placed anew even if their list is the same. */
+  private stale = false;
   /**
    * The whole world drawn once, which takes seconds on a phone: the last two are kept by what they show, also when the
    * map page closes, so coming back to the map, turning back or a refresh that changed nothing draws nothing anew.
@@ -374,6 +379,7 @@ export class WorldRenderer {
     for (const p of this.world.plots) if (p.island !== undefined) this.buildings[p.id] ??= null;
     this.ownedCache = null;
     this.seaGrid = null;
+    this.stale = true;
     this.setBuilt(this.lastBuilt);
   }
 
@@ -386,7 +392,9 @@ export class WorldRenderer {
 
   /** Tiles where an island is being raised: paid in full and at work, or still collecting. */
   setLandWorks(works: Map<number, boolean>) {
+    const same = works.size === this.landWorks.size && [...works].every(([t, v]) => this.landWorks.get(t) === v);
     this.landWorks = works;
+    if (same) return;
     this.groundKey = "";
   }
 
@@ -432,6 +440,7 @@ export class WorldRenderer {
   }
 
   refreshDaylight(date = new Date()) {
+    this.daylightAt = Date.now();
     this.day = this.sitting ? 0 : daylight(date);
     this.sky = spaceColor(this.day);
     const w = this.world;
@@ -516,6 +525,16 @@ export class WorldRenderer {
 
   /** What residents built, from the server. Plots not listed show their starter building again. */
   setBuilt(built: Map<number, Built>, now = Date.now() / 1000) {
+    const key = [
+      ...[...built].map(([id, b]) => `${id}${b.kind[0]}${b.level}.${b.design}.${b.grade ?? 0}${b.readyAt <= now ? "" : "~"}`),
+      ...[...this.nftLooks].map(([id, b]) => `${id}n${b.wall}${b.roofColor}`),
+    ].join();
+    // the same houses again (loaded every minute): nothing to paint
+    if (key === this.builtKey && !this.stale) {
+      this.lastBuilt = built;
+      return;
+    }
+    this.stale = false;
     const start = buildingsFor(this.world);
     const ids = new Set([...this.builtIds, ...built.keys(), ...this.nftLooks.keys()]);
     for (const id of ids) {
@@ -528,18 +547,19 @@ export class WorldRenderer {
     }
     this.builtIds = new Set([...built.keys(), ...this.nftLooks.keys()]);
     this.lastBuilt = built;
-    this.builtKey = [
-      ...[...built].map(([id, b]) => `${id}${b.kind[0]}${b.level}.${b.design}${b.readyAt <= now ? "" : "~"}`),
-      ...[...this.nftLooks].map(([id, b]) => `${id}n${b.wall}${b.roofColor}`),
-    ].join();
+    this.builtKey = key;
     this.refreshDaylight();
   }
 
   /** NFT buildings by plot id (see nftBuilding). Plots that lose theirs show what was there before. */
   setNft(looks: Map<number, Building>) {
     const gone = [...this.nftLooks.keys()].filter((id) => !looks.has(id));
+    const key = JSON.stringify([...looks]);
     this.nftLooks = looks;
+    if (key === this.nftKey) return;
+    this.nftKey = key;
     for (const id of gone) this.builtIds.add(id);
+    this.stale = true;
     this.setBuilt(this.lastBuilt);
   }
 
@@ -588,6 +608,10 @@ export class WorldRenderer {
     this.lanternAt = lanternTiles(this.world, homes, (id) => !!this.owned.get(id));
     this.shineAt = lanternShine(this.world, this.lanternAt);
     this.ribbons = ribbons;
+    // the same lanterns again (loaded every minute): the painted ground stays
+    const key = JSON.stringify([homes, [...ribbons], [...founders], homes.map((h) => !!this.owned.get(h.plotId))]);
+    if (key === this.lanternsKey) return;
+    this.lanternsKey = key;
     this.groundKey = "";
   }
 
@@ -600,7 +624,34 @@ export class WorldRenderer {
     return this.day < 0.5;
   }
 
+  /**
+   * The map page opens again with a new canvas: the painted ground and the camera stay, so the map is there at once.
+   * What was picked before is let go.
+   */
+  adopt(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D is not available");
+    this.canvas = canvas;
+    this.ctx = ctx;
+    this.frame = null;
+    this.turning = null;
+    this.player = null;
+    this.hoverPlot = null;
+    this.selectedPlot = null;
+    this.selectedCivic = null;
+    this.selectedStele = null;
+    this.selectedMonument = null;
+    this.selectedThing = null;
+    this.towerSelected = false;
+    this.secondSelected = false;
+    this.focusSelected = true;
+    this.trip = null;
+    this.follow = false;
+    if (Date.now() - this.daylightAt > 5 * 60 * 1000) this.refreshDaylight();
+  }
+
   resize(width: number, height: number, dpr: number) {
+    const same = this.width === width && this.height === height && this.dpr === dpr;
     this.width = width;
     this.height = height;
     this.dpr = dpr;
@@ -608,6 +659,7 @@ export class WorldRenderer {
     this.canvas.height = Math.round(height * dpr);
     this.canvas.style.width = `${width}px`;
     this.canvas.style.height = `${height}px`;
+    if (same) return;
     this.ground.width = this.canvas.width;
     this.ground.height = this.canvas.height;
     this.groundKey = "";
