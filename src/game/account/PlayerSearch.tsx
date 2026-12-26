@@ -21,17 +21,28 @@ export default function PlayerSearch({ session }: { session: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [found, setFound] = useState<Row[] | null>(null);
+  // the server can be slow or silent: say so instead of an empty list
+  const [failed, setFailed] = useState(false);
+  const [round, setRound] = useState(0);
   const query = text.trim();
   useEffect(() => {
     setFound(null);
+    setFailed(false);
     if (!query) return;
     let live = true;
-    const id = window.setTimeout(() => void askFarm<{ found: Row[] }>({ action: "playercard", session, text: query }).then((r) => live && setFound(r?.found ?? [])), 300);
+    const ask = () => askFarm<{ found: Row[] }>({ action: "playercard", session, text: query });
+    const id = window.setTimeout(async () => {
+      let r = await ask();
+      if (!r && live) r = await ask();
+      if (!live) return;
+      if (r) setFound(r.found);
+      else setFailed(true);
+    }, 300);
     return () => {
       live = false;
       window.clearTimeout(id);
     };
-  }, [query, session]);
+  }, [query, session, round]);
 
   const open = async (p: Row) => {
     setBusy(p.handle);
@@ -49,9 +60,17 @@ export default function PlayerSearch({ session }: { session: string }) {
         <input value={text} onChange={(e) => { setText(e.target.value); setCard(null); setNote(""); }} placeholder="Find a resident: name or @handle" aria-label="Find a resident"
           className="h-10 w-full rounded-lg border border-border bg-background ps-9 pe-3 text-sm" />
       </label>
+      {query && !card && !found && !failed && (
+        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Searching…</p>
+      )}
+      {query && !card && failed && (
+        <p className="mt-2 text-sm text-amber-200">
+          The server did not answer. <button type="button" onClick={() => setRound((v) => v + 1)} className="min-h-11 text-primary hover:underline">Try again</button>
+        </p>
+      )}
       {query && found && !card && (
         <ul className="mt-2 max-w-md divide-y divide-border rounded-xl border border-border">
-          {found.length === 0 && <li className="p-3 text-sm text-muted-foreground">Nobody found.</li>}
+          {found.length === 0 && <li className="p-3 text-sm text-muted-foreground">Nobody found for “{query}”. Names are written as the resident typed them, often in Latin letters.</li>}
           {found.map((p) => (
             <li key={p.handle}>
               <button type="button" disabled={busy !== null} onClick={() => void open(p)} className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm hover:bg-muted/40">
