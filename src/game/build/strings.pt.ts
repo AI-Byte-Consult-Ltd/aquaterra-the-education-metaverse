@@ -61,7 +61,7 @@ export const pt: BuildStrings = {
     not_buildable: "Não é possível construir neste lote.",
     tower_site: "Um arranha-céu precisa de 2,000 m² de terreno ou mais.",
     kind: "Isso não pode ser construído aqui.",
-    occupied: "Já há algo aqui. Confirme para substituir.",
+    occupied: "Há uma casa antiga aqui. Derrube-a primeiro e depois construa a nova.",
     nothing_here: "Não há nada para remover.",
     building: "Espere a obra atual terminar.",
     max_level: "Este arranha-céu já está no nível máximo.",

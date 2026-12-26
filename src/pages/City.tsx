@@ -191,6 +191,12 @@ const HUB_TILES: Partial<Record<Kind, [number, HubKind]>> = {
   beach: [2, "port"],
 };
 
+/**
+ * The map stays in memory while another page is open, so the arrow back shows it at once, where it was left.
+ * It belongs to one resident and one language; anybody else gets a new one.
+ */
+let kept: { r: WorldRenderer; key: string } | null = null;
+
 /** What the map showed when it was last open: it is there at once when the resident comes back, and then refreshed. */
 const seen: { built: Map<number, Built>; nft: Map<number, Building> } = { built: new Map(), nft: new Map() };
 
@@ -796,7 +802,11 @@ const City = () => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
-    const r = new WorldRenderer(canvas, city, { tower: t.tower });
+    const key = `${language}|${session ?? ""}`;
+    const back = kept?.key === key;
+    const r = back ? kept!.r : new WorldRenderer(canvas, city, { tower: t.tower });
+    if (back) r.adopt(canvas);
+    kept = { r, key };
     rendererRef.current = r;
     r.bridge = bridgeRef.current;
     r.snowfall = snowOn();
@@ -831,12 +841,12 @@ const City = () => {
     r.caravan = caravanRef.current;
     r.myCompanion = companionRef.current;
     r.myRank = rankRef.current;
-    r.fit();
-    centred.current = false;
+    if (!back) r.fit();
+    centred.current = back;
     if (netRef.current) r.ports = netRef.current.hubs.filter((h) => h.kind === "port").map((h) => ({ x: h.x, y: h.y }));
     if (meRef.current) {
       r.player = { x: meRef.current.x, y: meRef.current.y, hue: hueRef.current, label: labelRef.current, style: styleRef.current };
-      if (!new URLSearchParams(window.location.search).get("at") && !new URLSearchParams(window.location.search).get("caravan")) r.focusPoint(meRef.current.x, meRef.current.y, 0.7);
+      if (!new URLSearchParams(window.location.search).get("at") && !new URLSearchParams(window.location.search).get("caravan") && !back) r.focusPoint(meRef.current.x, meRef.current.y, 0.7);
       centred.current = true;
     }
     const ro = new ResizeObserver(size);
@@ -1524,7 +1534,7 @@ const City = () => {
           }
           first={[
             ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
-            { to: "/state", label: stepWords(language).voting, icon: Vote, tone: "emerald", count: toVote },
+            { to: "/state/votes", label: stepWords(language).voting, icon: Vote, tone: "emerald", count: toVote },
             { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan", count: ideasToVote },
           ]}
           support={canSupport ? { label: tsupport.menu, onOpen: () => setSupportOpen(true) } : undefined}

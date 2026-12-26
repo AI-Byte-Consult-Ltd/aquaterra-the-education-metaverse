@@ -64,7 +64,7 @@ export const it: BuildStrings = {
     not_buildable: "Su questo lotto non si può costruire niente.",
     tower_site: "Un grattacielo richiede almeno 2.000 m² di terreno.",
     kind: "Questo non si può costruire qui.",
-    occupied: "Qui c'è già qualcosa. Conferma per sostituirlo.",
+    occupied: "Qui c'è ancora una vecchia casa. Demoliscila prima, poi costruisci la nuova.",
     nothing_here: "Non c'è niente da rimuovere.",
     building: "Aspetta che i lavori in corso siano finiti.",
     max_level: "Questo grattacielo è già al livello massimo.",

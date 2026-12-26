@@ -61,7 +61,7 @@ export const ko: BuildStrings = {
     not_buildable: "이 부지에는 아무것도 지을 수 없습니다.",
     tower_site: "초고층 빌딩에는 2,000 m² 이상의 토지가 필요합니다.",
     kind: "여기에는 지을 수 없습니다.",
-    occupied: "이미 무언가 있습니다. 대체하려면 확인하세요.",
+    occupied: "여기에 옛 건물이 있습니다. 먼저 철거한 다음 새로 지으세요.",
     nothing_here: "치울 것이 없습니다.",
     building: "지금 공사가 끝날 때까지 기다리세요.",
     max_level: "이 초고층 빌딩은 이미 최고 단계입니다.",

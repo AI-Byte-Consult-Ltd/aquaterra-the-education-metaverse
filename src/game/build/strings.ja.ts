@@ -61,7 +61,7 @@ export const ja: BuildStrings = {
     not_buildable: "この区画には何も建てられません。",
     tower_site: "超高層ビルには2,000 m²以上の土地が必要です。",
     kind: "ここには建てられません。",
-    occupied: "すでに何かがあります。置き換えるには確定してください。",
+    occupied: "ここには古い建物があります。先に取り壊してから新しく建ててください。",
     nothing_here: "撤去するものがありません。",
     building: "現在の工事が終わるまでお待ちください。",
     max_level: "この超高層ビルはすでに最高階層です。",

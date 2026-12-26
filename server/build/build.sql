@@ -18,7 +18,8 @@
 --  * In the city centre no building may be taller than centre_height_floors, a law
 --    of the Commonwealth changed by vote (/state).
 --  * The owner can demolish (small fee), sell the building back to the Reserve
---    (sell_back_pct of what was invested on it), or replace it with another.
+--    (sell_back_pct of what was invested on it). A new building needs an empty plot; only the
+--    starter home of the map is cleared by building (replace).
 --  * Plots without a row here show the starter building of the map (a cottage,
 --    a works building, or nothing). empty means it was cleared.
 
@@ -304,7 +305,8 @@ BEGIN
 
       IF act IN ('demolish', 'sell') OR (act = 'build' AND v_has) THEN
         IF NOT v_has THEN RAISE EXCEPTION 'nothing_here'; END IF;
-        IF act = 'build' AND NOT COALESCE((req->>'replace')::boolean, false) THEN RAISE EXCEPTION 'occupied'; END IF;
+        -- a house a resident built is taken down (or sold) first, on purpose; only the starter home of the map makes room by itself
+        IF act = 'build' AND (b.plot_id IS NOT NULL OR NOT COALESCE((req->>'replace')::boolean, false)) THEN RAISE EXCEPTION 'occupied'; END IF;
         -- bidders at a land auction bid for the plot with its building
         IF to_regclass('aquaterra_land_auctions') IS NOT NULL THEN
           IF EXISTS (SELECT 1 FROM aquaterra_land_auctions WHERE plot_id = pid AND status = 'open') THEN RAISE EXCEPTION 'auction'; END IF;

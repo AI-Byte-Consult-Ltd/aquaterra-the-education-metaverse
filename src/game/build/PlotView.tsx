@@ -201,6 +201,8 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
   const start = buildingFor(world, plot);
   const standing: Building | null = b ? builtBuilding(world, plot, b, now / 1000) : start;
   const has = b ? b.kind !== "empty" : !!start;
+  // a house I built is taken down first; only the starter home of the map makes room by itself
+  const oldHouse = !!b && b.kind !== "empty";
   const nftHere = home?.nft?.map.find((m) => m.plotId === plot.id && BUILDING_KINDS.includes(m.kind)) ?? null;
   const nftLook = useMemo(() => (nftHere ? nftBuilding(world, plot, { asset: nftHere.asset, name: nftHere.name, kind: nftHere.kind }) : null), [world, plot, nftHere]);
   const yours = !!owner?.mine;
@@ -230,7 +232,8 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
       if (!r.ok) toast.error(t.errors[r.error]);
       else {
         toast.success(ok);
-        setChoice(null);
+        // the old house is down: the design picked for the new one stays
+        if (key !== "demolish") setChoice(null);
       }
       await onChanged();
     },
@@ -594,7 +597,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                       const cost = choice.kind === "cottage" ? p.cottage_cost : p.tower_cost_0;
                       const free = freeHome && choice.kind === "cottage";
                       // the starter home of the map is cleared for it, a building of mine is not
-                      const total = free ? (has && b ? p.demolish_cost : 0) : withPermit(cost, rules) + (has ? p.demolish_cost : 0) - (cat ? materialsSaving(cat, cat.store ?? {}, choice.kind, cost) : 0);
+                      const total = free ? 0 : withPermit(cost, rules) + (has && !oldHouse ? p.demolish_cost : 0) - (cat ? materialsSaving(cat, cat.store ?? {}, choice.kind, cost) : 0);
                       return (
                         <>
                           <p className="text-sm font-medium">{choice.kind === "cottage" ? t.buildCottage : t.buildTower}</p>
@@ -604,15 +607,24 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                               <Materials cat={cat} kind={choice.kind} cost={cost} />
                             </>
                           )}
-                          {has && <p className="text-xs text-amber-300">{t.replaceNote}</p>}
-                          <button
+                          {has && <p className="text-xs text-amber-300">{oldHouse ? t.errors.occupied : t.replaceNote}</p>}
+                          {oldHouse ? (
+                            <button
+                              disabled={busy}
+                              onClick={() => run("demolish", () => demolish(session, plot.id), t.done)}
+                              className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-rose-400 text-sm font-semibold text-black hover:bg-rose-300 disabled:opacity-50"
+                            >
+                              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                              {arm === "demolish" ? t.confirm : t.demolish(p.demolish_cost)}
+                            </button>
+                          ) : <button
                             disabled={busy}
                             onClick={() => run("build", () => buildOn(session, plot.id, choice.kind, choice.design, has), t.done)}
                             className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-cyan-400 text-sm font-semibold text-black hover:bg-cyan-300 disabled:opacity-50"
                           >
                             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Hammer className="h-4 w-4" />}
                             {arm === "build" ? t.confirm : free && total === 0 ? packStrings(language).buildHome : t.pay(total)}
-                          </button>
+                          </button>}
                         </>
                       );
                     })()}
