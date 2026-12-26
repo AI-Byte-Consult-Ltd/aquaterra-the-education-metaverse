@@ -2,6 +2,7 @@ import { CalendarHeart, Coffee, Gem, Heart } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supportStrings } from "./strings";
+import { patronStrings } from "@/game/patrons/strings";
 
 const KOFI = "https://ko-fi.com/aquaterraworld";
 const PATREON = "https://www.patreon.com/c/aquaterraworld";
@@ -11,6 +12,7 @@ const btn = "flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-
 const SupportDialog = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
   const { language } = useLanguage();
   const t = supportStrings(language);
+  const tp = patronStrings(language);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-xl border-rose-300/40">
@@ -35,7 +37,7 @@ const SupportDialog = ({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             {t.stone}
           </a>
         </div>
-        <p className="text-xs text-muted-foreground">{t.small}</p>
+        <p className="text-xs text-muted-foreground">{t.small} {tp.how}</p>
       </DialogContent>
     </Dialog>
   );
