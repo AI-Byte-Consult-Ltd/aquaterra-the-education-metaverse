@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>Come and say hello 👋</b>\n\nThis channel is for news. For talking, asking and showing your house, there is our Discord.\n\nTell us there what you would build first. We are a small team and we read every message.\n\nhttps://discord.gg/kPyPunCcmm",
+  "topic": "hello",
+  "due": "2026-12-26",
+  "slot": 0,
+  "image_url": "https://raw.githubusercontent.com/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse/e869d9586b1676aed70deda0c1e93e626faf5e7f/press/channel/2026-12-26-hello/hello.jpg"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "Come and say hello 👋\n\nAquaTerra World is a small online world: a plot, a house, a garden, neighbours. If you want to follow how it grows, here is where we are.\n\nNews on Telegram: https://t.me/+4-1BIkuqTnQyNDk0\nTalk to us on Discord: https://discord.gg/kPyPunCcmm\n\nWhat would you build first?",
+  "topic": "hello",
+  "due": "2026-12-26",
+  "slot": 0,
+  "image_url": "https://raw.githubusercontent.com/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse/e869d9586b1676aed70deda0c1e93e626faf5e7f/press/channel/2026-12-26-hello/hello.jpg"
+ }
+]
