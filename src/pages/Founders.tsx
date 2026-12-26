@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bitcoin, Check, CreditCard, Gem, Loader2, LogIn, MapPin, Wallet } from "lucide-react";
+import { Bitcoin, Check, Coffee, CreditCard, Gem, HeartHandshake, Loader2, LogIn, MapPin, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -16,6 +16,7 @@ import { namesOn, type SteleId } from "@/game/founders/steles";
 import { forgetFounders } from "@/game/founders/useFounders";
 import { uiStrings } from "@/game/ui/strings";
 import { isStoreBuild } from "@/lib/storeBuild";
+import { patronStrings } from "@/game/patrons/strings";
 
 const eur = (c: number) => `€${(c / 100).toFixed(2)}`;
 const coin = (m: number) => (m / 1e6).toLocaleString("en", { maximumFractionDigits: 2 });
@@ -33,6 +34,7 @@ interface Item extends Pack { sku: string; open: boolean; held?: boolean; owned:
 export default function Founders() {
   const { language } = useLanguage();
   const t = foundersStrings(language);
+  const tp = patronStrings(language);
   const tm = monumentStrings(language);
   const te = exchangeStrings(language);
   const { session, player } = useAccount();
@@ -283,6 +285,26 @@ export default function Founders() {
               </div>
             </section>
           )}
+          {/* Ko-fi patrons. The Ko-fi link stays out of store apps: their rules forbid payment links outside the store. */}
+          <section>
+            <h2 className="flex items-center gap-2 font-display text-xl font-bold text-rose-100"><HeartHandshake className="h-5 w-5 text-rose-300" />{tp.title}</h2>
+            <p className="mt-1 max-w-2xl text-sm text-rose-50/90">{tp.text}</p>
+            {(data.patrons?.list.length ?? 0) === 0 ? <p className="mt-2 text-xs text-muted-foreground">{tp.nobody}</p> : (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {data.patrons!.list.map((p, i) => (
+                  <li key={`${p.handle ?? p.name}-${i}`} className="rounded-full border border-rose-300/50 bg-rose-400/10 px-3 py-1 text-sm text-rose-100">
+                    {p.name}{p.handle && <span className="ml-1 text-xs text-rose-200/70">@{p.handle}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!isStoreBuild && (
+              <>
+                <a href="https://ko-fi.com/aquaterraworld" target="_blank" rel="noopener noreferrer" className={`${btn} mt-3 bg-rose-300 text-rose-950 hover:bg-rose-200`}><Coffee className="h-4 w-4" />Ko-fi</a>
+                <p className="mt-2 max-w-2xl text-xs text-muted-foreground">{tp.how}</p>
+              </>
+            )}
+          </section>
         </div>
       )}
     </Shell>

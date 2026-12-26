@@ -186,7 +186,9 @@ export interface FoundersOffer extends Pack {
   sets?: FounderSet[];
 }
 export interface FounderSeat { n: number; name: string; handle: string | null; at: string }
-export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[]; monuments?: Monument[] }
+/** Ko-fi patrons (server/patrons/patrons.sql): am I one, how many supports, public names. */
+export interface PatronsInfo { mine: boolean; count: number; list: { name: string; handle: string | null }[] }
+export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[]; monuments?: Monument[]; patrons?: PatronsInfo }
 export const fetchFounders = (session: string | null) => call<FoundersAnswer>({ action: "founders", session: session ?? "" });
 /** Keeps a thing that exists once for me while the store takes the payment; fails with founder_closed when it is gone. */
 export const holdFounder = (session: string, sku: string) => call<FoundersAnswer>({ action: "founders", session, sku });
