@@ -1,8 +1,10 @@
-import { CalendarHeart, Coffee, Gem, Heart } from "lucide-react";
+import { CalendarHeart, Coffee, Gem, Heart, ReceiptText } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supportStrings } from "./strings";
 import { patronStrings } from "@/game/patrons/strings";
+import { costStrings } from "@/game/costs/strings";
+import { costMonths, costsPath } from "@/game/costs/shown";
 
 const KOFI = "https://ko-fi.com/aquaterraworld";
 const PATREON = "https://www.patreon.com/c/aquaterraworld";
@@ -36,6 +38,12 @@ const SupportDialog = ({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             <Gem className="h-4 w-4 shrink-0" />
             {t.stone}
           </a>
+          {costMonths.length > 0 && (
+            <a href={costsPath} target="_blank" rel="noopener" className={`${btn} border border-border text-foreground hover:bg-white/5`}>
+              <ReceiptText className="h-4 w-4 shrink-0" />
+              {costStrings(language).title}
+            </a>
+          )}
         </div>
         <p className="text-xs text-muted-foreground">{t.small} {tp.how}</p>
       </DialogContent>

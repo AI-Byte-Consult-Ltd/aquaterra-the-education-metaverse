@@ -52,6 +52,9 @@ import Census from "./pages/Census";
 import Contest from "./pages/Contest";
 import NewYearLand from "./pages/NewYearLand";
 import Founders from "./pages/Founders";
+import Costs from "./pages/Costs";
+import { costMonths } from "@/game/costs/shown";
+import { canSupport } from "@/game/support/card";
 import Decor from "./pages/Decor";
 import Kitchen from "./pages/Kitchen";
 import Plus from "./pages/Plus";
@@ -156,6 +159,7 @@ const App = () => (
             <Route path="/contest" element={<Contest />} />
             <Route path="/newyear" element={<NewYearLand />} />
             <Route path="/founders" element={<Founders />} />
+            {canSupport && costMonths.length > 0 && <Route path="/costs" element={<Costs />} />}
             <Route path="/decor" element={<Decor />} />
             <Route path="/kitchen" element={<Kitchen />} />
             <Route path="/plus" element={<Plus />} />
