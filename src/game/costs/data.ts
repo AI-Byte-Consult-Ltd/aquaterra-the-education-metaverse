@@ -1,28 +1,32 @@
 /**
- * What AquaTerra World costs the company, month by month (/costs).
+ * What AquaTerra World costs the company (/costs).
  *
  * Real figures only, and only those Alexander has confirmed for publication: this file and the page are public.
- * A figure that is not known yet is null, and a month with a null is not published. While no month is ready,
- * the page and its link in "Support the world" stay hidden.
+ * While COSTS is empty, the page and its link in "Support the world" stay hidden.
+ * Yearly and one-time payments stand apart and are not in the sum of a month.
  */
-export const COST_KINDS = ["server", "ai", "ads", "stores", "fees", "other"] as const;
+export const COST_KINDS = ["server1", "server2", "ai", "hosting", "ads", "fees", "team", "other"] as const;
 export type CostKind = (typeof COST_KINDS)[number];
 
 export interface CostMonth {
   /** YYYY-MM */
   month: string;
   /** Euro cents. A kind without spending is left out. */
-  lines: Partial<Record<CostKind, number | null>>;
+  lines: Partial<Record<CostKind, number>>;
 }
+/** A payment under a proper name, the same in every language. Euro cents. */
+export interface NamedCost { name: string; cents: number }
 
 export const COSTS: CostMonth[] = [];
+export const YEARLY: NamedCost[] = [];
+export const ONE_TIME: NamedCost[] = [];
+/** The people and NICS, as on the site of the company. */
+export const TEAM: { name: string; role: string }[] = [];
+/** What may come later: names only, no guessed prices. */
+export const PLANNED: string[] = [];
 
-/** The sum of a month, or null while a figure is missing. */
-export const totalOf = (m: CostMonth): number | null => {
-  const v = Object.values(m.lines);
-  return v.length === 0 || v.some((c) => c === null) ? null : v.reduce<number>((a, c) => a + (c ?? 0), 0);
-};
+export const totalOf = (m: CostMonth): number => Object.values(m.lines).reduce((a, c) => a + c, 0);
 
-/** Complete months, the newest first. */
-export const publishedCosts = (all: CostMonth[] = COSTS): CostMonth[] =>
-  all.filter((m) => totalOf(m) !== null).sort((a, b) => b.month.localeCompare(a.month));
+/** The newest month first. */
+export const sortedCosts = (all: CostMonth[] = COSTS): CostMonth[] => [...all].sort((a, b) => b.month.localeCompare(a.month));
+export const hasCosts = COSTS.length > 0;

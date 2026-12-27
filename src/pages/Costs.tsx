@@ -1,15 +1,21 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Heart, ReceiptText } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Shell } from "@/game/state/ui";
 import { stateLocale } from "@/game/state/strings";
-import { COST_KINDS, totalOf } from "@/game/costs/data";
-import { costMonths } from "@/game/costs/shown";
+import { COST_KINDS, ONE_TIME, PLANNED, sortedCosts, TEAM, totalOf, YEARLY } from "@/game/costs/data";
 import { costStrings } from "@/game/costs/strings";
 import SupportDialog from "@/game/support/SupportDialog";
 import { supportStrings } from "@/game/support/strings";
 
-/** What the world costs, month by month (src/game/costs/data.ts). Opened from "Support the world". */
+const Card = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="rounded-2xl border border-border bg-card p-4">
+    <h2 className="font-display text-lg font-bold first-letter:uppercase">{title}</h2>
+    {children}
+  </section>
+);
+
+/** What the world costs (src/game/costs/data.ts). Opened from "Support the world". */
 export default function Costs() {
   const { language } = useLanguage();
   const t = costStrings(language);
@@ -17,7 +23,23 @@ export default function Costs() {
   const [support, setSupport] = useState(false);
   const eur = (cents: number) => (cents / 100).toLocaleString(loc, { style: "currency", currency: "EUR" });
   const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(loc, { month: "long", year: "numeric", timeZone: "UTC" });
-  const blank = (text: string) => <span className="rounded-md border border-dashed border-amber-300/70 px-2 py-0.5 text-xs font-normal text-amber-200">{text}</span>;
+
+  const sums = (rows: { name: string; cents: number }[], total?: number) => (
+    <dl className="mt-2 text-sm">
+      {rows.map((r) => (
+        <div key={r.name} className="flex min-h-10 items-center justify-between gap-3 border-b border-border/60 py-1.5 last:border-0">
+          <dt>{r.name}</dt>
+          <dd className="shrink-0 tabular-nums">{eur(r.cents)}</dd>
+        </div>
+      ))}
+      {total !== undefined && (
+        <div className="flex min-h-11 items-center justify-between gap-3 pt-2 font-semibold">
+          <dt>{t.total}</dt>
+          <dd className="shrink-0 text-lg tabular-nums text-rose-200">{eur(total)}</dd>
+        </div>
+      )}
+    </dl>
+  );
 
   return (
     <Shell title={t.title} icon={ReceiptText} accent="text-rose-300">
@@ -27,29 +49,31 @@ export default function Costs() {
         {supportStrings(language).menu}
       </button>
       <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
-        {costMonths.map((m) => {
-          const total = totalOf(m);
-          return (
-            <section key={m.month} className="rounded-2xl border border-border bg-card p-4">
-              <h2 className="font-display text-lg font-bold first-letter:uppercase">{monthName(m.month)}</h2>
-              <dl className="mt-2 text-sm">
-                {COST_KINDS.filter((k) => m.lines[k] !== undefined).map((k) => {
-                  const cents = m.lines[k] ?? null;
-                  return (
-                    <div key={k} className="flex min-h-10 items-center justify-between gap-3 border-b border-border/60 py-1.5">
-                      <dt>{t.kinds[k]}</dt>
-                      <dd className="shrink-0 tabular-nums">{cents === null ? blank(t.pending) : eur(cents)}</dd>
-                    </div>
-                  );
-                })}
-                <div className="flex min-h-11 items-center justify-between gap-3 pt-2 font-semibold">
-                  <dt>{t.total}</dt>
-                  <dd className="shrink-0 text-base tabular-nums">{total === null ? blank(t.incomplete) : eur(total)}</dd>
-                </div>
-              </dl>
-            </section>
-          );
-        })}
+        <div className="grid gap-4">
+          {sortedCosts().map((m) => (
+            <Card key={m.month} title={monthName(m.month)}>
+              {sums(COST_KINDS.flatMap((k) => (m.lines[k] === undefined ? [] : [{ name: t.kinds[k], cents: m.lines[k]! }])), totalOf(m))}
+            </Card>
+          ))}
+        </div>
+        <div className="grid gap-4">
+          {YEARLY.length > 0 && <Card title={t.yearly}>{sums(YEARLY)}</Card>}
+          {ONE_TIME.length > 0 && <Card title={t.oneTime}>{sums(ONE_TIME)}</Card>}
+          {TEAM.length > 0 && (
+            <Card title={t.team}>
+              <ul className="mt-2 space-y-2 text-sm">
+                {TEAM.map((p) => (
+                  <li key={p.name}><span className="font-semibold">{p.name}</span><span className="block text-xs text-muted-foreground">{p.role}</span></li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          {PLANNED.length > 0 && (
+            <Card title={t.planned}>
+              <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">{PLANNED.map((x) => <li key={x}>{x}</li>)}</ul>
+            </Card>
+          )}
+        </div>
       </div>
       <SupportDialog open={support} onOpenChange={setSupport} />
     </Shell>
