@@ -1,0 +1,200 @@
+<en-US>
+• Storms: a dish on your own table adds 20 points to the day's shift, and defenders earn a title.
+• The map is there at once when you come back to it.
+• Changing a house: take the old one down first, then build the new one.
+• The bell now tells you about likes, received TIDE and guest fees.
+• Voting opens straight on the list of votes.
+• Clearer Expo Park and City Technology.
+</en-US>
+<zh-CN>
+• 风暴：把菜放上自己的餐桌，当天值班多 20 点，守护者可得头衔。
+• 返回地图时，地图立即出现。
+• 更换房屋：先拆除旧房，再建新房。
+• 铃铛现在会提示点赞、收到的 TIDE 和访客费用。
+• “投票”直接打开投票列表。
+• 博览公园和城市科技更清晰。
+</zh-CN>
+<zh-TW>
+• 風暴：把菜放上自己的餐桌，當天值班多 20 點，守護者可得頭銜。
+• 返回地圖時，地圖立即出現。
+• 更換房屋：先拆除舊房，再建新房。
+• 鈴鐺現在會提示按讚、收到的 TIDE 和訪客費用。
+• 「投票」直接打開投票列表。
+• 博覽公園和城市科技更清晰。
+</zh-TW>
+<hi-IN>
+• तूफ़ान: अपनी मेज़ पर पकवान रखें, उस दिन की पाली में 20 अंक ज़्यादा; रक्षकों को उपाधि।
+• नक्शे पर लौटते ही वह तुरंत दिखता है।
+• घर बदलना: पहले पुराना हटाएँ, फिर नया बनाएँ।
+• घंटी अब लाइक, मिले TIDE और मेहमान शुल्क की खबर देती है।
+• मतदान सीधे वोटों की सूची खोलता है।
+• एक्सपो पार्क और शहर की तकनीक अब ज़्यादा साफ़।
+</hi-IN>
+<es-ES>
+• Tormentas: un plato en tu mesa suma 20 puntos al turno del día y los defensores ganan un título.
+• El mapa aparece al instante cuando vuelves a él.
+• Cambiar una casa: primero derriba la vieja y luego construye la nueva.
+• La campana avisa de los me gusta, los TIDE recibidos y las tarifas de visitantes.
+• Votación abre directamente la lista de votaciones.
+• Expo Park y Tecnología de la ciudad, más claros.
+</es-ES>
+<es-419>
+• Tormentas: un plato en tu mesa suma 20 puntos al turno del día y los defensores ganan un título.
+• El mapa aparece al instante cuando vuelves a él.
+• Cambiar una casa: primero derriba la vieja y luego construye la nueva.
+• La campana avisa de los me gusta, los TIDE recibidos y las tarifas de visitantes.
+• Votación abre directamente la lista de votaciones.
+• Expo Park y Tecnología de la ciudad, más claros.
+</es-419>
+<ar>
+• العواصف: طبق على مائدتك يضيف 20 نقطة إلى نوبة اليوم، والمدافعون ينالون لقبًا.
+• تظهر الخريطة فورًا عند العودة إليها.
+• تغيير البيت: اهدم القديم أولًا ثم ابنِ الجديد.
+• يخبرك الجرس الآن بالإعجابات وTIDE المستلمة ورسوم الضيوف.
+• يفتح التصويت قائمة التصويتات مباشرة.
+• حديقة إكسبو وتقنية المدينة أوضح.
+</ar>
+<fr-FR>
+• Tempêtes : un plat sur votre table ajoute 20 points au service du jour, et les défenseurs gagnent un titre.
+• La carte s'affiche aussitôt quand vous y revenez.
+• Changer de maison : démolissez l'ancienne, puis construisez la nouvelle.
+• La cloche signale les j'aime, les TIDE reçus et les frais des visiteurs.
+• Le vote ouvre directement la liste des votes.
+• Expo Park et Technologie de la ville plus clairs.
+</fr-FR>
+<bn-BD>
+• ঝড়: নিজের টেবিলে একটি পদ রাখলে সেদিনের শিফটে 20 পয়েন্ট বেশি, রক্ষকেরা উপাধি পান।
+• মানচিত্রে ফিরলেই তা সঙ্গে সঙ্গে দেখা যায়।
+• বাড়ি বদল: আগে পুরোনোটি ভাঙুন, তারপর নতুনটি গড়ুন।
+• ঘণ্টা এখন লাইক, পাওয়া TIDE ও অতিথি ফি জানায়।
+• ভোট সরাসরি ভোটের তালিকা খোলে।
+• এক্সপো পার্ক ও শহরের প্রযুক্তি আরও পরিষ্কার।
+</bn-BD>
+<pt-BR>
+• Tempestades: um prato na sua mesa soma 20 pontos ao turno do dia, e defensores ganham um título.
+• O mapa aparece na hora quando você volta a ele.
+• Trocar de casa: primeiro derrube a antiga, depois construa a nova.
+• O sino avisa sobre curtidas, TIDE recebido e taxas de visitantes.
+• Votação abre direto na lista de votações.
+• Expo Park e Tecnologia da cidade mais claros.
+</pt-BR>
+<pt-PT>
+• Tempestades: um prato na sua mesa soma 20 pontos ao turno do dia, e os defensores ganham um título.
+• O mapa aparece de imediato quando regressa a ele.
+• Mudar de casa: primeiro demola a antiga, depois construa a nova.
+• O sino avisa sobre gostos, TIDE recebido e taxas de visitantes.
+• Votação abre diretamente a lista de votações.
+• Expo Park e Tecnologia da cidade mais claros.
+</pt-PT>
+<ur>
+• طوفان: اپنی میز پر کھانا رکھیں تو اس دن کی شفٹ میں 20 پوائنٹس زیادہ، محافظوں کو خطاب ملتا ہے۔
+• نقشے پر واپس آتے ہی وہ فوراً نظر آتا ہے۔
+• گھر بدلنا: پہلے پرانا گرائیں، پھر نیا بنائیں۔
+• گھنٹی اب لائکس، ملنے والے TIDE اور مہمان فیس کی خبر دیتی ہے۔
+• ووٹنگ سیدھی ووٹوں کی فہرست کھولتی ہے۔
+• ایکسپو پارک اور شہر کی ٹیکنالوجی اب زیادہ واضح۔
+</ur>
+<id>
+• Badai: hidangan di mejamu menambah 20 poin pada shift hari itu, dan pelindung mendapat gelar.
+• Peta langsung muncul saat kamu kembali.
+• Mengganti rumah: bongkar yang lama dulu, lalu bangun yang baru.
+• Lonceng kini memberi tahu soal suka, TIDE yang diterima, dan biaya tamu.
+• Pemungutan suara langsung membuka daftar suara.
+• Expo Park dan Teknologi Kota lebih jelas.
+</id>
+<de-DE>
+• Stürme: Ein Gericht auf deinem Tisch bringt der Schicht des Tages 20 Punkte mehr, Verteidiger erhalten einen Titel.
+• Die Karte ist sofort da, wenn du zu ihr zurückkehrst.
+• Haus wechseln: erst das alte abreißen, dann das neue bauen.
+• Die Glocke meldet Likes, erhaltene TIDE und Besuchergebühren.
+• Abstimmung öffnet direkt die Liste der Abstimmungen.
+• Expo Park und Stadttechnologie sind klarer.
+</de-DE>
+<ja-JP>
+• 嵐：自分の食卓に料理を置くと当番が 20 ポイント増え、守り手は称号をもらえます。
+• マップに戻るとすぐに表示されます。
+• 家の建て替え：まず古い家を取り壊し、それから新しい家を建てます。
+• ベルが「いいね」、受け取った TIDE、訪問料を知らせます。
+• 「投票」から投票一覧が直接開きます。
+• エキスポパークと都市技術が見やすくなりました。
+</ja-JP>
+<mr-IN>
+• वादळ: स्वतःच्या टेबलावर पदार्थ ठेवा, त्या दिवसाच्या पाळीत 20 गुण जास्त; रक्षकांना पदवी.
+• नकाशावर परत येताच तो लगेच दिसतो.
+• घर बदलणे: आधी जुने पाडा, मग नवीन बांधा.
+• घंटा आता लाइक, मिळालेले TIDE आणि पाहुणे शुल्क कळवते.
+• मतदान थेट मतांची यादी उघडते.
+• एक्स्पो पार्क आणि शहर तंत्रज्ञान अधिक स्पष्ट.
+</mr-IN>
+<vi>
+• Bão: món ăn trên bàn nhà bạn thêm 20 điểm cho ca trong ngày, người bảo vệ nhận danh hiệu.
+• Bản đồ hiện ra ngay khi bạn quay lại.
+• Đổi nhà: phá nhà cũ trước, rồi xây nhà mới.
+• Chuông báo lượt thích, TIDE nhận được và phí khách ghé thăm.
+• Bỏ phiếu mở thẳng danh sách phiếu.
+• Expo Park và Công nghệ thành phố rõ ràng hơn.
+</vi>
+<te-IN>
+• తుఫాను: మీ బల్లపై వంటకం పెడితే ఆ రోజు షిఫ్ట్‌కు 20 పాయింట్లు ఎక్కువ, రక్షకులకు బిరుదు.
+• మ్యాప్‌కు తిరిగి రాగానే అది వెంటనే కనిపిస్తుంది.
+• ఇల్లు మార్చడం: ముందు పాతది కూల్చి, తర్వాత కొత్తది కట్టండి.
+• గంట ఇప్పుడు లైక్‌లు, అందిన TIDE, అతిథి రుసుము గురించి చెబుతుంది.
+• ఓటింగ్ నేరుగా ఓట్ల జాబితాను తెరుస్తుంది.
+• ఎక్స్‌పో పార్క్, నగర సాంకేతికత మరింత స్పష్టం.
+</te-IN>
+<tr-TR>
+• Fırtına: kendi sofrana koyduğun yemek günün vardiyasına 20 puan ekler, savunucular unvan kazanır.
+• Haritaya döndüğünde harita hemen karşında.
+• Ev değiştirme: önce eskisini yık, sonra yenisini yap.
+• Zil artık beğenileri, gelen TIDE'ı ve ziyaretçi ücretlerini haber veriyor.
+• Oylama doğrudan oylama listesini açıyor.
+• Expo Park ve Şehir Teknolojisi daha anlaşılır.
+</tr-TR>
+<th>
+• พายุ: อาหารบนโต๊ะของคุณเพิ่ม 20 แต้มให้กะของวัน ผู้พิทักษ์ได้รับตำแหน่ง
+• แผนที่แสดงทันทีเมื่อคุณกลับมา
+• เปลี่ยนบ้าน: รื้อหลังเก่าก่อน แล้วสร้างหลังใหม่
+• กระดิ่งแจ้งไลก์ TIDE ที่ได้รับ และค่าผู้มาเยือน
+• การลงคะแนนเปิดรายการลงคะแนนโดยตรง
+• Expo Park และเทคโนโลยีเมืองดูชัดเจนขึ้น
+</th>
+<ta-IN>
+• புயல்: உங்கள் மேசையில் உணவு வைத்தால் அன்றைய பணிக்கு 20 புள்ளிகள் கூடுதல்; பாதுகாவலருக்குப் பட்டம்.
+• வரைபடத்திற்குத் திரும்பியதும் அது உடனே தோன்றும்.
+• வீட்டை மாற்ற: முதலில் பழையதை இடித்து, பிறகு புதியதைக் கட்டுங்கள்.
+• மணி இப்போது விருப்பங்கள், பெற்ற TIDE, விருந்தினர் கட்டணத்தை அறிவிக்கும்.
+• வாக்களிப்பு நேராக வாக்குப் பட்டியலைத் திறக்கும்.
+• எக்ஸ்போ பூங்கா, நகரத் தொழில்நுட்பம் மேலும் தெளிவு.
+</ta-IN>
+<ko-KR>
+• 폭풍: 내 식탁에 요리를 올리면 그날 근무에 20점이 더해지고, 수호자는 칭호를 받습니다.
+• 지도로 돌아오면 바로 나타납니다.
+• 집 바꾸기: 먼저 옛집을 철거한 뒤 새집을 짓습니다.
+• 종이 좋아요, 받은 TIDE, 방문객 요금을 알려 줍니다.
+• 투표를 누르면 투표 목록이 바로 열립니다.
+• 엑스포 파크와 도시 기술이 더 보기 쉬워졌습니다.
+</ko-KR>
+<fil>
+• Bagyo: ang luto sa sarili mong mesa ay +20 puntos sa shift ng araw, at may titulo ang mga tagapagtanggol.
+• Lalabas agad ang mapa pagbalik mo rito.
+• Pagpapalit ng bahay: gibain muna ang luma, saka itayo ang bago.
+• Sinasabi na ng kampana ang mga like, natanggap na TIDE at bayad ng bisita.
+• Diretso sa listahan ng botohan ang Pagboto.
+• Mas malinaw ang Expo Park at Teknolohiya ng Lungsod.
+</fil>
+<it-IT>
+• Tempeste: un piatto sulla tua tavola aggiunge 20 punti al turno del giorno, e i difensori ottengono un titolo.
+• La mappa appare subito quando ci torni.
+• Cambiare casa: prima demolisci la vecchia, poi costruisci la nuova.
+• La campana avvisa di mi piace, TIDE ricevuti e tariffe dei visitatori.
+• Voto apre direttamente l'elenco delle votazioni.
+• Expo Park e Tecnologia della città più chiari.
+</it-IT>
+<bg>
+• Бури: ястие на вашата маса добавя 20 точки към смяната за деня, а защитниците получават титла.
+• Картата се показва веднага, когато се върнете към нея.
+• Смяна на къща: първо съборете старата, после постройте новата.
+• Камбанката съобщава за харесвания, получени TIDE и такси от гости.
+• Гласуване отваря направо списъка с гласувания.
+• По-ясни Expo Park и Градски технологии.
+</bg>
