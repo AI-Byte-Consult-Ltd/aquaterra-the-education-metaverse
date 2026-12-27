@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>AquaTerra artık Türkçe 🏮</b>\n\nHerkesin paylaştığı tek bir haritada arsanı seçersin, evini kurarsın, tarlanı ekersin, komşularına selam verirsin.\n\nOyun ücretsiz ve reklamsız: tarayıcı, Google Play, Microsoft Store.\n\nSen bu dünyaya ne eklerdin?\n\nhttps://aquaterra.aibyteconsult.com/tr/",
+  "topic": "video-turkish",
+  "due": "2026-12-24",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@02a5f216cb37c108a65e0658b918aecd9f7d82c0/press/social/2026-12-24/video/turkish-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "AquaTerra World artık Türkçe 🏮\n\nHerkesin paylaştığı tek bir haritada arsanı seçersin, evini kurarsın, tarlanı ekersin, komşularına selam verirsin. Ücretsiz ve reklamsız, tarayıcıda ya da Google Play'de.\n\nKüçük bir ekibiz. Tuhaf duran bir çeviri görürsen söyle, düzeltelim. Sen bu dünyaya ne eklerdin?\n\nhttps://aquaterra.aibyteconsult.com/tr/",
+  "topic": "video-turkish",
+  "due": "2026-12-24",
+  "slot": 1,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@02a5f216cb37c108a65e0658b918aecd9f7d82c0/press/social/2026-12-24/video/turkish-sound.mp4"
+ }
+]
