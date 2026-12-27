@@ -3,8 +3,8 @@ import type { SupportStrings } from "./strings";
 export const de: SupportStrings = {
   menu: "Die Welt unterstützen",
   title: "Hilf der Welt zu wachsen",
-  text: "AquaTerra teilt sich heute einen Server mit unseren anderen Projekten. Wir sparen für einen eigenen. Erstes Ziel: 300 €, etwa drei Monate, mit Platz für mehrere Hundert Spieler gleichzeitig. Jeder Betrag hilft, und das Spiel bleibt kostenlos.",
-  card: "Wir sparen für einen eigenen Server für AquaTerra. Jeder Betrag hilft, und das Spiel bleibt kostenlos.",
+  text: "Server, KI-Werkzeuge und Hosting für AquaTerra World kosten jeden Monat Geld. Erstes Ziel: 300 €. Jeder Betrag hilft, und das Spiel bleibt kostenlos.",
+  card: "Server und Werkzeuge für AquaTerra World kosten jeden Monat Geld. Jeder Betrag hilft, und das Spiel bleibt kostenlos.",
   kofi: "Auf Ko-fi unterstützen",
   patreon: "Monatlich auf Patreon",
   stone: "Dein Name in Stein",

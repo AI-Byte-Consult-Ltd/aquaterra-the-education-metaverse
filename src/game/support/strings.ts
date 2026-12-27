@@ -32,8 +32,8 @@ export interface SupportStrings {
 const en: SupportStrings = {
   menu: "Support the world",
   title: "Help the world grow",
-  text: "AquaTerra shares a server with our other projects today. We are saving for one of its own. First goal: €300, about three months, with room for several hundred players at the same time. Any amount helps, and the game stays free.",
-  card: "We are saving for a server of AquaTerra's own. Any amount helps, and the game stays free.",
+  text: "Servers, AI tools and hosting for AquaTerra World cost money every month. First goal: €300. Any amount helps, and the game stays free.",
+  card: "Servers and tools for AquaTerra World cost money every month. Any amount helps, and the game stays free.",
   kofi: "Support on Ko-fi",
   patreon: "Monthly on Patreon",
   stone: "Put your name in stone",
