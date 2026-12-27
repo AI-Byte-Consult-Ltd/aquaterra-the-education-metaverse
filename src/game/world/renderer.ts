@@ -107,6 +107,8 @@ export class WorldRenderer {
   private ctx: CanvasRenderingContext2D;
   private ground: HTMLCanvasElement;
   private gctx: CanvasRenderingContext2D;
+  /** Expo Park on a sheet of its own, laid over the borders of the plots behind it; null while it is out of sight. */
+  private parkTop: HTMLCanvasElement | null = null;
   private groundKey = "";
   private daylightAt = 0;
   private lanternsKey = "";
@@ -957,7 +959,7 @@ export class WorldRenderer {
         this.drawCivicBuildings(g);
       }
       if (s <= 0.55) this.drawSeaGrid(g);
-      this.drawExpoPark(g);
+      this.drawExpoPark(world);
       this.drawIceFront(g);
       this.groundKey = key;
     }
@@ -969,6 +971,12 @@ export class WorldRenderer {
     // a plot is open: only that one is marked, not every plot of its owner
     if (!(this.focusSelected && this.selectedPlot !== null))
       this.drawOwned();
+    if (this.parkTop) {
+      // the towers stand in front of the plots behind them: no border lines across them
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.parkTop, 0, 0);
+      ctx.setTransform(...world);
+    }
     this.highlight(this.hoverPlot, "rgba(255,255,255,0.28)", null);
     this.liftNow = { id: null, h: 0 };
     if (this.liftSelected && this.selectedPlot !== null && s > 0.3 && !this.parkPlot(this.selectedPlot)) this.drawLifted(time);
@@ -1418,12 +1426,20 @@ export class WorldRenderer {
   }
 
   /** Expo Park over its water plots, when it is in sight. */
-  private drawExpoPark(g: CanvasRenderingContext2D) {
+  private drawExpoPark(world: readonly [number, number, number, number, number, number]) {
     const s = this.camera.scale;
     const { px, py } = this.atPoint(PARK_MID.x, PARK_MID.y);
     const half = ((PARK.x1 - PARK.x0 + PARK.y1 - PARK.y0) / 2 + 3) * (TW / 2);
-    if (Math.abs(px - this.camera.cx) - half > this.width / 2 / s) return;
-    if (py + half / 2 < this.camera.cy - this.height / 2 / s || py - half / 2 - 240 > this.camera.cy + this.height / 2 / s) return;
+    const beside = Math.abs(px - this.camera.cx) - half > this.width / 2 / s;
+    if (beside || py + half / 2 < this.camera.cy - this.height / 2 / s || py - half / 2 - 240 > this.camera.cy + this.height / 2 / s) {
+      this.parkTop = null;
+      return;
+    }
+    const top = (this.parkTop ??= document.createElement("canvas"));
+    top.width = this.ground.width;
+    top.height = this.ground.height;
+    const g = top.getContext("2d")!;
+    g.setTransform(...world);
     drawPark(g, (x, y) => this.atPoint(x, y), { night: this.isNight, winter: this.winter, density: s * this.dpr, detail: s > 0.4, selected: this.selectedMonument });
   }
 

@@ -9,8 +9,7 @@ export const pt: TechStrings = {
   title: "Tecnologia da cidade",
   short: "Tecnologia",
   backToWorld: "Voltar ao mundo",
-  intro:
-    "Cada terra do mundo sobe as eras por conta própria: as terras fundadoras estão na Era Elétrica, e as recém-abertas começam na Idade da Pedra. Doe TIDE e produtos do seu armazém para a era em pesquisa; quando a meta é atingida, a NICS AI faz a pesquisa no laboratório da First Light Tower e a era se abre naquela terra. Cada era traz suas próprias casas e arranha-céus. Nada que já está de pé é tirado.",
+  intro: "Cada terra sobe as eras em conjunto. Doe TIDE e produtos para abrir a próxima. O que você construiu fica para sempre.",
   eras: {
     stone: { name: "Idade da Pedra", tag: "Primeiros colonos", unlocks: "Cabanas de barro, madeira e palha em volta de uma fogueira. Onde toda terra nova começa." },
     medieval: { name: "Idade Média", tag: "Vilas e ofícios", unlocks: "Casas de enxaimel com telhas vermelhas e estandartes. Só casas, ainda sem arranha-céus." },

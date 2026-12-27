@@ -9,8 +9,7 @@ export const de: TechStrings = {
   title: "Stadttechnologie",
   short: "Technologie",
   backToWorld: "Zurück zur Welt",
-  intro:
-    "Jedes Land der Welt erklimmt die Zeitalter für sich: Die Gründungsländer stehen im Elektrischen Zeitalter, neu geöffnete Länder beginnen in der Steinzeit. Gib TIDE und Waren aus deinem Lager für das Zeitalter, das gerade erforscht wird; wenn sein Ziel erreicht ist, führt NICS AI die Forschung in seinem Labor im Turm des Ersten Lichts durch, und das Zeitalter öffnet sich in diesem Land. Jedes Zeitalter bringt eigene Häuser und Wolkenkratzer. Nichts, was schon steht, wird je weggenommen.",
+  intro: "Jedes Land erklimmt die Zeitalter gemeinsam. Gib TIDE und Waren, um das nächste zu öffnen. Was du gebaut hast, bleibt immer.",
   eras: {
     stone: { name: "Steinzeit", tag: "Erste Siedler", unlocks: "Hütten aus Lehm, Holz und Stroh um ein Lagerfeuer. Hier beginnt jedes neue Land." },
     medieval: { name: "Mittelalter", tag: "Städte und Handwerk", unlocks: "Fachwerkhäuser mit roten Ziegeldächern und Bannern. Nur Häuser, noch keine Wolkenkratzer." },
