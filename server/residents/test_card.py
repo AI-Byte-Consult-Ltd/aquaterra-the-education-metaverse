@@ -135,4 +135,12 @@ held = psql("SELECT COALESCE(sum(CASE WHEN to_account = 'market:escrow' THEN amo
 check(held == "0", f"nothing of offers is left in escrow {held}")
 check(total() == start, "no TIDE made or lost")
 check("@x" not in json.dumps(call("nia", action="deals")), "no email in offers")
+# the title of a storm defender on the card (storm/defender.sql)
+load(os.path.join(HERE, "..", "storm", "storm.sql"))
+for _ in range(2):
+    load(os.path.join(HERE, "..", "storm", "defender.sql"))
+psql("INSERT INTO aquaterra_storms (id, name, district_id, starts_at, ends_at, target, settled_at) SELECT -i, 'Old', 1, now() - interval '9 days', now() - interval '6 days', 100, now() FROM generate_series(1, 3) i")
+psql("INSERT INTO aquaterra_storm_gifts (storm_id, email, kind, points) VALUES (-1, 'nia@x', 'tide', 100), (-2, 'nia@x', 'goods', 60), (-2, 'nia@x', 'shift', 40), (-3, 'nia@x', 'shift', 40)")
+check(call("max", action="resident", handle="nia")["resident"]["stormsDefended"] == 2, "two storms with 100 points")
+check(call("max", action="resident", handle="max")["resident"]["stormsDefended"] == 0, "none")
 print(f"card: {test_packs.test_decor.passed} checks passed")

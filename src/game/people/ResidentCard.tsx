@@ -11,6 +11,7 @@ import AvatarPreview from "@/game/residents/AvatarPreview";
 import { useNobles } from "@/game/nobility/hooks";
 import { NobleMark } from "@/game/nobility/NobleMark";
 import { FounderBadge } from "@/game/founders/FounderBadge";
+import { DefenderBadge } from "@/game/storm/DefenderBadge";
 import { tierOf, useFounders } from "@/game/founders/useFounders";
 import { careerStrings } from "@/game/career/strings";
 import { agencyStrings } from "@/game/agency/strings";
@@ -104,6 +105,7 @@ export default function ResidentCard({ handle, session, onClose }: { handle: str
                   {rankKey && <span className="rounded-full border border-cyan-300/40 bg-cyan-300/10 px-2 py-0.5 text-cyan-100">{tc.rankName(rankKey)}</span>}
                   {office && <span className="rounded-full border border-amber-300/50 bg-amber-300/10 px-2 py-0.5 text-amber-100">{office}</span>}
                   <FounderBadge tier={tierOf(founders, r.handle)} />
+                  <DefenderBadge storms={r.stormsDefended} />
                 </p>
                 {noble && <NobleMark noble={noble} />}
               </div>

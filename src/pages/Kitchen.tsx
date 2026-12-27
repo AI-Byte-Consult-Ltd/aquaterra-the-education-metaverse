@@ -7,6 +7,7 @@ import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { farmStrings } from "@/game/farm/strings";
 import { feedWords } from "@/game/forage/feedWords";
+import { defenderWords } from "@/game/storm/defenderWords";
 import { fillAll } from "@/game/state/amendWords";
 import { cookDish, feedWorkers, fetchForage, giveDish, keepDish, sellDish, type Forage, type ForageResult, type Recipe } from "@/game/forage/api";
 import { findIcon } from "@/game/forage/icons";
@@ -22,6 +23,7 @@ export default function Kitchen() {
   const { language } = useLanguage();
   const t = forageStrings(language);
   const w = feedWords(language);
+  const wd = defenderWords(language);
   const tf = farmStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<Forage | null>(null);
@@ -125,7 +127,13 @@ export default function Kitchen() {
                       <Coins className="h-4 w-4 shrink-0" />{w.sell}: {info(ready.dish)!.tide} TIDE
                     </button>
                   )}
-                  <button disabled={!!busy} className={`${plain} flex-1`} onClick={() => void act("keep", () => keepDish(session, ready.id), () => toast.success(t.kept))}>{t.keep}</button>
+                  <button disabled={!!busy} className={`${plain} flex-1`} onClick={() => void act("keep", () => keepDish(session, ready.id), (d) => {
+                    const got = (d as { stormPoints?: number }).stormPoints;
+                    toast.success(t.kept, { description: got ? fillAll(wd.kept, got) : !data.dinner?.done && d.dinner?.done ? fillAll(wd.keep, d.dinner.points) : undefined });
+                  })}>
+                    {t.keep}
+                    {data.dinner && !data.dinner.done && <span className="block text-xs font-normal text-sky-200">{fillAll(wd.keep, data.dinner.points)}</span>}
+                  </button>
                 </div>
               </div>
               {data.ready.length > 1 && (

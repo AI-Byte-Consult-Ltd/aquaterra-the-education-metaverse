@@ -21,6 +21,8 @@ import { NobleMark } from "@/game/nobility/NobleMark";
 import { useMyTitle } from "@/game/nobility/hooks";
 import { FounderBadge } from "@/game/founders/FounderBadge";
 import { useFounders } from "@/game/founders/useFounders";
+import { DefenderBadge } from "@/game/storm/DefenderBadge";
+import { fetchStorm } from "@/game/storm/api";
 import { PatronBadge } from "@/game/patrons/PatronBadge";
 import { uiStrings } from "@/game/ui/strings";
 
@@ -33,6 +35,14 @@ const Profile = () => {
   const foundersData = useFounders(session);
   const founder = foundersData?.founders;
   const { wallet } = useEconomy();
+  const [storms, setStorms] = useState(0);
+  useEffect(() => {
+    let live = true;
+    if (session) void fetchStorm(session).then((r) => live && r.ok && setStorms(r.data.me?.defended ?? 0));
+    return () => {
+      live = false;
+    };
+  }, [session]);
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const welcome = params.get("welcome") === "1";
@@ -96,6 +106,7 @@ const Profile = () => {
                 <FirstResidentBadge player={player} />
                 <FounderBadge tier={founder?.tier ?? 0} n={founder?.mine} />
                 <PatronBadge on={foundersData?.patrons?.mine} />
+                <DefenderBadge storms={storms} />
               </div>
               <p className="text-sm text-muted-foreground">{t.profileIntro}</p>
             </div>

@@ -8,6 +8,8 @@ import { Shell } from "@/game/state/ui";
 import { fetchStorm, stormFund, stormGive, stormRepair, stormShift, type Storm as S, type StormError, type StormResult } from "@/game/storm/api";
 import { stormStrings } from "@/game/storm/strings";
 import { damageWords } from "@/game/storm/damageWords";
+import { DefenderBadge } from "@/game/storm/DefenderBadge";
+import { DEFENDER_STEPS, defenderStep, defenderWords } from "@/game/storm/defenderWords";
 import { fillAll } from "@/game/state/amendWords";
 import { farmStrings } from "@/game/farm/strings";
 import { Choice } from "@/components/Choice";
@@ -19,6 +21,7 @@ export default function Storm() {
   const { language } = useLanguage();
   const t = stormStrings(language);
   const w = damageWords(language);
+  const wd = defenderWords(language);
   const goods = farmStrings(language);
   const { session, signOut } = useAccount();
   const [data, setData] = useState<S | null>(null);
@@ -141,7 +144,7 @@ export default function Storm() {
                     <p className="flex items-center gap-2 font-semibold"><Hammer className="h-4 w-4 text-sky-300" />{t.shift}</p>
                     <p className="mt-1 flex-1 text-xs text-muted-foreground">{me.shiftDone ? t.shiftDone : t.shiftNote}</p>
                     <button type="button" disabled={busy !== null || me.shiftDone} onClick={() => void act("shift", () => stormShift(session!))}
-                      className="mt-3 rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">🧱 {t.points(data.rules.shiftPoints)}</button>
+                      className="mt-3 rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">🧱 {t.points(data.rules.shiftPoints + (me.dined && !me.shiftDone ? data.rules.dinnerPoints ?? 0 : 0))}</button>
                   </div>
                   <div className="flex flex-col rounded-xl border border-amber-400/30 bg-amber-500/5 p-4">
                     <p className="flex items-center gap-2 font-semibold"><Package className="h-4 w-4 text-amber-300" />{t.give}</p>
@@ -173,6 +176,12 @@ export default function Storm() {
                 </div>
               </>
             )}
+            {me && !me.dined && !!data.rules.dinnerPoints && (
+              <p className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/30 bg-amber-300/5 px-4 py-2 text-sm">
+                <span className="min-w-0 flex-1">🍲 {fillAll(wd.dinner, data.rules.shiftPoints + data.rules.dinnerPoints, data.rules.shiftPoints)}</span>
+                <Link to="/kitchen" className="flex min-h-11 items-center font-semibold text-amber-200 underline">{wd.kitchen}</Link>
+              </p>
+            )}
             <div className="mt-5 rounded-xl border border-border bg-card/60 p-4">
               <h3 className="mb-2 font-semibold">🎁 {t.rewards}</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
@@ -181,6 +190,13 @@ export default function Storm() {
             </div>
           </div>
           <aside className="space-y-4">
+            {me?.defended != null && (
+              <div className="rounded-xl border border-sky-300/40 bg-sky-400/5 p-4">
+                <h3 className="mb-2 flex flex-wrap items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-sky-300" />{wd.title}<DefenderBadge storms={me.defended} /></h3>
+                <p className="text-sm">{defenderStep(me.defended) < DEFENDER_STEPS.length ? fillAll(wd.next, me.defended, DEFENDER_STEPS[defenderStep(me.defended)]) : fillAll(wd.top, me.defended)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{fillAll(wd.how, data.rules.safePoints ?? 100)}</p>
+              </div>
+            )}
             <div className="rounded-xl border border-border bg-card/60 p-4">
               <h3 className="mb-2 flex items-center gap-2 font-semibold"><Trophy className="h-4 w-4 text-amber-300" />{t.top}</h3>
               {st.top.length === 0 ? <p className="text-sm text-muted-foreground">{t.noTop}</p> : (
