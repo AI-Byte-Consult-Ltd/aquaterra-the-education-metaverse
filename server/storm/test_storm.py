@@ -161,6 +161,8 @@ psql("DELETE FROM aquaterra_storm_damage")
 psql("INSERT INTO aquaterra_crops (key, grp, hours, seed_per_tile, yield_per_tile, price, sort, source) VALUES ('tools', 'crafted', 1, 0, 0, 2.30, 201, 'craft') ON CONFLICT DO NOTHING")
 load(R("roads", "roads.sql"))
 load(os.path.join(HERE, "storm.sql"))
+for _ in range(2):
+    load(os.path.join(HERE, "defender.sql"))
 cur = call(action="storm")["storm"]
 did, dname = cur["districtId"], cur["district"]
 psql("UPDATE aquaterra_players SET created_at = now() - interval '30 days' WHERE email IN ('ann@x', 'bob@x')")

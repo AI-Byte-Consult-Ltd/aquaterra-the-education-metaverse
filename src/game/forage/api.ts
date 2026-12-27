@@ -40,10 +40,12 @@ export interface Forage {
   /** Fields and companies a meal would reach now. */
   fields?: number;
   companies?: number;
+  /** Dinner at home: points it adds to the storm shift of today, and whether it was served already. */
+  dinner?: { done: boolean; points: number };
 }
 
 export type ForageError = "session" | "nothing" | "taken" | "neighbour" | "nobody" | "network";
-export type ForageResult = { ok: true; data: Forage & { cooked?: number; garden?: boolean; given?: number; to?: string; paid?: number; fed?: number } } | { ok: false; error: ForageError };
+export type ForageResult = { ok: true; data: Forage & { cooked?: number; garden?: boolean; given?: number; to?: string; paid?: number; fed?: number; stormPoints?: number } } | { ok: false; error: ForageError };
 
 const KNOWN = new Set<string>(["session", "nothing", "taken", "neighbour", "nobody"]);
 
