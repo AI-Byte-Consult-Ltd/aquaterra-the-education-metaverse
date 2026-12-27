@@ -13,7 +13,7 @@ export interface Storm {
     helpers: number; top: { name: string; points: number }[] };
   rules: { days: number; shiftPoints: number; shiftTide: number; rewardPct: number; top: number[];
     /** Damage rules, from 2026-12-26. */
-    safePoints?: number; lossMin?: number; lossMax?: number; damage?: boolean };
+    safePoints?: number; dinnerPoints?: number; lossMin?: number; lossMax?: number; damage?: boolean };
   past: { id: number; name: string; district: string; target: number; points: number; reached: boolean; paid: number }[];
   weathered: number;
   now: number;
@@ -21,7 +21,9 @@ export interface Storm {
     store: { good: string; units: number; price: number }[];
     last: null | { name: string; points: number; place: number; tide: number; reached: boolean }; earned: number;
     /** Protected from this storm; plots of mine in its path; houses hit by earlier storms. */
-    safe?: boolean; atRisk?: number; repairs?: { plotId: number; address: string; tide: number; tools: number; haveTools: number; storm: string }[] };
+    safe?: boolean; atRisk?: number; repairs?: { plotId: number; address: string; tide: number; tools: number; haveTools: number; storm: string }[];
+    /** Storms with enough points, for the title; an own dish on the own table today. */
+    defended?: number; dined?: boolean };
   added?: number;
   repaired?: number;
 }

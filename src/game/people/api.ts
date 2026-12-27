@@ -35,6 +35,8 @@ export interface ResidentInfo {
   companion: string | null;
   since: string | null;
   founder: boolean;
+  /** Storms held out, for the title of a defender. */
+  stormsDefended?: number;
   office: string | null;
   /** null: this resident does not show their presence */
   online: boolean | null;
