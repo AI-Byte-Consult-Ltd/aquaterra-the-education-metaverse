@@ -1,6 +1,6 @@
 /*
  * Support for one line of /costs by card through Revolut, once or every month.
- * Backend: n8n "[81 PUBLIC] AquaTerra Support" (server/support).
+ * Backend: n8n "[84 PUBLIC] AquaTerra Support" (server/support).
  */
 export const SUPPORT_ENDPOINT = (import.meta.env.VITE_SUPPORT_ENDPOINT as string | undefined) || "https://n8n.aibyteconsult.com/webhook/aquaterra-support";
 
