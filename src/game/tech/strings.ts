@@ -19,8 +19,7 @@ const en = {
   title: "City Technology",
   short: "Technology",
   backToWorld: "Back to the world",
-  intro:
-    "Every land of the world climbs the eras on its own: the founding lands stand in the Electric Age, newly opened lands start in the Stone Age. Give TIDE and goods from your storehouse to the era being researched; when its goal is met, NICS AI runs the research in its lab at First Light Tower and the era opens in that land. Each era brings its own homes and skyscrapers. Nothing that already stands is ever taken away.",
+  intro: "Each land climbs the eras together. Give TIDE and goods to open the next one. What you built always stays.",
   eras: {
     stone: { name: "Stone Age", tag: "First settlers", unlocks: "Huts of mud, wood and thatch around a campfire. Where every new land begins." },
     medieval: { name: "Middle Ages", tag: "Towns and crafts", unlocks: "Timber-framed houses with red tile roofs and banners. Homes only, no skyscrapers yet." },
@@ -113,7 +112,7 @@ export type TechStrings = typeof en;
 const eraN = (m: Record<number, string>, f: (e: number) => string) => (e: number) => m[e] ?? f(e);
 const vi: TechStrings = {
   n, title: "Công nghệ Thành phố", short: "Công nghệ", backToWorld: "Quay về thế giới",
-  intro: "Mỗi vùng đất của thế giới tự leo qua các thời đại: những vùng đất khai sinh đang ở Thời đại Điện, vùng đất mới mở bắt đầu từ Thời kỳ Đồ đá. Góp TIDE và hàng từ kho cho thời đại đang được nghiên cứu; khi đạt mục tiêu, NICS AI tiến hành nghiên cứu trong phòng thí nghiệm ở Tháp Ánh Sáng Đầu Tiên và thời đại đó mở ra ở vùng đất ấy. Mỗi thời đại mang tới nhà ở và tòa cao tầng riêng. Không có gì đã xây bị lấy đi.",
+  intro: "Mỗi vùng đất cùng nhau bước qua các thời đại. Góp TIDE và hàng để mở thời đại tiếp theo. Những gì bạn đã xây luôn được giữ lại.",
   eras: {
     stone: { name: "Thời kỳ Đồ đá", tag: "Những người định cư đầu tiên", unlocks: "Lều bằng bùn, gỗ và mái tranh quanh đống lửa. Nơi mọi vùng đất mới bắt đầu." },
     medieval: { name: "Trung Cổ", tag: "Thị trấn và nghề thủ công", unlocks: "Nhà khung gỗ mái ngói đỏ và cờ hiệu. Chỉ có nhà ở, chưa có tòa cao tầng." },
@@ -149,7 +148,7 @@ const vi: TechStrings = {
 };
 const zh: TechStrings = {
   n, title: "城市科技", short: "科技", backToWorld: "返回世界",
-  intro: "世界的每塊土地都獨自攀登時代：創始之地處於電氣時代，新開放的土地從石器時代開始。把 TIDE 和倉庫裡的貨物捐給正在研究的時代；達成目標後，NICS AI 會在初光塔的實驗室進行研究，該時代便在那塊土地開啟。每個時代都有自己的住宅和摩天樓。已經建成的東西永遠不會被收走。",
+  intro: "每塊土地一起邁向新時代。捐出 TIDE 和貨物，開啟下一個時代。你建好的一切都會保留。",
   eras: {
     stone: { name: "石器時代", tag: "最早的定居者", unlocks: "營火旁的泥土、木頭和茅草小屋。每塊新土地的起點。" },
     medieval: { name: "中世紀", tag: "城鎮與手工藝", unlocks: "紅瓦屋頂、掛著旗幟的木構房屋。只有住宅，還沒有摩天樓。" },
@@ -185,7 +184,7 @@ const zh: TechStrings = {
 };
 const id: TechStrings = {
   n, title: "Teknologi Kota", short: "Teknologi", backToWorld: "Kembali ke dunia",
-  intro: "Setiap tanah di dunia menapaki era-eranya sendiri: tanah pendiri berada di Era Listrik, tanah yang baru dibuka mulai di Zaman Batu. Sumbangkan TIDE dan barang dari gudangmu untuk era yang sedang diteliti; saat targetnya tercapai, NICS AI menjalankan riset di labnya di Menara Cahaya Pertama dan era itu terbuka di tanah tersebut. Setiap era membawa rumah dan pencakar langitnya sendiri. Apa yang sudah berdiri tidak pernah diambil.",
+  intro: "Setiap tanah menapaki era bersama-sama. Sumbangkan TIDE dan barang untuk membuka era berikutnya. Yang sudah kamu bangun selalu tetap ada.",
   eras: {
     stone: { name: "Zaman Batu", tag: "Pemukim pertama", unlocks: "Gubuk dari lumpur, kayu, dan ilalang di sekitar api unggun. Tempat setiap tanah baru dimulai." },
     medieval: { name: "Abad Pertengahan", tag: "Kota dan kerajinan", unlocks: "Rumah rangka kayu beratap genteng merah dan panji-panji. Hanya rumah, belum ada pencakar langit." },
@@ -225,7 +224,7 @@ const fr: TechStrings = {
   title: "Technologie de la ville",
   short: "Technologie",
   backToWorld: "Retour au monde",
-  intro: "Chaque terre du monde gravit les époques à son rythme : les terres fondatrices sont à l'Âge électrique, les terres nouvellement ouvertes commencent à l'âge de pierre. Donnez des TIDE et des marchandises de votre magasin à l'époque en cours de recherche ; quand son objectif est atteint, NICS AI mène la recherche dans son laboratoire de la Tour de la Première Lumière et l'époque s'ouvre dans cette terre. Chaque époque apporte ses propres maisons et gratte-ciel. Rien de ce qui existe déjà n'est jamais retiré.",
+  intro: "Chaque terre gravit les époques ensemble. Donnez des TIDE et des marchandises pour ouvrir la suivante. Ce que vous avez construit reste toujours.",
   eras: {
     stone: { name: "Âge de pierre", tag: "Premiers colons", unlocks: "Huttes de boue, de bois et de chaume autour d'un feu de camp. Là où commence chaque nouvelle terre." },
     medieval: { name: "Moyen Âge", tag: "Bourgs et artisanat", unlocks: "Maisons à colombages aux toits de tuiles rouges et bannières. Maisons seulement, pas encore de gratte-ciel." },

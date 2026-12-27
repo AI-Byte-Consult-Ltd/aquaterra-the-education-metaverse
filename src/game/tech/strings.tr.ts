@@ -9,8 +9,7 @@ export const tr: TechStrings = {
   title: "Şehir Teknolojisi",
   short: "Teknoloji",
   backToWorld: "Dünyaya dön",
-  intro:
-    "Dünyanın her diyarı çağları kendi başına tırmanır: kurucu diyarlar Elektrik Çağı'ndadır, yeni açılanlar Taş Çağı'ndan başlar. Araştırılan çağa deponda olan mallardan ve TIDE ver; hedefi tamamlanınca NICS AI araştırmayı First Light Tower'daki laboratuvarında yürütür ve o diyarda çağ açılır. Her çağ kendi evlerini ve gökdelenlerini getirir. Ayakta olan hiçbir şey geri alınmaz.",
+  intro: "Her diyar çağları birlikte tırmanır. Sonraki çağı açmak için TIDE ve mal ver. İnşa ettiğin her şey hep kalır.",
   eras: {
     stone: { name: "Taş Çağı", tag: "İlk yerleşimciler", unlocks: "Bir ateşin etrafında çamur, ahşap ve sazdan kulübeler. Her yeni diyar burada başlar." },
     medieval: { name: "Orta Çağ", tag: "Kasabalar ve zanaatlar", unlocks: "Kırmızı kiremit çatılı, bayraklı ahşap karkas evler. Yalnızca evler, henüz gökdelen yok." },
