@@ -140,7 +140,7 @@ export default function Costs() {
           {ONE_TIME.length > 0 && <Card title={t.oneTime}>{sums(ONE_TIME)}</Card>}
           {LIVING_COSTS !== null && (
             <Card title={t.team}>
-              <p className="my-2 text-sm leading-relaxed text-muted-foreground">{t.teamNote.replace("{sum}", eur(LIVING_COSTS))}</p>
+              <p className="my-2 text-sm leading-relaxed text-muted-foreground">{t.teamNote.replace("{sum}", (LIVING_COSTS / 100).toLocaleString(loc, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }))}</p>
               {supportBtn("team", t.team)}
             </Card>
           )}

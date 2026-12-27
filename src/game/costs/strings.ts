@@ -45,7 +45,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Once a year",
     oneTime: "One time",
     team: "Team",
-    teamNote: "Two people build AquaTerra World and take no salary. They still have everyday living costs: about {sum} a month for two, by our own estimate. The project does not pay this, and it is not in the total.",
+    teamNote: "Two people build AquaTerra World and take no salary. They still have everyday living costs: about {sum} a month for two, by a rough estimate. The project does not pay this, and it is not in the total.",
     planned: "What may come next",
     kinds: { server1: "Server 1", server2: "Server 2", ai: "AI tools", hosting: "Hosting", ads: "Advertising", fees: "Payment fees", team: "Team", other: "Other" },
     pay: {
@@ -75,7 +75,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Раз в год",
     oneTime: "Один раз",
     team: "Команда",
-    teamNote: "AquaTerra World делают два человека, зарплаты они не получают. Обычные расходы на жизнь у них есть: по нашей оценке, около {sum} в месяц на двоих. Проект их не оплачивает, в итог они не входят.",
+    teamNote: "AquaTerra World делают два человека, зарплаты они не получают. Обычные расходы на жизнь у них есть: по приблизительной оценке, около {sum} в месяц на двоих. Проект их не оплачивает, в итог они не входят.",
     planned: "Что может добавиться",
     kinds: { server1: "Сервер 1", server2: "Сервер 2", ai: "Инструменты ИИ", hosting: "Хостинг", ads: "Реклама", fees: "Комиссии за платежи", team: "Команда", other: "Прочее" },
     pay: {
@@ -105,7 +105,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Einmal im Jahr",
     oneTime: "Einmalig",
     team: "Team",
-    teamNote: "Zwei Menschen bauen AquaTerra World und bekommen kein Gehalt. Alltägliche Lebenshaltungskosten haben sie trotzdem: nach unserer eigenen Schätzung etwa {sum} im Monat für beide. Das Projekt zahlt sie nicht, und sie sind nicht in der Summe enthalten.",
+    teamNote: "Zwei Menschen bauen AquaTerra World und bekommen kein Gehalt. Alltägliche Lebenshaltungskosten haben sie trotzdem: nach grober Schätzung etwa {sum} im Monat für beide. Das Projekt zahlt sie nicht, und sie sind nicht in der Summe enthalten.",
     planned: "Was dazukommen kann",
     kinds: { server1: "Server 1", server2: "Server 2", ai: "KI-Werkzeuge", hosting: "Hosting", ads: "Werbung", fees: "Zahlungsgebühren", team: "Team", other: "Sonstiges" },
     pay: {
@@ -135,7 +135,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Una vez al año",
     oneTime: "Pago único",
     team: "Equipo",
-    teamNote: "Dos personas crean AquaTerra World y no cobran salario. Aun así tienen gastos de vida cotidianos: unos {sum} al mes para las dos, según nuestra propia estimación. El proyecto no los paga y no están incluidos en el total.",
+    teamNote: "Dos personas crean AquaTerra World y no cobran salario. Aun así tienen gastos de vida cotidianos: unos {sum} al mes para las dos, según una estimación aproximada. El proyecto no los paga y no están incluidos en el total.",
     planned: "Lo que puede venir",
     kinds: { server1: "Servidor 1", server2: "Servidor 2", ai: "Herramientas de IA", hosting: "Alojamiento web", ads: "Publicidad", fees: "Comisiones de pago", team: "Equipo", other: "Otros" },
     pay: {
@@ -165,7 +165,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Uma vez por ano",
     oneTime: "Pagamento único",
     team: "Equipe",
-    teamNote: "Duas pessoas criam o AquaTerra World e não recebem salário. Mesmo assim, têm gastos do dia a dia: cerca de {sum} por mês para as duas, segundo nossa própria estimativa. O projeto não paga esse valor, e ele não entra no total.",
+    teamNote: "Duas pessoas criam o AquaTerra World e não recebem salário. Mesmo assim, têm gastos do dia a dia: cerca de {sum} por mês para as duas, segundo uma estimativa aproximada. O projeto não paga esse valor, e ele não entra no total.",
     planned: "O que pode vir",
     kinds: { server1: "Servidor 1", server2: "Servidor 2", ai: "Ferramentas de IA", hosting: "Hospedagem", ads: "Publicidade", fees: "Taxas de pagamento", team: "Equipe", other: "Outros" },
     pay: {
@@ -195,7 +195,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Une fois par an",
     oneTime: "Une seule fois",
     team: "Équipe",
-    teamNote: "Deux personnes créent AquaTerra World et ne touchent pas de salaire. Elles ont pourtant des dépenses de vie courante : environ {sum} par mois pour deux, selon notre propre estimation. Le projet ne les paie pas, et elles ne sont pas comprises dans le total.",
+    teamNote: "Deux personnes créent AquaTerra World et ne touchent pas de salaire. Elles ont pourtant des dépenses de vie courante : environ {sum} par mois pour deux, selon une estimation approximative. Le projet ne les paie pas, et elles ne sont pas comprises dans le total.",
     planned: "Ce qui peut s'ajouter",
     kinds: { server1: "Serveur 1", server2: "Serveur 2", ai: "Outils d'IA", hosting: "Hébergement", ads: "Publicité", fees: "Frais de paiement", team: "Équipe", other: "Autres" },
     pay: {
@@ -225,7 +225,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Una volta all'anno",
     oneTime: "Una tantum",
     team: "Team",
-    teamNote: "Due persone creano AquaTerra World e non ricevono uno stipendio. Hanno comunque le normali spese di vita: circa {sum} al mese in due, secondo una nostra stima. Il progetto non le paga e non sono incluse nel totale.",
+    teamNote: "Due persone creano AquaTerra World e non ricevono uno stipendio. Hanno comunque le normali spese di vita: circa {sum} al mese in due, secondo una stima approssimativa. Il progetto non le paga e non sono incluse nel totale.",
     planned: "Cosa può aggiungersi",
     kinds: { server1: "Server 1", server2: "Server 2", ai: "Strumenti di IA", hosting: "Hosting", ads: "Pubblicità", fees: "Commissioni di pagamento", team: "Team", other: "Altro" },
     pay: {
@@ -255,7 +255,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Веднъж годишно",
     oneTime: "Еднократно",
     team: "Екип",
-    teamNote: "Двама души създават AquaTerra World и не получават заплата. Имат обаче обичайни разходи за живот: по наша оценка около {sum} на месец за двама. Проектът не ги плаща и те не влизат в общата сума.",
+    teamNote: "Двама души създават AquaTerra World и не получават заплата. Имат обаче обичайни разходи за живот: по приблизителна оценка около {sum} на месец за двама. Проектът не ги плаща и те не влизат в общата сума.",
     planned: "Какво може да се добави",
     kinds: { server1: "Сървър 1", server2: "Сървър 2", ai: "ИИ инструменти", hosting: "Хостинг", ads: "Реклама", fees: "Такси за плащания", team: "Екип", other: "Други" },
     pay: {
@@ -285,7 +285,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Yılda bir",
     oneTime: "Tek seferlik",
     team: "Ekip",
-    teamNote: "AquaTerra World'ü iki kişi yapıyor ve maaş almıyorlar. Yine de gündelik yaşam giderleri var: kendi tahminimize göre iki kişi için ayda yaklaşık {sum}. Bunu proje ödemiyor ve toplama dahil değil.",
+    teamNote: "AquaTerra World'ü iki kişi yapıyor ve maaş almıyorlar. Yine de gündelik yaşam giderleri var: kaba bir tahmine göre iki kişi için ayda yaklaşık {sum}. Bunu proje ödemiyor ve toplama dahil değil.",
     planned: "Eklenebilecekler",
     kinds: { server1: "Sunucu 1", server2: "Sunucu 2", ai: "Yapay zekâ araçları", hosting: "Barındırma", ads: "Reklam", fees: "Ödeme komisyonları", team: "Ekip", other: "Diğer" },
     pay: {
@@ -315,7 +315,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "ปีละครั้ง",
     oneTime: "ครั้งเดียว",
     team: "ทีมงาน",
-    teamNote: "AquaTerra World สร้างโดยคนสองคนที่ไม่ได้รับเงินเดือน แต่ยังมีค่าใช้จ่ายในชีวิตประจำวัน ประมาณ {sum} ต่อเดือนสำหรับสองคน ตามการประเมินของเราเอง โครงการไม่ได้จ่ายส่วนนี้ และไม่ได้รวมอยู่ในยอดรวม",
+    teamNote: "AquaTerra World สร้างโดยคนสองคนที่ไม่ได้รับเงินเดือน แต่ยังมีค่าใช้จ่ายในชีวิตประจำวัน ประมาณ {sum} ต่อเดือนสำหรับสองคน ตามการประเมินคร่าว ๆ โครงการไม่ได้จ่ายส่วนนี้ และไม่ได้รวมอยู่ในยอดรวม",
     planned: "สิ่งที่อาจเพิ่มเข้ามา",
     kinds: { server1: "เซิร์ฟเวอร์ 1", server2: "เซิร์ฟเวอร์ 2", ai: "เครื่องมือ AI", hosting: "โฮสติ้ง", ads: "โฆษณา", fees: "ค่าธรรมเนียมการชำระเงิน", team: "ทีมงาน", other: "อื่น ๆ" },
     pay: {
@@ -345,7 +345,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "年に一度",
     oneTime: "一回のみ",
     team: "チーム",
-    teamNote: "AquaTerra World は二人で作っていて、給料はありません。それでも日々の生活費はかかります。私たちの見積もりでは二人で月およそ {sum} です。プロジェクトからは支払われておらず、合計にも含まれていません。",
+    teamNote: "AquaTerra World は二人で作っていて、給料はありません。それでも日々の生活費はかかります。おおまかな見積もりでは二人で月およそ {sum} です。プロジェクトからは支払われておらず、合計にも含まれていません。",
     planned: "今後加わる可能性のあるもの",
     kinds: { server1: "サーバー 1", server2: "サーバー 2", ai: "AI ツール", hosting: "ホスティング", ads: "広告", fees: "決済手数料", team: "チーム", other: "その他" },
     pay: {
@@ -375,7 +375,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "연 1회",
     oneTime: "일회성",
     team: "팀",
-    teamNote: "AquaTerra World는 두 사람이 급여 없이 만들고 있습니다. 그래도 일상적인 생활비는 듭니다. 저희 추산으로 두 사람이 한 달에 약 {sum}입니다. 프로젝트가 지급하지 않으며 합계에도 포함되지 않습니다.",
+    teamNote: "AquaTerra World는 두 사람이 급여 없이 만들고 있습니다. 그래도 일상적인 생활비는 듭니다. 대략적인 추산으로 두 사람이 한 달에 약 {sum}입니다. 프로젝트가 지급하지 않으며 합계에도 포함되지 않습니다.",
     planned: "추가될 수 있는 것",
     kinds: { server1: "서버 1", server2: "서버 2", ai: "AI 도구", hosting: "호스팅", ads: "광고", fees: "결제 수수료", team: "팀", other: "기타" },
     pay: {
@@ -405,7 +405,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "每年一次",
     oneTime: "一次性",
     team: "團隊",
-    teamNote: "AquaTerra World 由兩個人製作,他們不領薪水,但仍有日常生活開銷:根據我們自己的估算,兩個人每月約 {sum}。專案不支付這筆費用,也未計入合計。",
+    teamNote: "AquaTerra World 由兩個人製作,他們不領薪水,但仍有日常生活開銷:根據粗略估算,兩個人每月約 {sum}。專案不支付這筆費用,也未計入合計。",
     planned: "之後可能增加的項目",
     kinds: { server1: "伺服器 1", server2: "伺服器 2", ai: "AI 工具", hosting: "主機代管", ads: "廣告", fees: "付款手續費", team: "團隊", other: "其他" },
     pay: {
@@ -435,7 +435,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "مرة في السنة",
     oneTime: "مرة واحدة",
     team: "الفريق",
-    teamNote: "يبني AquaTerra World شخصان لا يتقاضيان راتبًا. ومع ذلك لديهما نفقات معيشة يومية: نحو {sum} شهريًا للشخصين، بحسب تقديرنا الخاص. لا يدفع المشروع هذا المبلغ، وهو غير محسوب في المجموع.",
+    teamNote: "يبني AquaTerra World شخصان لا يتقاضيان راتبًا. ومع ذلك لديهما نفقات معيشة يومية: نحو {sum} شهريًا للشخصين، بحسب تقدير تقريبي. لا يدفع المشروع هذا المبلغ، وهو غير محسوب في المجموع.",
     planned: "ما قد يُضاف لاحقًا",
     kinds: { server1: "الخادم 1", server2: "الخادم 2", ai: "أدوات الذكاء الاصطناعي", hosting: "الاستضافة", ads: "الإعلانات", fees: "رسوم الدفع", team: "الفريق", other: "أخرى" },
     pay: {
@@ -465,7 +465,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Setahun sekali",
     oneTime: "Sekali bayar",
     team: "Tim",
-    teamNote: "AquaTerra World dibuat oleh dua orang tanpa gaji. Mereka tetap punya biaya hidup sehari-hari: sekitar {sum} per bulan untuk berdua, menurut perkiraan kami sendiri. Proyek tidak membayarnya, dan jumlah ini tidak termasuk dalam total.",
+    teamNote: "AquaTerra World dibuat oleh dua orang tanpa gaji. Mereka tetap punya biaya hidup sehari-hari: sekitar {sum} per bulan untuk berdua, menurut perkiraan kasar. Proyek tidak membayarnya, dan jumlah ini tidak termasuk dalam total.",
     planned: "Yang mungkin menyusul",
     kinds: { server1: "Server 1", server2: "Server 2", ai: "Alat AI", hosting: "Hosting", ads: "Iklan", fees: "Biaya pembayaran", team: "Tim", other: "Lainnya" },
     pay: {
@@ -495,7 +495,7 @@ const registry: Record<Language, CostStrings> = {
     yearly: "Mỗi năm một lần",
     oneTime: "Một lần",
     team: "Đội ngũ",
-    teamNote: "AquaTerra World do hai người xây dựng và họ không nhận lương. Họ vẫn có chi phí sinh hoạt hằng ngày: khoảng {sum} mỗi tháng cho hai người, theo ước tính của chính chúng tôi. Dự án không trả khoản này và nó không nằm trong tổng cộng.",
+    teamNote: "AquaTerra World do hai người xây dựng và họ không nhận lương. Họ vẫn có chi phí sinh hoạt hằng ngày: khoảng {sum} mỗi tháng cho hai người, theo ước tính sơ bộ. Dự án không trả khoản này và nó không nằm trong tổng cộng.",
     planned: "Những khoản có thể thêm",
     kinds: { server1: "Máy chủ 1", server2: "Máy chủ 2", ai: "Công cụ AI", hosting: "Lưu trữ web", ads: "Quảng cáo", fees: "Phí thanh toán", team: "Đội ngũ", other: "Khác" },
     pay: {

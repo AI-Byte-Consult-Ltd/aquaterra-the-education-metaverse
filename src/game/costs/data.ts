@@ -20,7 +20,7 @@ export interface NamedCost { id: "apple" | "google"; name: string; cents: number
 export const COSTS: CostMonth[] = [];
 export const YEARLY: NamedCost[] = [];
 export const ONE_TIME: NamedCost[] = [];
-/** Our own estimate of the living costs of the two people of the team for a month, euro cents. The project does not pay it: never a line of COSTS. */
+/** A rough estimate of the living costs of the two people of the team for a month, euro cents. The project does not pay it: never a line of COSTS. */
 export const LIVING_COSTS: number | null = null;
 /** What may come later: names only, no guessed prices. */
 export const PLANNED: string[] = [];
