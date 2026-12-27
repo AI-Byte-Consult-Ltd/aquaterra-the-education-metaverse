@@ -3,7 +3,7 @@ import { Heart, ReceiptText } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Shell } from "@/game/state/ui";
 import { stateLocale } from "@/game/state/strings";
-import { COST_KINDS, ONE_TIME, PLANNED, sortedCosts, TEAM, totalOf, YEARLY } from "@/game/costs/data";
+import { COST_KINDS, LIVING_COSTS, ONE_TIME, PLANNED, sortedCosts, TEAM, totalOf, YEARLY } from "@/game/costs/data";
 import { costStrings } from "@/game/costs/strings";
 import SupportDialog from "@/game/support/SupportDialog";
 import { supportStrings } from "@/game/support/strings";
@@ -66,6 +66,7 @@ export default function Costs() {
                   <li key={p.name}><span className="font-semibold">{p.name}</span><span className="block text-xs text-muted-foreground">{p.role}</span></li>
                 ))}
               </ul>
+              {LIVING_COSTS !== null && <p className="mt-3 border-t border-border/60 pt-3 text-sm leading-relaxed text-muted-foreground">{t.teamNote.replace("{sum}", eur(LIVING_COSTS))}</p>}
             </Card>
           )}
           {PLANNED.length > 0 && (

@@ -19,6 +19,7 @@ describe("Our costs", () => {
   it("speaks every language of the game", () => {
     for (const { code } of visibleLanguages) {
       if (code !== "en") expect(costStrings(code).title, code).not.toBe(costStrings("en").title);
+      expect(costStrings(code).teamNote, code).toContain("{sum}");
       for (const k of COST_KINDS) expect(costStrings(code).kinds[k], `${code}.${k}`).toBeTruthy();
     }
   });

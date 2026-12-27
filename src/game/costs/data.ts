@@ -20,8 +20,10 @@ export interface NamedCost { name: string; cents: number }
 export const COSTS: CostMonth[] = [];
 export const YEARLY: NamedCost[] = [];
 export const ONE_TIME: NamedCost[] = [];
-/** The people and NICS, as on the site of the company. */
+/** The people who build the world, without a salary. */
 export const TEAM: { name: string; role: string }[] = [];
+/** An estimate of the living costs of the team for a month, euro cents. The project does not pay it: never a line of COSTS. */
+export const LIVING_COSTS: number | null = null;
 /** What may come later: names only, no guessed prices. */
 export const PLANNED: string[] = [];
 
