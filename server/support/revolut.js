@@ -1,19 +1,20 @@
 // AquaTerra Support: asks Revolut (Merchant API). Used by both ways into the workflow:
 //   the browser: one item {api_key, r} from aquaterra_support_open()
 //   the schedule: one item {api_key, due} from aquaterra_support_due()
-// Out: {save: [what aquaterra_support_save() stores], response: what the browser gets}.
+// Out: {save: [what aquaterra_support_save() stores], response: what the browser gets, or null for the schedule}.
 // The key is read from protected storage at run time and never leaves this node.
 const API = 'https://merchant.revolut.com/api';
 const API_VERSION = '2026-08-17';
 const PAGE = 'https://aquaterra.aibyteconsult.com/costs';
 const row = $input.first().json;
 const save = [];
+const log = []; // stays in n8n
 
 const rv = async (method, path, body, extra = {}) => {
   const res = await this.helpers.httpRequest({ method, url: API + path, json: true, body,
     headers: { Authorization: 'Bearer ' + row.api_key, 'Revolut-Api-Version': API_VERSION, ...extra },
     returnFullResponse: true, ignoreHttpStatusErrors: true });
-  if (res.statusCode < 200 || res.statusCode >= 300) throw new Error(method + ' ' + path.split('/')[1] + ' -> ' + res.statusCode);
+  if (res.statusCode < 200 || res.statusCode >= 300) throw new Error(method + ' ' + path.split('/')[1] + ' -> ' + res.statusCode + ' ' + JSON.stringify(res.body ?? '').slice(0, 300));
   return res.body;
 };
 const id = encodeURIComponent;
@@ -56,9 +57,10 @@ if (Array.isArray(row.due)) {
       save.push(now);
     } catch (e) {
       save.push({ id: s.id }); // asked again at the next check
+      log.push(s.id + ': ' + e.message);
     }
   }
-  return [{ json: { save: JSON.stringify(save), response: {} } }];
+  return [{ json: { save: JSON.stringify(save), response: null, log } }];
 }
 
 const r = row.r || {};
@@ -99,6 +101,7 @@ try {
     response = { ok: true, ...(r.mine ? { mine: r.mine } : { state: r.state, monthly: r.monthly }) };
   }
 } catch (e) {
+  log.push(e.message);
   response = { ok: false, error: 'provider' };
 }
-return [{ json: { save: JSON.stringify(save), response } }];
+return [{ json: { save: JSON.stringify(save), response, log } }];

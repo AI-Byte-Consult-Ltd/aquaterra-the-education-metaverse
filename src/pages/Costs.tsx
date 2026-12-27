@@ -146,7 +146,7 @@ export default function Costs() {
           )}
           {PLANNED.length > 0 && (
             <Card title={t.planned}>
-              <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">{PLANNED.map((x) => <li key={x}>{x}</li>)}</ul>
+              <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">{PLANNED.map((k) => <li key={k}>{{ ...t.kinds, ...t.plannedKinds }[k]}</li>)}</ul>
             </Card>
           )}
         </div>

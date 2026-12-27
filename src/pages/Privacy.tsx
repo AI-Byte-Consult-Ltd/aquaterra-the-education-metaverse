@@ -19,6 +19,7 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
       "Account: your email address, used only to send you a one-time sign-in code and to keep your account. Other residents never see it; they see your citizen name and @handle, which you choose.",
       "Game data: what you do in the world (plots, buildings, Tide balance and transfers, votes, quests, farms, orders, travel). This is needed for the world to work and is visible to others where the game shows it, for example the owner of a plot.",
       "Payments: when you buy Tide, we keep the pack, amount, time and payment reference. Card payments are processed by Revolut, purchases in the apps by Microsoft or Google Play; we never see or store your card details. Crypto payments are public on the blockchain.",
+      "Support for our costs: when you support a line of the costs page by card, we keep the line, amount, time and payment reference. Without sign-in we do not store who you are. For monthly support we also keep your account email and pass it to Revolut, which charges your card every month until you stop it on that page. Deleting your account stops it too.",
       "Wallets: if you link a crypto wallet address (for example to swap old NFTs), we store the public address. We never ask for private keys or recovery phrases.",
       "NICS AI conversations: only if you agree, stored under an anonymous resident number, with emails, links and phone numbers removed. You can say no and still play.",
       "Visits: our own counter without cookies. A visitor is counted once a day; IP addresses are not stored.",
@@ -76,7 +77,7 @@ const Privacy = () => (
         <ShieldCheck className="h-6 w-6 text-primary" />
         Privacy Policy
       </h1>
-      <p className="mb-6 text-xs text-muted-foreground">Updated 13 December 2026</p>
+      <p className="mb-6 text-xs text-muted-foreground">Updated 27 December 2026</p>
       {SECTIONS.map((s) => (
         <section key={s.id} id={s.id} className="mb-6 scroll-mt-4">
           <h2 className="mb-2 font-display text-lg font-bold">{s.title}</h2>

@@ -1,5 +1,5 @@
 import type { Language } from "@/i18n/translations";
-import type { CostKind } from "./data";
+import type { CostKind, PlannedKind } from "./data";
 
 /** Support for one line by card (PayLine.tsx). {line}: the name of the cost, {sum}: the amount. */
 export interface PayStrings {
@@ -33,6 +33,7 @@ export interface CostStrings {
   /** {sum}: LIVING_COSTS of data.ts. */
   teamNote: string;
   planned: string;
+  plannedKinds: Record<PlannedKind, string>;
   kinds: Record<CostKind, string>;
   pay: PayStrings;
 }
@@ -47,6 +48,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Team",
     teamNote: "Two people build AquaTerra World and take no salary. They still have everyday living costs: about {sum} a month for two, by a rough estimate. The project does not pay this, and it is not in the total.",
     planned: "What may come next",
+    plannedKinds: { iosBuilds: "Cloud builds of the iPhone app", posting: "Tools for scheduling posts", nftStorage: "Storage for NFT pictures", domain: "Domain", legal: "Legal advice" },
     kinds: { server1: "Server 1", server2: "Server 2", ai: "AI tools", hosting: "Hosting", ads: "Advertising", fees: "Payment fees", team: "Team", other: "Other" },
     pay: {
       support: "Support",
@@ -77,6 +79,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Команда",
     teamNote: "AquaTerra World делают два человека, зарплаты они не получают. Обычные расходы на жизнь у них есть: по приблизительной оценке, около {sum} в месяц на двоих. Проект их не оплачивает, в итог они не входят.",
     planned: "Что может добавиться",
+    plannedKinds: { iosBuilds: "Облачная сборка приложения для iPhone", posting: "Сервисы для планирования постов", nftStorage: "Хранение картинок NFT", domain: "Домен", legal: "Услуги юриста" },
     kinds: { server1: "Сервер 1", server2: "Сервер 2", ai: "Инструменты ИИ", hosting: "Хостинг", ads: "Реклама", fees: "Комиссии за платежи", team: "Команда", other: "Прочее" },
     pay: {
       support: "Поддержать",
@@ -107,6 +110,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Team",
     teamNote: "Zwei Menschen bauen AquaTerra World und bekommen kein Gehalt. Alltägliche Lebenshaltungskosten haben sie trotzdem: nach grober Schätzung etwa {sum} im Monat für beide. Das Projekt zahlt sie nicht, und sie sind nicht in der Summe enthalten.",
     planned: "Was dazukommen kann",
+    plannedKinds: { iosBuilds: "Cloud-Builds der iPhone-App", posting: "Werkzeuge zum Planen von Beiträgen", nftStorage: "Speicher für NFT-Bilder", domain: "Domain", legal: "Rechtsberatung" },
     kinds: { server1: "Server 1", server2: "Server 2", ai: "KI-Werkzeuge", hosting: "Hosting", ads: "Werbung", fees: "Zahlungsgebühren", team: "Team", other: "Sonstiges" },
     pay: {
       support: "Unterstützen",
@@ -137,6 +141,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Equipo",
     teamNote: "Dos personas crean AquaTerra World y no cobran salario. Aun así tienen gastos de vida cotidianos: unos {sum} al mes para las dos, según una estimación aproximada. El proyecto no los paga y no están incluidos en el total.",
     planned: "Lo que puede venir",
+    plannedKinds: { iosBuilds: "Compilación en la nube de la app para iPhone", posting: "Herramientas para programar publicaciones", nftStorage: "Almacenamiento de imágenes NFT", domain: "Dominio", legal: "Asesoría legal" },
     kinds: { server1: "Servidor 1", server2: "Servidor 2", ai: "Herramientas de IA", hosting: "Alojamiento web", ads: "Publicidad", fees: "Comisiones de pago", team: "Equipo", other: "Otros" },
     pay: {
       support: "Apoyar",
@@ -167,6 +172,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Equipe",
     teamNote: "Duas pessoas criam o AquaTerra World e não recebem salário. Mesmo assim, têm gastos do dia a dia: cerca de {sum} por mês para as duas, segundo uma estimativa aproximada. O projeto não paga esse valor, e ele não entra no total.",
     planned: "O que pode vir",
+    plannedKinds: { iosBuilds: "Compilação na nuvem do app para iPhone", posting: "Ferramentas para agendar publicações", nftStorage: "Armazenamento de imagens NFT", domain: "Domínio", legal: "Assessoria jurídica" },
     kinds: { server1: "Servidor 1", server2: "Servidor 2", ai: "Ferramentas de IA", hosting: "Hospedagem", ads: "Publicidade", fees: "Taxas de pagamento", team: "Equipe", other: "Outros" },
     pay: {
       support: "Apoiar",
@@ -197,6 +203,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Équipe",
     teamNote: "Deux personnes créent AquaTerra World et ne touchent pas de salaire. Elles ont pourtant des dépenses de vie courante : environ {sum} par mois pour deux, selon une estimation approximative. Le projet ne les paie pas, et elles ne sont pas comprises dans le total.",
     planned: "Ce qui peut s'ajouter",
+    plannedKinds: { iosBuilds: "Compilation dans le cloud de l'app iPhone", posting: "Outils de planification des publications", nftStorage: "Stockage des images NFT", domain: "Nom de domaine", legal: "Conseil juridique" },
     kinds: { server1: "Serveur 1", server2: "Serveur 2", ai: "Outils d'IA", hosting: "Hébergement", ads: "Publicité", fees: "Frais de paiement", team: "Équipe", other: "Autres" },
     pay: {
       support: "Soutenir",
@@ -227,6 +234,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Team",
     teamNote: "Due persone creano AquaTerra World e non ricevono uno stipendio. Hanno comunque le normali spese di vita: circa {sum} al mese in due, secondo una stima approssimativa. Il progetto non le paga e non sono incluse nel totale.",
     planned: "Cosa può aggiungersi",
+    plannedKinds: { iosBuilds: "Build nel cloud dell'app per iPhone", posting: "Strumenti per programmare i post", nftStorage: "Archiviazione delle immagini NFT", domain: "Dominio", legal: "Consulenza legale" },
     kinds: { server1: "Server 1", server2: "Server 2", ai: "Strumenti di IA", hosting: "Hosting", ads: "Pubblicità", fees: "Commissioni di pagamento", team: "Team", other: "Altro" },
     pay: {
       support: "Sostieni",
@@ -257,6 +265,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Екип",
     teamNote: "Двама души създават AquaTerra World и не получават заплата. Имат обаче обичайни разходи за живот: по приблизителна оценка около {sum} на месец за двама. Проектът не ги плаща и те не влизат в общата сума.",
     planned: "Какво може да се добави",
+    plannedKinds: { iosBuilds: "Облачно компилиране на приложението за iPhone", posting: "Инструменти за планиране на публикации", nftStorage: "Съхранение на NFT изображения", domain: "Домейн", legal: "Правни услуги" },
     kinds: { server1: "Сървър 1", server2: "Сървър 2", ai: "ИИ инструменти", hosting: "Хостинг", ads: "Реклама", fees: "Такси за плащания", team: "Екип", other: "Други" },
     pay: {
       support: "Подкрепи",
@@ -287,6 +296,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Ekip",
     teamNote: "AquaTerra World'ü iki kişi yapıyor ve maaş almıyorlar. Yine de gündelik yaşam giderleri var: kaba bir tahmine göre iki kişi için ayda yaklaşık {sum}. Bunu proje ödemiyor ve toplama dahil değil.",
     planned: "Eklenebilecekler",
+    plannedKinds: { iosBuilds: "iPhone uygulamasının bulutta derlenmesi", posting: "Gönderi planlama araçları", nftStorage: "NFT görselleri için depolama", domain: "Alan adı", legal: "Hukuki danışmanlık" },
     kinds: { server1: "Sunucu 1", server2: "Sunucu 2", ai: "Yapay zekâ araçları", hosting: "Barındırma", ads: "Reklam", fees: "Ödeme komisyonları", team: "Ekip", other: "Diğer" },
     pay: {
       support: "Destekle",
@@ -317,6 +327,7 @@ const registry: Record<Language, CostStrings> = {
     team: "ทีมงาน",
     teamNote: "AquaTerra World สร้างโดยคนสองคนที่ไม่ได้รับเงินเดือน แต่ยังมีค่าใช้จ่ายในชีวิตประจำวัน ประมาณ {sum} ต่อเดือนสำหรับสองคน ตามการประเมินคร่าว ๆ โครงการไม่ได้จ่ายส่วนนี้ และไม่ได้รวมอยู่ในยอดรวม",
     planned: "สิ่งที่อาจเพิ่มเข้ามา",
+    plannedKinds: { iosBuilds: "การสร้างแอป iPhone บนคลาวด์", posting: "เครื่องมือตั้งเวลาโพสต์", nftStorage: "พื้นที่เก็บภาพ NFT", domain: "โดเมน", legal: "คำปรึกษาทางกฎหมาย" },
     kinds: { server1: "เซิร์ฟเวอร์ 1", server2: "เซิร์ฟเวอร์ 2", ai: "เครื่องมือ AI", hosting: "โฮสติ้ง", ads: "โฆษณา", fees: "ค่าธรรมเนียมการชำระเงิน", team: "ทีมงาน", other: "อื่น ๆ" },
     pay: {
       support: "สนับสนุน",
@@ -347,6 +358,7 @@ const registry: Record<Language, CostStrings> = {
     team: "チーム",
     teamNote: "AquaTerra World は二人で作っていて、給料はありません。それでも日々の生活費はかかります。おおまかな見積もりでは二人で月およそ {sum} です。プロジェクトからは支払われておらず、合計にも含まれていません。",
     planned: "今後加わる可能性のあるもの",
+    plannedKinds: { iosBuilds: "iPhone アプリのクラウドビルド", posting: "投稿予約ツール", nftStorage: "NFT 画像の保管", domain: "ドメイン", legal: "法律相談" },
     kinds: { server1: "サーバー 1", server2: "サーバー 2", ai: "AI ツール", hosting: "ホスティング", ads: "広告", fees: "決済手数料", team: "チーム", other: "その他" },
     pay: {
       support: "支援する",
@@ -377,6 +389,7 @@ const registry: Record<Language, CostStrings> = {
     team: "팀",
     teamNote: "AquaTerra World는 두 사람이 급여 없이 만들고 있습니다. 그래도 일상적인 생활비는 듭니다. 대략적인 추산으로 두 사람이 한 달에 약 {sum}입니다. 프로젝트가 지급하지 않으며 합계에도 포함되지 않습니다.",
     planned: "추가될 수 있는 것",
+    plannedKinds: { iosBuilds: "iPhone 앱 클라우드 빌드", posting: "게시물 예약 도구", nftStorage: "NFT 이미지 저장소", domain: "도메인", legal: "법률 자문" },
     kinds: { server1: "서버 1", server2: "서버 2", ai: "AI 도구", hosting: "호스팅", ads: "광고", fees: "결제 수수료", team: "팀", other: "기타" },
     pay: {
       support: "후원하기",
@@ -407,6 +420,7 @@ const registry: Record<Language, CostStrings> = {
     team: "團隊",
     teamNote: "AquaTerra World 由兩個人製作,他們不領薪水,但仍有日常生活開銷:根據粗略估算,兩個人每月約 {sum}。專案不支付這筆費用,也未計入合計。",
     planned: "之後可能增加的項目",
+    plannedKinds: { iosBuilds: "iPhone 應用程式的雲端建置", posting: "貼文排程工具", nftStorage: "NFT 圖片儲存空間", domain: "網域", legal: "法律諮詢" },
     kinds: { server1: "伺服器 1", server2: "伺服器 2", ai: "AI 工具", hosting: "主機代管", ads: "廣告", fees: "付款手續費", team: "團隊", other: "其他" },
     pay: {
       support: "支持",
@@ -437,6 +451,7 @@ const registry: Record<Language, CostStrings> = {
     team: "الفريق",
     teamNote: "يبني AquaTerra World شخصان لا يتقاضيان راتبًا. ومع ذلك لديهما نفقات معيشة يومية: نحو {sum} شهريًا للشخصين، بحسب تقدير تقريبي. لا يدفع المشروع هذا المبلغ، وهو غير محسوب في المجموع.",
     planned: "ما قد يُضاف لاحقًا",
+    plannedKinds: { iosBuilds: "بناء تطبيق iPhone سحابيًا", posting: "أدوات جدولة المنشورات", nftStorage: "تخزين صور NFT", domain: "النطاق", legal: "الاستشارة القانونية" },
     kinds: { server1: "الخادم 1", server2: "الخادم 2", ai: "أدوات الذكاء الاصطناعي", hosting: "الاستضافة", ads: "الإعلانات", fees: "رسوم الدفع", team: "الفريق", other: "أخرى" },
     pay: {
       support: "ادعم",
@@ -467,6 +482,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Tim",
     teamNote: "AquaTerra World dibuat oleh dua orang tanpa gaji. Mereka tetap punya biaya hidup sehari-hari: sekitar {sum} per bulan untuk berdua, menurut perkiraan kasar. Proyek tidak membayarnya, dan jumlah ini tidak termasuk dalam total.",
     planned: "Yang mungkin menyusul",
+    plannedKinds: { iosBuilds: "Build aplikasi iPhone di cloud", posting: "Alat penjadwalan postingan", nftStorage: "Penyimpanan gambar NFT", domain: "Domain", legal: "Konsultasi hukum" },
     kinds: { server1: "Server 1", server2: "Server 2", ai: "Alat AI", hosting: "Hosting", ads: "Iklan", fees: "Biaya pembayaran", team: "Tim", other: "Lainnya" },
     pay: {
       support: "Dukung",
@@ -497,6 +513,7 @@ const registry: Record<Language, CostStrings> = {
     team: "Đội ngũ",
     teamNote: "AquaTerra World do hai người xây dựng và họ không nhận lương. Họ vẫn có chi phí sinh hoạt hằng ngày: khoảng {sum} mỗi tháng cho hai người, theo ước tính sơ bộ. Dự án không trả khoản này và nó không nằm trong tổng cộng.",
     planned: "Những khoản có thể thêm",
+    plannedKinds: { iosBuilds: "Dựng ứng dụng iPhone trên đám mây", posting: "Công cụ lên lịch bài đăng", nftStorage: "Lưu trữ hình ảnh NFT", domain: "Tên miền", legal: "Tư vấn pháp lý" },
     kinds: { server1: "Máy chủ 1", server2: "Máy chủ 2", ai: "Công cụ AI", hosting: "Lưu trữ web", ads: "Quảng cáo", fees: "Phí thanh toán", team: "Đội ngũ", other: "Khác" },
     pay: {
       support: "Ủng hộ",

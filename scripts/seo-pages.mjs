@@ -29,6 +29,7 @@ const pages = [
   ["/rich", "Richest residents of AquaTerra", "The honest rich list of AquaTerra World residents by Tide and land."],
   ["/rainbowland", "Rainbowland continent", "Rainbowland, the continent of the original LAND NFTs, rebuilt inside AquaTerra World."],
   ["/prism-hills", "Prism Hills", "Prism Hills, the AquaTerra home of the Polygon LAND holders."],
+  ["/costs", "What AquaTerra World costs to run each month", "Servers, AI tools and hosting of AquaTerra World in euros, month by month. Every line can be supported by card, once or every month."],
   ["/founders", "Founder sets of AquaTerra World: your name in stone", "Ten one-of-a-kind monuments in Expo Park, from the Great Pyramid to the Desert Star Spire, each with the name of one supporter, and the founder sets of First Light plaza. Beauty only, no votes and no income."],
   ["/bank", "Bank of First Light: deposits and loans in AquaTerra", "The bank of the AquaTerra Commonwealth keeps Tide deposits, lends against land and finances building. Its rates are laws of the Council."],
   ["/roads", "Roads of AquaTerra: own a road and earn its fares", "Every road between two districts can be owned. The owner earns the fare of every car trip on it and keeps it in repair."],
@@ -85,7 +86,6 @@ const PRIVATE = [
   ["/login", "Sign in to AquaTerra World"], ["/profile", "Your profile in AquaTerra World"], ["/wallet", "Your wallet in AquaTerra World"],
   ["/plots", "Your plots in AquaTerra World"], ["/offers", "Your offers in AquaTerra World"], ["/heritage", "Heritage Port of AquaTerra World"], ["/museum", "Museum of AquaTerra World"],
   ["/state/new", "Propose a law in AquaTerra World"], ["/admin", "AquaTerra World"],
-  ["/costs", "What AquaTerra World costs"], // move to `pages` with a description once src/game/costs/data.ts has a month
   ["/council", "Council of First Light"], ["/city", "AquaTerra World"], // old addresses, the app sends them on
 ].map(([r, t]) => [r, t, "AquaTerra World is a free browser life simulation game, co-run by residents and NICS AI.", true]);
 

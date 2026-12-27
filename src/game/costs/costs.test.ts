@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { visibleLanguages } from "@/i18n/translations";
-import { COSTS, COST_KINDS, sortedCosts, totalOf } from "./data";
+import { COSTS, COST_KINDS, PLANNED_KINDS, sortedCosts, totalOf } from "./data";
 import { AMOUNTS, parseEur } from "./api";
 import { costStrings } from "./strings";
 
@@ -21,6 +21,7 @@ describe("Our costs", () => {
     for (const { code } of visibleLanguages) {
       if (code !== "en") expect(costStrings(code).title, code).not.toBe(costStrings("en").title);
       expect(costStrings(code).teamNote, code).toContain("{sum}");
+      for (const k of PLANNED_KINDS) expect(costStrings(code).plannedKinds[k], `${code}.${k}`).toBeTruthy();
       const pay = costStrings(code).pay;
       expect(pay.supportLine, code).toContain("{line}");
       for (const s of [pay.payOnce, pay.payMonthly]) expect(s, code).toContain("{sum}");
