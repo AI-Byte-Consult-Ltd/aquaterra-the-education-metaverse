@@ -3,9 +3,10 @@
 # Secrets live in Codemagic (environment groups), never in git:
 #   aquaterra_android: AQ_KEYSTORE_B64 (upload keystore, base64), AQ_STORE_PASSWORD, AQ_KEY_ALIAS, AQ_KEY_PASSWORD
 #     and AQ_GOOGLE_SERVICES_B64 (Firebase google-services.json, base64): without it the app is built with no push notifications
-#   google_play: GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS (service account JSON, "Releases" permission in Play Console)
 #   App Store Connect API key: Codemagic "Developer Portal" integration named aquaterra_asc
 workflows:
+  # Builds only. The signed bundle goes to Google Play from outside, with the AquaTerra Play service account in n8n.
+  # Before a release: raise versionCode and versionName, and add press/release-notes/<versionName>.txt.
   android-release:
     name: AquaTerra Android (Google Play .aab)
     instance_type: linux_x2
@@ -15,39 +16,9 @@ workflows:
       node: 22
       java: 21
     scripts:
-      - name: Web build for the app
-        script: npm ci && npm run build && node scripts/prepare-app.mjs && npx cap sync android
-      - name: Upload key
-        script: |
-          echo "$AQ_KEYSTORE_B64" | base64 --decode > "$CM_BUILD_DIR/upload.keystore"
-          echo "AQ_STORE_FILE=$CM_BUILD_DIR/upload.keystore" >> "$CM_ENV"
-      - name: Signed app bundle
-        script: cd native/android && ./gradlew bundleRelease
-    artifacts:
-      - native/android/app/build/outputs/bundle/release/*.aab
-
-  # Same build, then sent to Google Play. Started by hand or through the Codemagic API only, never by a push.
-  # Before it: raise versionCode and versionName, and add press/release-notes/<versionName>.txt.
-  android-publish:
-    name: AquaTerra Android (build and publish to Google Play)
-    instance_type: linux_x2
-    max_build_duration: 45
-    inputs:
-      track:
-        description: Google Play track (internal = testers only, production = all players)
-        type: choice
-        default: internal
-        options:
-          - internal
-          - production
-    environment:
-      groups: [aquaterra_android, google_play]
-      node: 22
-      java: 21
-    scripts:
       - name: Keys are in place
         script: |
-          for v in AQ_KEYSTORE_B64 AQ_STORE_PASSWORD AQ_KEY_ALIAS AQ_KEY_PASSWORD AQ_GOOGLE_SERVICES_B64 GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS; do
+          for v in AQ_KEYSTORE_B64 AQ_STORE_PASSWORD AQ_KEY_ALIAS AQ_KEY_PASSWORD AQ_GOOGLE_SERVICES_B64; do
             [ -n "$(printenv "$v")" ] || { echo "$v is not set in Codemagic"; exit 1; }
           done
           echo "$AQ_GOOGLE_SERVICES_B64" | base64 --decode > native/android/app/google-services.json
@@ -65,10 +36,7 @@ workflows:
     artifacts:
       - native/android/app/build/outputs/bundle/release/*.aab
       - native/android/app/build/outputs/mapping/release/mapping.txt
-    publishing:
-      google_play:
-        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
-        track: ${{ inputs.track }}
+      - release_notes.json
 
   ios-release:
     name: AquaTerra iOS (App Store / TestFlight)

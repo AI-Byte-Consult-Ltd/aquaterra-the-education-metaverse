@@ -1,5 +1,5 @@
 // Turns press/release-notes/<versionName>.txt (the format of the Play Console "release notes" box:
-// <lang> ... </lang>) into release_notes.json in the repository root, which Codemagic sends to
+// <lang> ... </lang>) into release_notes.json in the repository root, which goes to
 // Google Play with the bundle. Stops the build when the notes are missing or too long for Play.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
