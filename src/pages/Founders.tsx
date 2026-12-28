@@ -10,8 +10,10 @@ import { exchangeStrings } from "@/game/exchange/strings";
 import { buyStorePack, loadStorePacks, SET_SKU, settleStorePurchases } from "@/game/exchange/storeBilling";
 import { foundersStrings } from "@/game/founders/strings";
 import { MonumentArt, PostArt, SteleArt } from "@/game/founders/FounderArt";
-import { PARK_NAME, type MonumentId } from "@/game/founders/monuments";
-import { monumentStrings } from "@/game/founders/monumentStrings";
+import { HILLS_NAME, isHill, type AnyMonument } from "@/game/founders/hills";
+import { hillStrings } from "@/game/founders/hillStrings";
+import { PARK_NAME } from "@/game/founders/monuments";
+import { monumentStrings, onHillsWords } from "@/game/founders/monumentStrings";
 import { namesOn, type SteleId } from "@/game/founders/steles";
 import { forgetFounders } from "@/game/founders/useFounders";
 import { uiStrings } from "@/game/ui/strings";
@@ -27,7 +29,7 @@ const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg p
 interface Item extends Pack { sku: string; open: boolean; held?: boolean; owned: boolean; monument?: boolean; soldOut?: boolean }
 
 /**
- * The founder sets (server/founders/sets.sql) and the ten monuments of Expo Park, each sold once (monuments.sql).
+ * The founder sets (server/founders/sets.sql) and the monuments of Expo Park and Expo Hills, each sold once (monuments.sql, hills.sql).
  * What still waits for a name is shown large; what has its owner is a small tile with the name of the supporter. On the website a set is a pack of the exchange (card or crypto,
  * followed on /wallet like any Tide purchase); in a store app it is a product of that store, with the store's price.
  */
@@ -36,6 +38,8 @@ export default function Founders() {
   const t = foundersStrings(language);
   const tp = patronStrings(language);
   const tm = monumentStrings(language);
+  const th = hillStrings(language);
+  const words = (id: AnyMonument): [string, string] => (isHill(id) ? th.items[id] : tm.items[id]);
   const te = exchangeStrings(language);
   const { session, player } = useAccount();
   const navigate = useNavigate();
@@ -112,7 +116,7 @@ export default function Founders() {
     if (typeof r === "string") {
       if (r !== "cancelled") toast.error(r === "starter_used" ? tm.held : te.store.errors[r]);
     } else {
-      toast.success(sku.startsWith("mon_") ? tm.thanks : t.thanks);
+      toast.success(!sku.startsWith("mon_") ? t.thanks : isHill(sku.slice(4)) ? onHillsWords(tm.thanks) : tm.thanks);
       forgetFounders();
     }
     void load();
@@ -175,8 +179,11 @@ export default function Founders() {
 
   const setItem = (s: FounderSet): Item => ({ ...s, sku: SET_SKU[s.tier], owned: owned(s), soldOut: (s.tier === 2 || s.tier === 3) && !!offer && offer.left <= 0 && !s.open });
   const isGone = (s: FounderSet) => !!s.single && !!s.sold;
-  // the hall sells what stands in Expo Park; the monuments of Expo Hills are not on sale yet
-  const monuments = (data?.monuments ?? []).filter((m): m is Monument & { id: MonumentId } => m.id in tm.items);
+  // an id this version does not know has no picture and no words: it is left out
+  const places = [
+    { at: PARK_NAME, title: tm.title, text: tm.text, see: tm.see, gets: tm.gets, list: (data?.monuments ?? []).filter((m) => m.id in tm.items) },
+    { at: HILLS_NAME, title: HILLS_NAME, text: th.text, see: onHillsWords(tm.see), gets: tm.gets.map(onHillsWords), list: (data?.hills ?? []).filter((m) => isHill(m.id)) },
+  ].filter((p) => p.list.length > 0);
   const namesAt = (s: FounderSet) => namesOn(STELE[s.tier], people, data?.friends ?? []);
   const priceOf = (sku: string, cents: number) => (isStoreBuild ? prices?.get(sku) : eur(cents));
 
@@ -219,7 +226,7 @@ export default function Founders() {
   const small = "block aspect-square w-full";
   const gone = [
     ...sets.filter(isGone).map((s) => tile(`set${s.tier}`, <SteleArt id={STELE[s.tier]} className={small} />, title[s.tier - 1], namesAt(s).map((x) => x.name))),
-    ...monuments.filter((m) => m.sold).map((m) => tile(m.id, <MonumentArt id={m.id} className={small} />, tm.items[m.id][0], m.name ? [m.name] : [])),
+    ...places.flatMap((p) => p.list).filter((m) => m.sold).map((m) => tile(m.id, <MonumentArt id={m.id} className={small} />, words(m.id)[0], m.name ? [m.name] : [])),
   ];
   const monumentItem = (m: Monument): Item => ({ ...m, owned: m.mine, monument: true });
 
@@ -275,17 +282,17 @@ export default function Founders() {
               );
             })}
           </div>
-          {monuments.length > 0 && (
-            <section>
-              <h2 className="font-display text-xl font-bold text-amber-100">{tm.title}</h2>
-              <p className="mt-1 max-w-2xl text-sm text-amber-50/90">{tm.text}</p>
-              <Link to={`/world?at=${encodeURIComponent(PARK_NAME)}`} className={`${btn} mt-3 bg-white/10 text-white hover:bg-white/20`}><MapPin className="h-4 w-4 text-amber-300" />{tm.see}</Link>
+          {places.map((p) => (
+            <section key={p.at}>
+              <h2 className="font-display text-xl font-bold text-amber-100">{p.title}</h2>
+              <p className="mt-1 max-w-2xl text-sm text-amber-50/90">{p.text}</p>
+              <Link to={`/world?at=${encodeURIComponent(p.at)}`} className={`${btn} mt-3 bg-white/10 text-white hover:bg-white/20`}><MapPin className="h-4 w-4 text-amber-300" />{p.see}</Link>
               <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {monuments.filter((m) => !m.sold).map((m) =>
-                  card(m.id, <MonumentArt id={m.id} className="block h-64 w-full" />, tm.items[m.id][0], priceOf(m.sku, m.eurCents), tm.gets, monumentItem(m), undefined, tm.items[m.id][1]))}
+                {p.list.filter((m) => !m.sold).map((m) =>
+                  card(m.id, <MonumentArt id={m.id} className="block h-64 w-full" />, words(m.id)[0], priceOf(m.sku, m.eurCents), p.gets, monumentItem(m), undefined, words(m.id)[1]))}
               </div>
             </section>
-          )}
+          ))}
           {/* Ko-fi patrons. The Ko-fi link stays out of store apps: their rules forbid payment links outside the store. */}
           <section>
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-rose-100"><HeartHandshake className="h-5 w-5 text-rose-300" />{tp.title}</h2>

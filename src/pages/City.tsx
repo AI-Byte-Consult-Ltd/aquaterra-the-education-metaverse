@@ -351,7 +351,7 @@ const City = () => {
   const monumentOwnersRef = useRef<WorldRenderer["monumentOwners"]>({});
   const showNames = useCallback((d: FoundersAnswer) => {
     steleNamesRef.current = Object.fromEntries(STELES.map((x) => [x.id, plateNames(x.id, d.people ?? [], d.friends ?? [])]));
-    monumentOwnersRef.current = Object.fromEntries((d.monuments ?? []).filter((m) => m.sold && m.name).map((m) => [m.id, m.name]));
+    monumentOwnersRef.current = Object.fromEntries([...(d.monuments ?? []), ...(d.hills ?? [])].filter((m) => m.sold && m.name).map((m) => [m.id, m.name]));
     if (rendererRef.current) [rendererRef.current.steleNames, rendererRef.current.monumentOwners] = [steleNamesRef.current, monumentOwnersRef.current];
   }, []);
   useEffect(() => {

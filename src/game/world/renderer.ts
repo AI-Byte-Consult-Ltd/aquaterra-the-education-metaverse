@@ -3192,7 +3192,7 @@ export class WorldRenderer {
       if (text) this.monumentPosts.push({ id: m.id, ...drawNamePost(this.ctx, px, py + m.half * 0.5 * PARK_ZOOM + size * 2.6, [text], size) });
     }
     for (const { m, px, py } of hillSpots((x, y) => this.atPoint(x, y))) {
-      const text = this.monumentOwners[m.id];
+      const text = this.monumentOwners[m.id] ?? (s > 1.7 ? this.monumentFree : "");
       if (text) this.monumentPosts.push({ id: m.id, ...drawNamePost(this.ctx, px, py + m.half * 0.5 * m.zoom + size * 2.6, [text], size) });
     }
     const spots = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => p.py - q.py);

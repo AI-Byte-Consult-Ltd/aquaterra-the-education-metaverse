@@ -3,6 +3,8 @@
  * open-water plots only, four tiles clear of every natural coast (piers and boats need that water), at most
  * a part of the plot, never a filled rectangle.
  */
+import { inHills } from "@/game/founders/hills";
+import { inPark } from "@/game/founders/monuments";
 import { isWater } from "@/game/travel/network";
 import { WATER_CELL, type Plot, type World } from "@/game/world/generator";
 import { tileAt, tileX, tileY } from "@/game/world/tiles";
@@ -17,6 +19,10 @@ export const COAST_GAP = 4;
 /** Could an island ever rise on a plot like this one? Lakes belong to the land around them. */
 export const isOpenWater = (p: Plot) => p.water && p.address.startsWith("Water Plot ");
 
+/** The ground of Expo Park and Expo Hills carries monuments: no farm, no platform and no island on its plots (server/world/expo-land.sql). */
+export const isExpoLand = (world: World, p: Plot) =>
+  p.tiles.some((t) => inPark(tileX(world.size, t), tileY(world.size, t)) || inHills(tileX(world.size, t), tileY(world.size, t)));
+
 const free = (world: World, x: number, y: number) => {
   for (let dy = -COAST_GAP; dy <= COAST_GAP; dy++)
     for (let dx = -COAST_GAP; dx <= COAST_GAP; dx++) {
@@ -28,7 +34,7 @@ const free = (world: World, x: number, y: number) => {
 
 /** The tiles of a water plot, islands on it included, that may become land. */
 export function landTiles(world: World, plot: Plot): number[] {
-  if (!isOpenWater(plot)) return [];
+  if (!isOpenWater(plot) || isExpoLand(world, plot)) return [];
   const all = world.raised ? [...plot.tiles, ...[...world.raised].filter(([, parent]) => parent === plot.id).map(([t]) => t)] : plot.tiles;
   return all.filter((t) => free(world, tileX(world.size, t), tileY(world.size, t)));
 }

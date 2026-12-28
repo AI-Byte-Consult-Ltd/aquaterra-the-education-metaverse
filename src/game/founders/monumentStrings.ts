@@ -384,5 +384,9 @@ const th: MonumentStrings = {
   },
 };
 
+/** The same words about Expo Hills: the name of the place changes, and with it the vowels of a Turkish ending. */
+export const onHillsWords = (text: string) =>
+  text.replace(/Expo Park/g, "Expo Hills").replace("Hills'taki", "Hills'teki").replace("Hills'ta", "Hills'te").replace("Hills'ı", "Hills'i");
+
 const ALL: Partial<Record<Language, MonumentStrings>> = { en, bg, it, es, pt, fr, de, tr, ar, ja, ko, zh, vi, id, th };
 export const monumentStrings = (lang: Language): MonumentStrings => ALL[lang] ?? en;

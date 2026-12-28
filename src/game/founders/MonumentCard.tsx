@@ -35,7 +35,7 @@ export default function MonumentCard({ id, hills, session, onPick, onNames }: { 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
-  const of = (m: AnyMonument) => data?.monuments?.find((x) => x.id === m);
+  const of = (m: AnyMonument) => (isHill(m) ? data?.hills : data?.monuments)?.find((x) => x.id === m);
 
   if (!id)
     return (
@@ -53,8 +53,7 @@ export default function MonumentCard({ id, hills, session, onPick, onNames }: { 
             </li>
           ))}
         </ul>
-        {/* the hall sells nothing of the island yet */}
-        {!onHills && (
+        {(!onHills || !!data?.hills?.length) && (
           <Link to="/founders" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-amber-400 px-3 text-sm font-semibold text-black hover:bg-amber-300">
             <Gem className="h-4 w-4" />
             {tf.toSets}
