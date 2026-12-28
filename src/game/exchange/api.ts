@@ -6,7 +6,7 @@
  * credit are decided by the server; this file only asks.
  */
 
-import type { MonumentId } from "@/game/founders/monuments";
+import type { AnyMonument } from "@/game/founders/hills";
 import type { FounderName } from "@/game/founders/steles";
 
 export const EXCHANGE_ENDPOINT = (import.meta.env.VITE_EXCHANGE_ENDPOINT as string | undefined) || "https://n8n.aibyteconsult.com/webhook/aquaterra-exchange";
@@ -157,9 +157,9 @@ export interface FounderSet extends Pack {
   /** somebody else is paying for it right now */
   held?: boolean;
 }
-/** A monument of Expo Park: one copy in the world, with one owner. */
+/** A monument of Expo Park or Expo Hills: one copy in the world, with one owner. */
 export interface Monument extends Pack {
-  id: MonumentId;
+  id: AnyMonument;
   sku: string;
   sold: boolean;
   mine: boolean;
@@ -188,7 +188,7 @@ export interface FoundersOffer extends Pack {
 export interface FounderSeat { n: number; name: string; handle: string | null; at: string }
 /** Ko-fi patrons (server/patrons/patrons.sql): am I one, how many supports, public names. */
 export interface PatronsInfo { mine: boolean; count: number; list: { name: string; handle: string | null }[] }
-export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[]; monuments?: Monument[]; patrons?: PatronsInfo }
+export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[]; monuments?: Monument[]; /** Expo Hills, apart: older versions do not know its monuments */ hills?: Monument[]; patrons?: PatronsInfo }
 export const fetchFounders = (session: string | null) => call<FoundersAnswer>({ action: "founders", session: session ?? "" });
 /** Keeps a thing that exists once for me while the store takes the payment; fails with founder_closed when it is gone. */
 export const holdFounder = (session: string, sku: string) => call<FoundersAnswer>({ action: "founders", session, sku });

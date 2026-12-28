@@ -1,0 +1,150 @@
+<en-US>
+• New island Expo Hills beside Expo Park: hills, groves, a lotus lake, by day and by night.
+• Sixteen new monuments. Each exists once and carries the name of its owner.
+• The ground of both places is kept free of sea farms, platforms and private islands.
+• Expo Hills and Expo Park are joined by a crystal bridge. Travel there; homes and fields stand on free ground.
+</en-US>
+<zh-CN>
+• 博览公园旁的新岛 Expo Hills：山丘、树林和莲花湖，白天夜晚各有风景。
+• 十六座新纪念建筑，每座全世界只有一座，并刻上主人的名字。
+• 两处地面不再有海上农场、平台和私人岛屿。
+• 水晶桥连接 Expo Hills 与博览公园。可前往游览，空地上可建房和种田。
+</zh-CN>
+<zh-TW>
+• 博覽公園旁的新島 Expo Hills：山丘、樹林和蓮花湖，白天夜晚各有風景。
+• 十六座新紀念建築，每座全世界只有一座，並刻上主人的名字。
+• 兩處地面不再有海上農場、平台和私人島嶼。
+• 水晶橋連接 Expo Hills 與博覽公園。可前往遊覽，空地上可建房和種田。
+</zh-TW>
+<hi-IN>
+• एक्सपो पार्क के पास नया द्वीप Expo Hills: पहाड़ियाँ, पेड़ और कमल की झील, दिन में भी रात में भी।
+• सोलह नए स्मारक। हर एक दुनिया में सिर्फ़ एक है और उस पर उसके मालिक का नाम है।
+• दोनों जगहों की ज़मीन पर अब समुद्री फ़ार्म, प्लेटफ़ॉर्म और निजी द्वीप नहीं बनेंगे।
+• क्रिस्टल पुल Expo Hills और एक्सपो पार्क को जोड़ता है। वहाँ घूमने जाएँ; खाली ज़मीन पर घर और खेत बन सकते हैं।
+</hi-IN>
+<es-ES>
+• Nueva isla Expo Hills junto a Expo Park: colinas, arboledas y un lago con lotos, de día y de noche.
+• Dieciséis monumentos nuevos. Cada uno existe una sola vez y lleva el nombre de su dueño.
+• El suelo de ambos lugares queda libre de granjas marinas, plataformas e islas privadas.
+• Un puente de cristal une Expo Hills y Expo Park. Viaja allí; hay casas y campos en el suelo libre.
+</es-ES>
+<es-419>
+• Nueva isla Expo Hills junto a Expo Park: colinas, arboledas y un lago con lotos, de día y de noche.
+• Dieciséis monumentos nuevos. Cada uno existe una sola vez y lleva el nombre de su dueño.
+• El suelo de ambos lugares queda libre de granjas marinas, plataformas e islas privadas.
+• Un puente de cristal une Expo Hills y Expo Park. Viaja allí; hay casas y campos en el suelo libre.
+</es-419>
+<ar>
+• جزيرة جديدة Expo Hills بجوار حديقة إكسبو: تلال وبساتين وبحيرة لوتس، نهارًا وليلًا.
+• ستة عشر معلمًا جديدًا، لا يوجد من كل واحد إلا نسخة واحدة تحمل اسم صاحبها.
+• أرض المكانين خالية من المزارع البحرية والمنصات والجزر الخاصة.
+• جسر من الكريستال يصل Expo Hills بحديقة إكسبو. سافر إلى هناك، والبيوت والحقول على الأرض الخالية.
+</ar>
+<fr-FR>
+• Nouvelle île Expo Hills près d'Expo Park : collines, bosquets et lac de lotus, de jour comme de nuit.
+• Seize nouveaux monuments. Chacun est unique et porte le nom de son propriétaire.
+• Le sol des deux lieux reste sans fermes marines, plateformes ni îles privées.
+• Un pont de cristal relie Expo Hills et Expo Park. Allez-y ; maisons et champs sur le terrain libre.
+</fr-FR>
+<bn-BD>
+• এক্সপো পার্কের পাশে নতুন দ্বীপ Expo Hills: পাহাড়, গাছপালা ও পদ্মের হ্রদ, দিনে ও রাতে।
+• ষোলটি নতুন স্মৃতিস্তম্ভ। প্রতিটি পৃথিবীতে একটিই, তাতে মালিকের নাম লেখা থাকে।
+• দুই জায়গার মাটিতে আর সামুদ্রিক খামার, প্ল্যাটফর্ম বা ব্যক্তিগত দ্বীপ হবে না।
+• ক্রিস্টাল সেতু Expo Hills ও এক্সপো পার্ককে যুক্ত করেছে। ঘুরে আসুন; খালি জমিতে বাড়ি ও খেত করা যায়।
+</bn-BD>
+<pt-BR>
+• Nova ilha Expo Hills ao lado do Expo Park: colinas, bosques e um lago de lótus, de dia e de noite.
+• Dezesseis monumentos novos. Cada um é único e leva o nome do dono.
+• O solo dos dois lugares fica livre de fazendas marinhas, plataformas e ilhas particulares.
+• Uma ponte de cristal une Expo Hills e Expo Park. Viaje até lá; casas e campos no terreno livre.
+</pt-BR>
+<pt-PT>
+• Nova ilha Expo Hills ao lado do Expo Park: colinas, bosques e um lago de lótus, de dia e de noite.
+• Dezasseis monumentos novos. Cada um é único e tem o nome do dono.
+• O solo dos dois lugares fica livre de quintas marinhas, plataformas e ilhas privadas.
+• Uma ponte de cristal une Expo Hills e Expo Park. Viaje até lá; casas e campos no terreno livre.
+</pt-PT>
+<ur>
+• ایکسپو پارک کے پاس نیا جزیرہ Expo Hills: پہاڑیاں، درخت اور کنول کی جھیل، دن میں بھی رات میں بھی۔
+• سولہ نئی یادگاریں۔ ہر ایک دنیا میں صرف ایک ہے اور اس پر مالک کا نام ہے۔
+• دونوں جگہوں کی زمین پر اب سمندری فارم، پلیٹ فارم اور نجی جزیرے نہیں بنیں گے۔
+• کرسٹل کا پل Expo Hills اور ایکسپو پارک کو ملاتا ہے۔ وہاں سیر کریں؛ خالی زمین پر گھر اور کھیت بن سکتے ہیں۔
+</ur>
+<id>
+• Pulau baru Expo Hills di samping Expo Park: bukit, hutan kecil, dan danau teratai, siang dan malam.
+• Enam belas monumen baru. Masing-masing hanya ada satu dan memuat nama pemiliknya.
+• Tanah kedua tempat bebas dari tambak laut, anjungan, dan pulau pribadi.
+• Jembatan kristal menghubungkan Expo Hills dan Expo Park. Kunjungi; rumah dan ladang di tanah kosong.
+</id>
+<de-DE>
+• Neue Insel Expo Hills neben dem Expo Park: Hügel, Haine und ein Lotussee, bei Tag und bei Nacht.
+• Sechzehn neue Monumente. Jedes gibt es nur einmal, mit dem Namen seines Besitzers.
+• Der Boden beider Orte bleibt frei von Meeresfarmen, Plattformen und privaten Inseln.
+• Eine Kristallbrücke verbindet Expo Hills und Expo Park. Reise hin; Häuser und Felder auf freiem Boden.
+</de-DE>
+<ja-JP>
+• エキスポパークの隣に新しい島 Expo Hills。丘と林、蓮の湖を昼も夜も楽しめます。
+• 新しいモニュメントが十六。どれも世界に一つだけで、持ち主の名前が刻まれます。
+• 両方の土地には海の養殖場、プラットフォーム、個人の島を置けなくなりました。
+• クリスタルの橋が Expo Hills とエキスポパークを結びます。訪れることができ、空き地には家や畑を作れます。
+</ja-JP>
+<mr-IN>
+• एक्स्पो पार्कजवळ नवीन बेट Expo Hills: टेकड्या, झाडे आणि कमळांचे तळे, दिवसा आणि रात्री.
+• सोळा नवीन स्मारके. प्रत्येक जगात एकच आहे आणि त्यावर मालकाचे नाव असते.
+• दोन्ही ठिकाणांच्या जमिनीवर आता सागरी शेती, प्लॅटफॉर्म आणि खाजगी बेटे नसतील.
+• क्रिस्टल पूल Expo Hills आणि एक्स्पो पार्कला जोडतो. तिथे भेट द्या; मोकळ्या जमिनीवर घरे आणि शेते करता येतात.
+</mr-IN>
+<vi>
+• Đảo mới Expo Hills bên cạnh Expo Park: đồi, rừng cây và hồ sen, cả ngày lẫn đêm.
+• Mười sáu công trình mới. Mỗi công trình chỉ có một bản duy nhất và mang tên chủ nhân.
+• Nền đất của hai nơi không còn trại biển, giàn khoan và đảo riêng.
+• Cầu pha lê nối Expo Hills với Expo Park. Hãy đến thăm; có thể dựng nhà và làm ruộng trên đất trống.
+</vi>
+<te-IN>
+• ఎక్స్‌పో పార్క్ పక్కన కొత్త ద్వీపం Expo Hills: కొండలు, చెట్లు, తామర సరస్సు, పగలూ రాత్రీ.
+• పదహారు కొత్త స్మారకాలు. ప్రతిదీ ప్రపంచంలో ఒక్కటే, దానిపై యజమాని పేరు ఉంటుంది.
+• రెండు చోట్ల నేలపై ఇక సముద్ర పొలాలు, ప్లాట్‌ఫారమ్‌లు, సొంత ద్వీపాలు ఉండవు.
+• క్రిస్టల్ వంతెన Expo Hills, ఎక్స్‌పో పార్క్‌లను కలుపుతుంది. సందర్శించండి; ఖాళీ నేలపై ఇళ్లు, పొలాలు వేయవచ్చు.
+</te-IN>
+<tr-TR>
+• Expo Park'ın yanında yeni ada Expo Hills: tepeler, korular ve nilüferli bir göl, gündüz ve gece.
+• On altı yeni anıt. Her birinden yalnızca bir tane var ve sahibinin adını taşıyor.
+• İki yerin zemininde artık deniz çiftliği, platform ve özel ada kurulamaz.
+• Kristal köprü Expo Hills ile Expo Park’ı birleştiriyor. Gezin; boş arazide ev ve tarla olabilir.
+</tr-TR>
+<th>
+• เกาะใหม่ Expo Hills ข้าง Expo Park มีเนินเขา หมู่ไม้ และทะเลสาบดอกบัว ทั้งกลางวันและกลางคืน
+• อนุสรณ์ใหม่สิบหกแห่ง แต่ละแห่งมีเพียงหนึ่งเดียวและมีชื่อเจ้าของ
+• พื้นดินของทั้งสองแห่งไม่มีฟาร์มทะเล แท่นขุดเจาะ และเกาะส่วนตัวอีกต่อไป
+• สะพานคริสตัลเชื่อม Expo Hills กับ Expo Park ไปเยี่ยมชมได้ และสร้างบ้านหรือทำนาบนที่ว่างได้
+</th>
+<ta-IN>
+• எக்ஸ்போ பூங்கா அருகே புதிய தீவு Expo Hills: குன்றுகள், மரங்கள், தாமரை ஏரி, பகலிலும் இரவிலும்.
+• பதினாறு புதிய நினைவுச்சின்னங்கள். ஒவ்வொன்றும் உலகில் ஒன்றே, உரிமையாளரின் பெயருடன்.
+• இரு இடங்களின் நிலத்திலும் இனி கடல் பண்ணை, தளம், தனியார் தீவு இல்லை.
+• படிகப் பாலம் Expo Hills, எக்ஸ்போ பார்க்கை இணைக்கிறது. சென்று பாருங்கள்; காலி நிலத்தில் வீடு, வயல் அமைக்கலாம்.
+</ta-IN>
+<ko-KR>
+• 엑스포 파크 옆 새 섬 Expo Hills: 언덕과 숲, 연꽃 호수를 낮에도 밤에도 볼 수 있습니다.
+• 새 기념물 열여섯 개. 모두 세상에 하나뿐이며 주인의 이름이 새겨집니다.
+• 두 곳의 땅에는 이제 바다 양식장, 플랫폼, 개인 섬이 들어서지 않습니다.
+• 크리스털 다리가 Expo Hills와 엑스포 파크를 잇습니다. 방문해 보세요. 빈 땅에는 집과 밭을 만들 수 있습니다.
+</ko-KR>
+<fil>
+• Bagong isla na Expo Hills sa tabi ng Expo Park: mga burol, kakahuyan at lawa ng lotus, araw at gabi.
+• Labing-anim na bagong monumento. Iisa lang ang bawat isa at dala nito ang pangalan ng may-ari.
+• Wala nang sakahang-dagat, plataporma at pribadong isla sa lupa ng dalawang lugar.
+• Pinagdurugtong ng kristal na tulay ang Expo Hills at Expo Park. Bisitahin; may bahay at bukid sa bakanteng lupa.
+</fil>
+<it-IT>
+• Nuova isola Expo Hills accanto a Expo Park: colline, boschetti e un lago di loti, di giorno e di notte.
+• Sedici nuovi monumenti. Ognuno esiste una sola volta e porta il nome del proprietario.
+• Il suolo dei due luoghi resta libero da fattorie marine, piattaforme e isole private.
+• Un ponte di cristallo unisce Expo Hills ed Expo Park. Visitali; case e campi sul terreno libero.
+</it-IT>
+<bg>
+• Нов остров Expo Hills до Expo Park: хълмове, горички и езеро с лотоси, денем и нощем.
+• Шестнайсет нови монумента. Всеки е само един и носи името на собственика си.
+• Земята на двете места остава без морски ферми, платформи и частни острови.
+• Кристален мост свързва Expo Hills и Expo Park. Посетете ги; къщи и ниви има на свободната земя.
+</bg>

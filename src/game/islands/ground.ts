@@ -17,6 +17,9 @@ export const COAST_GAP = 4;
 /** Could an island ever rise on a plot like this one? Lakes belong to the land around them. */
 export const isOpenWater = (p: Plot) => p.water && p.address.startsWith("Water Plot ");
 
+/** The ground of Expo Park and Expo Hills carries monuments: no farm, no platform and no island on its plots (server/world/expo-land.sql). */
+export const isExpoLand = (p: Plot) => !!p.ground;
+
 const free = (world: World, x: number, y: number) => {
   for (let dy = -COAST_GAP; dy <= COAST_GAP; dy++)
     for (let dx = -COAST_GAP; dx <= COAST_GAP; dx++) {

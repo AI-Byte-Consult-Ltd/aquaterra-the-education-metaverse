@@ -11,6 +11,7 @@
  *
  * The generator is pure and deterministic: the same seed gives the same world.
  */
+import { raiseExpo, type ExpoTile } from "../founders/expoLand";
 import { streetNamer } from "./names";
 import { BIOMES, REGIONS, region, type Biome, type RegionSpec } from "./regions";
 import { EXPANSIONS, LATE_FROM, MARGIN, RING_AFTER } from "./expansions";
@@ -100,6 +101,8 @@ export interface Plot {
   waterView: boolean;
   /** A plot of water (sea, lagoon or lake), not of land. */
   water: boolean;
+  /** Only on the land of Expo Park and Expo Hills (founders/expoLand.ts): the tiles where a house or a field may stand. */
+  ground?: number[];
   /** Land that residents raised from the sea (src/game/islands): the water plot it stands on. */
   island?: number;
   /** The name residents gave the island, and its price in the land registry. */
@@ -123,6 +126,8 @@ export interface Airport {
 
 export interface World {
   params: WorldParams;
+  /** The land of Expo Park and Expo Hills by tile (founders/expoLand.ts). */
+  expo?: Map<number, ExpoTile>;
   size: number;
   center: number;
   /** Per-tile arrays are indexed by tile number (tiles.ts): the charted square first, then the ring of open sea. */
@@ -1966,7 +1971,7 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
   const owner = wide(plotOf, -1);
   for (const p of ring) for (const t of p.tiles) owner[t] = p.id;
 
-  return {
+  const world: World = {
     params,
     size,
     center,
@@ -1984,6 +1989,8 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
     stats: { roadTiles, railTiles, bridgeTiles, riverTiles, landTiles },
     expansions,
   };
+  raiseExpo(world, K.land, K.bridge);
+  return world;
 }
 
 export function findPlotByAddress(world: World, query: string): Plot | undefined {
@@ -1992,6 +1999,9 @@ export function findPlotByAddress(world: World, query: string): Plot | undefined
   const q = (/^lot \d+$/i.test(spot) && area ? `${spot}, ${area}` : spot).trim().toLowerCase().replace(/\s+/g, " ");
   const exact = world.plots.find((p) => p.address.toLowerCase() === q);
   if (exact) return exact;
+  // links from the time when Expo Park and Expo Hills were still plots of water
+  const old = q.match(/^water plot (\d+-\d+)$/);
+  if (old) return world.plots.find((p) => p.ground && p.address.endsWith(` ${old[1]}`));
   const m = q.match(/^(\d+)\s+(.+)$/);
   if (!m) return undefined;
   const num = Number(m[1]);

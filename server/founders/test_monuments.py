@@ -47,7 +47,7 @@ check(len(m) == 10 and all(x["open"] and not x["sold"] and x["name"] is None for
 check(min(x["eurCents"] for x in m.values()) == 449 and len({x["eurCents"] for x in m.values()}) == 10, "from 4.49")
 check(not any(k.startswith("mon_") for k in skus(play("ann1", action="store_packs", v=191))), "old apps do not see them")
 check(sum(k.startswith("mon_") for k in skus(play("ann1", action="store_packs", v=192))) == 10, "new apps do")
-check(ex("ann1", action="buy_card", pack=21)["ok"] is False and ex("ann1", action="buy_card", pack=0)["error"] == "pack", "no such packs")
+check(ex("ann1", action="buy_card", pack=37)["ok"] is False and ex("ann1", action="buy_card", pack=0)["error"] == "pack", "no such packs")
 check(ex("ann1", action="buy_card", pack=1)["ok"], "Tide sells as before")
 
 # ------------------------------------------------------------------ card: held for an hour, sold once

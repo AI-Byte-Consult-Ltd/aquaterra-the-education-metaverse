@@ -16,12 +16,13 @@ export function plotPrice(world: World, plot: Plot): number {
   let p = PRICE_PER_TILE * plot.tiles.length;
   // Closer to First Light Tower is dearer: up to 2.5× at the centre.
   p *= 1 + 1.5 * Math.max(0, 1 - plot.distance / 150);
-  if (plot.waterView && !plot.water) p *= 1.25;
+  if (plot.waterView && !plot.water && !plot.ground) p *= 1.25;
   if (plot.landscape === "beachfront") p *= 1.3;
   if (plot.landscape === "island") p *= 1.5;
   if (plot.landscape === "mountain") p *= 0.8;
   // Water plots are cheap: nothing can be built on water yet.
-  if (plot.water) p *= 0.4;
+  // The land of Expo Park and Expo Hills keeps the price it was sold for.
+  if (plot.water || plot.ground) p *= 0.4;
   p *= (biome && BIOME_PREMIUM[biome]) || 1;
   return Math.max(MIN_PRICE, Math.round(p / 10) * 10);
 }
