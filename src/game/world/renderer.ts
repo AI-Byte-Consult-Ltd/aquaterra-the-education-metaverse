@@ -12,6 +12,8 @@ import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { MONUMENTS, PARK, PARK_MID, PARK_NAME, PARK_PLOTS, PARK_ZOOM, inPark, monumentHit, type MonumentId } from "../founders/monuments";
 import { drawPark, monumentSpots, parkFront } from "../founders/park";
+import { HILLS_MID, HILLS_NAME, HILLS_TILES, inHills, isHill, type AnyMonument } from "../founders/hills";
+import { HillsIsland, hillSpots } from "../founders/hillsIsland";
 import { drawFounderPost, drawNamePost, plateRows, type FounderMark } from "../founders/post";
 import { drawSaleSign, drawSaleTag, type PlotSale } from "../agency/sign";
 import { nameColor } from "@/game/plus/colors";
@@ -56,7 +58,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: MonumentId } | { kind: "park" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: AnyMonument } | { kind: "park" } | { kind: "hills" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 /** From this zoom on the finds of the forest are seen and can be picked. */
 const FIND_SCALE = 0.5;
@@ -167,11 +169,14 @@ export class WorldRenderer {
   steleNames: Partial<Record<SteleId, string[]>> = {};
   private stelePosts: { id: SteleId; x0: number; x1: number; y0: number; y1: number }[] = [];
   /** Expo Park: the names of the monuments, their owners, and what the plate of a free one says. */
-  monumentLabels: Partial<Record<MonumentId, string>> = {};
-  monumentOwners: Partial<Record<MonumentId, string>> = {};
+  monumentLabels: Partial<Record<AnyMonument, string>> = {};
+  monumentOwners: Partial<Record<AnyMonument, string>> = {};
   monumentFree = "";
-  selectedMonument: MonumentId | null = null;
-  private monumentPosts: { id: MonumentId; x0: number; x1: number; y0: number; y1: number }[] = [];
+  selectedMonument: AnyMonument | null = null;
+  /** Expo Hills beside the park; its pictures come when it is first in sight. */
+  private hills = new HillsIsland(() => (this.groundKey = ""));
+  private hillsPlots: Set<number> | null = null;
+  private monumentPosts: { id: AnyMonument; x0: number; x1: number; y0: number; y1: number }[] = [];
   /** Plots of residents with a founder set: a name plate and a lantern stand there. */
   private founders: ReadonlyMap<number, FounderMark> = new Map();
   /** Plots their owners sell: a board with the price stands there. The word on it, in the language of the page. */
@@ -823,7 +828,7 @@ export class WorldRenderer {
    * Where the map is looking, for the line "district › street": the chosen plot, else the plot nearest to the middle
    * of the screen (or to the height sy, when a card covers a part of the map). Null while the whole land is in view, over open water and under the mist.
    */
-  placeHere(sy = this.height / 2): Plot | { pier: string } | { park: true } | null {
+  placeHere(sy = this.height / 2): Plot | { pier: string } | { park: true } | { hills: true } | null {
     this.placeY = sy;
     if (this.camera.scale <= PLACE_SCALE || this.turning) return null;
     const w = this.world;
@@ -841,6 +846,7 @@ export class WorldRenderer {
     const cx = tileX(n, i);
     const cy = tileY(n, i);
     if (inPark(cx, cy)) return { park: true };
+    if (inHills(cx, cy) || this.onHills(wx, wy)) return { hills: true };
     let best: Plot | null = null;
     let near = Infinity;
     for (let y = Math.max(0, cy - PLACE_REACH); y <= Math.min(n - 1, cy + PLACE_REACH); y++) {
@@ -891,6 +897,10 @@ export class WorldRenderer {
     const plate = this.monumentPosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
     if (plate) return { kind: "monument", id: plate.id };
     for (const { m, px, py } of monumentSpots((x, y) => this.atPoint(x, y)).reverse()) if (monumentHit(m, wx, wy, px, py)) return { kind: "monument", id: m.id };
+    if (this.onHills(wx, wy, 190)) for (const { m, px, py } of hillSpots((x, y) => this.atPoint(x, y)).reverse()) if (monumentHit(m, wx, wy, px, py, m.zoom)) return { kind: "monument", id: m.id };
+    const parkMid = this.atPoint(PARK_MID.x, PARK_MID.y);
+    if (this.hills.onWall(wx, wy, parkMid.px, parkMid.py, this.rot)) return { kind: "monument", id: "greatwall" };
+    if (this.onHills(wx, wy)) return { kind: "hills" };
     for (const b of CIVIC) {
       const { px, py } = this.at(c + b.dx, c + b.dy);
       if (civicHit(wx, wy, px, py)) return { kind: "civic", id: b.id };
@@ -1275,9 +1285,9 @@ export class WorldRenderer {
       .map((wk) => {
         const at = walkerAt(wk, time);
         const t = tileAt(this.world.size, Math.floor(at.x), Math.floor(at.y));
-        return { p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind, look: wk.look, wet: t >= 0 && isWater(this.world.kind[t]), rowing: !wk.far && at.commuting };
+        return { x: Math.floor(at.x), y: Math.floor(at.y), p: this.atPoint(at.x - 0.5, at.y - 0.5), moving: at.moving, ph: wk.phase, kind: wk.kind, look: wk.look, wet: t >= 0 && isWater(this.world.kind[t]), rowing: !wk.far && at.commuting };
       })
-      .filter(({ p }) => Math.abs(p.px - this.camera.cx) < w && Math.abs(p.py - this.camera.cy) < h)
+      .filter(({ p, x, y }) => !inHills(x, y) && Math.abs(p.px - this.camera.cx) < w && Math.abs(p.py - this.camera.cy) < h)
       .sort((a, b) => a.p.py - b.p.py);
     for (const { p, moving, ph, kind, look, wet, rowing } of list) {
       const z = 1.3 * Math.max(0.55, Math.min(1, s)) * k;
@@ -1422,16 +1432,44 @@ export class WorldRenderer {
 
   /** Is this one of the water plots under Expo Park? */
   private parkPlot(id: number) {
-    return PARK_PLOTS.includes(this.world.plots[id]?.address ?? "");
+    return PARK_PLOTS.includes(this.world.plots[id]?.address ?? "") || this.underHills(id);
   }
 
-  /** Expo Park over its water plots, when it is in sight. */
+  /** Does the island of Expo Hills lie over most of this water plot? */
+  private underHills(id: number) {
+    if (!this.hillsPlots) {
+      const n = this.world.size, count = new Map<number, number>();
+      for (const [x, y] of HILLS_TILES) {
+        const p = this.world.plotOf[tileAt(n, x, y)];
+        if (p >= 0) count.set(p, (count.get(p) ?? 0) + 1);
+      }
+      this.hillsPlots = new Set([...count].filter(([p, c]) => c * 2 > this.world.plots[p].tiles.length).map(([p]) => p));
+    }
+    return this.hillsPlots.has(id);
+  }
+
+  /** Is this point of the picture on Expo Hills? `reach`: also this far around and above it, for its towers. */
+  private onHills(wx: number, wy: number, reach = 0) {
+    const { px, py } = this.atPoint(PARK_MID.x, PARK_MID.y);
+    if (!reach) return this.hills.covers(wx, wy, px, py, this.rot);
+    const mid = this.atPoint(HILLS_MID.x, HILLS_MID.y);
+    if (Math.abs(wx - mid.px) > 1000 || Math.abs(wy - mid.py) > 800) return false;
+    const b = this.hills.box(this.rot);
+    return !!b && wx > px + b.x0 && wx < px + b.x1 && wy > py + b.y0 && wy < py + b.y1;
+  }
+
+  /** Expo Park and Expo Hills over their water plots, when they are in sight. */
   private drawExpoPark(world: readonly [number, number, number, number, number, number]) {
     const s = this.camera.scale;
     const { px, py } = this.atPoint(PARK_MID.x, PARK_MID.y);
+    const seen = (x0: number, x1: number, y0: number, y1: number) => x1 > this.camera.cx - this.width / 2 / s && x0 < this.camera.cx + this.width / 2 / s && y1 > this.camera.cy - this.height / 2 / s && y0 < this.camera.cy + this.height / 2 / s;
     const half = ((PARK.x1 - PARK.x0 + PARK.y1 - PARK.y0) / 2 + 3) * (TW / 2);
-    const beside = Math.abs(px - this.camera.cx) - half > this.width / 2 / s;
-    if (beside || py + half / 2 < this.camera.cy - this.height / 2 / s || py - half / 2 - 240 > this.camera.cy + this.height / 2 / s) {
+    const park = seen(px - half, px + half, py - half / 2 - 240, py + half / 2);
+    const mid = this.atPoint(HILLS_MID.x, HILLS_MID.y);
+    // the size of the island is known only after its data came: until then a box that surely holds it
+    const b = seen(mid.px - 900, mid.px + 900, mid.py - 700, mid.py + 500) ? this.hills.box(this.rot) : null;
+    const hills = !!b && seen(px + b.x0, px + b.x1, py + b.y0, py + b.y1);
+    if (!park && !hills) {
       this.parkTop = null;
       return;
     }
@@ -1440,7 +1478,10 @@ export class WorldRenderer {
     top.height = this.ground.height;
     const g = top.getContext("2d")!;
     g.setTransform(...world);
-    drawPark(g, (x, y) => this.atPoint(x, y), { night: this.isNight, winter: this.winter, density: s * this.dpr, detail: s > 0.4, selected: this.selectedMonument });
+    const parts: { y: number; draw: () => void }[] = [];
+    if (park) parts.push({ y: py, draw: () => drawPark(g, (x, y) => this.atPoint(x, y), { night: this.isNight, winter: this.winter, density: s * this.dpr, detail: s > 0.4, selected: this.selectedMonument && !isHill(this.selectedMonument) ? this.selectedMonument : null }) });
+    if (hills) parts.push({ y: mid.py, draw: () => this.hills.draw(g, px, py, this.rot, this.isNight, this.selectedMonument) });
+    parts.sort((p, q) => p.y - q.y).forEach((p) => p.draw());
   }
 
   /** Islands and sea farms of the ring on the far view, whose picture of the world holds the charted square alone. */
@@ -2675,7 +2716,7 @@ export class WorldRenderer {
       ctx.lineWidth = TH;
       ctx.lineCap = "round";
       ctx.stroke();
-    } else if (!("park" in place)) this.highlight(place.id, "rgba(120,240,255,0.5)", null);
+    } else if (!("park" in place || "hills" in place)) this.highlight(place.id, "rgba(120,240,255,0.5)", null);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.beginPath();
     ctx.arc(this.width / 2, this.placeY, 4, 0, Math.PI * 2);
@@ -3150,6 +3191,10 @@ export class WorldRenderer {
       const text = this.monumentOwners[m.id] ?? (s > 1.7 ? this.monumentFree : "");
       if (text) this.monumentPosts.push({ id: m.id, ...drawNamePost(this.ctx, px, py + m.half * 0.5 * PARK_ZOOM + size * 2.6, [text], size) });
     }
+    for (const { m, px, py } of hillSpots((x, y) => this.atPoint(x, y))) {
+      const text = this.monumentOwners[m.id];
+      if (text) this.monumentPosts.push({ id: m.id, ...drawNamePost(this.ctx, px, py + m.half * 0.5 * m.zoom + size * 2.6, [text], size) });
+    }
     const spots = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => p.py - q.py);
     for (const { b, px, py } of spots) {
       const names = this.steleNames[b.id];
@@ -3278,8 +3323,17 @@ export class WorldRenderer {
     if (s > 0.12 && s < 1.7) {
       const { px, py } = parkFront((x, y) => this.atPoint(x, y));
       pill(PARK_NAME, px, py + 24 * k, s > 0.3 ? 12 : 11, "#fff3cf", "rgba(120,74,14,0.88)");
+      const mid = this.atPoint(PARK_MID.x, PARK_MID.y);
+      const b = this.hills.ready ? this.hills.box(this.rot) : null;
+      if (b) pill(HILLS_NAME, mid.px + (b.x0 + b.x1) / 2, mid.py + b.y1 + 8 * k, s > 0.3 ? 12 : 11, "#fff3cf", "rgba(24,92,58,0.88)");
     }
     if (s > 1.7) {
+      if (this.hills.ready)
+        for (const { m, px, py } of hillSpots((x, y) => this.atPoint(x, y))) {
+          const label = this.monumentLabels[m.id];
+          const post = this.monumentPosts.find((q) => q.id === m.id);
+          if (label) pill(label, px, post ? post.y1 + 12 * k : py + m.half * 0.5 * m.zoom + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
+        }
       for (const m of MONUMENTS) {
         const label = this.monumentLabels[m.id];
         if (!label) continue;

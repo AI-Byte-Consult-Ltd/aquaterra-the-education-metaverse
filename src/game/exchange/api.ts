@@ -6,7 +6,7 @@
  * credit are decided by the server; this file only asks.
  */
 
-import type { MonumentId } from "@/game/founders/monuments";
+import type { AnyMonument } from "@/game/founders/hills";
 import type { FounderName } from "@/game/founders/steles";
 
 export const EXCHANGE_ENDPOINT = (import.meta.env.VITE_EXCHANGE_ENDPOINT as string | undefined) || "https://n8n.aibyteconsult.com/webhook/aquaterra-exchange";
@@ -157,9 +157,9 @@ export interface FounderSet extends Pack {
   /** somebody else is paying for it right now */
   held?: boolean;
 }
-/** A monument of Expo Park: one copy in the world, with one owner. */
+/** A monument of Expo Park or Expo Hills: one copy in the world, with one owner. */
 export interface Monument extends Pack {
-  id: MonumentId;
+  id: AnyMonument;
   sku: string;
   sold: boolean;
   mine: boolean;

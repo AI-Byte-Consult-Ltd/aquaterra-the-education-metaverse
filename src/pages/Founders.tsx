@@ -10,7 +10,7 @@ import { exchangeStrings } from "@/game/exchange/strings";
 import { buyStorePack, loadStorePacks, SET_SKU, settleStorePurchases } from "@/game/exchange/storeBilling";
 import { foundersStrings } from "@/game/founders/strings";
 import { MonumentArt, PostArt, SteleArt } from "@/game/founders/FounderArt";
-import { PARK_NAME } from "@/game/founders/monuments";
+import { PARK_NAME, type MonumentId } from "@/game/founders/monuments";
 import { monumentStrings } from "@/game/founders/monumentStrings";
 import { namesOn, type SteleId } from "@/game/founders/steles";
 import { forgetFounders } from "@/game/founders/useFounders";
@@ -175,7 +175,8 @@ export default function Founders() {
 
   const setItem = (s: FounderSet): Item => ({ ...s, sku: SET_SKU[s.tier], owned: owned(s), soldOut: (s.tier === 2 || s.tier === 3) && !!offer && offer.left <= 0 && !s.open });
   const isGone = (s: FounderSet) => !!s.single && !!s.sold;
-  const monuments = data?.monuments ?? [];
+  // the hall sells what stands in Expo Park; the monuments of Expo Hills are not on sale yet
+  const monuments = (data?.monuments ?? []).filter((m): m is Monument & { id: MonumentId } => m.id in tm.items);
   const namesAt = (s: FounderSet) => namesOn(STELE[s.tier], people, data?.friends ?? []);
   const priceOf = (sku: string, cents: number) => (isStoreBuild ? prices?.get(sku) : eur(cents));
 
