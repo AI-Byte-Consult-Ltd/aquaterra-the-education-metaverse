@@ -2,6 +2,7 @@
 # Our GitHub Actions are blocked, and iOS needs a Mac: Codemagic gives both.
 # Secrets live in Codemagic (environment groups), never in git:
 #   aquaterra_android: AQ_KEYSTORE_B64 (upload keystore, base64), AQ_STORE_PASSWORD, AQ_KEY_ALIAS, AQ_KEY_PASSWORD
+#     and AQ_GOOGLE_SERVICES_B64 (Firebase google-services.json, base64): without it the app is built with no push notifications
 #   google_play: GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS (service account JSON, "Releases" permission in Play Console)
 #   App Store Connect API key: Codemagic "Developer Portal" integration named aquaterra_asc
 workflows:
@@ -44,6 +45,13 @@ workflows:
       node: 22
       java: 21
     scripts:
+      - name: Keys are in place
+        script: |
+          for v in AQ_KEYSTORE_B64 AQ_STORE_PASSWORD AQ_KEY_ALIAS AQ_KEY_PASSWORD AQ_GOOGLE_SERVICES_B64 GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS; do
+            [ -n "$(printenv "$v")" ] || { echo "$v is not set in Codemagic"; exit 1; }
+          done
+          echo "$AQ_GOOGLE_SERVICES_B64" | base64 --decode > native/android/app/google-services.json
+          node -e 'JSON.parse(require("fs").readFileSync("native/android/app/google-services.json", "utf8"))'
       - name: Release notes
         script: node scripts/play-release-notes.mjs
       - name: Web build for the app
