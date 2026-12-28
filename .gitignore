@@ -29,3 +29,5 @@ public/land-registry.json
 public/world/
 __pycache__/
 dist-app
+# generated for Google Play (scripts/play-release-notes.mjs)
+release_notes.json

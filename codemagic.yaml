@@ -2,6 +2,7 @@
 # Our GitHub Actions are blocked, and iOS needs a Mac: Codemagic gives both.
 # Secrets live in Codemagic (environment groups), never in git:
 #   aquaterra_android: AQ_KEYSTORE_B64 (upload keystore, base64), AQ_STORE_PASSWORD, AQ_KEY_ALIAS, AQ_KEY_PASSWORD
+#   google_play: GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS (service account JSON, "Releases" permission in Play Console)
 #   App Store Connect API key: Codemagic "Developer Portal" integration named aquaterra_asc
 workflows:
   android-release:
@@ -23,6 +24,43 @@ workflows:
         script: cd native/android && ./gradlew bundleRelease
     artifacts:
       - native/android/app/build/outputs/bundle/release/*.aab
+
+  # Same build, then sent to Google Play. Started by hand or through the Codemagic API only, never by a push.
+  # Before it: raise versionCode and versionName, and add press/release-notes/<versionName>.txt.
+  android-publish:
+    name: AquaTerra Android (build and publish to Google Play)
+    instance_type: linux_x2
+    max_build_duration: 45
+    inputs:
+      track:
+        description: Google Play track (internal = testers only, production = all players)
+        type: choice
+        default: internal
+        options:
+          - internal
+          - production
+    environment:
+      groups: [aquaterra_android, google_play]
+      node: 22
+      java: 21
+    scripts:
+      - name: Release notes
+        script: node scripts/play-release-notes.mjs
+      - name: Web build for the app
+        script: npm ci && npm test && npm run build && node scripts/prepare-app.mjs && npx cap sync android
+      - name: Upload key
+        script: |
+          echo "$AQ_KEYSTORE_B64" | base64 --decode > "$CM_BUILD_DIR/upload.keystore"
+          echo "AQ_STORE_FILE=$CM_BUILD_DIR/upload.keystore" >> "$CM_ENV"
+      - name: Signed app bundle
+        script: cd native/android && ./gradlew bundleRelease
+    artifacts:
+      - native/android/app/build/outputs/bundle/release/*.aab
+      - native/android/app/build/outputs/mapping/release/mapping.txt
+    publishing:
+      google_play:
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
+        track: ${{ inputs.track }}
 
   ios-release:
     name: AquaTerra iOS (App Store / TestFlight)
