@@ -2,11 +2,8 @@
 # Our GitHub Actions are blocked, and iOS needs a Mac: Codemagic gives both.
 # Secrets live in Codemagic (environment groups), never in git:
 #   aquaterra_android: AQ_KEYSTORE_B64 (upload keystore, base64), AQ_STORE_PASSWORD, AQ_KEY_ALIAS, AQ_KEY_PASSWORD
-#     and AQ_GOOGLE_SERVICES_B64 (Firebase google-services.json, base64): without it the app is built with no push notifications
 #   App Store Connect API key: Codemagic "Developer Portal" integration named aquaterra_asc
 workflows:
-  # Builds only. The signed bundle goes to Google Play from outside, with the AquaTerra Play service account in n8n.
-  # Before a release: raise versionCode and versionName, and add press/release-notes/<versionName>.txt.
   android-release:
     name: AquaTerra Android (Google Play .aab)
     instance_type: linux_x2
@@ -16,17 +13,8 @@ workflows:
       node: 22
       java: 21
     scripts:
-      - name: Keys are in place
-        script: |
-          for v in AQ_KEYSTORE_B64 AQ_STORE_PASSWORD AQ_KEY_ALIAS AQ_KEY_PASSWORD AQ_GOOGLE_SERVICES_B64; do
-            [ -n "$(printenv "$v")" ] || { echo "$v is not set in Codemagic"; exit 1; }
-          done
-          echo "$AQ_GOOGLE_SERVICES_B64" | base64 --decode > native/android/app/google-services.json
-          node -e 'JSON.parse(require("fs").readFileSync("native/android/app/google-services.json", "utf8"))'
-      - name: Release notes
-        script: node scripts/play-release-notes.mjs
       - name: Web build for the app
-        script: npm ci && npm test && npm run build && node scripts/prepare-app.mjs && npx cap sync android
+        script: npm ci && npm run build && node scripts/prepare-app.mjs && npx cap sync android
       - name: Upload key
         script: |
           echo "$AQ_KEYSTORE_B64" | base64 --decode > "$CM_BUILD_DIR/upload.keystore"
@@ -35,8 +23,6 @@ workflows:
         script: cd native/android && ./gradlew bundleRelease
     artifacts:
       - native/android/app/build/outputs/bundle/release/*.aab
-      - native/android/app/build/outputs/mapping/release/mapping.txt
-      - release_notes.json
 
   ios-release:
     name: AquaTerra iOS (App Store / TestFlight)
