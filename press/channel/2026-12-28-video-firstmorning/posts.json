@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>Happy New Year! The first morning of 2027 ☕</b>\n\nBlossom trees in Sakura Terrace, the sea at Coral Reach, or snow and silence in Frostvale West.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nUp early, or back to sleep?\n\nhttps://aquaterra.aibyteconsult.com",
+  "topic": "video-firstmorning",
+  "due": "2027-01-01",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@9b8b44ba8bf1621071dbd7a52b2ea0bf6dcd52ab/press/social/2026-12-28/video/firstmorning-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "Happy New Year! The first morning of 2027 ☕\n\nBlossom trees in Sakura Terrace, the sea at Coral Reach, or snow and silence in Frostvale West.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nUp early, or back to sleep?\naquaterra.aibyteconsult.com",
+  "topic": "video-firstmorning",
+  "due": "2027-01-01",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@9b8b44ba8bf1621071dbd7a52b2ea0bf6dcd52ab/press/social/2026-12-28/video/firstmorning-sound.mp4"
+ }
+]
