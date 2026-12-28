@@ -30,6 +30,11 @@ J = lambda sql: json.loads(psql(sql))
 passed = 0
 
 
+def fails(sql):
+    r = subprocess.run(BASE + ["-d", DB, "-c", "BEGIN; " + sql + "; ROLLBACK"], capture_output=True, text=True)
+    return r.stderr if r.returncode else ""
+
+
 def check(cond, msg):
     global passed
     if not cond:
@@ -55,6 +60,9 @@ load(os.path.join(ROOT, "server", "orbit", "orbit.sql"))
 for _ in range(2):
     load(os.path.join(ROOT, "server", "industry", "industry.sql"))
     load(os.path.join(ROOT, "server", "industry", "handover.sql"))
+
+for f in ("server/build/piers.sql", "server/tech/tech.sql", "server/farm/growth.sql", "server/build/islands.sql", "server/city/city.sql", "server/city/crews.sql"):
+    load(os.path.join(ROOT, f))
 
 S = {}
 
@@ -143,6 +151,32 @@ check(farm("ann", action="plant", plotId=5141, crop=FISH)["error"] == "land" and
 check(farm("bob", action="plant", plotId=5140, crop=FISH)["error"] == "land", "for nobody")
 check(ind("bob", action="setup", plotId=5140, works="oilrig")["error"] == "place" and ind("ann", action="setup", plotId=5141, works="oilrig")["error"] == "place", "no platform either")
 check(farm("ann", action="plant", plotId=4, crop=FISH)["ok"], "the open sea is free")
+plot(1, "ann@x", 10)
+psql("INSERT INTO aquaterra_expo_land VALUES (1)")
+check(farm("ann", action="plant", plotId=1, crop="wheat")["ok"], "only the sea is refused: a field on dry ground is free")
+check(psql("SELECT aquaterra_ind_factor(1, 'timber') IS NOT NULL") == "t", "and so is a company on it")
+psql("DELETE FROM aquaterra_expo_land WHERE plot_id = 1")
+
+# islands and piers
+check("place" in fails("INSERT INTO aquaterra_island_permits (plot_id, email, ends_at) VALUES (5141, 'ann@x', now())"), "no permit for an island")
+check("place" in fails("INSERT INTO aquaterra_island_works (parent, email, cells, need, days) VALUES (5141, 'ann@x', '[]', '{}', 1)"), "no island")
+check(fails("INSERT INTO aquaterra_island_permits (plot_id, email, ends_at) VALUES (4, 'ann@x', now())") == "", "in the open sea as before")
+psql("UPDATE aquaterra_build_sites SET waters = '{4,5141}' WHERE plot_id = 1")
+check("not_coastal" in fails("INSERT INTO aquaterra_piers (plot_id, level, built_by) VALUES (1, 1, 'ann@x')"), "no pier into it")
+psql("UPDATE aquaterra_build_sites SET waters = '{4}' WHERE plot_id = 1")
+check(fails("INSERT INTO aquaterra_piers (plot_id, level, built_by) VALUES (1, 1, 'ann@x')") == "", "a pier elsewhere stands")
+
+# the platform moves with its crew, its price and its oil
+plot(5179, "ann@x", 20, water=True, buildable=False)
+check(farm("ann", action="plant", plotId=5179, crop=FISH)["ok"], "fish grow on the new place")
 psql("UPDATE aquaterra_works SET since = now() - interval '24 hours' WHERE plot_id = 5316")
-check(ind("ann", action="produce")["ok"], "a platform from before works on until it is decided")
+psql("INSERT INTO aquaterra_crews (plot_id, owner, workers) VALUES (5316, 'ann@x', 3)")
+units, oil, pend = int(psql("SELECT units FROM aquaterra_farm_fields WHERE plot_id = 5179")), store("ann", "oil"), int(psql("SELECT aquaterra_ind_pending(w) FROM aquaterra_works w"))
+fish, tide = store("ann", FISH), bal("ann@x")
+for _ in range(2):
+    load(os.path.join(HERE, "expo-land-rig.sql"))
+check(psql("SELECT plot_id || ':' || kind || ':' || cost_paid FROM aquaterra_works") == "5179:oilrig:400", "it stands on the new place")
+check(pend > 0 and store("ann", "oil") == oil + pend and store("ann", FISH) == fish + units and bal("ann@x") == tide, "oil and fish are in the storehouse, no Tide moves")
+check(psql("SELECT plot_id || ':' || workers FROM aquaterra_crews") == "5179:3", "the crew came along")
+check(psql("SELECT count(*) FROM aquaterra_works JOIN aquaterra_expo_land USING (plot_id)") == "0", "nothing is left under the ground")
 print(f"expo land: {passed} checks passed")

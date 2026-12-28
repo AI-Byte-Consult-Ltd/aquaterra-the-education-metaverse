@@ -1,5 +1,5 @@
 -- AquaTerra: takes away the sea farms under the ground of Expo Park and Expo Hills and pays their owners (Alexander,
--- 2026-12-28). Run once, after expo-land.sql, and only on the word of Alexander: it removes fields and pays Tide.
+-- 2026-12-28). Run in production on 2026-12-28 with expo-land.sql: 44 farms, 1707 Tide. Run once, after expo-land.sql, and only on the word of Alexander: it removes fields and pays Tide.
 -- A second run finds no fields and pays nothing.
 -- n8n quirks: no double-dollar quotes, no positional parameters in the text, no apostrophes in comments.
 --
