@@ -1,17 +1,19 @@
 /**
  * Expo Park: the public garden of the supporters on the water by the middle of the world, on plots of VoyageR.
- * It is an island built over the water tiles and drawn on top of them, so no tile, plot or address changes.
+ * Its land is described in expoLand.ts; the garden is drawn as a whole over the tiles.
  * The ten monuments (monuments.ts) stand in it from the first day; a name plate says whose each one is.
  */
-import { drawMonument, MONUMENTS, PARK, PARK_MID, PARK_ZOOM, type Monument, type MonumentId } from "./monuments";
+import { drawCrystalBridge, type ExpoUse } from "./expoGround";
+import { BRIDGE, QUAY } from "./expoLand";
+import { drawMonument, inPark, MONUMENTS, PARK, PARK_MID, PARK_ZOOM, type Monument, type MonumentId } from "./monuments";
 
 export interface Spot { px: number; py: number }
 /** Where a point of the world (tiles) is on the map picture, in the view of the moment. */
 export type AtPoint = (x: number, y: number) => Spot;
 type Tone = [number, number, number];
 
-/** How high the garden lies above the sea, in map pixels. */
-const QUAY = 6;
+/** Side of a plot of the park (WATER_CELL of the generator). */
+const WATER_CELL = 8;
 const R2 = Math.SQRT2;
 const rgb = (c: Tone, k = 1, a = 1) => `rgba(${c.map((v) => Math.min(255, Math.round(v * k))).join(",")},${a})`;
 
@@ -58,7 +60,7 @@ const BLOSSOMS = COLUMNS.flatMap((x) => [[x, -2.2], [x, 2.2]]);
 const LAMPS = [-8.2, -4.1, 4.1, 8.2].flatMap((x) => [[x, -1.05], [x, 1.05]]);
 
 /** Draws the island with everything on it. `density`: device pixels per map pixel; `detail`: near enough for trees and lamps. */
-export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night: boolean; winter: boolean; density: number; detail: boolean; selected: MonumentId | null }) {
+export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night: boolean; winter: boolean; density: number; detail: boolean; selected: MonumentId | null; use?: ExpoUse; /** The crystal bridge is drawn with the park. */ bridge?: boolean }) {
   const { night, winter } = o;
   const dim = night ? 0.5 : 1;
   const q = (dx: number, dy: number, z = QUAY): [number, number] => {
@@ -114,6 +116,23 @@ export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night:
   disc(0, 0, 1.45, rgb(PATH, 0.84 * dim));
   disc(0, 0, 1.33, rgb(PATH, dim));
 
+  // the borders of the plots, as on any land
+  if (o.use)
+    for (let y = PARK.y0; y <= PARK.y1; y++) for (let x = PARK.x0; x <= PARK.x1; x++)
+      for (const along of [true, false]) {
+        if ((along ? y : x) % WATER_CELL || (along ? y === PARK.y0 : x === PARK.x0)) continue;
+        const [dx, dy] = [x - 0.5 - PARK_MID.x, y - 0.5 - PARK_MID.y], a = q(dx, dy), b = along ? q(dx + 1, dy) : q(dx, dy + 1);
+        for (const [c, width] of [["rgba(20,40,24,0.35)", 2], [o.use.border(x, y, along), 1.1]] as const) {
+          ctx.strokeStyle = c;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.stroke();
+        }
+      }
+
+  const spots = (o.use?.spots ?? []).filter((s) => inPark(s.dx + PARK_MID.x, s.dy + PARK_MID.y));
   const items: { y: number; draw: () => void }[] = monumentSpots(at).map(({ m, px, py }) => ({
     y: py,
     draw: () => {
@@ -127,8 +146,15 @@ export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night:
       stamp(ctx, m, px, py, night, o.density * PARK_ZOOM);
     },
   }));
+  // fields lie flat, so everything on the next tile stands in front of them
+  for (const s of spots) {
+    const [x, y] = q(s.dx, s.dy);
+    items.push({ y: s.house ? y : y - 7.5, draw: () => s.draw(ctx, x, y) });
+  }
+  if (o.bridge) items.push({ y: q((BRIDGE.from.x + BRIDGE.to.x) / 2, BRIDGE.to.y)[1], draw: () => drawCrystalBridge(ctx, at, night) });
   if (o.detail) {
     const put = (list: number[][], draw: (x: number, y: number) => void) => list.forEach(([dx, dy]) => {
+      if (spots.some((s) => Math.abs(s.dx - dx) < 0.62 && Math.abs(s.dy - dy) < 0.62)) return;
       const [x, y] = q(dx, dy);
       items.push({ y, draw: () => draw(x, y) });
     });

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_WORLD, generateWorld, kindName } from "@/game/world/generator";
 import { findPlotByAddress } from "@/game/world/generator";
@@ -5,7 +6,7 @@ import { buildingsFor } from "@/game/world/buildings";
 import { isleAt } from "@/game/travel/network";
 import { inRing, tileAt, tileX, tileY } from "@/game/world/tiles";
 import { planCost, type IslandRules } from "./api";
-import { isOpenWater, landMask, landTiles, randomIsland, tooSquare, type Cell } from "./ground";
+import { isExpoLand, isOpenWater, landMask, landTiles, randomIsland, tooSquare, type Cell } from "./ground";
 import { applyIslands, FIRST_LOT, type IslandLot } from "./world";
 
 const world = generateWorld(DEFAULT_WORLD);
@@ -41,6 +42,14 @@ describe("the coast of an island", () => {
     const near = sea.filter((p) => landMask(world, p) !== "f".repeat(16));
     expect(near.length).toBeGreaterThan(500);
     expect(landTiles(world, world.plots.find((p) => !p.water)!)).toEqual([]);
+  });
+
+  it("keeps the ground of Expo Park and Expo Hills for the monuments, on the same plots as the server", () => {
+    const expo = world.plots.filter((p) => isExpoLand(p));
+    expect(expo).toHaveLength(47);
+    for (const p of expo) expect(landMask(world, p)).toBe("0".repeat(16));
+    const sql = readFileSync("server/world/expo-land.sql", "utf8");
+    expect(sql.match(/WHERE id IN \(([^)]*)\)/)![1].match(/\d+/g)!.map(Number)).toEqual(expo.map((p) => p.id).sort((a, b) => a - b));
   });
 });
 

@@ -21,7 +21,7 @@ export const PARK = { x0: 368, x1: 388, y0: 223, y1: 234 };
 export const PARK_NAME = "Expo Park";
 export const PARK_MID = { x: (PARK.x0 + PARK.x1) / 2, y: (PARK.y0 + PARK.y1) / 2 };
 /** The plots of the park, for links and for the card of the park. */
-export const PARK_PLOTS = [47, 48, 49].flatMap((c) => [28, 29, 30].map((r) => `Water Plot ${c}-${r}`));
+export const PARK_PLOTS = [47, 48, 49].flatMap((c) => [28, 29, 30].map((r) => `${PARK_NAME} ${c}-${r}`));
 /** How much bigger the monuments stand in the park than on their pictures. */
 export const PARK_ZOOM = 1.22;
 export const inPark = (x: number, y: number) => x >= PARK.x0 && x <= PARK.x1 && y >= PARK.y0 && y <= PARK.y1;
@@ -41,8 +41,8 @@ export const MONUMENTS: Monument[] = [
   { id: "spire", dx: 8.2, dy: -3.2, height: 146, half: 18 },
 ];
 
-type Pt = [number, number];
-type Tone = [number, number, number];
+export type Pt = [number, number];
+export type Tone = [number, number, number];
 const HW = 16;
 const HH = 8;
 const R2 = Math.SQRT2;
@@ -50,10 +50,10 @@ const rgb = (c: Tone, k = 1, a = 1) => `rgba(${c.map((v) => Math.min(255, Math.m
 const P = (u: number, v: number, z: number): Pt => [(u - v) * HW, (u + v) * HH - z];
 const GOLD: Tone = [240, 194, 84];
 
-export const monumentHit = (m: Monument, wx: number, wy: number, px: number, py: number, zoom = PARK_ZOOM) =>
+export const monumentHit = (m: Pick<Monument, "half" | "height">, wx: number, wy: number, px: number, py: number, zoom = PARK_ZOOM) =>
   Math.abs(wx - px) < m.half * zoom * 0.85 && wy < py + 14 * zoom && wy > py - (m.height + 4) * zoom;
 
-function kit(ctx: CanvasRenderingContext2D, night: boolean) {
+export function kit(ctx: CanvasRenderingContext2D, night: boolean) {
   const dim = night ? 0.62 : 1;
   /** Stone lit from the ground at night: warm at the foot, fading upwards. */
   const stone = (c: Tone, k: number) => {
@@ -146,7 +146,7 @@ function kit(ctx: CanvasRenderingContext2D, night: boolean) {
   };
   return { dim, stone, poly, path, dot, glow, ground, block, drum, round, arcade };
 }
-type Kit = ReturnType<typeof kit>;
+export type Kit = ReturnType<typeof kit>;
 
 const LIT = "rgb(255,214,130)";
 

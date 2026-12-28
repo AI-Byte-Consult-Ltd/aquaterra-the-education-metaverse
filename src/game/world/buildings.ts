@@ -1,3 +1,4 @@
+import { HOUSE_GROUND } from "../founders/expoLand";
 import { kindName, type Plot, type World } from "./generator";
 import { tileAt, tileX, tileY } from "./tiles";
 import { region } from "./regions";
@@ -141,8 +142,8 @@ function looks(style: BuildingStyle, h: number, floors: number) {
 export const isCentre = (world: World, plot: Plot) =>
   plot.district >= 0 && world.districts[plot.district].biome === "metropolis" && plot.distance < world.params.landSize * 0.09;
 
-/** A skyscraper needs land of 2,000 m² or more. */
-export const towerSite = (plot: Plot) => hasHouse(plot) && plot.tiles.length >= TOWER_MIN_TILES;
+/** A skyscraper needs land of 2,000 m² or more. Beside the monuments of Expo Park and Expo Hills only homes are built: a tower would hide them. */
+export const towerSite = (plot: Plot) => hasHouse(plot) && !plot.ground && plot.tiles.length >= TOWER_MIN_TILES;
 
 /** Longest side of a skyscraper's footprint, in tiles. */
 export const TOWER_MAX_SIDE = 3;
@@ -245,7 +246,7 @@ export function buildingsFor(world: World): (Building | null)[] {
   const hit = cache.get(world);
   if (hit) return hit;
   const biomeOf = (p: Plot) => (p.district >= 0 ? world.districts[p.district].biome : "temperate");
-  const out: (Building | null)[] = world.plots.map((p) => (hasHouse(p) && p.island === undefined && biomeOf(p) !== "metropolis" && !region(biomeOf(p)).wild ? houseFor(world, p) : null));
+  const out: (Building | null)[] = world.plots.map((p) => (hasHouse(p) && p.island === undefined && !p.ground && biomeOf(p) !== "metropolis" && !region(biomeOf(p)).wild ? houseFor(world, p) : null));
   // every cottage gets its own design; neighbours never look alike
   const cottages = designCottages(world.plots.filter((p) => out[p.id]?.style.id === "cottage"), biomeOf);
   for (const [id, c] of cottages) out[id] = { ...out[id]!, floors: c.floors, wall: c.wall, roofColor: c.roofColor, cottage: c };
@@ -345,8 +346,8 @@ export function builtBuilding(world: World, plot: Plot, b: Built, now = Date.now
   return tower;
 }
 
-/** Water and mountain plots take no building. */
-export const hasHouse = (plot: Plot): boolean => !plot.water && plot.landscape !== "mountain";
+/** Water and mountain plots take no building, and at the monuments only a plot with enough free ground. */
+export const hasHouse = (plot: Plot): boolean => !plot.water && plot.landscape !== "mountain" && (!plot.ground || plot.ground.length >= HOUSE_GROUND);
 
 /* ------------------------------------------------------------------ NFT buildings (src/game/nft) */
 

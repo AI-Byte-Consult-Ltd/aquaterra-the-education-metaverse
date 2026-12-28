@@ -18,7 +18,10 @@ import { lookForScrap } from "@/game/story/scraps";
 import StoryLayer, { StoryPill, TowerLift, nextStep, type Shown } from "@/game/story/StoryLayer";
 import SteleCard from "@/game/founders/SteleCard";
 import { plateNames, STELES, type SteleId } from "@/game/founders/steles";
-import { isPark, MONUMENTS, PARK_MID, type MonumentId } from "@/game/founders/monuments";
+import { VISIT } from "@/game/founders/expoLand";
+import { isPark, MONUMENTS, PARK_MID, PARK_NAME } from "@/game/founders/monuments";
+import { HILLS, HILLS_MID, HILLS_NAME, isHills, type AnyMonument } from "@/game/founders/hills";
+import { hillStrings } from "@/game/founders/hillStrings";
 import { monumentStrings } from "@/game/founders/monumentStrings";
 import MonumentCard from "@/game/founders/MonumentCard";
 import { useFounders } from "@/game/founders/useFounders";
@@ -163,8 +166,8 @@ type Selection =
   | { kind: "tower"; id?: TowerId }
   | { kind: "civic"; id: CivicId }
   | { kind: "stele"; id: SteleId }
-  /** Expo Park: one of its monuments, or the park itself. */
-  | { kind: "monument"; id: MonumentId | null }
+  /** Expo Park or Expo Hills: one of the monuments, or the place itself. */
+  | { kind: "monument"; id: AnyMonument | null; hills?: boolean }
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
@@ -349,7 +352,7 @@ const City = () => {
   const monumentOwnersRef = useRef<WorldRenderer["monumentOwners"]>({});
   const showNames = useCallback((d: FoundersAnswer) => {
     steleNamesRef.current = Object.fromEntries(STELES.map((x) => [x.id, plateNames(x.id, d.people ?? [], d.friends ?? [])]));
-    monumentOwnersRef.current = Object.fromEntries((d.monuments ?? []).filter((m) => m.sold && m.name).map((m) => [m.id, m.name]));
+    monumentOwnersRef.current = Object.fromEntries([...(d.monuments ?? []), ...(d.hills ?? [])].filter((m) => m.sold && m.name).map((m) => [m.id, m.name]));
     if (rendererRef.current) [rendererRef.current.steleNames, rendererRef.current.monumentOwners] = [steleNamesRef.current, monumentOwnersRef.current];
   }, []);
   useEffect(() => {
@@ -814,7 +817,8 @@ const City = () => {
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle, museum: tmuseum.title };
     r.steleLabels = { rome: tfound.steles.rome.name, egypt: tfound.steles.egypt.name, washington: tfound.steles.washington.name, arch: tfound.steles.arch.name };
     r.steleNames = steleNamesRef.current;
-    r.monumentLabels = Object.fromEntries(MONUMENTS.map((m) => [m.id, tmon.items[m.id][0]]));
+    const th = hillStrings(language);
+    r.monumentLabels = Object.fromEntries([...MONUMENTS.map((m) => [m.id, tmon.items[m.id][0]]), ...HILLS.map((m) => [m.id, th.items[m.id][0]])]);
     r.monumentOwners = monumentOwnersRef.current;
     r.monumentFree = tmon.free;
     const size = () => {
@@ -919,6 +923,13 @@ const City = () => {
     select({ kind: "monument", id: null });
   };
 
+  const showHills = () => {
+    const phone = window.innerWidth < 768;
+    rendererRef.current?.focusPoint(HILLS_MID.x, HILLS_MID.y, phone ? 0.42 : 0.85);
+    rendererRef.current?.pan(0, phone ? -window.innerHeight * 0.16 : 60);
+    select({ kind: "monument", id: null, hills: true });
+  };
+
   const fromPlots = useRef(params.get("from") === "plots");
   // deep link: /world?at=12 Coral Street (older links: ?plot=123)
   useEffect(() => {
@@ -929,6 +940,7 @@ const City = () => {
     const pier = at ? pierDistrict(at) : null;
     if (pier) showPier(pier);
     if (at && isPark(at)) showPark();
+    if (at && isHills(at)) showHills();
     if (plot) select({ kind: "plot", plot }, true);
     // from My plots: straight into the plot window
     if (plot && params.get("open") === "1") setPlotOpen(plot);
@@ -1037,7 +1049,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" || pick?.kind === "monument" || pick?.kind === "park" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" || pick?.kind === "monument" || pick?.kind === "park" || pick?.kind === "hills" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -1090,6 +1102,7 @@ const City = () => {
       else if (pick?.kind === "stele") select({ kind: "stele", id: pick.id });
       else if (pick?.kind === "monument") select({ kind: "monument", id: pick.id });
       else if (pick?.kind === "park") select({ kind: "monument", id: null });
+      else if (pick?.kind === "hills") select({ kind: "monument", id: null, hills: true });
       else if (pick?.kind === "tile") {
         const [reach, hubKind] = HUB_TILES[pick.tile] ?? [0, null];
         const hub = reach
@@ -1394,6 +1407,7 @@ const City = () => {
     const pier = pierDistrict(query);
     if (pier) return showPier(pier);
     if (isPark(query)) return showPark();
+    if (isHills(query)) return showHills();
     const plot = findPlotByAddress(city, query);
     if (!plot) {
       // a district name: fly to its town centre
@@ -1944,7 +1958,12 @@ const City = () => {
             ) : selection.kind === "stele" ? (
               <SteleCard key={selection.id} id={selection.id} session={session} onNames={showNames} />
             ) : selection.kind === "monument" ? (
-              <MonumentCard id={selection.id} session={session} onPick={(id) => select({ kind: "monument", id })} onNames={showNames} />
+              <MonumentCard id={selection.id} hills={selection.hills} session={session} onPick={(id, hills) => select({ kind: "monument", id, hills })} onNames={showNames} visit={(hills) => {
+                const to = findPlotByAddress(city, hills ? VISIT.hills : VISIT.park);
+                if (!me || !net || !to) return null;
+                if (me.plotId !== null && city.plots[me.plotId]?.address.startsWith(hills ? HILLS_NAME : PARK_NAME)) return <p className="text-xs font-medium text-cyan-200">{tt.walked}</p>;
+                return <TravelOptions world={city} net={net} me={me} target={plotDistrict(city, net, me, to)} plotAnchor={to.anchor} balance={economy.wallet?.balance ?? null} busy={travelling} t={tt} onGo={(legs) => void go(legs, to)} />;
+              }} />
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
             ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (

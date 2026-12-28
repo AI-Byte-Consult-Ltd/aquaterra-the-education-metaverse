@@ -7,12 +7,12 @@ import { isPark, MONUMENTS, PARK, PARK_MID, PARK_PLOTS, inPark } from "./monumen
 import { monumentStrings } from "./monumentStrings";
 
 describe("Expo Park", () => {
-  it("lies on open water of its nine plots, no land under it", () => {
+  it("lies on its nine plots of land", () => {
     const w = generateWorld(DEFAULT_WORLD);
     for (let y = PARK.y0; y <= PARK.y1; y++)
       for (let x = PARK.x0; x <= PARK.x1; x++) {
         const plot = w.plots[w.plotOf[tileAt(w.size, x, y)]];
-        expect(plot?.water, `${x},${y}`).toBe(true);
+        expect(plot?.water, `${x},${y}`).toBe(false);
         expect(PARK_PLOTS).toContain(plot.address);
       }
   });

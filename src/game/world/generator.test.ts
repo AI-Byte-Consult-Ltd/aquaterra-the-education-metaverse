@@ -147,8 +147,8 @@ describe("world generator", () => {
       const byAddress = new Map(after.plots.map((p) => [p.address, p]));
       for (const p of before.plots) {
         const q = byAddress.get(p.address);
-        if (p.water) {
-          // a water plot may only lose the tiles that new land rose from
+        if (p.water || p.ground) {
+          // a water plot, and one that became the ground of the monuments, may only lose the tiles that new land rose from
           if (q) for (const t of q.tiles) expect(p.tiles).toContain(t);
           continue;
         }
@@ -158,7 +158,8 @@ describe("world generator", () => {
         if (after.kind[i] === before.kind[i]) continue;
         // only open sea may change: into new land, or into a bridge over it
         expect(["deep", "ocean", "shallow"]).toContain(KINDS[before.kind[i]]);
-        expect(before.plotOf[i] < 0 || before.plots[before.plotOf[i]].water).toBe(true);
+        const was = before.plots[before.plotOf[i]];
+        expect(!was || was.water || !!was.ground).toBe(true);
       }
     }
   });
@@ -167,7 +168,7 @@ describe("world generator", () => {
     // street plots and islands come first, in the same order as before, so old ?plot=<id> links still work
     const firstLot = world.plots.findIndex((p) => p.address.startsWith("Lot ") || p.water);
     expect(firstLot).toBe(1669);
-    expect(world.plots.slice(firstLot).every((p) => p.address.startsWith("Lot ") || p.water)).toBe(true);
+    expect(world.plots.slice(firstLot).every((p) => p.address.startsWith("Lot ") || p.water || p.ground)).toBe(true);
   });
 
   it("divides all land into plots: nothing buildable is left without one", () => {

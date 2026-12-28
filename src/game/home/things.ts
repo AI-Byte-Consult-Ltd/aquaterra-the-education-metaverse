@@ -111,7 +111,7 @@ const isBoat = (k: string) => (BOAT_KINDS as readonly string[]).includes(k);
 /** The plot a resident calls home: a land plot with a building of theirs, else their first land plot, else any. */
 export function homePlot(world: World, myPlots: number[], built: Map<number, Built>): Plot | null {
   const plots = myPlots.map((id) => world.plots[id]).filter(Boolean).sort((a, b) => a.id - b.id);
-  const land = plots.filter((p) => !p.water);
+  const land = plots.filter((p) => !p.water && (!p.ground || hasHouse(p)));
   return (
     land.find((p) => { const b = built.get(p.id); return b && b.kind !== "empty"; }) ??
     land.find((p) => hasHouse(p)) ??
@@ -129,7 +129,9 @@ export function plotSpots(world: World, plot: Plot): Spot[] {
   const n = world.size;
   const anchor = tileAt(n, plot.anchor.x, plot.anchor.y);
   const out: Spot[] = [];
-  const tiles = [...plot.tiles].filter((t) => !isWater(world.kind[t]) || plot.water);
+  // beside the monuments things stand on the free ground alone
+  const tiles = [...(plot.ground ?? plot.tiles)].filter((t) => !isWater(world.kind[t]) || plot.water);
+  if (!tiles.length && plot.ground) return out;
   const others = tiles.filter((t) => t !== anchor);
   others.sort((a, b) => dist(a, anchor, n) - dist(b, anchor, n) || a - b);
   for (const t of others) {
@@ -295,7 +297,7 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
   if (boats.length || nftBoats.length) {
     const plots = h.myPlots.map((id) => world.plots[id]).filter(Boolean);
     const withPier = plots.filter((p) => { const pr = h.piers.get(p.id); return pr && pr.readyAt <= h.now; });
-    const order = [...withPier, ...(home ? [home] : []), ...plots.filter((p) => !p.water), ...plots.filter((p) => p.water)];
+    const order = [...withPier, ...(home ? [home] : []), ...plots.filter((p) => !p.water && (!p.ground || hasHouse(p))), ...plots.filter((p) => p.water)];
     let harbour: { plot: Plot; m: NonNullable<ReturnType<typeof mooring>> } | null = null;
     for (const p of order) {
       const pr = h.piers.get(p.id);
