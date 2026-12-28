@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>A book, a blanket and one quiet spot 📖</b>\n\nDeepwood among the trees, Driftstone Isles by the sea, or Lotus Fen by the pond.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nWhere would you sit, and what are you reading right now?\n\nhttps://aquaterra.aibyteconsult.com",
+  "topic": "video-readingspot",
+  "due": "2026-12-28",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@7993e58544c4db32717bebe782de9408d64fda33/press/social/2026-12-28/video/readingspot-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "A book, a blanket and one quiet spot 📖\n\nDeepwood among the trees, Driftstone Isles by the sea, or Lotus Fen by the pond.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nWhere would you sit, and what are you reading right now?\naquaterra.aibyteconsult.com",
+  "topic": "video-readingspot",
+  "due": "2026-12-28",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@7993e58544c4db32717bebe782de9408d64fda33/press/social/2026-12-28/video/readingspot-sound.mp4"
+ }
+]
