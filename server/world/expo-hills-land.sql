@@ -1,7 +1,7 @@
--- Expo Hills (28 December 2026): the land under the new island goes to VoyageR. 36 of its 38 water plots were
--- VoyageR's already; the last two had no owner. Run once. It takes nothing from anybody: a plot that somebody owns by
+-- Expo Hills. Run in production on 28 December 2026: the land under the new island goes to VoyageR. 36 of its 38 water plots were
+-- VoyageR's already; the last two had no owner. It takes nothing from anybody: a plot that somebody owns by
 -- then stops the whole change. Price 1, like the land of new islands (build/islands.sql): no Tide moves, no income to speak of.
-DO $$
+DO $fn$
 DECLARE
   who text;
   n int;
@@ -19,4 +19,4 @@ BEGIN
     RAISE EXCEPTION 'somebody else owns one of the plots now';
   END IF;
   INSERT INTO aquaterra_plot_owners (plot_id, owner, price_paid) VALUES (5210, who, 1), (5259, who, 1) ON CONFLICT DO NOTHING;
-END $$;
+END $fn$;
