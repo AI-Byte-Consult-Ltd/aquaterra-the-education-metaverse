@@ -79,7 +79,7 @@ export function pierSite(world: World, plot: Plot): PierSite | null {
   let best: PierSite | null = null;
   let bestScore = -Infinity;
   // islands of residents have no piers: the land server does not count them as natural coast
-  if (hasHouse(plot) && plot.island === undefined) {
+  if (hasHouse(plot) && plot.island === undefined && !plot.ground) {
     const n = world.size;
     for (const t of plot.tiles) {
       const x = tileX(n, t);
@@ -136,7 +136,7 @@ export function pierWaters(world: World, plot: Plot): number[] {
   const ids = new Set<number>();
   for (const { tile } of pierTiles(world, plot, 3)) {
     const pid = world.plotOf[tile];
-    if (pid >= 0 && world.plots[pid].water) ids.add(pid);
+    if (pid >= 0 && (world.plots[pid].water || world.plots[pid].ground)) ids.add(pid);
   }
   return [...ids].sort((a, b) => a - b);
 }

@@ -1,3 +1,5 @@
+import { hillStrings } from "@/game/founders/hillStrings";
+import { isWater } from "@/game/travel/network";
 import { RibbonPicker } from "@/game/lanterns/LanternCard";
 import { tileAt, tileX, tileY } from "@/game/world/tiles";
 import { seaStrings } from "@/game/sea/strings";
@@ -348,6 +350,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
               </>
             )}
           </dl>
+          {plot.ground && <p className="text-xs text-muted-foreground">{canBuild ? hillStrings(language).free.replace("{n}", (plot.ground.length * 400).toLocaleString("en")) : hillStrings(language).full}</p>}
           {plot.water && !isOpenWater(plot) && <p className="text-xs text-muted-foreground">{tw.waterNote}</p>}
           <IslandPanel world={world} plot={plot} islands={islands} yours={yours} session={session} onPlan={setLandPlan} onChanged={onChanged} />
 
@@ -454,7 +457,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
           )}
 
           {!canBuild ? (
-            !isOpenWater(plot) && <p className="text-sm text-muted-foreground">{t.noBuild}</p>
+            !isOpenWater(plot) && !plot.ground && <p className="text-sm text-muted-foreground">{t.noBuild}</p>
           ) : !session ? (
             <p className="text-sm text-muted-foreground">{t.signIn}</p>
           ) : !owner ? (
@@ -544,7 +547,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                     })}
                   </div>
                 ) : (
-                  <p className="text-xs text-muted-foreground">{t.towerNeedsLand}</p>
+                  !plot.ground && <p className="text-xs text-muted-foreground">{t.towerNeedsLand}</p>
                 )}
                 </>) : (
                   <p className="rounded-md border border-dashed border-border p-2 text-xs text-muted-foreground">{tt.modernLocked}</p>
@@ -870,8 +873,8 @@ function TopView({ world, plot, building, t, things = [], arrange }: { world: Wo
         if (i < 0) continue;
         const px = ox + (x - bounds.x0) * s;
         const py = oy + (y - bounds.y0) * s;
-        const water = world.plotOf[i] >= 0 && world.plots[world.plotOf[i]].water;
-        ctx.fillStyle = own.has(i) ? (plot.island !== undefined ? "#4f6b45" : "#24476a") : water ? "#123b5c" : "#1a2a38";
+        const water = isWater(world.kind[i]);
+        ctx.fillStyle = own.has(i) ? (plot.ground ? (water ? "#1b4a70" : world.expo?.get(i)?.free ? "#4f8a4a" : "#6d6552") : plot.island !== undefined ? "#4f6b45" : "#24476a") : water ? "#123b5c" : "#1a2a38";
         ctx.fillRect(px + 0.5, py + 0.5, s - 1, s - 1);
         const h = heights.get(i);
         if (h) {

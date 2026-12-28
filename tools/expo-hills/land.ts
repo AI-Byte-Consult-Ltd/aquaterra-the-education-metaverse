@@ -85,7 +85,8 @@ const raw = (x: number, y: number) => {
   return h * lerp(smooth(-3, 58, d), smooth(-4, 13, d), smooth(-120, -300, y) * 0.75 + 0.1) - (d < 0 ? 4 : 0);
 };
 for (const p of pads) p.z = raw(p.x, p.y);
-const GATE = M(908, 438);
+/** The level ground by the shore, where the crystal bridge from Expo Park comes down; the gate stands a little inland on the path. */
+const GATE = M(908, 438), GATEPOST = M(874, 421);
 function land(x: number, y: number) {
   let h = raw(x, y);
   const d = shore(x, y);
@@ -154,6 +155,38 @@ const TOWERS = WALL.filter((_, i) => i % 10 === 0).map(([x, y]) => ({ x, y, z: h
 for (const t of TOWERS) busy.push([t.x, t.y, 18]);
 monuments.greatwall = { ...TOWERS[6], zoom: 1.2 };
 
+// ---- the land for houses and fields: whole tiles away from every monument, wall, path and water, not too steep ----
+/** What a house or a field may never touch: the monuments with their wide foot, the wall, the gate and the way to the bridge. */
+const solid: XYZ[] = [...busy];
+for (const [id, m] of Object.entries(monuments)) if (id !== "greatwall") solid.push([m.x, m.y, HILL_ART[id as HillId].half * m.zoom]);
+const way = Array.from({ length: 6 }, (_, i): XYZ => [lerp(GATEPOST[0], GATE[0], i / 5), lerp(GATEPOST[1], GATE[1], i / 5), 26]);
+solid.push(...way);
+/** A corner or the middle of a tile, given from the middle of Expo Park, in map pixels. */
+const spot = (dx: number, dy: number): XY => [(dx - dy) * 16, (dx + dy) * 8];
+const CORNERS = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]];
+/** o: free ground for a house or a field; w: ground to walk on; .: a monument, water or a cliff. */
+const ground = (dx: number, dy: number) => {
+  const pts = [[0, 0], ...CORNERS].map(([a, b]) => spot(dx + a, dy + b)), zs = pts.map(([x, y]) => hAt(x, y)), rise = Math.max(...zs) - Math.min(...zs);
+  const off = (r: number) => solid.every(([a, b, c]) => Math.hypot(pts[0][0] - a, (pts[0][1] - b) * 2) > c + r);
+  const dry = pts.every(([x, y]) => shore(x, y) > 0 && at(WAT, x, y) < -5) && Math.min(...zs) > 1;
+  if (dry && rise <= 9 && pts.every(([x, y]) => shore(x, y) > 5 && at(PATH, x, y) > 6.5 && inEll(RICE, x, y) > 1.06) && off(16)) return "o";
+  return dry && rise <= 14 && off(-14) ? "w" : ".";
+};
+/** The middle of Expo Park in world tiles, and the side of a plot (WATER_CELL). */
+const MX = 378, MY = 228.5, CELL = 8;
+const onLand = (x: number, y: number) => shore(...spot(x - MX, y - MY)) > 0;
+/** The borders of the plots, one tile side each: the tile it starts at, 1 if it runs along x, and five heights along it. */
+const lines: number[][] = [];
+const edge = (l: number[], u: number): XY => (l[2] ? spot(l[0] - 0.5 + u - MX, l[1] - 0.5 - MY) : spot(l[0] - 0.5 - MX, l[1] - 0.5 + u - MY));
+for (let y = 150; y < 300; y++) for (let x = 300; x < 420; x++) {
+  const add = (along: number) => {
+    const l = [x, y, along], zs = [0, 0.25, 0.5, 0.75, 1].map((u) => { const [a, b] = edge(l, u); return shore(a, b) > 1 ? Math.max(0, hAt(a, b), at(WAT, a, b)) : -9; });
+    if (zs.some((z) => z > -9)) lines.push([...l, ...zs.map((z) => Math.round(z * 10) / 10)]);
+  };
+  if (x % CELL === 0 && (onLand(x, y) || onLand(x - 1, y))) add(0);
+  if (y % CELL === 0 && (onLand(x, y) || onLand(x, y - 1))) add(1);
+}
+
 const valley = M(478, 520);
 for (let i = 0, trees = 0; i < 9000 && trees < 1000; i++) {
   const x = lerp(-1090, -130, rnd()), y = lerp(-560, 160, rnd()), d = shore(x, y);
@@ -179,7 +212,9 @@ for (let i = 0; i < 150; i++) {
   put("lotus", x, y, LAKEZ, 1, rnd() < 0.42 ? 1 : 0, undefined, -3);
 }
 for (const [a, b] of [[[512, 556], [470, 566]], [[424, 548], [470, 566]], [[620, 545], [592, 556]]] as [XY, XY][]) { const A = M(...a), B = M(...b); put("string", A[0], A[1], hAt(...A), 1, 0, [B[0], B[1], hAt(...B)]); }
-put("gate", ...GATE, hAt(...GATE), 1.25, 0, undefined, 6);
+// nothing grows on the way to the bridge
+for (let i = things.length - 1; i >= 0; i--) if (way.some(([a, b, c]) => Math.hypot(things[i].x - a, (things[i].y - b) * 2) < c)) things.splice(i, 1);
+put("gate", ...GATEPOST, hAt(...GATEPOST), 1.25, 0, undefined, 6);
 for (let i = 0; i < 90; i++) { const a = rnd() * 7, r = Math.sqrt(rnd()) * 180, x = valley[0] + Math.cos(a) * r, y = valley[1] + (Math.sin(a) * r) / 2; if (shore(x, y) > 6) put("fly", x, y, Math.max(LAKEZ, hAt(x, y)) + 8 + rnd() * 10); }
 
 // ---- the colours of the land ----
@@ -218,7 +253,7 @@ function colour(X: number, Y: number, x: number, y: number, z: number, wz: numbe
 
 /** How much finer the pictures are than the map at scale 1. */
 const K = 1.5;
-export interface View { x: number; y: number; w: number; h: number; day: HTMLCanvasElement; night: HTMLCanvasElement; cuts: Record<string, number[] | 1> }
+export interface View { x: number; y: number; w: number; h: number; day: HTMLCanvasElement; night: HTMLCanvasElement; cuts: Record<string, number[] | 1>; /** Which quarters of each border are in sight, and which tiles. */ seen: string; tiles: string }
 
 
 /** One view of the island: the picture of the bare land by day and by night, and what of each thing hides behind a hill. */
@@ -289,13 +324,20 @@ export function view(r: number): View {
   });
   for (const [id, m] of Object.entries(monuments)) if (id !== "greatwall") { const [vx, vy] = toView(m.x, m.y, r); hide(id, vx, vy, m.z, HILL_ART[id as HillId].half * m.zoom * 0.9, HILL_ART[id as HillId].h * m.zoom, (FRONT[id as HillId] ?? 0.3) * 8 * m.zoom); }
   TOWERS.forEach((t, i) => { const [vx, vy] = toView(t.x, t.y, r); hide(`tower${i}`, vx, vy, t.z, 14, 40, 5); });
-  return { x: X0, y: Y0, w: X1 - X0, h: Y1 - Y0, day: pics[0].c, night: pics[1].c, cuts };
+  const clear = (x: number, y: number, z: number) => { const [vx, vy] = toView(x, y, r), k = Math.round((vy - z - Y0) * K) * W + Math.round((vx - X0) * K); return !(depth[k] > vy + 5); };
+  const seen = lines.map((l) => [0, 1, 2, 3].reduce((m, i) => m + (l[3 + i] > -9 && l[4 + i] > -9 && clear(...edge(l, (i + 0.5) / 4), (l[3 + i] + l[4 + i]) / 2) ? 1 << i : 0), 0).toString(16)).join("");
+  const tiles = rows().map(([y, a, b]) => Array.from({ length: b - a + 1 }, (_, i) => { const p = spot(a + i - MX, y - MY); return clear(...p, hAt(...p)) ? "1" : "0"; }).join("")).join("");
+  return { x: X0, y: Y0, w: X1 - X0, h: Y1 - Y0, day: pics[0].c, night: pics[1].c, cuts, seen, tiles };
 }
 
 const r1 = (v: number) => Math.round(v * 10) / 10, r3 = (v: number) => Math.round(v * 1000) / 1000;
 const tile = (x: number, y: number): XY => [r3(x / 32 + y / 16), r3(y / 16 - x / 32)];
 /** The land under the aqueduct along its length, for a view where it runs down to the right and one where it is turned. */
 const under = [0, 1, 2, 3].map((r) => { const m = monuments.aqueduct, [X, Y] = toView(m.x, m.y, r), f = r % 2 ? -1 : 1; return Array.from({ length: 21 }, (_, i) => { const u = ((i - 10) / 10) * 2.2; return r1(Math.max(-14, hAt(...fromView(X + f * u * 16 * m.zoom, Y + u * 8 * m.zoom, r))) - m.z); }); });
+
+/** The tiles of the island: row, first column, last column. */
+let rowsOf: XYZ[] | null = null;
+const rows = () => (rowsOf ??= facts().plan.tiles);
 
 export const facts = () => {
   const tiles: XYZ[] = [];
@@ -305,10 +347,15 @@ export const facts = () => {
     if (on) { sum = [sum[0] + dx, sum[1] + dy, sum[2] + 1]; from ??= x; } else if (from !== null) { tiles.push([y, from, x - 1]); from = null; }
   } }
   return {
-    plan: { mid: [r1(sum[0] / sum[2]), r1(sum[1] / sum[2])], monuments: Object.fromEntries(Object.entries(monuments).map(([id, m]) => [id, [...tile(m.x, m.y), r1(m.z), m.zoom]])), tiles },
+    plan: { mid: [r1(sum[0] / sum[2]), r1(sum[1] / sum[2])], monuments: Object.fromEntries(Object.entries(monuments).map(([id, m]) => [id, [...tile(m.x, m.y), r1(m.z), m.zoom]])), tiles,
+      // for every row: what each tile is good for, and the height of its middle
+      ground: tiles.map(([y, a, b]) => Array.from({ length: b - a + 1 }, (_, i) => ground(a + i - MX, y - MY)).join("")),
+      heights: tiles.map(([y, a, b]) => Array.from({ length: b - a + 1 }, (_, i) => Math.max(1, Math.round(hAt(...spot(a + i - MX, y - MY)))))) },
     land: {
       things: things.map((t) => [THING_KINDS.indexOf(t.kind), r1(t.x), r1(t.y), r1(t.z), Math.round(t.s * 100) / 100, t.v, t.front, ...(t.to ?? []).map(r1)]),
-      towers: TOWERS.map((t) => [r1(t.x), r1(t.y), r1(t.z)]), under, front: FRONT,
+      towers: TOWERS.map((t) => [r1(t.x), r1(t.y), r1(t.z)]), under, front: FRONT, lines,
+      // the heights of the four corners of every tile, in the order of the rows
+      corners: tiles.flatMap(([y, a, b]) => Array.from({ length: b - a + 1 }, (_, i) => CORNERS.map(([u, v]) => { const [px, py] = spot(a + i + u - MX, y + v - MY); return Math.max(0, Math.round(Math.max(hAt(px, py), at(WAT, px, py)))); }))).flat(),
     },
   };
 };

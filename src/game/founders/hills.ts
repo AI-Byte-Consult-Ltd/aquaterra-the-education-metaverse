@@ -1,6 +1,6 @@
 /**
  * Expo Hills: a green island of hills beside Expo Park, on plots of VoyageR, with sixteen monuments of its own.
- * Like the park it is a picture over the water tiles, so no tile, plot or address changes.
+ * Its tiles are land (expoLand.ts); the ground is drawn from a picture made once for each side of the map.
  * The land, the heights and everything that grows there are made once by tools/expo-hills (hillsPlan.json,
  * hillsLand.json and public/expo-hills); the monuments are drawn by hillsArt.ts, the island by hillsIsland.ts.
  */

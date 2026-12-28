@@ -11,10 +11,10 @@ import { MONUMENTS, PARK_MID, inPark } from "./monuments";
 import { monumentStrings } from "./monumentStrings";
 
 describe("Expo Hills", () => {
-  it("lies on water plots, no land and no part of Expo Park under it", () => {
+  it("lies on land plots of its own, no part of Expo Park under it", () => {
     const w = generateWorld(DEFAULT_WORLD);
     for (const [x, y] of HILLS_TILES) {
-      expect(w.plots[w.plotOf[tileAt(w.size, x, y)]]?.water, `${x},${y}`).toBe(true);
+      expect(w.plots[w.plotOf[tileAt(w.size, x, y)]]?.address, `${x},${y}`).toMatch(/^Expo Hills /);
       expect(inPark(x, y), `${x},${y}`).toBe(false);
       expect(inHills(x, y)).toBe(true);
     }

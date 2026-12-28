@@ -4,20 +4,29 @@
  */
 import type { Rotation } from "../world/view";
 import { drawHill, tools, type HillId } from "./hillsArt";
-import { HILLS, type Hill } from "./hills";
+import type { ExpoUse } from "./expoGround";
+import { HILLS, HILLS_TILES, type Hill } from "./hills";
 import { drawThing, THING_BOX, THING_KINDS, type Foot } from "./hillsThings";
 import type { AtPoint } from "./park";
 import { PARK_MID } from "./monuments";
 
 type Rot = Rotation;
 type Cut = number[] | 1;
-interface LandView { x: number; y: number; w: number; h: number; cuts: Record<string, Cut> }
+interface LandView {
+  x: number; y: number; w: number; h: number; cuts: Record<string, Cut>;
+  /** Which quarters of each border line and which tiles are not behind a hill. */
+  seen: string; tiles: string;
+}
 interface Land {
   /** kind, x, y, height, size, variant, how far it reaches to the front, and the other end of a wall or a string. */
   things: number[][];
   towers: number[][];
   under: number[][];
   front: Partial<Record<HillId, number>>;
+  /** Borders of the plots, a tile side each: tile x, y, 1 along x, five heights (-9: beyond the shore). */
+  lines: number[][];
+  /** Heights of the four corners of every tile, in the order of HILLS_TILES. */
+  corners: number[];
   views: LandView[];
 }
 interface Item { depth: number; x0: number; x1: number; y0: number; y1: number; draw: (ctx: CanvasRenderingContext2D, night: boolean) => void }
@@ -100,6 +109,51 @@ export class HillsIsland {
     );
   }
 
+  private use: ExpoUse | null = null;
+  private order: Map<string, number> | null = null;
+
+  /** The corners of a tile of the island on the map picture, from the middle of Expo Park; null while it is out of sight. */
+  tile(x: number, y: number, rot: Rot): [number, number][] | null {
+    if (!this.land) return null;
+    this.order ??= new Map(HILLS_TILES.map(([a, b], i) => [`${a},${b}`, i]));
+    const i = this.order.get(`${x},${y}`);
+    if (i === undefined || this.land.views[rot].tiles[i] === "0") return null;
+    return [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([a, b], k) => {
+      const dx = x + a - PARK_MID.x, dy = y + b - PARK_MID.y, [vx, vy] = turned((dx - dy) * 16, (dx + dy) * 8, rot);
+      return [vx, vy - this.land!.corners[i * 4 + k]];
+    });
+  }
+
+  /** Borders of the plots as they lie on the slopes. */
+  private borders(ctx: CanvasRenderingContext2D, rot: Rot) {
+    if (!this.use) return;
+    const { lines, views } = this.land!, paths = new Map<string, Path2D>();
+    lines.forEach(([x, y, along, ...z], i) => {
+      const seen = parseInt(views[rot].seen[i], 16);
+      if (!seen) return;
+      const c = this.use!.border(x, y, !!along);
+      let path = paths.get(c);
+      if (!path) paths.set(c, (path = new Path2D()));
+      const at = (k: number) => {
+        const dx = x - 0.5 + (along ? k / 4 : 0) - PARK_MID.x, dy = y - 0.5 + (along ? 0 : k / 4) - PARK_MID.y, [vx, vy] = turned((dx - dy) * 16, (dx + dy) * 8, rot);
+        return [vx, vy - z[k]] as const;
+      };
+      for (let k = 0; k < 4; k++) {
+        if (!(seen & (1 << k))) continue;
+        path.moveTo(...at(k));
+        path.lineTo(...at(k + 1));
+      }
+    });
+    for (const [c, path] of paths) {
+      ctx.strokeStyle = "rgba(20,40,24,0.35)";
+      ctx.lineWidth = 2;
+      ctx.stroke(path);
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 1.1;
+      ctx.stroke(path);
+    }
+  }
+
   private standing(rot: Rot): Item[] {
     let list = this.items.get(rot);
     if (list) return list;
@@ -111,9 +165,20 @@ export class HillsIsland {
       const [vx, vy] = turned(x, y, rot);
       return { x: vx, y: vy, z };
     };
+    // fields and houses take the place of the trees on their tiles
+    const spots = this.use?.spots ?? [];
+    const taken = (x: number, y: number) => {
+      const dx = x / 32 + y / 16, dy = y / 16 - x / 32;
+      return spots.some((s) => Math.abs(s.dx - dx) < 0.62 && Math.abs(s.dy - dy) < 0.62);
+    };
+    for (const s of spots) {
+      if (!this.tile(s.dx + PARK_MID.x, s.dy + PARK_MID.y, rot)) continue;
+      const f = at((s.dx - s.dy) * 16, (s.dx + s.dy) * 8, s.z), y = f.y - f.z;
+      list.push({ depth: f.y + (s.house ? 0 : -7.5), x0: f.x - 40, x1: f.x + 40, y0: y - 90, y1: y + 14, draw: (ctx) => s.draw(ctx, f.x, y) });
+    }
     things.forEach((t, i) => {
       const kind = THING_KINDS[t[0]], cut = cuts[i];
-      if (cut === 1) return;
+      if (cut === 1 || (t.length <= 7 && taken(t[1], t[2]))) return;
       const a = at(t[1], t[2], t[3]), b = t.length > 7 ? at(t[7], t[8], t[9]) : null;
       const [half, high] = THING_BOX[kind], s = t[4], x = b ? (a.x + b.x) / 2 : a.x, y = b ? Math.max(a.y, b.y) - Math.max(a.z, b.z) : a.y - a.z;
       const hidden = b ? Math.max(3, Math.abs(a.x - b.x) / 2) : (kind === "lamp" ? 2 : half) * s * 0.8;
@@ -172,8 +237,13 @@ export class HillsIsland {
   }
 
   /** Draws the part of the island that is on the canvas. The transform of `ctx` maps the map picture to device pixels. */
-  draw(ctx: CanvasRenderingContext2D, ox: number, oy: number, rot: Rot, night: boolean, selected: string | null) {
+  draw(ctx: CanvasRenderingContext2D, ox: number, oy: number, rot: Rot, night: boolean, selected: string | null, use: ExpoUse) {
     this.rot = rot;
+    if (use.key !== this.use?.key) {
+      this.items.clear();
+      this.squares.clear();
+    }
+    this.use = use;
     this.load();
     const im = this.picture(rot, night);
     if (!im || !this.land) return;
@@ -222,6 +292,7 @@ export class HillsIsland {
     g.drawImage(im, v.x, v.y, v.w, v.h);
     g.lineCap = "round";
     g.lineJoin = "round";
+    this.borders(g, rot);
     const far = x + SIDE / k, low = y + SIDE / k;
     for (const it of this.standing(rot)) if (it.x1 > x && it.x0 < far && it.y1 > y && it.y0 < low) it.draw(g, night);
     return c;

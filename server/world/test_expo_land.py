@@ -61,7 +61,7 @@ for _ in range(2):
     load(os.path.join(ROOT, "server", "industry", "industry.sql"))
     load(os.path.join(ROOT, "server", "industry", "handover.sql"))
 
-for f in ("server/build/piers.sql", "server/tech/tech.sql", "server/farm/growth.sql", "server/build/islands.sql", "server/city/city.sql", "server/city/crews.sql"):
+for f in ("server/build/piers.sql", "server/tech/tech.sql", "server/farm/growth.sql", "server/farm/seaweed.sql", "server/build/islands.sql", "server/city/city.sql", "server/city/crews.sql"):
     load(os.path.join(ROOT, f))
 
 S = {}
@@ -179,4 +179,40 @@ check(psql("SELECT plot_id || ':' || kind || ':' || cost_paid FROM aquaterra_wor
 check(pend > 0 and store("ann", "oil") == oil + pend and store("ann", FISH) == fish + units and bal("ann@x") == tide, "oil and fish are in the storehouse, no Tide moves")
 check(psql("SELECT plot_id || ':' || workers FROM aquaterra_crews") == "5179:3", "the crew came along")
 check(psql("SELECT count(*) FROM aquaterra_works JOIN aquaterra_expo_land USING (plot_id)") == "0", "nothing is left under the ground")
+
+# expo-ground.sql: the plots become land, with homes, fields and companies on the free tiles and nothing on a monument
+for i in (5310, 5360, 5171):
+    plot(i, "ann@x", 64, water=True, buildable=False)
+    psql(f"INSERT INTO aquaterra_expo_land (plot_id) VALUES ({i})")
+psql("DELETE FROM aquaterra_farm_fields")
+size = psql("SELECT string_agg(id || ':' || tiles || ':' || price, ',' ORDER BY id) FROM aquaterra_plots")
+other = psql("SELECT string_agg(to_jsonb(p)::text, ',' ORDER BY id) FROM aquaterra_plots p WHERE NOT EXISTS (SELECT 1 FROM aquaterra_expo_land e WHERE e.plot_id = p.id)")
+for _ in range(2):
+    load(os.path.join(HERE, "expo-ground.sql"))
+check(rows("SELECT address FROM aquaterra_plots WHERE id IN (5310, 5316) ORDER BY id") == ["Expo Hills 5310-1", "Expo Park 5316-1"], "addresses of land")
+check(psql("SELECT count(*) FROM aquaterra_expo_land e WHERE aquaterra_farm_water(e.plot_id)") == "0" and psql("SELECT aquaterra_farm_water(4)") == "t", "none of them is water, the open sea is")
+check(psql("SELECT string_agg(id || ':' || tiles || ':' || price, ',' ORDER BY id) FROM aquaterra_plots") == size, "size and price stay")
+check(psql("SELECT string_agg(to_jsonb(p)::text, ',' ORDER BY id) FROM aquaterra_plots p WHERE NOT EXISTS (SELECT 1 FROM aquaterra_expo_land e WHERE e.plot_id = p.id)") == other, "no other plot changes")
+r = farm("ann", action="plant", plotId=5171, crop="wheat")
+check(not r["ok"], "no wheat on a monument")
+check(not farm("ann", action="plant", plotId=5310, crop=FISH)["ok"], "no fish on dry ground")
+r = farm("ann", action="plant", plotId=5310, crop="wheat")
+check(r["ok"], f"wheat on free ground {r}")
+check(psql("SELECT units = aquaterra_farm_yield('wheat', 35) AND seed_paid = aquaterra_farm_seed('wheat', 35) FROM aquaterra_farm_fields WHERE plot_id = 5310") == "t", "seeds and harvest of 35 tiles, not of 64")
+check(farm("ann", action="plant", plotId=1, crop="wheat")["ok"] and psql("SELECT units = aquaterra_farm_yield('wheat', 10) FROM aquaterra_farm_fields WHERE plot_id = 1") == "t", "any other land counts all its tiles")
+check('"tiles": 35' in json.dumps(farm("ann", action="me")), "the farm page shows the free ground")
+can = lambda i, w="true": int(psql(f"SELECT count(*) FROM aquaterra_works_types t WHERE {w} AND aquaterra_ind_factor({i}, t.key) IS NOT NULL"))
+check(can(5171) == 0, "no company on a monument")
+check(can(5360) > 2 and can(5360, "t.place = 'water'") == 0, "companies of land on free ground, none of the sea")
+KIND = psql("SELECT min(key) FROM aquaterra_works_types t WHERE aquaterra_ind_factor(5360, t.key) IS NOT NULL")
+psql("UPDATE aquaterra_wallets SET balance = balance + 100000 WHERE account = 'ann@x'")
+r = ind("ann", action="setup", plotId=5360, works=KIND)
+check(r["ok"], f"a company {KIND} {r}")
+check(psql("SELECT round(aquaterra_ind_per_day(w), 4) = round(t.rate * 26 * w.factor * aquaterra_ind_law('industry_rate_pct') / 100.0 * aquaterra_crew_rate(w.owner, w.plot_id), 4) FROM aquaterra_works w JOIN aquaterra_works_types t ON t.key = w.kind WHERE plot_id = 5360") == "t", "it works on 26 tiles")
+check(build("ann", action="build", plotId=5171, kind="cottage", design=1)["error"] == "not_buildable", "no house on a monument")
+r = build("ann", action="build", plotId=5212, kind="tower", design=1)
+check(not r["ok"], f"no skyscraper beside them {r}")
+r = build("ann", action="build", plotId=5212, kind="cottage", design=1)
+check(r["ok"], f"a home on free ground {r}")
+check("place" in fails("INSERT INTO aquaterra_island_permits (plot_id, email, ends_at) VALUES (5310, 'ann@x', now())"), "still no island raised there")
 print(f"expo land: {passed} checks passed")

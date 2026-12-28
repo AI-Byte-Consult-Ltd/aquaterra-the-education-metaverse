@@ -21,7 +21,7 @@ export const PARK = { x0: 368, x1: 388, y0: 223, y1: 234 };
 export const PARK_NAME = "Expo Park";
 export const PARK_MID = { x: (PARK.x0 + PARK.x1) / 2, y: (PARK.y0 + PARK.y1) / 2 };
 /** The plots of the park, for links and for the card of the park. */
-export const PARK_PLOTS = [47, 48, 49].flatMap((c) => [28, 29, 30].map((r) => `Water Plot ${c}-${r}`));
+export const PARK_PLOTS = [47, 48, 49].flatMap((c) => [28, 29, 30].map((r) => `${PARK_NAME} ${c}-${r}`));
 /** How much bigger the monuments stand in the park than on their pictures. */
 export const PARK_ZOOM = 1.22;
 export const inPark = (x: number, y: number) => x >= PARK.x0 && x <= PARK.x1 && y >= PARK.y0 && y <= PARK.y1;

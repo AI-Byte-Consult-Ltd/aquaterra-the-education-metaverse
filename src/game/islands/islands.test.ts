@@ -45,7 +45,7 @@ describe("the coast of an island", () => {
   });
 
   it("keeps the ground of Expo Park and Expo Hills for the monuments, on the same plots as the server", () => {
-    const expo = world.plots.filter((p) => isExpoLand(world, p));
+    const expo = world.plots.filter((p) => isExpoLand(p));
     expect(expo).toHaveLength(47);
     for (const p of expo) expect(landMask(world, p)).toBe("0".repeat(16));
     const sql = readFileSync("server/world/expo-land.sql", "utf8");

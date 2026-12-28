@@ -18,8 +18,9 @@ import { lookForScrap } from "@/game/story/scraps";
 import StoryLayer, { StoryPill, TowerLift, nextStep, type Shown } from "@/game/story/StoryLayer";
 import SteleCard from "@/game/founders/SteleCard";
 import { plateNames, STELES, type SteleId } from "@/game/founders/steles";
-import { isPark, MONUMENTS, PARK_MID } from "@/game/founders/monuments";
-import { HILLS, HILLS_MID, isHills, type AnyMonument } from "@/game/founders/hills";
+import { VISIT } from "@/game/founders/expoLand";
+import { isPark, MONUMENTS, PARK_MID, PARK_NAME } from "@/game/founders/monuments";
+import { HILLS, HILLS_MID, HILLS_NAME, isHills, type AnyMonument } from "@/game/founders/hills";
 import { hillStrings } from "@/game/founders/hillStrings";
 import { monumentStrings } from "@/game/founders/monumentStrings";
 import MonumentCard from "@/game/founders/MonumentCard";
@@ -1957,7 +1958,12 @@ const City = () => {
             ) : selection.kind === "stele" ? (
               <SteleCard key={selection.id} id={selection.id} session={session} onNames={showNames} />
             ) : selection.kind === "monument" ? (
-              <MonumentCard id={selection.id} hills={selection.hills} session={session} onPick={(id, hills) => select({ kind: "monument", id, hills })} onNames={showNames} />
+              <MonumentCard id={selection.id} hills={selection.hills} session={session} onPick={(id, hills) => select({ kind: "monument", id, hills })} onNames={showNames} visit={(hills) => {
+                const to = findPlotByAddress(city, hills ? VISIT.hills : VISIT.park);
+                if (!me || !net || !to) return null;
+                if (me.plotId !== null && city.plots[me.plotId]?.address.startsWith(hills ? HILLS_NAME : PARK_NAME)) return <p className="text-xs font-medium text-cyan-200">{tt.walked}</p>;
+                return <TravelOptions world={city} net={net} me={me} target={plotDistrict(city, net, me, to)} plotAnchor={to.anchor} balance={economy.wallet?.balance ?? null} busy={travelling} t={tt} onGo={(legs) => void go(legs, to)} />;
+              }} />
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
             ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (

@@ -7,6 +7,9 @@ export interface HillStrings {
   text: string;
   /** Under a monument that cannot be bought yet. */
   soon: string;
+  /** On a plot of Expo Park or Expo Hills without free ground, and on one with some: {n} is its size. */
+  full: string;
+  free: string;
   /** Name and one line for each. */
   items: Record<HillId, [string, string]>;
 }
@@ -14,6 +17,8 @@ export interface HillStrings {
 const en: HillStrings = {
   text: "A green island beside Expo Park: hills, groves, a lake with lotuses and sixteen monuments. Each one exists once.",
   soon: "Not on sale yet. Come and look around.",
+  full: "The monuments fill this land, so nothing else is built here.",
+  free: "Free ground: {n} m². Homes and fields fit there, away from the monuments. Skyscrapers would hide them, so none are built here.",
   items: {
     redgate: ["Red Gate on the Water", "A red gate that stands in the sea and in its own reflection."],
     turtle: ["Turtle Tower of the Lake", "A small old tower on an islet, watched over by a turtle."],
@@ -36,6 +41,8 @@ const en: HillStrings = {
 const bg: HillStrings = {
   text: "Зелен остров до Expo Park: хълмове, горички, езеро с лотоси и шестнайсет монумента. Всеки е само един.",
   soon: "Още не се продава. Разгледай спокойно.",
+  full: "Монументите заемат тази земя, затова тук не се строи нищо друго.",
+  free: "Свободна земя: {n} m². Там има място за къщи и ниви, далеч от монументите. Небостъргачи тук не се строят, защото биха ги закрили.",
   items: {
     redgate: ["Червената порта във водата", "Червена порта, която стои в морето и в собственото си отражение."],
     turtle: ["Кулата на костенурката", "Малка стара кула на островче, пазена от костенурка."],
@@ -58,6 +65,8 @@ const bg: HillStrings = {
 const it: HillStrings = {
   text: "Un'isola verde accanto a Expo Park: colline, boschetti, un lago di loti e sedici monumenti. Ognuno esiste una sola volta.",
   soon: "Non ancora in vendita. Vieni a dare un'occhiata.",
+  full: "I monumenti occupano questo terreno, perciò qui non si costruisce altro.",
+  free: "Terreno libero: {n} m². Lì c'è posto per case e campi, lontano dai monumenti. Niente grattacieli: li nasconderebbero.",
   items: {
     redgate: ["Porta Rossa sull'Acqua", "Una porta rossa che sta nel mare e nel proprio riflesso."],
     turtle: ["Torre della Tartaruga del Lago", "Una piccola torre antica su un isolotto, vegliata da una tartaruga."],
@@ -80,6 +89,8 @@ const it: HillStrings = {
 const es: HillStrings = {
   text: "Una isla verde junto a Expo Park: colinas, arboledas, un lago con lotos y dieciséis monumentos. Cada uno existe una sola vez.",
   soon: "Aún no está a la venta. Ven a mirar.",
+  full: "Los monumentos ocupan este terreno, así que aquí no se construye nada más.",
+  free: "Terreno libre: {n} m². Ahí caben casas y campos, lejos de los monumentos. No hay rascacielos porque los taparían.",
   items: {
     redgate: ["Puerta Roja sobre el Agua", "Una puerta roja que se alza en el mar y en su propio reflejo."],
     turtle: ["Torre de la Tortuga del Lago", "Una pequeña torre antigua en un islote, vigilada por una tortuga."],
@@ -102,6 +113,8 @@ const es: HillStrings = {
 const pt: HillStrings = {
   text: "Uma ilha verde ao lado do Expo Park: colinas, bosques, um lago com lótus e dezesseis monumentos. Cada um existe uma única vez.",
   soon: "Ainda não está à venda. Venha dar uma olhada.",
+  full: "Os monumentos ocupam este terreno, por isso nada mais é construído aqui.",
+  free: "Terreno livre: {n} m². Ali cabem casas e campos, longe dos monumentos. Não há arranha-céus, porque os esconderiam.",
   items: {
     redgate: ["Portal Vermelho sobre a Água", "Um portal vermelho erguido no mar e no próprio reflexo."],
     turtle: ["Torre da Tartaruga do Lago", "Uma pequena torre antiga numa ilhota, vigiada por uma tartaruga."],
@@ -124,6 +137,8 @@ const pt: HillStrings = {
 const fr: HillStrings = {
   text: "Une île verte à côté d'Expo Park : des collines, des bosquets, un lac de lotus et seize monuments. Chacun n'existe qu'une fois.",
   soon: "Pas encore en vente. Viens jeter un œil.",
+  full: "Les monuments occupent ce terrain, rien d'autre n'y est construit.",
+  free: "Terrain libre : {n} m². Il y a de la place pour des maisons et des champs, à l'écart des monuments. Pas de gratte-ciel ici, ils les cacheraient.",
   items: {
     redgate: ["Porte rouge sur l'eau", "Une porte rouge debout dans la mer et dans son propre reflet."],
     turtle: ["Tour de la Tortue du lac", "Une petite tour ancienne sur un îlot, veillée par une tortue."],
@@ -146,6 +161,8 @@ const fr: HillStrings = {
 const de: HillStrings = {
   text: "Eine grüne Insel neben dem Expo Park: Hügel, Haine, ein See mit Lotusblüten und sechzehn Monumente. Jedes gibt es nur einmal.",
   soon: "Noch nicht im Verkauf. Sieh dich gern um.",
+  full: "Die Monumente füllen dieses Land, deshalb wird hier nichts anderes gebaut.",
+  free: "Freier Boden: {n} m². Dort ist Platz für Häuser und Felder, abseits der Monumente. Wolkenkratzer würden sie verdecken und werden hier nicht gebaut.",
   items: {
     redgate: ["Rotes Tor im Wasser", "Ein rotes Tor, das im Meer und in seinem Spiegelbild steht."],
     turtle: ["Schildkrötenturm im See", "Ein kleiner alter Turm auf einer Insel, bewacht von einer Schildkröte."],
@@ -168,6 +185,8 @@ const de: HillStrings = {
 const tr: HillStrings = {
   text: "Expo Park'ın yanında yeşil bir ada: tepeler, korular, nilüferli bir göl ve on altı anıt. Her birinden yalnızca bir tane var.",
   soon: "Henüz satışta değil. Gel, etrafa bak.",
+  full: "Bu araziyi anıtlar kaplıyor, bu yüzden buraya başka bir şey yapılmaz.",
+  free: "Boş arazi: {n} m². Anıtlardan uzakta evler ve tarlalar için yer var. Gökdelenler anıtları gizleyeceği için burada yapılmaz.",
   items: {
     redgate: ["Sudaki Kızıl Kapı", "Denizin ve kendi yansımasının içinde duran kızıl bir kapı."],
     turtle: ["Göldeki Kaplumbağa Kulesi", "Bir kaplumbağanın gözettiği adacıkta küçük, eski bir kule."],
@@ -190,6 +209,8 @@ const tr: HillStrings = {
 const ar: HillStrings = {
   text: "جزيرة خضراء بجوار Expo Park: تلال وبساتين وبحيرة لوتس وستة عشر معلمًا، ولا يوجد من كل واحد إلا نسخة واحدة.",
   soon: "ليس معروضًا للبيع بعد. تعال وتجوّل.",
+  full: "تشغل المعالم هذه الأرض، لذلك لا يُبنى هنا شيء آخر.",
+  free: "أرض خالية: {n} م². فيها متسع للبيوت والحقول بعيدًا عن المعالم. لا تُبنى هنا ناطحات سحاب لأنها ستحجبها.",
   items: {
     redgate: ["البوابة الحمراء على الماء", "بوابة حمراء تقف في البحر وفي انعكاسها."],
     turtle: ["برج السلحفاة في البحيرة", "برج قديم صغير على جزيرة تحرسه سلحفاة."],
@@ -212,6 +233,8 @@ const ar: HillStrings = {
 const ja: HillStrings = {
   text: "Expo Park の隣にある緑の島。丘と林、蓮の湖、そして十六のモニュメント。どれも世界に一つだけです。",
   soon: "まだ販売していません。ゆっくり見ていってください。",
+  full: "この土地はモニュメントで埋まっているため、ほかには何も建てられません。",
+  free: "空き地：{n} m²。モニュメントから離れた場所に家や畑を作れます。景観を隠すため、超高層ビルは建てられません。",
   items: {
     redgate: ["水上の赤い門", "海と、その水鏡の中に立つ赤い門。"],
     turtle: ["湖の亀の塔", "亀に見守られた小島の、小さな古い塔。"],
@@ -234,6 +257,8 @@ const ja: HillStrings = {
 const ko: HillStrings = {
   text: "Expo Park 옆의 초록 섬입니다. 언덕과 숲, 연꽃 호수, 그리고 열여섯 개의 기념물이 있어요. 모두 세상에 하나뿐입니다.",
   soon: "아직 판매하지 않아요. 천천히 둘러보세요.",
+  full: "기념물이 이 땅을 차지하고 있어 다른 것은 지을 수 없습니다.",
+  free: "빈 땅: {n} m². 기념물에서 떨어진 곳에 집과 밭을 둘 수 있습니다. 고층 빌딩은 기념물을 가리므로 지을 수 없습니다.",
   items: {
     redgate: ["물 위의 붉은 문", "바다와 제 그림자 속에 서 있는 붉은 문."],
     turtle: ["호수의 거북 탑", "거북이 지키는 작은 섬의 오래된 탑."],
@@ -256,6 +281,8 @@ const ko: HillStrings = {
 const zh: HillStrings = {
   text: "Expo Park 旁的綠色島嶼：山丘、樹林、蓮花湖和十六座紀念建築，每座全世界只有一座。",
   soon: "尚未開放購買，歡迎先來逛逛。",
+  full: "這片土地被紀念建築占滿，不能再建造其他東西。",
+  free: "空地：{n} m²。可以在遠離紀念建築的地方蓋房子或種田。摩天樓會遮住紀念建築，所以這裡不能建。",
   items: {
     redgate: ["水上紅門", "矗立在海中與自己倒影裡的紅門。"],
     turtle: ["湖心龜塔", "小島上的古老小塔，由一隻烏龜守望。"],
@@ -278,6 +305,8 @@ const zh: HillStrings = {
 const vi: HillStrings = {
   text: "Hòn đảo xanh bên cạnh Expo Park: đồi, rừng cây, hồ sen và mười sáu công trình. Mỗi công trình chỉ có một bản duy nhất.",
   soon: "Chưa mở bán. Mời bạn ghé xem.",
+  full: "Các công trình đã chiếm hết khu đất này nên không xây thêm gì được.",
+  free: "Đất trống: {n} m². Có thể dựng nhà và trồng trọt ở đó, cách xa công trình. Không xây nhà cao tầng vì sẽ che mất công trình.",
   items: {
     redgate: ["Cổng Đỏ Trên Mặt Nước", "Chiếc cổng đỏ đứng giữa biển và trong bóng của chính mình."],
     turtle: ["Tháp Rùa Giữa Hồ", "Ngọn tháp cổ nhỏ trên đảo, có chú rùa canh giữ."],
@@ -300,6 +329,8 @@ const vi: HillStrings = {
 const id: HillStrings = {
   text: "Pulau hijau di samping Expo Park: bukit, hutan kecil, danau teratai, dan enam belas monumen. Masing-masing hanya ada satu.",
   soon: "Belum dijual. Silakan melihat-lihat.",
+  full: "Monumen memenuhi lahan ini, jadi tidak ada lagi yang dibangun di sini.",
+  free: "Lahan kosong: {n} m². Rumah dan ladang muat di sana, jauh dari monumen. Pencakar langit akan menutupinya, jadi tidak dibangun di sini.",
   items: {
     redgate: ["Gerbang Merah di Atas Air", "Gerbang merah yang berdiri di laut dan di bayangannya sendiri."],
     turtle: ["Menara Kura-Kura Danau", "Menara tua kecil di pulau mungil, dijaga seekor kura-kura."],
@@ -322,6 +353,8 @@ const id: HillStrings = {
 const th: HillStrings = {
   text: "เกาะสีเขียวข้าง Expo Park มีเนินเขา หมู่ไม้ ทะเลสาบดอกบัว และอนุสรณ์สิบหกแห่ง แต่ละแห่งมีเพียงหนึ่งเดียว",
   soon: "ยังไม่เปิดขาย แวะมาชมก่อนได้",
+  full: "อนุสรณ์สถานใช้พื้นที่นี้เต็มแล้ว จึงสร้างอย่างอื่นไม่ได้",
+  free: "พื้นที่ว่าง: {n} ตร.ม. สร้างบ้านและทำไร่ได้โดยอยู่ห่างจากอนุสรณ์สถาน ไม่สร้างตึกระฟ้าที่นี่เพราะจะบังอนุสรณ์สถาน",
   items: {
     redgate: ["ประตูแดงกลางน้ำ", "ประตูสีแดงที่ยืนอยู่ในทะเลและในเงาของตัวเอง"],
     turtle: ["หอเต่ากลางทะเลสาบ", "หอเก่าเล็ก ๆ บนเกาะน้อยที่มีเต่าเฝ้าอยู่"],

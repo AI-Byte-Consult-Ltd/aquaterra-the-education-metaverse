@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Check, Gem, Loader2 } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -11,7 +11,7 @@ import { monumentStrings } from "./monumentStrings";
 import { foundersStrings } from "./strings";
 
 /** Expo Park or Expo Hills on the map: the whole place with its monuments, or one of them and whose name it carries. */
-export default function MonumentCard({ id, hills, session, onPick, onNames }: { id: AnyMonument | null; /** With no monument picked: the island, not the park. */ hills?: boolean; session: string | null; onPick: (id: AnyMonument | null, hills: boolean) => void; /** The names as they are now, for the map. */ onNames?: (d: FoundersAnswer) => void }) {
+export default function MonumentCard({ id, hills, session, onPick, onNames, visit }: { /** How to get there, or that you are there. */ visit?: (hills: boolean) => ReactNode; id: AnyMonument | null; /** With no monument picked: the island, not the park. */ hills?: boolean; session: string | null; onPick: (id: AnyMonument | null, hills: boolean) => void; /** The names as they are now, for the map. */ onNames?: (d: FoundersAnswer) => void }) {
   const { language } = useLanguage();
   const t = monumentStrings(language);
   const th = hillStrings(language);
@@ -59,6 +59,7 @@ export default function MonumentCard({ id, hills, session, onPick, onNames }: { 
             {tf.toSets}
           </Link>
         )}
+        {visit?.(onHills)}
       </div>
     );
 
@@ -92,6 +93,7 @@ export default function MonumentCard({ id, hills, session, onPick, onNames }: { 
           </Link>
         </>
       )}
+      {visit?.(onHills)}
     </div>
   );
 }
