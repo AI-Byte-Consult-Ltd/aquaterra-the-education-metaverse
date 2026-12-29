@@ -31,6 +31,8 @@ export const ja: UiStrings = {
   invite: {
     title: "ご近所さんを招く",
     viaPlay: (handle, gift, reward) => `友達にAquaTerraを紹介しましょう。友達が登録して@${handle}と入力すると、すぐに${n(gift)} Tideを受け取れます。友達が最初の購入をすると、あなたに${n(reward)} Tideが入ります。`,
+    play: (b: number, bd: number, a: number, ad: number) => `友達が${bd}日（別々の日）プレイすると、さらに${n(b)}もらえます。最初の2週間に${ad}日プレイして土地を持つと、あなたも${n(a)}もらえます。`,
+    rules: (d: number) => `購入の報酬は購入の${d}日後に届きます。プレゼントのTideは世界の中で使うもので、他の人には送れません。`,
     viaLink: (gift, reward) => `あなたのリンクから参加した友達は、すぐに${n(gift)} Tideを受け取れます。友達が最初の購入をすると、あなたに${n(reward)} Tideが入ります。`,
     copy: "招待をコピー",
     copied: "コピーしました",
