@@ -13,7 +13,7 @@ try {
   if (w.length !== m.tensors.reduce((s, t) => s + t.shape.reduce((a, b) => a * b, 1), 0) * (m.dtype === 'f16' ? 2 : 4)) throw new Error('size');
   const model = new S.NicsModel(m.config, S.readWeights(m, w.buffer.slice(w.byteOffset, w.byteOffset + w.length)));
   const tok = new S.NicsTokenizer(JSON.parse(join('tokenizer').toString('utf8')));
-  const out = S.ask(model, tok, q.topic, String(q.question || ''), {}, 64);
+  const out = S.ask(model, tok, q.topic, String(q.question || ''), {}, 160); // same limit as ANSWER_MAX_TOKENS in src/game/mind/prompt.ts (the exam)
   return [{ json: { res: { ok: true, version: q.version, text: out.raw } } }];
 } catch (e) {
   return [{ json: { res: { ok: false, error: 'mind_error', detail: String(e && e.message || e).slice(0, 120) } } }];
