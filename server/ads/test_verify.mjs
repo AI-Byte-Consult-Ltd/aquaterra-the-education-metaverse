@@ -15,6 +15,7 @@ const make = (i, k = k1, id = "11") => {
   return q;
 };
 for (let i = 0; i < 60; i++) { const q = make(i, i % 2 ? k1 : k2, i % 2 ? "11" : "22"); const r = run(q, keys); ok(r.valid && JSON.parse(r.g).ticket === q.custom_data && JSON.parse(r.g).tx === q.transaction_id, "good " + i); }
+ok(run(Object.fromEntries(Object.entries(make(1)).reverse()), keys).valid, "any order of the parsed query");
 ok(run(make(1), { data: JSON.stringify(keys) }).valid, "keys as text");
 const bad = (m, change, k) => { const q = make(7); const r = run(change(q) || q, k || keys); ok(!r.valid && r.g === "{}", m); };
 bad("another ticket", (q) => { q.custom_data = "b".repeat(32); });

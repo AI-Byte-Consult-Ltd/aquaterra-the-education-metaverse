@@ -66,15 +66,15 @@ const verify = (text, sig64, key64) => {
   const X = add(mul(mod(sha256(text) * w, N), G), mul(mod(r * w, N), Q));
   return !!X && mod(X[0], N) === r;
 };
-// The query in the order it came in. Our own values are plain letters and digits, so nothing needs encoding again;
-// anything else in it is refused.
+// Google signs the parameters in alphabetical order, signature and key_id come after them.
+// Our own values are plain letters and digits, so nothing needs encoding again; anything else is refused.
 const check = (query, keys) => {
   const names = Object.keys(query || {});
-  if (names.length < 3 || names.length > 20 || names.slice(-2).join() !== 'signature,key_id') return null;
+  if (names.length < 3 || names.length > 20) return null;
   if (names.some((n) => !/^[a-z_]{1,30}$/.test(n) || !/^[A-Za-z0-9_=-]{0,300}$/.test(String(query[n])) || typeof query[n] !== 'string')) return null;
   const key = ((keys && keys.keys) || []).find((x) => String(x.keyId) === query.key_id);
   if (!key) return null;
-  const text = names.slice(0, -2).map((n) => n + '=' + query[n]).join('&');
+  const text = names.filter((n) => n !== 'signature' && n !== 'key_id').sort().map((n) => n + '=' + query[n]).join('&');
   if (!verify(text, query.signature, key.base64)) return null;
   return { tx: query.transaction_id || '', unit: query.ad_unit || '', ticket: query.custom_data || '' };
 };
