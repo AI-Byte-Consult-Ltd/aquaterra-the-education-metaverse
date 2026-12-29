@@ -18,6 +18,7 @@
     "app:sync": "npm run app:build"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor-community/in-app-review": "^8.0.0",
     "@capacitor/android": "^8.7.1",
     "@capacitor/app": "^8.1.2",

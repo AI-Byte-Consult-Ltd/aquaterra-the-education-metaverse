@@ -65,6 +65,14 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
+// The sample AdMob app ID must never reach players. AQ_TEST_ADS=1: a trial build that is not published.
+tasks.matching { it.name == 'bundleRelease' }.configureEach {
+    doFirst {
+        if (System.getenv('AQ_TEST_ADS') != '1' && file('src/main/res/values/strings.xml').text.contains('ca-app-pub-3940256099942544'))
+            throw new GradleException('Put the real AdMob app ID in res/values/strings.xml (admob_app_id)')
+    }
+}
+
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {

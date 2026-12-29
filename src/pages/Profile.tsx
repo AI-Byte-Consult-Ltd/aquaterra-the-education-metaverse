@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Anchor, Check, Coins, Crown, Globe2, Loader2, MapPin, LogOut, UserRound, Users, Landmark, Trash2 } from "lucide-react";
+import { Anchor, Check, Coins, Crown, Globe2, Loader2, MapPin, LogOut, UserRound, Users, Landmark, ShieldCheck, Trash2 } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -25,9 +25,15 @@ import { DefenderBadge } from "@/game/storm/DefenderBadge";
 import { fetchStorm } from "@/game/storm/api";
 import { PatronBadge } from "@/game/patrons/PatronBadge";
 import { uiStrings } from "@/game/ui/strings";
+import { adStrings } from "@/game/ads/strings";
+import { canChangeAdConsent, changeAdConsent } from "@/native/ads";
 
 const Profile = () => {
   const { language } = useLanguage();
+  const [adConsent, setAdConsent] = useState(false);
+  useEffect(() => {
+    void canChangeAdConsent().then(setAdConsent);
+  }, []);
   const t = accountStrings(language);
   const { player, session, updatePlayer, signOut } = useAccount();
   const te = economyStrings(language);
@@ -233,6 +239,12 @@ const Profile = () => {
             </button>
           </div>
 
+          {adConsent && (
+            <button type="button" onClick={() => void changeAdConsent()} className="inline-flex items-center gap-1.5 self-start text-xs text-muted-foreground hover:text-foreground">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {adStrings(language).privacy}
+            </button>
+          )}
           <Link to="/delete-account" className="inline-flex items-center gap-1.5 self-start text-xs text-muted-foreground hover:text-rose-300">
             <Trash2 className="h-3.5 w-3.5" />
             {t.deleteAccount}
