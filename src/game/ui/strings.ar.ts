@@ -32,6 +32,8 @@ export const ar: UiStrings = {
   invite: {
     title: "ادعُ جارًا",
     viaPlay: (handle: string, gift: number, reward: number) => `شارك AquaTerra مع صديق. عندما يسجّل ويذكر اسمك، @${handle}، يحصل على ${n(gift)} Tide فورًا. وعندما يقوم بأول عملية شراء، تحصل أنت على ${n(reward)} Tide.`,
+    play: (b: number, bd: number, a: number, ad: number) => `إذا لعب صديقك في ${bd} أيام مختلفة، يحصل على ${n(b)} إضافية. وإذا لعب ${ad} أيام خلال أول أسبوعين وامتلك قطعة أرض، تحصل أنت أيضًا على ${n(a)}.`,
+    rules: (d: number) => `تصل مكافأة الشراء بعد ${d} أيام من الشراء. تُنفق عملات Tide المهداة داخل العالم ولا يمكن إرسالها إلى الآخرين.`,
     viaLink: (gift: number, reward: number) => `الصديق الذي ينضم برابطك يحصل على ${n(gift)} Tide فورًا. وعندما يقوم بأول عملية شراء، تحصل أنت على ${n(reward)} Tide.`,
     copy: "انسخ الدعوة",
     copied: "تم النسخ",

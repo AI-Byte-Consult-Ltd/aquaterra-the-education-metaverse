@@ -73,7 +73,7 @@ export const ar: EconomyStrings = {
     market_return: "عاد من السوق",
     market_buy: "اشتُري من السوق",
     token_withdraw: "سُحب إلى Cronos",
-    streak_prize: "جائزة أسبوع متواصل", first_steps: "الخطوات الأولى مع NICS", daily_chest: "الصندوق اليومي",
+    gift: "هدية", streak_prize: "جائزة أسبوع متواصل", first_steps: "الخطوات الأولى مع NICS", daily_chest: "الصندوق اليومي",
     explore_prize: "جائزة المستكشف", title: "لقب",
   },
   price: "السعر",

@@ -32,6 +32,8 @@ export const tr: UiStrings = {
   invite: {
     title: "Bir komşu getir",
     viaPlay: (handle: string, gift: number, reward: number) => `AquaTerra'yı bir arkadaşınla paylaş. Kaydolup senin adını, @${handle}, yazınca hemen ${n(gift)} Tide alır. İlk alımını yapınca sen ${n(reward)} Tide alırsın.`,
+    play: (b: number, bd: number, a: number, ad: number) => `Arkadaşın ${bd} farklı günde oynarsa ${n(b)} daha alır. İlk iki haftasında ${ad} gün oynar ve bir arsası olursa sen de ${n(a)} alırsın.`,
+    rules: (d: number) => `Satın alma ödülü, satın almadan ${d} gün sonra gelir. Hediye Tide dünyada harcanır, başkasına gönderilemez.`,
     viaLink: (gift: number, reward: number) => `Bağlantınla katılan arkadaş hemen ${n(gift)} Tide alır. İlk alımını yapınca sen ${n(reward)} Tide alırsın.`,
     copy: "Daveti kopyala",
     copied: "Kopyalandı",

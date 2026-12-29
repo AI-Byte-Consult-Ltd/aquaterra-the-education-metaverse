@@ -73,7 +73,7 @@ export const pt: EconomyStrings = {
     market_return: "Devolvido do mercado",
     market_buy: "Comprado no mercado",
     token_withdraw: "Sacado para Cronos",
-    streak_prize: "Prêmio de sequência semanal", first_steps: "Primeiros passos com a NICS", daily_chest: "Baú diário",
+    gift: "Presente", streak_prize: "Prêmio de sequência semanal", first_steps: "Primeiros passos com a NICS", daily_chest: "Baú diário",
     explore_prize: "Prêmio de explorador", title: "Título",
   },
   price: "Preço",

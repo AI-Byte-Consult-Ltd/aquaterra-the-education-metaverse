@@ -1,4 +1,5 @@
 -- AquaTerra new-player funnel (2026-12-19): Starter Pack and "Bring a neighbour" referrals.
+-- Then run server/funnel/gifts.sql: it holds the newer aquaterra_referral and its reward trigger.
 -- One-off migration, safe to run again. Uses $fn$ quoting (n8n eats a bare double dollar).
 --
 -- Starter Pack: pack 4 of the exchange, one per resident, card or crypto (not in the app stores yet).

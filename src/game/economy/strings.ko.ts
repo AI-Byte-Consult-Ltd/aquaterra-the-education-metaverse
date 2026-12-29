@@ -73,7 +73,7 @@ export const ko: EconomyStrings = {
     market_return: "마켓에서 반환",
     market_buy: "마켓에서 구매",
     token_withdraw: "Cronos로 출금",
-    streak_prize: "주간 연속 접속 상금", first_steps: "NICS와 첫걸음", daily_chest: "매일 상자",
+    gift: "선물", streak_prize: "주간 연속 접속 상금", first_steps: "NICS와 첫걸음", daily_chest: "매일 상자",
     explore_prize: "탐험가 상금", title: "칭호",
   },
   price: "가격",
