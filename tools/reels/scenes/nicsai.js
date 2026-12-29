@@ -1,5 +1,5 @@
 // "Our AI took an exam": NICS Language goes from 1 of 30 to the release that answers residents now. Numbers: the public page /mind
-const V={old:{step:12021,ok:1},mid:{step:28392,ok:28},now:{step:28392,ok:28,v:2},q:'What is the First Light Tower?',a:''};
+const V={old:{step:12021,ok:1},mid:{step:51423,ok:30},q:'What is the First Light Tower?',a:'First Light Tower is the heart of the world and my home.'};
 exports.data={...require('./common').data,length:15.75,V};
 exports.setup=function(data,K){const S={},{cl,io,out,soft,lerp}=K,c=R.world.center,V=data.V;
  const tower=K.pt(c,c,1.05,230),square=K.pt(c,c,2.3,60),city=K.pt(c,c,.42,40),world=K.world(),top=K.pt(c,c,1.5,420);
@@ -10,7 +10,7 @@ exports.setup=function(data,K){const S={},{cl,io,out,soft,lerp}=K,c=R.world.cent
   if(t<10.5)return{cam:K.zoom(K.push(tower,1.06),world,io(cl((t-9)/1.4)),1),night:1};
   if(t<13.9)return{cam:K.zoom(world,top,io(cl((t-10.5)/1.3)),1),night:1-cl((t-11)/1.2)};
   return{cam:K.zoom(top,square,io(cl((t-13.9)/1.7)),1),night:cl((t-14.6)/1)}};
- const L=[[0,3,'Our AI took|an exam: 1 of 30','AI của chúng tôi đi thi: 1/30',84],[3,6,'So it went|back to school','Thế là nó đi học lại',84],[6,9,V.mid.ok+' of 30.|It got the job',V.mid.ok+'/30. Nó được nhận việc'],[9,11,'Built from zero|in our own lab','Tự xây từ con số 0',84],[11,13.9,'Now it answers|the residents','Giờ nó trả lời cư dân',84],[13.9,15.75,'What would|you ask it?','Bạn sẽ hỏi nó điều gì?']];
+ const L=[[0,3,'Our AI took|an exam: 1 of 30','AI của chúng tôi đi thi: 1/30',84],[3,6,'So it went|back to school','Thế là nó đi học lại',84],[6,9,V.mid.ok+' of 30.|Every answer passed',V.mid.ok+'/30. Đỗ hết mọi câu',84],[9,11,'Built from zero|in our own lab','Tự xây từ con số 0',84],[11,13.9,'Now it answers|the residents','Giờ nó trả lời cư dân',84],[13.9,15.75,'What would|you ask it?','Bạn sẽ hỏi nó điều gì?']];
  const rr=(x,y,w,h,r)=>{o.beginPath();o.roundRect(x,y,w,h,r)};
  // the 30 answers of the exam as lamps
  const lamps=(o,n,al,pop)=>{o.save();o.globalAlpha=al;o.fillStyle='rgba(6,14,36,.78)';rr(110,1130,860,300,44);o.fill();
@@ -21,6 +21,6 @@ exports.setup=function(data,K){const S={},{cl,io,out,soft,lerp}=K,c=R.world.cent
   if(t<3)lamps(o,t>.75?1:0,cl((3-t)/.25),cl((1.2-t)/.4));
   if(t>=3&&t<6)step(o,lerp(V.old.step,V.mid.step,soft(cl((t-3.3)/2.3))),f(3,6));
   if(t>=6&&t<9){const n=Math.floor(V.mid.ok*cl((t-6.5)/1.5));lamps(o,n,f(6,9),t<8?1:0)}
-  if(t>=11&&t<13.9){const h=bubble(o,V.q,70,1040,true,f(11.3,13.9));bubble(o,V.a||'…',70,1040+(h||0)+26,false,f(12,13.9))}
+  if(t>=11&&t<13.9){const h=bubble(o,V.q,70,1040,true,f(11.05,13.9));bubble(o,V.a||'…',70,1040+(h||0)+26,false,f(11.6,13.9))}
   K.sign(o,t,14.1,15.75)};
  return S};
