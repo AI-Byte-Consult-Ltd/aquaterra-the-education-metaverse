@@ -8,7 +8,7 @@
 --    at most ads_max_hours hours, once for each crop and each stage of building.
 --  * Never Tide and never goods. The rules of AdMob forbid rewards that can be passed to others or turned into money
 --    (support.google.com/admob/answer/7313578), and Tide and harvests can be sold in the game. Time cannot.
---  * The reward is given only after Google says that the video was watched: n8n [87 PUBLIC] AquaTerra Ads checks the
+--  * The reward is given only after Google says that the video was watched: n8n [86 PUBLIC] AquaTerra Ads checks the
 --    signature of the callback and then calls aquaterra_ads_credit(). The app itself can never grant anything.
 --  * If the field was harvested or the house finished in the meantime, the speed-up is kept for the next one.
 --  * Switch on: UPDATE aquaterra_ads_config SET value = '1' WHERE key = 'enabled'; the ad unit goes in key unit.
