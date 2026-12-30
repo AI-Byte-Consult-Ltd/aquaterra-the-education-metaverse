@@ -1,0 +1,498 @@
+# Names and descriptions of the achievements for Play Console, in the order of src/game/playgames/achievements.ts.
+# Line: name|description. No commas: the import file of Google does not take them. First block is the default language.
+[en-US]
+First Light|Become a resident of AquaTerra.
+Green Thumb|Plant your first field.
+Harvest Day|Bring in your first harvest.
+Bon Voyage|Take your first trip to another district.
+Good Deed|Finish a daily quest.
+Forest Finds|Pick your first find in the forest.
+Player One|Finish a game in an arcade.
+Landowner|Own your first plot of land.
+A Roof of Your Own|Finish your first house.
+Skyline|Finish your first skyscraper.
+Land Baron|Own 5 plots of land at the same time.
+Premium Address|Raise a building to level 3.
+Farmhand|Bring in 25 harvests.
+Master Farmer|Bring in 200 harvests.
+Frequent Traveller|Take 25 trips.
+Explorer|Visit 10 different districts.
+First Catch|Bring a boat home from the sea.
+Old Sea Dog|Bring boats home from the sea 25 times.
+Forest Friend|Pick 50 finds in the forest.
+Champion|Win 10 games in the arcades.
+One Good Week|Visit the city 7 days in a row.
+Pillar of the City|Visit the city 30 days in a row.
+Always Helpful|Finish 30 daily quests.
+Your Voice Counts|Sign a petition or vote on a law.
+Handy|Craft something in the workshop 10 times.
+On the Road|Deliver 5 freight shipments.
+City Supplier|Make 10 deliveries for city orders.
+Better Together|Join a guild.
+Good Neighbour|Visit 10 plots of other residents.
+On Wheels|Get your first vehicle.
+[es-ES]
+Primera luz|Conviértete en residente de AquaTerra.
+Mano verde|Siembra tu primer campo.
+Día de cosecha|Recoge tu primera cosecha.
+Buen viaje|Haz tu primer viaje a otro distrito.
+Buena acción|Completa una misión diaria.
+Hallazgos del bosque|Recoge tu primer hallazgo en el bosque.
+Jugador uno|Termina una partida en una sala de juegos.
+Propietario|Ten tu primera parcela.
+Un techo propio|Termina tu primera casa.
+Horizonte urbano|Termina tu primer rascacielos.
+Terrateniente|Ten 5 parcelas al mismo tiempo.
+Dirección de lujo|Sube un edificio al nivel 3.
+Peón de granja|Recoge 25 cosechas.
+Maestro agricultor|Recoge 200 cosechas.
+Viajero frecuente|Haz 25 viajes.
+Explorador|Visita 10 distritos distintos.
+Primera captura|Trae un barco de vuelta del mar.
+Lobo de mar|Trae barcos de vuelta del mar 25 veces.
+Amigo del bosque|Recoge 50 hallazgos en el bosque.
+Campeón|Gana 10 partidas en las salas de juegos.
+Una buena semana|Visita la ciudad 7 días seguidos.
+Pilar de la ciudad|Visita la ciudad 30 días seguidos.
+Siempre dispuesto|Completa 30 misiones diarias.
+Tu voz cuenta|Firma una petición o vota una ley.
+Manitas|Fabrica algo en el taller 10 veces.
+En ruta|Entrega 5 cargamentos.
+Proveedor de la ciudad|Haz 10 entregas para pedidos de la ciudad.
+Mejor juntos|Únete a un gremio.
+Buen vecino|Visita 10 parcelas de otros residentes.
+Sobre ruedas|Consigue tu primer vehículo.
+[pt-BR]
+Primeira luz|Torne-se residente de AquaTerra.
+Dedo verde|Plante seu primeiro campo.
+Dia de colheita|Faça sua primeira colheita.
+Boa viagem|Faça sua primeira viagem a outro distrito.
+Boa ação|Conclua uma missão diária.
+Achados da floresta|Pegue seu primeiro achado na floresta.
+Jogador um|Termine uma partida em um fliperama.
+Dono de terra|Tenha seu primeiro terreno.
+Um teto só seu|Termine sua primeira casa.
+Linha do horizonte|Termine seu primeiro arranha-céu.
+Barão das terras|Tenha 5 terrenos ao mesmo tempo.
+Endereço nobre|Leve um prédio ao nível 3.
+Ajudante da fazenda|Faça 25 colheitas.
+Mestre da lavoura|Faça 200 colheitas.
+Viajante frequente|Faça 25 viagens.
+Explorador|Visite 10 distritos diferentes.
+Primeira pesca|Traga um barco de volta do mar.
+Lobo do mar|Traga barcos de volta do mar 25 vezes.
+Amigo da floresta|Pegue 50 achados na floresta.
+Campeão|Vença 10 partidas nos fliperamas.
+Uma boa semana|Visite a cidade 7 dias seguidos.
+Pilar da cidade|Visite a cidade 30 dias seguidos.
+Sempre prestativo|Conclua 30 missões diárias.
+Sua voz conta|Assine uma petição ou vote em uma lei.
+Mãos habilidosas|Fabrique algo na oficina 10 vezes.
+Na estrada|Entregue 5 cargas.
+Fornecedor da cidade|Faça 10 entregas para pedidos da cidade.
+Melhor juntos|Entre em uma guilda.
+Bom vizinho|Visite 10 terrenos de outros residentes.
+Sobre rodas|Consiga seu primeiro veículo.
+[fr-FR]
+Première lueur|Devenez résident d'AquaTerra.
+Main verte|Plantez votre premier champ.
+Jour de récolte|Rentrez votre première récolte.
+Bon voyage|Faites votre premier voyage vers un autre district.
+Bonne action|Terminez une quête du jour.
+Trésors de la forêt|Ramassez votre première trouvaille en forêt.
+Joueur un|Terminez une partie dans une salle de jeux.
+Propriétaire|Possédez votre première parcelle.
+Un toit à soi|Terminez votre première maison.
+Gratte-ciel|Terminez votre première tour.
+Baron foncier|Possédez 5 parcelles en même temps.
+Adresse de prestige|Portez un bâtiment au niveau 3.
+Ouvrier agricole|Rentrez 25 récoltes.
+Maître fermier|Rentrez 200 récoltes.
+Grand voyageur|Faites 25 voyages.
+Explorateur|Visitez 10 districts différents.
+Première prise|Ramenez un bateau de la mer.
+Vieux loup de mer|Ramenez des bateaux de la mer 25 fois.
+Ami de la forêt|Ramassez 50 trouvailles en forêt.
+Champion|Gagnez 10 parties dans les salles de jeux.
+Une bonne semaine|Visitez la ville 7 jours de suite.
+Pilier de la ville|Visitez la ville 30 jours de suite.
+Toujours serviable|Terminez 30 quêtes du jour.
+Votre voix compte|Signez une pétition ou votez une loi.
+Bricoleur|Fabriquez quelque chose à l'atelier 10 fois.
+Sur la route|Livrez 5 cargaisons.
+Fournisseur de la ville|Faites 10 livraisons pour les commandes de la ville.
+Mieux ensemble|Rejoignez une guilde.
+Bon voisin|Visitez 10 parcelles d'autres résidents.
+Sur roues|Obtenez votre premier véhicule.
+[it-IT]
+Prima luce|Diventa residente di AquaTerra.
+Pollice verde|Semina il tuo primo campo.
+Giorno di raccolta|Porta a casa il tuo primo raccolto.
+Buon viaggio|Fai il tuo primo viaggio in un altro distretto.
+Buona azione|Completa una missione del giorno.
+Tesori del bosco|Raccogli il tuo primo ritrovamento nel bosco.
+Giocatore uno|Finisci una partita in una sala giochi.
+Proprietario|Possiedi il tuo primo lotto.
+Un tetto tutto tuo|Finisci la tua prima casa.
+Skyline|Finisci il tuo primo grattacielo.
+Barone della terra|Possiedi 5 lotti nello stesso momento.
+Indirizzo di pregio|Porta un edificio al livello 3.
+Bracciante|Porta a casa 25 raccolti.
+Maestro agricoltore|Porta a casa 200 raccolti.
+Viaggiatore abituale|Fai 25 viaggi.
+Esploratore|Visita 10 distretti diversi.
+Prima pesca|Riporta una barca dal mare.
+Lupo di mare|Riporta barche dal mare 25 volte.
+Amico del bosco|Raccogli 50 ritrovamenti nel bosco.
+Campione|Vinci 10 partite nelle sale giochi.
+Una bella settimana|Visita la città per 7 giorni di fila.
+Pilastro della città|Visita la città per 30 giorni di fila.
+Sempre disponibile|Completa 30 missioni del giorno.
+La tua voce conta|Firma una petizione o vota una legge.
+Mani d'oro|Crea qualcosa in officina 10 volte.
+In viaggio|Consegna 5 carichi.
+Fornitore della città|Fai 10 consegne per gli ordini della città.
+Meglio insieme|Entra in una gilda.
+Buon vicino|Visita 10 lotti di altri residenti.
+Su ruote|Ottieni il tuo primo veicolo.
+[de-DE]
+Erstes Licht|Werde Bewohner von AquaTerra.
+Grüner Daumen|Bepflanze dein erstes Feld.
+Erntetag|Bring deine erste Ernte ein.
+Gute Reise|Reise zum ersten Mal in einen anderen Bezirk.
+Gute Tat|Schließe eine Tagesaufgabe ab.
+Waldfund|Sammle deinen ersten Fund im Wald.
+Spieler eins|Beende ein Spiel in einer Spielhalle.
+Grundbesitzer|Besitze dein erstes Grundstück.
+Ein eigenes Dach|Stelle dein erstes Haus fertig.
+Skyline|Stelle deinen ersten Wolkenkratzer fertig.
+Landbaron|Besitze 5 Grundstücke gleichzeitig.
+Beste Adresse|Bring ein Gebäude auf Stufe 3.
+Erntehelfer|Bring 25 Ernten ein.
+Meisterbauer|Bring 200 Ernten ein.
+Vielreisender|Unternimm 25 Reisen.
+Entdecker|Besuche 10 verschiedene Bezirke.
+Erster Fang|Hol ein Boot vom Meer zurück.
+Alter Seebär|Hol 25 Mal Boote vom Meer zurück.
+Freund des Waldes|Sammle 50 Funde im Wald.
+Champion|Gewinne 10 Spiele in den Spielhallen.
+Eine gute Woche|Besuche die Stadt 7 Tage in Folge.
+Säule der Stadt|Besuche die Stadt 30 Tage in Folge.
+Immer hilfsbereit|Schließe 30 Tagesaufgaben ab.
+Deine Stimme zählt|Unterschreibe eine Petition oder stimme über ein Gesetz ab.
+Geschickte Hände|Stelle 10 Mal etwas in der Werkstatt her.
+Unterwegs|Liefere 5 Frachten aus.
+Stadtlieferant|Erledige 10 Lieferungen für Aufträge der Stadt.
+Gemeinsam stark|Tritt einer Gilde bei.
+Guter Nachbar|Besuche 10 Grundstücke anderer Bewohner.
+Auf Rädern|Hol dir dein erstes Fahrzeug.
+[id]
+Cahaya Pertama|Jadilah warga AquaTerra.
+Tangan Dingin|Tanami ladang pertamamu.
+Hari Panen|Petik panen pertamamu.
+Selamat Jalan|Lakukan perjalanan pertama ke distrik lain.
+Perbuatan Baik|Selesaikan satu misi harian.
+Temuan Hutan|Ambil temuan pertamamu di hutan.
+Pemain Satu|Selesaikan satu permainan di arkade.
+Pemilik Tanah|Miliki petak tanah pertamamu.
+Atap Sendiri|Selesaikan rumah pertamamu.
+Cakrawala Kota|Selesaikan gedung pencakar langit pertamamu.
+Juragan Tanah|Miliki 5 petak tanah sekaligus.
+Alamat Elite|Naikkan sebuah bangunan ke level 3.
+Buruh Tani|Petik 25 kali panen.
+Petani Ulung|Petik 200 kali panen.
+Sering Bepergian|Lakukan 25 perjalanan.
+Penjelajah|Kunjungi 10 distrik berbeda.
+Tangkapan Pertama|Bawa pulang sebuah perahu dari laut.
+Pelaut Ulung|Bawa pulang perahu dari laut 25 kali.
+Sahabat Hutan|Ambil 50 temuan di hutan.
+Juara|Menangkan 10 permainan di arkade.
+Seminggu Penuh|Kunjungi kota 7 hari berturut-turut.
+Pilar Kota|Kunjungi kota 30 hari berturut-turut.
+Selalu Membantu|Selesaikan 30 misi harian.
+Suaramu Berarti|Tandatangani petisi atau beri suara untuk undang-undang.
+Tangan Terampil|Buat sesuatu di bengkel 10 kali.
+Di Jalan|Antarkan 5 kiriman muatan.
+Pemasok Kota|Lakukan 10 pengantaran untuk pesanan kota.
+Lebih Baik Bersama|Bergabunglah dengan sebuah serikat.
+Tetangga Baik|Kunjungi 10 petak milik warga lain.
+Beroda|Dapatkan kendaraan pertamamu.
+[vi]
+Ánh sáng đầu tiên|Trở thành cư dân AquaTerra.
+Mát tay|Gieo trồng cánh đồng đầu tiên của bạn.
+Ngày thu hoạch|Thu hoạch vụ mùa đầu tiên của bạn.
+Thượng lộ bình an|Đi chuyến đầu tiên đến một quận khác.
+Việc tốt|Hoàn thành một nhiệm vụ hằng ngày.
+Quà của rừng|Nhặt món đồ đầu tiên trong rừng.
+Người chơi số một|Hoàn thành một ván ở khu trò chơi.
+Chủ đất|Sở hữu lô đất đầu tiên của bạn.
+Mái nhà của mình|Xây xong ngôi nhà đầu tiên của bạn.
+Đường chân trời|Xây xong tòa nhà chọc trời đầu tiên của bạn.
+Đại điền chủ|Sở hữu 5 lô đất cùng lúc.
+Địa chỉ cao cấp|Nâng một công trình lên cấp 3.
+Nông dân chăm chỉ|Thu hoạch 25 lần.
+Bậc thầy nhà nông|Thu hoạch 200 lần.
+Khách quen đường xa|Đi 25 chuyến.
+Nhà thám hiểm|Ghé thăm 10 quận khác nhau.
+Mẻ cá đầu tiên|Đưa một con thuyền từ biển trở về.
+Lão ngư dày dạn|Đưa thuyền từ biển trở về 25 lần.
+Bạn của rừng|Nhặt 50 món đồ trong rừng.
+Nhà vô địch|Thắng 10 ván ở các khu trò chơi.
+Một tuần trọn vẹn|Ghé thành phố 7 ngày liên tiếp.
+Trụ cột thành phố|Ghé thành phố 30 ngày liên tiếp.
+Luôn sẵn lòng|Hoàn thành 30 nhiệm vụ hằng ngày.
+Tiếng nói của bạn|Ký một kiến nghị hoặc bỏ phiếu cho một đạo luật.
+Khéo tay|Chế tạo ở xưởng 10 lần.
+Trên đường|Giao 5 chuyến hàng.
+Nhà cung cấp thành phố|Giao 10 lần cho đơn hàng của thành phố.
+Cùng nhau tốt hơn|Gia nhập một bang hội.
+Hàng xóm tốt|Ghé thăm 10 lô đất của cư dân khác.
+Trên bốn bánh|Nhận chiếc xe đầu tiên của bạn.
+[zh-TW]
+第一道光|成為 AquaTerra 的居民。
+綠手指|種下你的第一塊田。
+收成日|完成第一次收成。
+一路順風|第一次前往另一個區。
+日行一善|完成一個每日任務。
+森林拾趣|在森林撿到第一件東西。
+一號玩家|在遊樂場完成一局遊戲。
+地主|擁有你的第一塊土地。
+自己的屋簷|蓋好你的第一棟房子。
+天際線|蓋好你的第一棟摩天大樓。
+土地大亨|同時擁有 5 塊土地。
+頂級地段|把一棟建築升到 3 級。
+農場幫手|完成 25 次收成。
+農業大師|完成 200 次收成。
+旅行常客|完成 25 趟旅行。
+探險家|造訪 10 個不同的區。
+第一次漁獲|讓一艘船從海上歸來。
+老船長|讓船從海上歸來 25 次。
+森林之友|在森林撿到 50 件東西。
+冠軍|在遊樂場贏得 10 局。
+美好的一週|連續 7 天造訪城市。
+城市支柱|連續 30 天造訪城市。
+樂於助人|完成 30 個每日任務。
+你的聲音很重要|簽署請願或為法案投票。
+巧手|在工坊製作 10 次。
+在路上|送達 5 批貨物。
+城市供應商|為城市訂單送貨 10 次。
+團結更好|加入一個公會。
+好鄰居|造訪其他居民的 10 塊土地。
+有車了|得到你的第一輛車。
+[ar]
+النور الأول|كن من سكان AquaTerra.
+يد خضراء|ازرع حقلك الأول.
+يوم الحصاد|اجمع محصولك الأول.
+رحلة سعيدة|قم برحلتك الأولى إلى حي آخر.
+عمل طيب|أكمل مهمة يومية واحدة.
+كنوز الغابة|التقط أول شيء تجده في الغابة.
+اللاعب الأول|أنهِ لعبة في صالة ألعاب.
+مالك أرض|امتلك قطعة أرضك الأولى.
+سقف يخصك|أكمل بناء بيتك الأول.
+أفق المدينة|أكمل بناء ناطحة السحاب الأولى لك.
+كبير الملاك|امتلك 5 قطع أرض في الوقت نفسه.
+عنوان راقٍ|ارفع مبنى إلى المستوى 3.
+عامل المزرعة|اجمع 25 محصولاً.
+مزارع خبير|اجمع 200 محصول.
+مسافر دائم|قم بـ 25 رحلة.
+مستكشف|زر 10 أحياء مختلفة.
+الصيد الأول|أعد قارباً من البحر.
+بحار مخضرم|أعد القوارب من البحر 25 مرة.
+صديق الغابة|التقط 50 شيئاً من الغابة.
+بطل|اربح 10 ألعاب في صالات الألعاب.
+أسبوع جميل|زر المدينة 7 أيام متتالية.
+عماد المدينة|زر المدينة 30 يوماً متتالياً.
+مستعد للمساعدة|أكمل 30 مهمة يومية.
+صوتك مهم|وقّع عريضة أو صوّت على قانون.
+يد ماهرة|اصنع شيئاً في الورشة 10 مرات.
+على الطريق|سلّم 5 شحنات.
+مورّد المدينة|قم بـ 10 عمليات تسليم لطلبات المدينة.
+معاً أفضل|انضم إلى نقابة.
+جار طيب|زر 10 قطع أرض لسكان آخرين.
+على العجلات|احصل على مركبتك الأولى.
+[bg]
+Първа светлина|Стани жител на AquaTerra.
+Зелени пръсти|Засей първата си нива.
+Ден на жътвата|Прибери първата си реколта.
+На добър път|Направи първото си пътуване до друг район.
+Добро дело|Изпълни една дневна задача.
+Горски находки|Вземи първата си находка в гората.
+Играч едно|Завърши игра в игрална зала.
+Собственик|Притежавай първия си парцел.
+Собствен покрив|Завърши първата си къща.
+Градски силует|Завърши първия си небостъргач.
+Земевладелец|Притежавай 5 парцела едновременно.
+Престижен адрес|Вдигни сграда до ниво 3.
+Ратай|Прибери 25 реколти.
+Майстор земеделец|Прибери 200 реколти.
+Чест пътник|Направи 25 пътувания.
+Изследовател|Посети 10 различни района.
+Първи улов|Върни лодка от морето.
+Морски вълк|Върни лодки от морето 25 пъти.
+Приятел на гората|Вземи 50 находки в гората.
+Шампион|Спечели 10 игри в игралните зали.
+Хубава седмица|Посещавай града 7 поредни дни.
+Стълб на града|Посещавай града 30 поредни дни.
+Винаги в помощ|Изпълни 30 дневни задачи.
+Гласът ти е важен|Подпиши петиция или гласувай за закон.
+Сръчни ръце|Изработи нещо в работилницата 10 пъти.
+На път|Достави 5 товара.
+Доставчик на града|Направи 10 доставки по поръчки на града.
+Заедно е по-добре|Влез в гилдия.
+Добър съсед|Посети 10 парцела на други жители.
+На колела|Вземи първото си превозно средство.
+[ru-RU]
+Первый свет|Станьте жителем AquaTerra.
+Лёгкая рука|Засейте своё первое поле.
+День урожая|Соберите свой первый урожай.
+Счастливого пути|Съездите в другой район в первый раз.
+Доброе дело|Выполните ежедневное задание.
+Лесные находки|Подберите первую находку в лесу.
+Первый игрок|Доиграйте игру в игровом зале.
+Землевладелец|Получите свой первый участок земли.
+Своя крыша|Достройте свой первый дом.
+Линия горизонта|Достройте свой первый небоскрёб.
+Земельный барон|Владейте 5 участками одновременно.
+Престижный адрес|Поднимите здание до уровня 3.
+Помощник на ферме|Соберите 25 урожаев.
+Мастер урожая|Соберите 200 урожаев.
+Частый путешественник|Совершите 25 поездок.
+Исследователь|Побывайте в 10 разных районах.
+Первый улов|Верните лодку из моря.
+Морской волк|Верните лодки из моря 25 раз.
+Друг леса|Подберите 50 находок в лесу.
+Чемпион|Выиграйте 10 игр в игровых залах.
+Хорошая неделя|Заходите в город 7 дней подряд.
+Опора города|Заходите в город 30 дней подряд.
+Всегда поможет|Выполните 30 ежедневных заданий.
+Ваш голос важен|Подпишите петицию или проголосуйте за закон.
+Золотые руки|Изготовьте что-нибудь в мастерской 10 раз.
+В дороге|Доставьте 5 грузов.
+Поставщик города|Сделайте 10 поставок по заказам города.
+Вместе лучше|Вступите в гильдию.
+Добрый сосед|Посетите 10 участков других жителей.
+На колёсах|Получите свой первый транспорт.
+[ja-JP]
+最初の光|AquaTerra の住民になる。
+緑の手|初めて畑に作物を植える。
+収穫の日|初めて収穫する。
+よい旅を|初めて別の地区へ旅をする。
+よい行い|デイリークエストを 1 つ達成する。
+森の拾い物|森で初めて何かを拾う。
+プレイヤー 1|アーケードでゲームを 1 回遊び終える。
+土地オーナー|初めて土地を所有する。
+自分の屋根|初めての家を完成させる。
+スカイライン|初めての高層ビルを完成させる。
+大地主|同時に 5 区画の土地を所有する。
+一等地|建物をレベル 3 にする。
+農場の働き手|25 回収穫する。
+農業の達人|200 回収穫する。
+旅の常連|25 回旅をする。
+探検家|10 の異なる地区を訪れる。
+初めての漁|船を海から帰還させる。
+ベテラン船乗り|船を海から 25 回帰還させる。
+森の友|森で 50 個拾う。
+チャンピオン|アーケードで 10 回勝つ。
+よい一週間|7 日連続で街を訪れる。
+街の柱|30 日連続で街を訪れる。
+頼れる人|デイリークエストを 30 個達成する。
+あなたの声|請願に署名するか法案に投票する。
+器用な手|工房で 10 回ものを作る。
+輸送中|貨物を 5 回届ける。
+街の納入業者|街の注文に 10 回納品する。
+みんな一緒に|ギルドに入る。
+よき隣人|他の住民の土地を 10 か所訪れる。
+愛車|初めての乗り物を手に入れる。
+[ko-KR]
+첫 번째 빛|AquaTerra의 주민이 되세요.
+초록 손|첫 밭에 작물을 심으세요.
+수확의 날|첫 수확을 거두세요.
+즐거운 여행|다른 구역으로 첫 여행을 떠나세요.
+착한 일|일일 퀘스트를 하나 완료하세요.
+숲의 발견|숲에서 첫 물건을 주우세요.
+플레이어 원|오락실에서 게임을 한 판 끝내세요.
+땅 주인|첫 토지를 소유하세요.
+나만의 지붕|첫 집을 완성하세요.
+스카이라인|첫 고층 빌딩을 완성하세요.
+대지주|토지 5곳을 동시에 소유하세요.
+최고의 주소|건물을 3레벨로 올리세요.
+농장 일꾼|25번 수확하세요.
+농사의 달인|200번 수확하세요.
+단골 여행자|25번 여행하세요.
+탐험가|서로 다른 구역 10곳을 방문하세요.
+첫 어획|배를 바다에서 돌아오게 하세요.
+노련한 뱃사람|배를 바다에서 25번 돌아오게 하세요.
+숲의 친구|숲에서 물건 50개를 주우세요.
+챔피언|오락실에서 10번 이기세요.
+멋진 일주일|7일 연속으로 도시를 방문하세요.
+도시의 기둥|30일 연속으로 도시를 방문하세요.
+언제나 도움이|일일 퀘스트 30개를 완료하세요.
+당신의 목소리|청원에 서명하거나 법안에 투표하세요.
+솜씨 좋은 손|작업장에서 10번 제작하세요.
+길 위에서|화물 5건을 배달하세요.
+도시 공급자|도시 주문에 10번 납품하세요.
+함께하면 더 좋아|길드에 가입하세요.
+좋은 이웃|다른 주민의 토지 10곳을 방문하세요.
+바퀴 위에서|첫 탈것을 얻으세요.
+[tr-TR]
+İlk Işık|AquaTerra sakini ol.
+Yeşil Parmak|İlk tarlanı ek.
+Hasat Günü|İlk hasadını topla.
+İyi Yolculuklar|Başka bir bölgeye ilk yolculuğunu yap.
+İyi Bir İş|Bir günlük görevi tamamla.
+Orman Buluntusu|Ormanda ilk buluntunu topla.
+Birinci Oyuncu|Oyun salonunda bir oyunu bitir.
+Arazi Sahibi|İlk arsana sahip ol.
+Kendi Çatın|İlk evini tamamla.
+Şehir Silüeti|İlk gökdelenini tamamla.
+Arazi Baronu|Aynı anda 5 arsaya sahip ol.
+Seçkin Adres|Bir binayı 3. seviyeye çıkar.
+Çiftlik Yardımcısı|25 hasat topla.
+Usta Çiftçi|200 hasat topla.
+Sık Yolcu|25 yolculuk yap.
+Kâşif|10 farklı bölgeyi ziyaret et.
+İlk Av|Bir tekneyi denizden geri getir.
+Deniz Kurdu|Tekneleri denizden 25 kez geri getir.
+Orman Dostu|Ormanda 50 buluntu topla.
+Şampiyon|Oyun salonlarında 10 oyun kazan.
+Güzel Bir Hafta|Şehri 7 gün üst üste ziyaret et.
+Şehrin Direği|Şehri 30 gün üst üste ziyaret et.
+Hep Yardımsever|30 günlük görev tamamla.
+Sesin Önemli|Bir dilekçe imzala veya bir yasaya oy ver.
+Hünerli Eller|Atölyede 10 kez bir şey üret.
+Yollarda|5 yük teslim et.
+Şehir Tedarikçisi|Şehir siparişleri için 10 teslimat yap.
+Birlikte Daha İyi|Bir loncaya katıl.
+İyi Komşu|Diğer sakinlerin 10 arsasını ziyaret et.
+Tekerlek Üstünde|İlk aracını edin.
+[th]
+แสงแรก|มาเป็นชาวเมือง AquaTerra
+มือปลูกขึ้น|ปลูกแปลงแรกของคุณ
+วันเก็บเกี่ยว|เก็บเกี่ยวผลผลิตครั้งแรก
+เดินทางปลอดภัย|เดินทางไปเขตอื่นเป็นครั้งแรก
+ทำความดี|ทำภารกิจประจำวันให้สำเร็จ 1 ภารกิจ
+ของจากป่า|เก็บของชิ้นแรกในป่า
+ผู้เล่นหมายเลขหนึ่ง|เล่นเกมในอาร์เคดจนจบ 1 ครั้ง
+เจ้าของที่ดิน|เป็นเจ้าของที่ดินแปลงแรก
+หลังคาของเราเอง|สร้างบ้านหลังแรกให้เสร็จ
+เส้นขอบฟ้า|สร้างตึกระฟ้าแห่งแรกให้เสร็จ
+เจ้าที่ดินรายใหญ่|เป็นเจ้าของที่ดิน 5 แปลงพร้อมกัน
+ทำเลทอง|อัปเกรดอาคารถึงระดับ 3
+ผู้ช่วยชาวไร่|เก็บเกี่ยว 25 ครั้ง
+ยอดเกษตรกร|เก็บเกี่ยว 200 ครั้ง
+นักเดินทางตัวยง|เดินทาง 25 ครั้ง
+นักสำรวจ|ไปเยือน 10 เขตที่ต่างกัน
+จับปลาครั้งแรก|พาเรือกลับจากทะเล 1 ครั้ง
+เฒ่าทะเล|พาเรือกลับจากทะเล 25 ครั้ง
+เพื่อนของป่า|เก็บของในป่า 50 ชิ้น
+แชมเปี้ยน|ชนะเกมในอาร์เคด 10 ครั้ง
+สัปดาห์ที่ดี|เข้าเมือง 7 วันติดต่อกัน
+เสาหลักของเมือง|เข้าเมือง 30 วันติดต่อกัน
+พร้อมช่วยเสมอ|ทำภารกิจประจำวัน 30 ภารกิจ
+เสียงของคุณมีความหมาย|ลงชื่อในคำร้องหรือลงคะแนนกฎหมาย
+ฝีมือดี|ผลิตของในโรงงาน 10 ครั้ง
+บนเส้นทาง|ส่งสินค้า 5 เที่ยว
+ผู้จัดหาของเมือง|ส่งของตามคำสั่งซื้อของเมือง 10 ครั้ง
+ไปด้วยกันดีกว่า|เข้าร่วมกิลด์
+เพื่อนบ้านที่ดี|เยี่ยมที่ดิน 10 แปลงของชาวเมืองคนอื่น
+มีล้อแล้ว|รับยานพาหนะคันแรก

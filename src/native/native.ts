@@ -12,6 +12,7 @@
 import { Capacitor } from "@capacitor/core";
 import { installOffline } from "./offline";
 import { remindersFrom } from "./notify";
+import { playGamesSoon } from "./playgames";
 import { initPush } from "./push";
 
 export const isNativeApp = Capacitor.isNativePlatform();
@@ -39,6 +40,7 @@ const openExternal = async (url: string) => {
 /** Vibrate briefly for what the server confirmed. */
 export const hapticFor = (cue: string) => {
   if (!isNativeApp) return;
+  if (cue !== "error") playGamesSoon();
   void import("@capacitor/haptics")
     .then(({ Haptics, ImpactStyle, NotificationType }) =>
       cue === "error"
@@ -196,6 +198,8 @@ export async function initNative() {
     }
   }).catch(() => undefined);
   void initPush(go).catch(() => undefined);
+  playGamesSoon();
+  App.addListener("resume", playGamesSoon).catch(() => undefined);
 
   LocalNotifications.addListener("localNotificationActionPerformed", ({ notification }) => {
     const path = (notification.extra as { path?: string } | undefined)?.path;
