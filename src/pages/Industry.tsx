@@ -15,6 +15,7 @@ import {
 } from "@/game/industry/api";
 import { industryStrings, type IndustryStrings } from "@/game/industry/strings";
 import { industryLook, type IndustryLook } from "@/game/industry/look";
+import SendAllButton from "@/game/crew/SendAllButton";
 import { FreePlotArt, IndustryBanner, WorksArt } from "@/game/industry/WorksArt";
 
 const cap = (s: string | null) => (s ? s[0].toUpperCase() + s.slice(1) : "");
@@ -241,6 +242,7 @@ const Industry = () => {
               ))}
             </ul>
           )}
+          {plots.some((p) => p.works) && <SendAllButton />}
           <Link to="/orders" className={`${btnSoft} inline-flex`}><Users className="h-4 w-4" />{t.workersLink}</Link>
           <Fold title={look.how}>
             <p>{t.intro}</p>

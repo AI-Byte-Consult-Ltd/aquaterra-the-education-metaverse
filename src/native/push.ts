@@ -28,12 +28,16 @@ const post = (body: Record<string, unknown>) =>
 let registeredFor: string | null = null;
 
 /** The phone's own question comes only after a tap (askNativePush): the first field, or the banner on the map. */
-const pushPlugin = async () => (await import("@capacitor/push-notifications")).PushNotifications;
+/* The plugin stays inside an object: returned by itself from an async function it is asked for `then`, answers to any name, and the wait never ends. */
+const pushPlugin = async () => {
+  const { PushNotifications } = await import("@capacitor/push-notifications");
+  return { PushNotifications };
+};
 
 /** ask: the phone can still ask; on or off: it has been answered. */
 export const nativePushState = async (): Promise<"on" | "off" | "ask"> => {
   if (Capacitor.getPlatform() !== "android") return "off";
-  const { receive } = await (await pushPlugin()).checkPermissions().catch(() => ({ receive: "denied" as const }));
+  const { receive } = await (await pushPlugin()).PushNotifications.checkPermissions().catch(() => ({ receive: "denied" as const }));
   return receive === "granted" ? "on" : receive === "denied" ? "off" : "ask";
 };
 export const askNativePush = async (): Promise<boolean> => {
@@ -46,7 +50,7 @@ const register = async (ask = false) => {
   // a new language re-registers too, so the server sends pushes in it
   const key = s ? `${s}:${lang()}` : null;
   if (!s || registeredFor === key) return;
-  const PushNotifications = await pushPlugin();
+  const { PushNotifications } = await pushPlugin();
   let p = await PushNotifications.checkPermissions();
   if (ask && (p.receive === "prompt" || p.receive === "prompt-with-rationale")) p = await PushNotifications.requestPermissions();
   if (p.receive !== "granted") return;

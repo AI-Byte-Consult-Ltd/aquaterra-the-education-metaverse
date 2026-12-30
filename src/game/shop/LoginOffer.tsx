@@ -37,8 +37,16 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
 
   useEffect(() => {
     let live = true;
-    void loadCatalogue(session, language).then((c) => {
+    // a store that never answers must not hold back what comes after the offer
+    const late = window.setTimeout(() => {
       if (!live) return;
+      live = false;
+      onClose();
+    }, 10_000);
+    void loadCatalogue(session, language).catch(() => null).then((c) => {
+      window.clearTimeout(late);
+      if (!live) return;
+      if (!c) return onClose();
       const d = pickOffer(c.deals, offersShown());
       if (!d) return onClose();
       markOffer(session);
@@ -47,6 +55,7 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
     });
     return () => {
       live = false;
+      window.clearTimeout(late);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
