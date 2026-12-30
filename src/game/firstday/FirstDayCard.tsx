@@ -161,7 +161,11 @@ export default function FirstDayCard({ session, name, data, reload, onShow, onCh
   }
   if (data.stage === "grow" && field)
     return shell(t.growTitle, t.growText(goodName(tf, field.crop)),
-      <div className="flex h-12 flex-1 items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-400/10 font-display text-2xl font-bold tabular-nums text-emerald-200" dir="ltr">{clock(left)}</div>);
+      <div className="flex h-12 flex-1 items-center justify-center rounded-xl border border-emerald-400/50 bg-emerald-400/10 font-display text-2xl font-bold tabular-nums text-emerald-200" dir="ltr">{clock(left)}</div>,
+      <>
+        {note(t.growNext)}
+        {giftNote}
+      </>);
   if (data.stage === "harvest" && field)
     return shell(t.harvestTitle, t.harvestText(goodName(tf, field.crop)), main(t.harvest, () => void step(() => harvest(session, field.plotId), tf.errors)));
   if (data.stage === "sell" && sale)

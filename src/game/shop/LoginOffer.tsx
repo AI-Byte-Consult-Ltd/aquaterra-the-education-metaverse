@@ -23,7 +23,7 @@ const n = (v: number) => v.toLocaleString("en");
 /** Ink around the letters: shadows, because a text stroke would eat thin scripts. */
 const inked = (w: number) => ({ textShadow: Array.from({ length: 16 }, (_, i) => `${(Math.cos((i * Math.PI) / 8) * w).toFixed(1)}px ${(Math.sin((i * Math.PI) / 8) * w).toFixed(1)}px 0 #17203a`).join(",") + `,0 ${w * 2}px 0 #17203a` });
 
-export default function LoginOffer({ session, onClose, onStarter }: { session: string; onClose: () => void; /** The home of the Starter Pack is paid. */ onStarter: () => void }) {
+export default function LoginOffer({ session, onClose, onStarter }: { session: string; onClose: (/** Left for another place: nothing else should come on top. */ went?: boolean) => void; /** The home of the Starter Pack is paid. */ onStarter: () => void }) {
   const { language } = useLanguage();
   const t = shopStrings(language);
   const te = exchangeStrings(language);
@@ -61,14 +61,14 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
   const ribbon = deal.kind === "wonder" ? t.once : deal.kind === "tide" ? (deal.save ? te.save(deal.save) : null) : tp.once;
   const pictures = deal.kind === "winter" ? [...deal.pictures, "coins:2"] : deal.pictures;
   const go = (to: string) => {
-    onClose();
+    onClose(true);
     navigate(to);
   };
   const act = async () => {
     if (deal.to) return go(deal.to);
     if (!(await buy(deal))) return;
     if (deal.kind === "starter") onStarter();
-    onClose();
+    onClose(deal.kind === "starter");
   };
 
   return (

@@ -6,9 +6,8 @@ import { useAccount } from "@/game/account/AccountContext";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { firstDayBusy } from "@/game/firstday/api";
 import { uiStrings } from "@/game/ui/strings";
+import { CARD_DISMISSED as DISMISSED } from "./quiet";
 import { enableWebPush, syncWebPush, webPushPermission } from "./webPush";
-
-const DISMISSED = "aq-webpush-dismissed";
 
 /**
  * Browser notifications: keeps this browser's subscription linked to the signed-in resident, and once
@@ -21,7 +20,8 @@ const WebPushPrompt = () => {
   const { pathname } = useLocation();
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const inGame = pathname !== "/" && !pathname.startsWith("/start");
+  // the map has its own banner (PushBanner)
+  const inGame = pathname !== "/" && pathname !== "/world" && !pathname.startsWith("/start");
 
   useEffect(() => {
     if (!session) return;
@@ -42,7 +42,10 @@ const WebPushPrompt = () => {
       window.clearInterval(id);
       if (webPushPermission() === "default") setShow(true);
     }, 9000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      setShow(false);
+    };
   }, [session, inGame, language]); // a new language re-links the browser, so pushes come in it
 
   if (!show || !session) return null;

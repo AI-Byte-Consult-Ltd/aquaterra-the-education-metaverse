@@ -24,6 +24,7 @@ export const tr: FirstDayStrings = {
   bonus: (t) => `İlk tarla için NICS'ten +${n(t)} TIDE`,
   growTitle: "Tarlan büyüyor",
   growText: (c) => `${c} yakında olgunlaşacak. Bu arada haritada gezin.`,
+  growNext: "Sırada sen yokken büyüyen bir tarla ekmek var. Hasadı yarın seni bekliyor olacak.",
   harvestTitle: "Hasadın olgunlaştı",
   harvestText: (c) => `${c}: ambarına kaldır.`,
   harvest: "Hasat et",

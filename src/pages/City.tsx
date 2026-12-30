@@ -139,6 +139,7 @@ import { BUILDING_KINDS } from "@/game/nft/api";
 import ThingCard from "@/game/home/ThingCard";
 import FirstDayCard from "@/game/firstday/FirstDayCard";
 import { useFirstDay } from "@/game/firstday/api";
+import HarvestPill from "@/game/farm/HarvestPill";
 import { MapTools, NewsStack } from "@/game/world/Overlay";
 import NextGoal from "@/game/home/NextGoal";
 import AwayCard from "@/game/away/AwayCard";
@@ -147,6 +148,7 @@ import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
 import { packStrings } from "@/game/exchange/packs";
 import LoginOffer from "@/game/shop/LoginOffer";
 import { offerDue } from "@/game/shop/loginOffer";
+import PushBanner from "@/game/push/PushBanner";
 import { shopStrings } from "@/game/shop/strings";
 import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
 import VisitPanel from "@/game/home/VisitPanel";
@@ -1232,6 +1234,7 @@ const City = () => {
   const newcomer = !player || myPlotIds.length === 0 || (myBuildings.length === 0 && things.filter((x) => x.mine).length < 2);
   const pendingIncome = myBuildings.reduce((a, b) => a + (b.pending || 0), 0);
   const myFields = fieldList.filter((x) => myPlotIds.includes(x.id));
+  const myFieldsReady = myFields.map((x) => x.ready);
   const goal: GoalKey = nextGoal({
     guest: status === "guest" || !player,
     plots: myPlotIds.length,
@@ -1274,6 +1277,8 @@ const City = () => {
   }, [first.data]);
   // the full-screen offer at sign-in comes first of all, over an untouched map; never in the first minutes or from a link to a place
   const [loginOffer, setLoginOffer] = useState(false);
+  // the second banner, right after an offer (at sign-in, or while the first field of a newcomer grows): turn notifications on
+  const [pushBanner, setPushBanner] = useState(false);
   const offerAsked = useRef(false);
   const offerReady = !!session && !!player && status === "signed-in" && !!first.data && !firstOn && finale === null;
   useEffect(() => {
@@ -1672,6 +1677,7 @@ const City = () => {
           <div className="hidden md:block">{t.hint}</div>
         </PlaceLine>
         <NewsStack>
+          {!!player && !briefingShown && !awayShown && !tourOpen && !selection && !plotOpen && !bench && <HarvestPill ready={myFieldsReady} />}
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
           {mapFree && !voteOpen && story && <StoryPill story={story} onClick={goOn} />}
@@ -1794,7 +1800,11 @@ const City = () => {
         )}
         {briefingShown && briefing && !tourOpen && !selection && !plotOpen && <Briefing data={briefing} gift={first.data?.gotGift ? "got" : first.data?.gift ? "next" : undefined} onClose={closeBriefing} />}
         {offerOpen && session && player?.email && !briefingShown && !awayShown && !tourOpen && !selection && !plotOpen && (
-          <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)}
+          <StarterOffer session={session} email={player.email}
+            onClose={() => {
+              setOfferOpen(false);
+              setPushBanner(true);
+            }}
             onBought={() => {
               toast(tpack.homeReady);
               void loadBuilt();
@@ -1802,11 +1812,17 @@ const City = () => {
         )}
 
         {loginOffer && session && (
-          <LoginOffer session={session} onClose={() => setLoginOffer(false)}
+          <LoginOffer session={session}
+            onClose={(went) => {
+              setLoginOffer(false);
+              if (!went) setPushBanner(true);
+            }}
             onStarter={() => {
               void loadBuilt();
             }} />
         )}
+
+        {pushBanner && session && <PushBanner session={session} onClose={() => setPushBanner(false)} />}
 
         {tourOpen && player && !selection && !plotOpen && (
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />
