@@ -148,6 +148,7 @@ import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
 import { packStrings } from "@/game/exchange/packs";
 import LoginOffer from "@/game/shop/LoginOffer";
 import { offerDue } from "@/game/shop/loginOffer";
+import PromoPill from "@/game/exchange/PromoPill";
 import PushBanner from "@/game/push/PushBanner";
 import { shopStrings } from "@/game/shop/strings";
 import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
@@ -1287,12 +1288,16 @@ const City = () => {
     if (!quietRef.current && offerDue(session)) setLoginOffer(true);
   }, [offerReady, session]);
   // the Starter Pack offer comes once, to residents with land and no home of their own yet
-  // in the first minutes it waits until the first field grows, never between two taps
-  const offerTime = finale === null && (first.data?.stage === "done" || first.data?.stage === "grow");
+  // in the first minutes, while the first field grows, never between two taps; later the offer at sign-in shows the pack
+  const offerTime = finale === null && first.data?.stage === "grow";
   const wantsHome = buildingsKnown && myPlotIds.length > 0 && myBuildings.length === 0 && !freeHome;
   useEffect(() => {
     if (wantsHome && offerTime && player?.email && !starterOfferSeen(player.email)) setOfferOpen(true);
   }, [wantsHome, offerTime, player?.email]);
+  // notifications are offered while the first field grows, also when there is no pack to offer before
+  useEffect(() => {
+    if (offerTime && buildingsKnown && myPlotIds.length > 0 && player?.email && (!wantsHome || starterOfferSeen(player.email)) && !offerOpen) setPushBanner(true);
+  }, [offerTime, buildingsKnown, myPlotIds.length, wantsHome, offerOpen, player?.email]);
   // a vote never comes on top of another card, and only one comes by itself per visit
   // on the bench of a pier: evening, and the lights of the shore
   const [bench, setBench] = useState<string | null>(null);
@@ -1679,6 +1684,7 @@ const City = () => {
         <NewsStack>
           {!!player && !briefingShown && !awayShown && !tourOpen && !selection && !plotOpen && !bench && <HarvestPill ready={myFieldsReady} />}
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
+          <PromoPill hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!bench} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
           {mapFree && !voteOpen && story && <StoryPill story={story} onClick={goOn} />}
           {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}

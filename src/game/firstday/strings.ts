@@ -42,8 +42,6 @@ export interface FirstDayStrings {
   finaleText: (hours: number) => string;
   gift: string;
   gotGift: string;
-  notify: string;
-  notifyOn: string;
   close: string;
 }
 
@@ -82,8 +80,6 @@ const en: FirstDayStrings = {
   finaleText: (h) => `The next harvest is ripe in ${h} hours.`,
   gift: "Tomorrow your daily chest also holds a firefly tree for your plot.",
   gotGift: "The chest held a firefly tree! It waits in your storeroom.",
-  notify: "Tell me when it is ripe",
-  notifyOn: "We will tell you when it is ripe.",
   close: "Close",
 };
 const vi: FirstDayStrings = {
@@ -121,8 +117,6 @@ const vi: FirstDayStrings = {
   finaleText: (h) => `Vụ tiếp theo chín sau ${h} giờ.`,
   gift: "Ngày mai rương hằng ngày còn có cây đom đóm cho lô đất của bạn.",
   gotGift: "Trong rương có cây đom đóm! Nó đang chờ trong kho đồ.",
-  notify: "Báo cho tôi khi chín",
-  notifyOn: "Chúng tôi sẽ báo khi cây chín.",
   close: "Đóng",
 };
 const zh: FirstDayStrings = {
@@ -160,8 +154,6 @@ const zh: FirstDayStrings = {
   finaleText: (h) => `下一次收成在 ${h} 小時後。`,
   gift: "明天的每日寶箱裡還有一棵螢火蟲樹，可以放在你的地塊上。",
   gotGift: "寶箱裡有一棵螢火蟲樹！它在你的儲藏室裡。",
-  notify: "成熟時通知我",
-  notifyOn: "成熟時我們會通知你。",
   close: "關閉",
 };
 const id: FirstDayStrings = {
@@ -199,8 +191,6 @@ const id: FirstDayStrings = {
   finaleText: (h) => `Panen berikutnya matang dalam ${h} jam.`,
   gift: "Besok peti harianmu juga berisi pohon kunang-kunang untuk tanahmu.",
   gotGift: "Peti berisi pohon kunang-kunang! Pohon itu menunggu di gudangmu.",
-  notify: "Beri tahu saat matang",
-  notifyOn: "Kami akan memberi tahu saat sudah matang.",
   close: "Tutup",
 };
 const fr: FirstDayStrings = {
@@ -238,8 +228,6 @@ const fr: FirstDayStrings = {
   finaleText: (h) => `La prochaine récolte sera mûre dans ${h} heures.`,
   gift: "Demain, votre coffre quotidien contiendra aussi un arbre à lucioles pour votre parcelle.",
   gotGift: "Le coffre contenait un arbre à lucioles ! Il vous attend dans votre réserve.",
-  notify: "Prévenez-moi quand c'est mûr",
-  notifyOn: "Nous vous préviendrons quand ce sera mûr.",
   close: "Fermer",
 };
 const it: FirstDayStrings = {
@@ -277,8 +265,6 @@ const it: FirstDayStrings = {
   finaleText: (h) => `Il prossimo raccolto matura tra ${h} ore.`,
   gift: "Domani il forziere quotidiano conterrà anche un albero delle lucciole per il tuo terreno.",
   gotGift: "Nel forziere c'era un albero delle lucciole! Ti aspetta nel deposito.",
-  notify: "Avvisami quando è maturo",
-  notifyOn: "Ti avviseremo quando sarà maturo.",
   close: "Chiudi",
 };
 const de: FirstDayStrings = {
@@ -316,8 +302,6 @@ const de: FirstDayStrings = {
   finaleText: (h) => `Die nächste Ernte ist in ${h} Stunden reif.`,
   gift: "Morgen liegt in deiner Tagestruhe auch ein Glühwürmchenbaum für dein Grundstück.",
   gotGift: "In der Truhe lag ein Glühwürmchenbaum! Er wartet in deinem Lager.",
-  notify: "Sag mir, wenn es reif ist",
-  notifyOn: "Wir sagen dir Bescheid, wenn es reif ist.",
   close: "Schließen",
 };
 const ar: FirstDayStrings = {
@@ -355,8 +339,6 @@ const ar: FirstDayStrings = {
   finaleText: (h) => `المحصول التالي ينضج خلال ${h} ساعة.`,
   gift: "غدًا يحتوي صندوقك اليومي أيضًا على شجرة يراعات لأرضك.",
   gotGift: "كان في الصندوق شجرة يراعات! إنها بانتظارك في المستودع.",
-  notify: "أخبرني عندما ينضج",
-  notifyOn: "سنخبرك عندما ينضج.",
   close: "إغلاق",
 };
 const bg: FirstDayStrings = {
@@ -394,8 +376,6 @@ const bg: FirstDayStrings = {
   finaleText: (h) => `Следващата реколта узрява след ${h} часа.`,
   gift: "Утре в дневния сандък ще има и дърво със светулки за парцела ви.",
   gotGift: "В сандъка имаше дърво със светулки! Чака ви в склада.",
-  notify: "Кажете ми, когато узрее",
-  notifyOn: "Ще ви кажем, когато узрее.",
   close: "Затвори",
 };
 
@@ -434,8 +414,6 @@ const es: FirstDayStrings = {
   finaleText: (h) => `La próxima cosecha estará lista en ${h} horas.`,
   gift: "Mañana tu cofre diario tendrá también un árbol de luciérnagas para tu parcela.",
   gotGift: "¡En el cofre había un árbol de luciérnagas! Te espera en tu depósito.",
-  notify: "Avísame cuando esté lista",
-  notifyOn: "Te avisaremos cuando esté lista.",
   close: "Cerrar",
 };
 
@@ -474,8 +452,6 @@ const pt: FirstDayStrings = {
   finaleText: (h) => `A próxima colheita fica pronta em ${h} horas.`,
   gift: "Amanhã seu baú diário também terá uma árvore de vaga-lumes para o seu lote.",
   gotGift: "Havia uma árvore de vaga-lumes no baú! Ela espera no seu depósito.",
-  notify: "Avise quando estiver pronta",
-  notifyOn: "Avisaremos quando estiver pronta.",
   close: "Fechar",
 };
 
@@ -514,8 +490,6 @@ const ja: FirstDayStrings = {
   finaleText: (h) => `次の収穫は${h}時間後です。`,
   gift: "明日の毎日の宝箱には、区画に植えるホタルの木も入っています。",
   gotGift: "宝箱にホタルの木が入っていました！保管庫で待っています。",
-  notify: "実ったら知らせて",
-  notifyOn: "実ったらお知らせします。",
   close: "閉じる",
 };
 
@@ -554,8 +528,6 @@ const ko: FirstDayStrings = {
   finaleText: (h) => `다음 수확은 ${h}시간 뒤입니다.`,
   gift: "내일 일일 상자에는 부지에 놓을 반딧불이 나무도 들어 있습니다.",
   gotGift: "상자에 반딧불이 나무가 들어 있었습니다! 보관함에서 기다리고 있습니다.",
-  notify: "익으면 알려 주기",
-  notifyOn: "익으면 알려 드리겠습니다.",
   close: "닫기",
 };
 

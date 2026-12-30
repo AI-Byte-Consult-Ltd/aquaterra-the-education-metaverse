@@ -1,4 +1,4 @@
-/** What lies over the map folds away on a phone: the news into a bell, the map buttons into one button. */
+/** What lies over the map folds away: the news into a bell, and on a phone the map buttons into one button. */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Bell, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -24,17 +24,16 @@ export function useTapAway(ref: RefObject<HTMLElement | null>, on: boolean, onAw
 
 const round = "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-background/85 shadow-lg backdrop-blur";
 
-// the news opens by itself once per visit, not each time the map comes back
-let peeked = false;
-
-/** The pills with news. On a phone they show for a moment and fold into a bell with their number. */
+/**
+ * All news of the game waits in one bell with its number, on every screen; nothing lies over the map by itself
+ * (Alexander, 2026-12-30).
+ */
 export function NewsStack({ children }: { children: ReactNode }) {
-  const phone = useIsMobile();
   const t = overlayStrings(useLanguage().language);
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [count, setCount] = useState(0);
-  const [open, setOpen] = useState(!peeked);
+  const [open, setOpen] = useState(false);
   // some pills decide by themselves whether they show, so the number is read from the page
   useEffect(() => {
     const el = list.current;
@@ -46,29 +45,17 @@ export function NewsStack({ children }: { children: ReactNode }) {
     return () => seen.disconnect();
   }, []);
   const any = count > 0;
-  useEffect(() => {
-    if (!phone || !any || peeked) return;
-    const id = window.setTimeout(() => {
-      peeked = true;
-      setOpen(false);
-    }, PEEK_MS);
-    return () => window.clearTimeout(id);
-  }, [phone, any]);
-  const fold = () => {
-    peeked = true;
-    setOpen(false);
-  };
-  useTapAway(box, phone && open && any, fold);
-  const shown = !phone || open;
+  const fold = () => setOpen(false);
+  useTapAway(box, open && any, fold);
   return (
     <div ref={box} className="pointer-events-none absolute left-3 top-[4.25rem] z-10 flex max-w-[calc(100%-5rem)] flex-col items-start gap-2 [&>*]:pointer-events-auto">
-      {phone && any && (
-        <button onClick={() => (open ? fold() : setOpen(true))} aria-expanded={open} aria-label={`${t.news}: ${count}`} title={t.news} className={`${round} border-amber-300/70 text-amber-200`}>
+      {any && (
+        <button onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`${t.news}: ${count}`} title={t.news} className={`${round} border-amber-300/70 text-amber-200`}>
           {open ? <ChevronUp className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
           {!open && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[11px] font-bold tabular-nums text-black">{count}</span>}
         </button>
       )}
-      <div ref={list} onClick={phone ? fold : undefined} className={shown ? "flex max-w-full flex-col items-start gap-2 animate-in fade-in" : "hidden"}>
+      <div ref={list} onClick={fold} className={open ? "flex max-w-full flex-col items-start gap-2 animate-in fade-in" : "hidden"}>
         {children}
       </div>
     </div>
