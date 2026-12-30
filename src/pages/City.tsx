@@ -1717,7 +1717,7 @@ const City = () => {
           {!!player && !briefingShown && !awayShown && !tourOpen && !selection && !plotOpen && !bench && <HarvestPill ready={myFieldsReady} />}
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
           <PromoPill hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!bench} />
-          <HundredPill data={hundred} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!bench} onWall={goWall} />
+          <HundredPill data={hundred} guest={!player} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!bench} onWall={goWall} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
           {mapFree && !voteOpen && story && <StoryPill story={story} onClick={goOn} />}
           {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}
