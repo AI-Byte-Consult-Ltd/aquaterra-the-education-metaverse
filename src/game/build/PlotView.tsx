@@ -40,6 +40,8 @@ import type { BuildStrings } from "./strings";
 import { fetchCatalog, materialsSaving, recipeFor, type MyIndustry } from "@/game/industry/api";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { loadStaff, staffPlan, type PlotStaff } from "@/game/orders/workers";
+import SendAllButton from "@/game/crew/SendAllButton";
+import { canSendAll } from "@/game/crew/plan";
 import { CrewHelp, CrewPlaceCard, HireBuilders, useCrews, type Crews } from "@/game/crew/CrewPanel";
 import PierPanel, { pierStrings } from "./PierPanel";
 import IslandPanel from "@/game/islands/IslandPanel";
@@ -140,7 +142,7 @@ function PlotWorkers({ world, plot, crews }: { world: World; plot: Plot; crews: 
     <section className="space-y-1 rounded-xl border border-orange-400/40 bg-orange-400/5 p-3 text-sm">
       <h3 className="flex items-center gap-1.5 font-semibold text-orange-200"><Users className="h-4 w-4" />{t.workers}</h3>
       {st?.people !== undefined && <p>{t.lives(st.people)}</p>}
-      {place && <><CrewPlaceCard p={place} crews={crews!} /><CrewHelp view={crews!.view!} /></>}
+      {place && <><CrewPlaceCard p={place} crews={crews!} />{canSendAll(crews!.view) && crews!.view!.places.length > 1 && <SendAllButton />}<CrewHelp view={crews!.view!} /></>}
       {!place && st?.jobs !== undefined && (
         <p>
           {t.jobs(st.workers ?? 0, st.jobs, Math.round((st.output ?? 1) * 100))}

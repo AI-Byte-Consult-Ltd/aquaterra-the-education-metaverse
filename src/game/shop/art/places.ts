@@ -129,6 +129,19 @@ export const PLACES: Record<string, Art> = {
     b.f("M4 74 H92 V82 H4Z", "#26324c", 4, 92);
     for (const [x, r] of [[20, 10], [43, 10], [74, 14]]) { b.o(x, 95 - r, r, "#17203a"); b.b(x, 95 - r, r * 0.7, "#e4573a"); b.o(x, 95 - r, r * 0.24, "#ffd54a"); }
   },
+  workers(b) {
+    const one = (x: number, y: number, r: number, coat: string, hat: string) => {
+      b.f(`M${x - r * 1.35} ${y + r * 3} V${y + r * 1.7} Q${x - r * 1.35} ${y + r * 0.8} ${x} ${y + r * 0.8} Q${x + r * 1.35} ${y + r * 0.8} ${x + r * 1.35} ${y + r * 1.7} V${y + r * 3}Z`, coat, x - r * 1.35, x + r * 1.35);
+      b.b(x, y, r, "#f3c39a");
+      b.f(`M${x - r * 1.05} ${y - r * 0.2} Q${x - r} ${y - r * 1.4} ${x} ${y - r * 1.4} Q${x + r} ${y - r * 1.4} ${x + r * 1.05} ${y - r * 0.2}Z`, hat, x - r, x + r);
+      b.f(`M${x - r * 1.35} ${y - r * 0.3} h${r * 2.7} v${r * 0.32} h${-r * 2.7}Z`, hat, x - r * 1.35, x + r * 1.35);
+      b.o(x - r * 0.36, y + r * 0.3, r * 0.11, "#17203a");
+      b.o(x + r * 0.36, y + r * 0.3, r * 0.11, "#17203a");
+    };
+    one(22, 40, 13, "#2f9e58", "#ffffff");
+    one(78, 40, 13, "#2476c7", "#ffffff");
+    one(50, 46, 17, "#f2792b", "#ffd54a");
+  },
   agency(b) {
     b.f("M66 14 H78 V36 H66Z", "#a34a31", 66, 78);
     b.f("M14 50 L46 20 L78 50 V94 H14Z", "#fff0cf", 14, 78);

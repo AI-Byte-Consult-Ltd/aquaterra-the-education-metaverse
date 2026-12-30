@@ -43,6 +43,7 @@ import { Garland, WinterGift } from "@/game/winter/Festive";
 import { snowOn, useSnow, useWinter } from "@/game/winter/season";
 import { caravanSpot, fetchCaravan } from "@/game/caravan/api";
 import { caravanStrings } from "@/game/caravan/strings";
+import { sendAllStrings } from "@/game/crew/sendAllStrings";
 import { loadStaff, staffPlan, type Walker } from "@/game/orders/workers";
 import type { MapField } from "@/game/farm/map";
 import { buildOn, fetchBuildMap, fetchMyBuildings, toBuilt, type BuildRules, type MyBuilding } from "@/game/build/api";
@@ -1610,6 +1611,7 @@ const City = () => {
                 { to: "/farm", label: tfarm.short, tone: "emerald" },
                 { to: "/sea", label: tsea.short, tone: "sky" },
                 { to: "/industry", label: t.menuIndustry, tone: "orange" },
+                ...(player ? [{ to: "/workers", label: sendAllStrings(language).title, tone: "amber" as const }] : []),
                 { to: "/workshop", label: t.menuWorkshop, tone: "amber" },
                 { to: "/freight", label: tfreight.short, tone: "amber" },
                 { to: "/agency", label: tagency.short, tone: "amber" },

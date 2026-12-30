@@ -79,6 +79,7 @@ import Mind from "./pages/Mind";
 import Rich from "./pages/Rich";
 import Offers from "./pages/Offers";
 import Shop from "./pages/Shop";
+import Workers from "./pages/Workers";
 import Bank from "./pages/Bank";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
@@ -183,6 +184,7 @@ const App = () => (
             <Route path="/mind" element={<Mind />} />
             <Route path="/rich" element={<Rich />} />
             <Route path="/shop" element={<Shop />} />
+            <Route path="/workers" element={<RequireAccount><Workers /></RequireAccount>} />
             <Route path="/offers" element={<Offers />} />
             <Route path="/state/journal" element={<JournalPage />} />
             <Route path="/state/districts" element={<DistrictsPage />} />
