@@ -7,6 +7,10 @@ C = {  # length, beat, whooshes [start, dur], hits, bells, night from-to, energe
  "lanterns": dict(n=13.5, beat=.5, whoosh=[(6,1.2),(11.7,1.6)], hits=[4.5,7.5], sparkle=[4,4.4,4.8,5.2,5.6,6,7.4,8.9,10.4], night=(3.8,12.6), drive=(6,11.5)),
  "zoomout": dict(n=15, beat=.5, whoosh=[(.3,5.4),(7.5,1.9),(12,2.5)], hits=[6,9.4], sparkle=[6.4,6.8,7.2,9.5,10.5,11.5], night=(6.3,13.2), drive=(2,11.9)),
  "nicsai": dict(n=15.75, beat=.5, whoosh=[(3,2.4),(6,1.1),(9,1.4),(10.5,1.3),(13.9,1.6)], hits=[.75,6,8,11.8], sparkle=[.8,6.5,6.8,7.1,7.4,7.7,8,11.4,12.1], night=(0,11.2), drive=(3,13.9)),
+ "edge": dict(n=14.25, beat=.5, whoosh=[(0,2.4),(2.4,2.6),(5.2,1.8),(8.2,1.6),(11.4,2.2)], hits=[2.5,6.9,9.7], sparkle=[5.4,5.9,6.4,6.9,8.6,9.1,12.4], night=(2,9.2), drive=(5,13.5)),
+ "countdown": dict(n=14.4, beat=.45, whoosh=[(.9*i,.45) for i in range(1,10)]+[(8.7,1.6),(12.4,1.6)], hits=[.9*i for i in range(10)]+[9], sparkle=[9,9.3,9.6,9.9,10.2,10.5,10.8,11.4,12], night=None, drive=(0,12.6)),
+ "snowmelt": dict(n=14, beat=.5, whoosh=[(1,.9)]+[(2+2*i,.5) for i in range(5)]+[(2.8+2*i,.8) for i in range(5)]+[(12,1.4)], hits=[1.4]+[3.2+2*i for i in range(5)], sparkle=[1.5]+[3.3+2*i for i in range(5)]+[12.6], night=None, drive=(0,12)),
+ "quiz": dict(n=15, beat=.5, whoosh=[(2.2*i,.5) for i in range(1,6)]+[(13.2,1.5)], hits=[1.45+2.2*i for i in range(6)], sparkle=[1.45+2.2*i for i in range(6)], night=None, drive=(0,13.2)),
  "daynight": dict(n=15, beat=.375, whoosh=[(1.5*i,.55) for i in range(1,8)]+[(12,1.1),(14.2,.8)], hits=[.75+1.5*i for i in range(8)], sparkle=[.85+1.5*i for i in range(8)], night=None, drive=(0,12)),
 }
 name, out = sys.argv[1:3]; c = C[name]; N = int(SR*(c["n"]+4)); L = np.zeros(N); R = np.zeros(N); rng = np.random.default_rng(7)

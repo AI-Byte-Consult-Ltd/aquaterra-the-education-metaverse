@@ -45,13 +45,15 @@ const kit=function(D){const K={};const cl=K.cl=v=>Math.max(0,Math.min(1,v));
   window.hour=-1;window.setHour=h=>{if(h!==hour){hour=h;R.refreshDaylight(new Date(2026,11,29,Math.floor(h),Math.round((h%1)*60)))}};
   window.setRot=n=>{let g=0;while(R.rotation!==((n%4)+4)%4&&g++<4){R.rotate(1);R.turning=null}};
   window.frame=t=>{const f=S.at(t);const T=200000+t*1000;
-   const paint=h=>{setHour(h);if(f.turn!=null){setRot(f.rot);R.camera={...f.cam};D(T);R.rotate(1);R.turning.start=T-f.turn*420;D(T);R.turning=null}
+   const paint=(h,w=true)=>{if(R.winter!==w){R.winter=w;hour=-1}setHour(h);if(f.turn!=null){setRot(f.rot);R.camera={...f.cam};D(T);R.rotate(1);R.turning.start=T-f.turn*420;D(T);R.turning=null}
     else{setRot(f.rot||0);R.camera={...f.cam};D(T)}};
    R.drawStelePosts=f.posts?posts:()=>{};
    paint(f.night>=1?23:13);
    o.globalAlpha=1;
    if(f.night>0&&f.night<1){o.drawImage(CV,0,0);paint(23);o.globalAlpha=f.night;o.drawImage(CV,0,0);o.globalAlpha=1}
    else o.drawImage(CV,0,0);
+   // the same picture without the holiday snow comes in from the left (f.wipe 0..1)
+   if(f.wipe>0){paint(f.night>=1?23:13,false);const x=1080*f.wipe;o.save();o.beginPath();o.rect(0,0,x,1920);o.clip();o.drawImage(CV,0,0);o.restore();if(x<1080){o.fillStyle='#fff';o.fillRect(x-5,0,10,1920)}}
    S.overlay(o,t,f)};
  });
  await p.evaluate(`window.K=(${kit.toString()})(${JSON.stringify(scene.data)});window.S=(${scene.setup.toString()})(${JSON.stringify(scene.data)},K)`);
