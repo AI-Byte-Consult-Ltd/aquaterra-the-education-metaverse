@@ -1,0 +1,125 @@
+<en-US>
+• Send all your workers with one button: choose what matters most and where they go.
+• The menu and the Prices page now come in pictures.
+• From 1 January: the “100 Founders of 2027” offer with a golden lighthouse.
+</en-US>
+<zh-CN>
+• 一键派出所有工人：选择最重要的目标和去处。
+• 菜单和“价格”页面现在都配上了图画。
+• 1 月 1 日起：“2027 百位创始人”活动，附金色灯塔。
+</zh-CN>
+<zh-TW>
+• 一鍵派出所有工人：選擇最重要的目標和去處。
+• 選單和「價格」頁面現在都配上了圖畫。
+• 1 月 1 日起：「2027 百位創始人」活動，附金色燈塔。
+</zh-TW>
+<hi-IN>
+• एक बटन से सभी कामगार भेजें: चुनें कि सबसे ज़रूरी क्या है और वे कहाँ जाएँ।
+• मेनू और कीमतों का पेज अब तस्वीरों में है।
+• 1 जनवरी से: सुनहरे लाइटहाउस के साथ “2027 के 100 संस्थापक” ऑफ़र।
+</hi-IN>
+<es-ES>
+• Envía a todos tus trabajadores con un botón: elige qué importa más y adónde van.
+• El menú y la página de precios ahora tienen ilustraciones.
+• Desde el 1 de enero: la oferta «100 fundadores de 2027» con un faro dorado.
+</es-ES>
+<es-419>
+• Envía a todos tus trabajadores con un botón: elige qué importa más y adónde van.
+• El menú y la página de precios ahora tienen ilustraciones.
+• Desde el 1 de enero: la oferta “100 fundadores de 2027” con un faro dorado.
+</es-419>
+<ar>
+• أرسل كل عمالك بزر واحد: اختر الأهم والمكان الذي يذهبون إليه.
+• القائمة وصفحة الأسعار أصبحتا بالصور.
+• ابتداءً من 1 يناير: عرض «100 مؤسس لعام 2027» مع منارة ذهبية.
+</ar>
+<fr-FR>
+• Envoyez tous vos ouvriers d’un seul bouton : choisissez la priorité et les lieux.
+• Le menu et la page des prix sont maintenant illustrés.
+• Dès le 1er janvier : l’offre « 100 fondateurs de 2027 » avec un phare doré.
+</fr-FR>
+<bn-BD>
+• এক বোতামে সব কর্মী পাঠান: কোনটি সবচেয়ে জরুরি আর তারা কোথায় যাবে, বেছে নিন।
+• মেনু ও দামের পাতা এখন ছবিতে।
+• ১ জানুয়ারি থেকে: সোনালি বাতিঘরসহ “২০২৭ সালের ১০০ প্রতিষ্ঠাতা” অফার।
+</bn-BD>
+<pt-BR>
+• Envie todos os trabalhadores com um botão: escolha o que mais importa e para onde vão.
+• O menu e a página de preços agora têm ilustrações.
+• A partir de 1º de janeiro: a oferta “100 fundadores de 2027” com um farol dourado.
+</pt-BR>
+<pt-PT>
+• Envie todos os trabalhadores com um botão: escolha o que mais importa e para onde vão.
+• O menu e a página de preços têm agora ilustrações.
+• A partir de 1 de janeiro: a oferta “100 fundadores de 2027” com um farol dourado.
+</pt-PT>
+<ur>
+• ایک بٹن سے تمام کارکن بھیجیں: چنیں کہ سب سے اہم کیا ہے اور وہ کہاں جائیں۔
+• مینو اور قیمتوں کا صفحہ اب تصویروں میں ہے۔
+• 1 جنوری سے: سنہرے لائٹ ہاؤس کے ساتھ “2027 کے 100 بانی” پیشکش۔
+</ur>
+<id>
+• Kirim semua pekerja dengan satu tombol: pilih yang terpenting dan ke mana mereka pergi.
+• Menu dan halaman Harga kini bergambar.
+• Mulai 1 Januari: penawaran “100 Pendiri 2027” dengan mercusuar emas.
+</id>
+<de-DE>
+• Schicke alle Arbeiter mit einem Knopf los: Wähle, was am wichtigsten ist und wohin sie gehen.
+• Das Menü und die Preisseite haben jetzt Bilder.
+• Ab 1. Januar: das Angebot „100 Gründer 2027“ mit goldenem Leuchtturm.
+</de-DE>
+<ja-JP>
+• ボタンひとつで全員の働き手を派遣。優先することと行き先を選べます。
+• メニューと価格ページが絵つきになりました。
+• 1月1日から：金色の灯台がもらえる「2027年の100人の創設者」。
+</ja-JP>
+<mr-IN>
+• एका बटणाने सर्व कामगार पाठवा: सर्वात महत्त्वाचे काय आणि ते कुठे जातील ते निवडा.
+• मेनू आणि किमतींचे पान आता चित्रांत आहे.
+• 1 जानेवारीपासून: सोनेरी दीपगृहासह “2027 चे 100 संस्थापक” ऑफर.
+</mr-IN>
+<vi>
+• Cử tất cả công nhân chỉ với một nút: chọn điều quan trọng nhất và nơi họ đến.
+• Menu và trang Giá giờ có hình minh họa.
+• Từ ngày 1 tháng 1: ưu đãi “100 nhà sáng lập 2027” với ngọn hải đăng vàng.
+</vi>
+<te-IN>
+• ఒకే బటన్‌తో కార్మికులందరినీ పంపండి: ఏది ముఖ్యమో, ఎక్కడికి వెళ్లాలో ఎంచుకోండి.
+• మెనూ, ధరల పేజీ ఇప్పుడు బొమ్మలతో ఉన్నాయి.
+• జనవరి 1 నుండి: బంగారు లైట్‌హౌస్‌తో “2027 యొక్క 100 వ్యవస్థాపకులు” ఆఫర్.
+</te-IN>
+<tr-TR>
+• Tüm işçileri tek düğmeyle gönder: en önemli olanı ve gidecekleri yeri seç.
+• Menü ve Fiyatlar sayfası artık resimli.
+• 1 Ocak’tan itibaren: altın deniz fenerli “2027’nin 100 Kurucusu” teklifi.
+</tr-TR>
+<th>
+• ส่งคนงานทั้งหมดด้วยปุ่มเดียว: เลือกสิ่งที่สำคัญที่สุดและที่ที่จะไป
+• เมนูและหน้าราคามีภาพประกอบแล้ว
+• ตั้งแต่ 1 มกราคม: ข้อเสนอ “100 ผู้ก่อตั้งแห่งปี 2027” พร้อมประภาคารทองคำ
+</th>
+<ta-IN>
+• ஒரே பொத்தானில் எல்லாப் பணியாளர்களையும் அனுப்புங்கள்: எது முக்கியம், எங்கே செல்ல வேண்டும் என்று தேர்வு செய்யுங்கள்.
+• மெனுவும் விலைப் பக்கமும் இப்போது படங்களுடன்.
+• ஜனவரி 1 முதல்: தங்கக் கலங்கரை விளக்கத்துடன் “2027 இன் 100 நிறுவனர்கள்” சலுகை.
+</ta-IN>
+<ko-KR>
+• 버튼 하나로 모든 일꾼을 보내세요. 무엇이 중요한지, 어디로 갈지 고르면 됩니다.
+• 메뉴와 가격 페이지에 그림이 생겼습니다.
+• 1월 1일부터: 황금 등대를 드리는 ‘2027년 창립자 100인’.
+</ko-KR>
+<fil>
+• Ipadala ang lahat ng manggagawa sa isang pindot: piliin ang pinakamahalaga at kung saan sila pupunta.
+• May mga larawan na ang menu at ang pahina ng mga presyo.
+• Simula Enero 1: ang alok na “100 Tagapagtatag ng 2027” na may gintong parola.
+</fil>
+<it-IT>
+• Invia tutti i lavoratori con un solo pulsante: scegli cosa conta di più e dove vanno.
+• Il menu e la pagina dei prezzi ora hanno le illustrazioni.
+• Dal 1° gennaio: l’offerta “100 fondatori del 2027” con un faro dorato.
+</it-IT>
+<bg>
+• Изпратете всички работници с един бутон: изберете кое е най-важно и къде да отидат.
+• Менюто и страницата с цени вече са с картинки.
+• От 1 януари: офертата „100 основатели на 2027“ със златен фар.
+</bg>
