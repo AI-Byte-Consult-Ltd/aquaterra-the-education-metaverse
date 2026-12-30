@@ -25,6 +25,11 @@ import { hillStrings } from "@/game/founders/hillStrings";
 import { monumentStrings } from "@/game/founders/monumentStrings";
 import MonumentCard from "@/game/founders/MonumentCard";
 import { useFounders } from "@/game/founders/useFounders";
+import { WALL_AT } from "@/game/founders/park";
+import HundredPanel from "@/game/hundred/HundredPanel";
+import HundredPill from "@/game/hundred/HundredPill";
+import { fireworksOn, leftOf, phaseOf } from "@/game/hundred/state";
+import { hundredStrings } from "@/game/hundred/strings";
 import type { FoundersAnswer } from "@/game/exchange/api";
 import PlaceLine from "@/game/world/PlaceLine";
 import { nextVote, useVotes, type IdeaVote } from "@/game/ideas/votes";
@@ -175,6 +180,8 @@ type Selection =
   | { kind: "stele"; id: SteleId }
   /** Expo Park or Expo Hills: one of the monuments, or the place itself. */
   | { kind: "monument"; id: AnyMonument | null; hills?: boolean }
+  /** The wall of the 100 Founders of 2027. */
+  | { kind: "wall" }
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
@@ -365,6 +372,16 @@ const City = () => {
   useEffect(() => {
     if (founderRoll) showNames(founderRoll);
   }, [founderRoll, showNames]);
+  const hundred = founderRoll?.hundred ?? null;
+  const thundred = hundredStrings(language);
+  const showWall = () => {
+    if (!hundred || !rendererRef.current) return;
+    rendererRef.current.setWall({ taken: new Set(hundred.wall.map((w) => w.n)), label: phaseOf(hundred) === "over" ? thundred.wall : `${thundred.wall} · ${thundred.left(leftOf(hundred), hundred.seats)}` });
+    rendererRef.current.fireworks = fireworksOn(hundred);
+  };
+  const showWallRef = useRef(showWall);
+  showWallRef.current = showWall;
+  useEffect(() => showWallRef.current(), [hundred, language]);
   const [lanterns, setLanterns] = useState<Lanterns>({ homes: [], ribbons: new Map(), founders: new Map() });
   const lanternsRef = useRef(lanterns);
   const takeLanterns = useCallback((l: Lanterns) => {
@@ -731,11 +748,12 @@ const City = () => {
         nft: nftThings,
         nftGallery,
         arrangement,
+        lights: hundred?.wall,
         colorHex: (c) => (c ? COLOR_HEX[c] ?? null : null),
       }),
     // nowTick: a trip that ends shows its badge within half a minute
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [city, myPlotIds, built, piers, home.garage, home.sea, home.decor, nftThings, nftGallery, home.skew, arrangement, nowTick],
+    [city, myPlotIds, built, piers, home.garage, home.sea, home.decor, nftThings, nftGallery, home.skew, arrangement, hundred, nowTick],
   );
   const thingsRef = useRef<Thing[]>([]);
   thingsRef.current = things;
@@ -828,6 +846,7 @@ const City = () => {
     r.monumentLabels = Object.fromEntries([...MONUMENTS.map((m) => [m.id, tmon.items[m.id][0]]), ...HILLS.map((m) => [m.id, th.items[m.id][0]])]);
     r.monumentOwners = monumentOwnersRef.current;
     r.monumentFree = tmon.free;
+    showWallRef.current();
     const size = () => {
       const rect = wrap.getBoundingClientRect();
       r.resize(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, 2));
@@ -930,6 +949,13 @@ const City = () => {
     select({ kind: "monument", id: null });
   };
 
+  const goWall = () => {
+    const phone = window.innerWidth < 768;
+    rendererRef.current?.focusPoint(PARK_MID.x + WALL_AT.dx, PARK_MID.y + WALL_AT.dy, phone ? 1.7 : 2);
+    rendererRef.current?.pan(0, phone ? -window.innerHeight * 0.2 : 60);
+    select({ kind: "wall" });
+  };
+
   const showHills = () => {
     const phone = window.innerWidth < 768;
     rendererRef.current?.focusPoint(HILLS_MID.x, HILLS_MID.y, phone ? 0.42 : 0.85);
@@ -948,6 +974,7 @@ const City = () => {
     if (pier) showPier(pier);
     if (at && isPark(at)) showPark();
     if (at && isHills(at)) showHills();
+    if (at === "wall") goWall();
     if (plot) select({ kind: "plot", plot }, true);
     // from My plots: straight into the plot window
     if (plot && params.get("open") === "1") setPlotOpen(plot);
@@ -1067,7 +1094,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" || pick?.kind === "monument" || pick?.kind === "park" || pick?.kind === "hills" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" || pick?.kind === "monument" || pick?.kind === "park" || pick?.kind === "wall" || pick?.kind === "hills" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -1119,6 +1146,7 @@ const City = () => {
       else if (pick?.kind === "civic") select({ kind: "civic", id: pick.id });
       else if (pick?.kind === "stele") select({ kind: "stele", id: pick.id });
       else if (pick?.kind === "monument") select({ kind: "monument", id: pick.id });
+      else if (pick?.kind === "wall") select({ kind: "wall" });
       else if (pick?.kind === "park") select({ kind: "monument", id: null });
       else if (pick?.kind === "hills") select({ kind: "monument", id: null, hills: true });
       else if (pick?.kind === "tile") {
@@ -1685,6 +1713,7 @@ const City = () => {
           {!!player && !briefingShown && !awayShown && !tourOpen && !selection && !plotOpen && !bench && <HarvestPill ready={myFieldsReady} />}
           <WinterGift session={session} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} onPaid={() => void economy.refresh()} />
           <PromoPill hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!bench} />
+          <HundredPill data={hundred} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen || !!bench} onWall={goWall} />
           <LandDrivePill data={landDrive} hidden={briefingShown || firstOn || tourOpen || !!selection || !!plotOpen} />
           {mapFree && !voteOpen && story && <StoryPill story={story} onClick={goOn} />}
           {mapFree && !voteOpen && arrived && <NeighbourPill district={arrived.district} onClick={meetNeighbour} />}
@@ -2027,6 +2056,8 @@ const City = () => {
                 if (me.plotId !== null && city.plots[me.plotId]?.address.startsWith(hills ? HILLS_NAME : PARK_NAME)) return <p className="text-xs font-medium text-cyan-200">{tt.walked}</p>;
                 return <TravelOptions world={city} net={net} me={me} target={plotDistrict(city, net, me, to)} plotAnchor={to.anchor} balance={economy.wallet?.balance ?? null} busy={travelling} t={tt} onGo={(legs) => void go(legs, to)} />;
               }} />
+            ) : selection.kind === "wall" ? (
+              hundred && <HundredPanel data={hundred} />
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
             ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (

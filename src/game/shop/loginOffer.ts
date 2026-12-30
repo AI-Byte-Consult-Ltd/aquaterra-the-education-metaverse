@@ -38,6 +38,9 @@ export const offersShown = () => read()?.count ?? 0;
  */
 export function pickOffer(deals: Deal[], count: number): Deal | null {
   const on = deals.filter((d) => d.price && !d.held);
+  // ten days in the whole life of the world: it goes before everything
+  const hundred = on.find((d) => d.kind === "hundred");
+  if (hundred) return hundred;
   const tide = on.filter((d) => d.kind === "tide");
   const wonders = on.filter((d) => d.kind === "wonder");
   const turns = [

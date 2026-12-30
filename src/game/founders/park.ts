@@ -3,6 +3,7 @@
  * Its land is described in expoLand.ts; the garden is drawn as a whole over the tiles.
  * The ten monuments (monuments.ts) stand in it from the first day; a name plate says whose each one is.
  */
+import { drawWall } from "../hundred/art";
 import { drawCrystalBridge, type ExpoUse } from "./expoGround";
 import { BRIDGE, QUAY } from "./expoLand";
 import { drawMonument, inPark, MONUMENTS, PARK, PARK_MID, PARK_ZOOM, type Monument, type MonumentId } from "./monuments";
@@ -22,6 +23,13 @@ export const monumentSpots = (at: AtPoint): { m: Monument; px: number; py: numbe
     const { px, py } = at(PARK_MID.x + m.dx, PARK_MID.y + m.dy);
     return { m, px, py: py - QUAY };
   }).sort((p, q) => p.py - q.py);
+
+/** The wall of the 100 Founders of 2027 closes the avenue at its far end from the bridge. */
+export const WALL_AT = { dx: 9.1, dy: 0 };
+export const wallSpot = (at: AtPoint): Spot => {
+  const { px, py } = at(PARK_MID.x + WALL_AT.dx, PARK_MID.y + WALL_AT.dy);
+  return { px, py: py - QUAY };
+};
 
 /** The near corner of the island, where its name stands. */
 export const parkFront = (at: AtPoint): Spot =>
@@ -60,7 +68,7 @@ const BLOSSOMS = COLUMNS.flatMap((x) => [[x, -2.2], [x, 2.2]]);
 const LAMPS = [-8.2, -4.1, 4.1, 8.2].flatMap((x) => [[x, -1.05], [x, 1.05]]);
 
 /** Draws the island with everything on it. `density`: device pixels per map pixel; `detail`: near enough for trees and lamps. */
-export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night: boolean; winter: boolean; density: number; detail: boolean; selected: MonumentId | null; use?: ExpoUse; /** The crystal bridge is drawn with the park. */ bridge?: boolean }) {
+export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night: boolean; winter: boolean; density: number; detail: boolean; selected: MonumentId | null; use?: ExpoUse; /** The crystal bridge is drawn with the park. */ bridge?: boolean; /** Numbers taken on the wall of the 100 Founders; null: no wall. */ wall?: ReadonlySet<number> | null }) {
   const { night, winter } = o;
   const dim = night ? 0.5 : 1;
   const q = (dx: number, dy: number, z = QUAY): [number, number] => {
@@ -146,6 +154,11 @@ export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night:
       stamp(ctx, m, px, py, night, o.density * PARK_ZOOM);
     },
   }));
+  if (o.wall) {
+    const { px, py } = wallSpot(at);
+    const taken = o.wall;
+    items.push({ y: py, draw: () => drawWall(ctx, px, py, { taken, night, zoom: PARK_ZOOM }) });
+  }
   // fields lie flat, so everything on the next tile stands in front of them
   for (const s of spots) {
     const [x, y] = q(s.dx, s.dy);

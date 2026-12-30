@@ -11,11 +11,12 @@ import { RIM_SEA, inRing, onDisk, tileAt, tileCount, tileX, tileY } from "./tile
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { MONUMENTS, PARK, PARK_MID, PARK_NAME, PARK_ZOOM, inPark, monumentHit, type MonumentId } from "../founders/monuments";
-import { drawPark, monumentSpots, parkFront } from "../founders/park";
+import { drawPark, monumentSpots, parkFront, wallSpot } from "../founders/park";
+import { drawFireworks, WALL } from "../hundred/art";
 import { drawCrystalBridge, type ExpoUse } from "../founders/expoGround";
 import { HILLS_MID, HILLS_NAME, inHills, isHill, type AnyMonument } from "../founders/hills";
 import { HillsIsland, hillSpots } from "../founders/hillsIsland";
-import { drawFounderPost, drawNamePost, plateRows, type FounderMark } from "../founders/post";
+import { drawFounderPlate, drawFounderPost, drawNamePost, plateRows, type FounderMark } from "../founders/post";
 import { drawSaleSign, drawSaleTag, type PlotSale } from "../agency/sign";
 import { nameColor } from "@/game/plus/colors";
 import { drawFind } from "@/game/forage/sprites";
@@ -59,7 +60,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: AnyMonument } | { kind: "park" } | { kind: "hills" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: AnyMonument } | { kind: "park" } | { kind: "wall" } | { kind: "hills" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 /** From this zoom on the finds of the forest are seen and can be picked. */
 const FIND_SCALE = 0.5;
@@ -173,6 +174,12 @@ export class WorldRenderer {
   monumentLabels: Partial<Record<AnyMonument, string>> = {};
   monumentOwners: Partial<Record<AnyMonument, string>> = {};
   monumentFree = "";
+  /** The wall of the 100 Founders of 2027: the numbers taken and what is written under it; null while there is none. */
+  private wall: { taken: Set<number>; label: string } | null = null;
+  /** Evenings with fireworks over the city. */
+  fireworks = false;
+  /** The resident asked the device for less motion. */
+  private still = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   selectedMonument: AnyMonument | null = null;
   /** Expo Hills beside the park; its pictures come when it is first in sight. */
   private hills = new HillsIsland(() => (this.groundKey = ""));
@@ -631,6 +638,11 @@ export class WorldRenderer {
     this.groundKey = "";
   }
 
+  setWall(wall: { taken: Set<number>; label: string } | null) {
+    this.wall = wall;
+    this.groundKey = "";
+  }
+
   setBuildingsVisible(on: boolean) {
     this.showBuildings = on;
     this.groundKey = "";
@@ -909,6 +921,10 @@ export class WorldRenderer {
     const post = this.stelePosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
     if (post) return { kind: "stele", id: post.id };
     for (const { b, px, py } of steles) if (steleHit(b, wx, wy, px, py)) return { kind: "stele", id: b.id };
+    if (this.wall) {
+      const { px, py } = wallSpot((x, y) => this.seaPoint(x, y));
+      if (monumentHit(WALL, wx, wy, px, py)) return { kind: "wall" };
+    }
     const plate = this.monumentPosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
     if (plate) return { kind: "monument", id: plate.id };
     for (const { m, px, py } of monumentSpots((x, y) => this.seaPoint(x, y)).reverse()) if (monumentHit(m, wx, wy, px, py)) return { kind: "monument", id: m.id };
@@ -1027,6 +1043,10 @@ export class WorldRenderer {
     if (this.showLabels) this.drawLabels();
     // over the names of the houses around: these are the names people look for
     this.drawStelePosts();
+    if (this.fireworks && this.isNight && !this.still && s > 0.1) {
+      const { px, py } = this.at(this.world.center, this.world.center);
+      drawFireworks(ctx, px, py - TOWER_HEIGHT * 0.55, Math.max(1, 0.62 / s), time);
+    }
     // my vehicles on the road go over the street names, like the traveller
     if (things) this.drawThings(time, things.filter((p) => p.spot));
     this.drawTraveller(time);
@@ -1290,10 +1310,14 @@ export class WorldRenderer {
       drawThing(ctx, t.kind, px, py, s, time, {
         hue: t.mine ? this.thingHue : 30,
         color: t.color,
+        n: t.n,
         ready: t.mine && t.ready,
         selected: this.selectedThing === t.id,
       });
     }
+    // whose golden lighthouse it is, close up
+    if (s > 1.2)
+      for (const { t, px, py } of list) if (t.n && t.name) labels.push(() => drawFounderPlate(ctx, px, py + 5 / s + 2, t.name!, Math.max(2.6, 9 / s)));
     // the labels last, so no vehicle covers the time of another
     for (const label of labels) label();
   }
@@ -1533,7 +1557,7 @@ export class WorldRenderer {
     const parts: { y: number; draw: () => void }[] = [];
     const use = this.expoUse();
     const hillsFront = mid.py > py;
-    if (park) parts.push({ y: py, draw: () => drawPark(g, (x, y) => this.seaPoint(x, y), { night: this.isNight, winter: this.winter, density: s * this.dpr, detail: s > 0.4, use, bridge: !(hills && hillsFront), selected: this.selectedMonument && !isHill(this.selectedMonument) ? this.selectedMonument : null }) });
+    if (park) parts.push({ y: py, draw: () => drawPark(g, (x, y) => this.seaPoint(x, y), { night: this.isNight, winter: this.winter, density: s * this.dpr, detail: s > 0.4, use, bridge: !(hills && hillsFront), wall: this.wall?.taken, selected: this.selectedMonument && !isHill(this.selectedMonument) ? this.selectedMonument : null }) });
     if (hills) parts.push({ y: mid.py, draw: () => this.hills.draw(g, px, py, this.rot, this.isNight, this.selectedMonument, use) });
     parts.sort((p, q) => p.y - q.y).forEach((p) => p.draw());
     // the end of the bridge on the island lies over the ground there
@@ -3413,6 +3437,11 @@ export class WorldRenderer {
         const post = this.monumentPosts.find((q) => q.id === m.id);
         pill(label, px, (post ? post.y1 : py) + 12 * k, 10, "#ffe9b0", "rgba(74,44,20,0.88)");
       }
+    }
+    // the wall of the 100 Founders, with how many numbers are left
+    if (this.wall && s > 0.9) {
+      const { px, py } = wallSpot((x, y) => this.seaPoint(x, y));
+      pill(this.wall.label, px, py + 20 * k, 11, "#3b1d00", "rgba(255,206,84,0.95)");
     }
     // islands that residents named, one label for all lots of an island
     if (s > 0.5) {

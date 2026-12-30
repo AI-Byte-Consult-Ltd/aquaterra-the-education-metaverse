@@ -15,6 +15,7 @@ import { hillStrings } from "@/game/founders/hillStrings";
 import { PARK_NAME } from "@/game/founders/monuments";
 import { monumentStrings, onHillsWords } from "@/game/founders/monumentStrings";
 import { namesOn, type SteleId } from "@/game/founders/steles";
+import HundredPanel from "@/game/hundred/HundredPanel";
 import { forgetFounders } from "@/game/founders/useFounders";
 import { uiStrings } from "@/game/ui/strings";
 import { isStoreBuild } from "@/lib/storeBuild";
@@ -244,6 +245,11 @@ export default function Founders() {
         failed ? <p className="text-sm">{t.failed}</p> : <Loader2 className="h-6 w-6 animate-spin text-amber-200" />
       ) : (
         <div className="space-y-6">
+          {data.hundred && (
+            <section id="wall2027" className="scroll-mt-20 rounded-2xl border border-amber-300/60 bg-gradient-to-b from-slate-800/80 to-slate-950 p-4 md:max-w-xl">
+              <HundredPanel data={data.hundred} map />
+            </section>
+          )}
           {gone.length > 0 && (
             <section>
               <h2 className="mb-2 font-display text-lg font-bold text-amber-100">{tm.sold}</h2>

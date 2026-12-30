@@ -14,6 +14,8 @@ export interface ThingLook {
   ready?: boolean;
   selected?: boolean;
   dim?: boolean;
+  /** Golden lighthouse: its number. */
+  n?: number;
 }
 
 export const shadow = (ctx: C, rx: number, ry = 2.4, a = 0.28) => {

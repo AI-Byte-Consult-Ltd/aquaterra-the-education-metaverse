@@ -185,10 +185,21 @@ export interface FoundersOffer extends Pack {
   archSet?: FounderSet;
   sets?: FounderSet[];
 }
+/** One line of the wall of the 100 Founders of 2027. decorId: only on my own. */
+export interface HundredName { n: number; name: string; handle: string | null; plotId: number | null; mine: boolean; decorId: number | null }
+/** 100 Founders of 2027 (server/founders/hundred.sql). Times are seconds of the server. */
+export interface Hundred {
+  now: number; startsAt: number; endsAt: number; giftsUntil: number;
+  pack: number; sku: string; tide: number; eurCents: number; seats: number; sold: number;
+  /** On sale, and a number can be kept for me now. */
+  open: boolean;
+  goals: { goal: number; gift: "fireworks" | "lantern" | "star"; reached: boolean }[];
+  wall: HundredName[];
+}
 export interface FounderSeat { n: number; name: string; handle: string | null; at: string }
 /** Ko-fi patrons (server/patrons/patrons.sql): am I one, how many supports, public names. */
 export interface PatronsInfo { mine: boolean; count: number; list: { name: string; handle: string | null }[] }
-export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[]; monuments?: Monument[]; /** Expo Hills, apart: older versions do not know its monuments */ hills?: Monument[]; patrons?: PatronsInfo }
+export interface FoundersAnswer { founders: FoundersOffer; list: FounderSeat[]; people?: FounderName[]; friends?: FounderName[]; monuments?: Monument[]; /** Expo Hills, apart: older versions do not know its monuments */ hills?: Monument[]; patrons?: PatronsInfo; /** Null: switched off. */ hundred?: Hundred | null }
 export const fetchFounders = (session: string | null) => call<FoundersAnswer>({ action: "founders", session: session ?? "" });
 /** Keeps a thing that exists once for me while the store takes the payment; fails with founder_closed when it is gone. */
 export const holdFounder = (session: string, sku: string) => call<FoundersAnswer>({ action: "founders", session, sku });
