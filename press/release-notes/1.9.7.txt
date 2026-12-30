@@ -1,0 +1,125 @@
+<en-US>
+• Your harvest won’t wait: turn on notifications and we will tell you when a field is ripe or someone makes an offer for your land.
+• The map is clear now. All news waits in one bell.
+• The bell also shows when your next harvest is ripe.
+</en-US>
+<zh-CN>
+• 收成可不等人：开启通知，田地成熟或有人对你的土地出价时，我们会告诉你。
+• 地图更清爽了，所有消息都收进一个铃铛。
+• 铃铛还会显示下一次收成的时间。
+</zh-CN>
+<zh-TW>
+• 收成可不等人：開啟通知，田地成熟或有人對你的土地出價時，我們會告訴你。
+• 地圖更清爽了，所有消息都收進一個鈴鐺。
+• 鈴鐺還會顯示下一次收成的時間。
+</zh-TW>
+<hi-IN>
+• फ़सल इंतज़ार नहीं करती: सूचनाएँ चालू करें, खेत पकने पर या आपकी ज़मीन के लिए कोई पेशकश आने पर हम बताएँगे।
+• अब नक्शा साफ़ है। सारी ख़बरें एक घंटी में हैं।
+• घंटी यह भी दिखाती है कि अगली फ़सल कब पकेगी।
+</hi-IN>
+<es-ES>
+• Tu cosecha no espera: activa las notificaciones y te avisaremos cuando un campo esté listo o alguien haga una oferta por tu terreno.
+• El mapa queda despejado: todas las novedades están en una campana.
+• La campana también muestra cuándo estará lista tu próxima cosecha.
+</es-ES>
+<es-419>
+• Tu cosecha no espera: activa las notificaciones y te avisaremos cuando un campo esté listo o alguien haga una oferta por tu terreno.
+• El mapa queda despejado: todas las novedades están en una campana.
+• La campana también muestra cuándo estará lista tu próxima cosecha.
+</es-419>
+<ar>
+• محصولك لا ينتظر: فعّل الإشعارات وسنخبرك عندما ينضج حقل أو يقدّم أحدهم عرضًا لأرضك.
+• الخريطة أصبحت خالية، وكل الأخبار في جرس واحد.
+• يعرض الجرس أيضًا موعد نضج محصولك التالي.
+</ar>
+<fr-FR>
+• Votre récolte n’attend pas : activez les notifications et nous vous préviendrons quand un champ est mûr ou qu’on fait une offre pour votre terrain.
+• La carte est dégagée : toutes les nouvelles sont dans une cloche.
+• La cloche indique aussi quand votre prochaine récolte sera mûre.
+</fr-FR>
+<bn-BD>
+• ফসল অপেক্ষা করে না: বিজ্ঞপ্তি চালু করুন, খেত পাকলে বা কেউ আপনার জমির জন্য দাম প্রস্তাব করলে আমরা জানাব।
+• মানচিত্র এখন পরিষ্কার। সব খবর একটি ঘণ্টায়।
+• পরের ফসল কখন পাকবে, ঘণ্টা তাও দেখায়।
+</bn-BD>
+<pt-BR>
+• Sua colheita não espera: ative as notificações e avisaremos quando um campo estiver pronto ou alguém fizer uma oferta pelo seu terreno.
+• O mapa ficou livre: todas as novidades estão em um sino.
+• O sino também mostra quando sua próxima colheita fica pronta.
+</pt-BR>
+<pt-PT>
+• A sua colheita não espera: ative as notificações e avisamos quando um campo estiver pronto ou alguém fizer uma oferta pelo seu terreno.
+• O mapa ficou livre: todas as novidades estão num sino.
+• O sino também mostra quando a próxima colheita fica pronta.
+</pt-PT>
+<ur>
+• فصل انتظار نہیں کرتی: اطلاعات آن کریں، کھیت پکنے یا آپ کی زمین کے لیے پیشکش آنے پر ہم بتائیں گے۔
+• نقشہ اب صاف ہے۔ تمام خبریں ایک گھنٹی میں ہیں۔
+• گھنٹی یہ بھی دکھاتی ہے کہ اگلی فصل کب پکے گی۔
+</ur>
+<id>
+• Panen tidak menunggu: aktifkan notifikasi dan kami akan memberi tahu saat ladang matang atau ada yang menawar lahanmu.
+• Peta kini lega. Semua kabar ada di satu lonceng.
+• Lonceng juga menunjukkan kapan panen berikutnya matang.
+</id>
+<de-DE>
+• Deine Ernte wartet nicht: Schalte Benachrichtigungen ein, und wir sagen dir Bescheid, wenn ein Feld reif ist oder jemand ein Angebot für dein Land macht.
+• Die Karte ist frei: Alle Neuigkeiten stecken in einer Glocke.
+• Die Glocke zeigt auch, wann deine nächste Ernte reif ist.
+</de-DE>
+<ja-JP>
+• 収穫は待ってくれません。通知をオンにすると、畑が実ったときや土地に申し出があったときにお知らせします。
+• 地図がすっきりしました。お知らせはすべてベルの中に入ります。
+• 次の収穫の時間もベルで分かります。
+</ja-JP>
+<mr-IN>
+• पीक वाट पाहत नाही: सूचना चालू करा, शेत पिकल्यावर किंवा तुमच्या जमिनीसाठी कोणी किंमत सुचवल्यावर आम्ही सांगू.
+• नकाशा आता मोकळा आहे. सर्व बातम्या एका घंटेत आहेत.
+• पुढचे पीक कधी तयार होईल तेही घंटा दाखवते.
+</mr-IN>
+<vi>
+• Mùa màng không chờ đợi: bật thông báo, chúng tôi sẽ báo khi ruộng chín hoặc có người trả giá mua đất của bạn.
+• Bản đồ đã thoáng hơn. Mọi tin mới nằm trong một chiếc chuông.
+• Chuông cũng cho biết khi nào vụ tiếp theo chín.
+</vi>
+<te-IN>
+• పంట ఆగదు: నోటిఫికేషన్‌లు ఆన్ చేయండి, పొలం పండినప్పుడు లేదా మీ భూమికి ఎవరైనా ధర ప్రతిపాదించినప్పుడు చెబుతాం.
+• మ్యాప్ ఇప్పుడు ఖాళీగా ఉంది. వార్తలన్నీ ఒకే గంటలో ఉన్నాయి.
+• తదుపరి పంట ఎప్పుడు పండుతుందో కూడా గంట చూపిస్తుంది.
+</te-IN>
+<tr-TR>
+• Hasadın beklemez: bildirimleri aç, tarlan olgunlaşınca veya biri arsana teklif verince haber verelim.
+• Harita artık ferah. Tüm haberler tek bir zilde.
+• Zil, sonraki hasadının ne zaman hazır olacağını da gösterir.
+</tr-TR>
+<th>
+• ผลผลิตไม่รอใคร: เปิดการแจ้งเตือน แล้วเราจะบอกเมื่อแปลงสุกหรือมีคนเสนอซื้อที่ดินของคุณ
+• แผนที่โล่งขึ้นแล้ว ข่าวทั้งหมดอยู่ในกระดิ่งเดียว
+• กระดิ่งยังบอกด้วยว่าผลผลิตรอบหน้าจะสุกเมื่อไร
+</th>
+<ta-IN>
+• அறுவடை காத்திருக்காது: அறிவிப்புகளை இயக்குங்கள், வயல் விளைந்ததும் அல்லது உங்கள் நிலத்திற்கு யாராவது விலை கூறியதும் சொல்வோம்.
+• வரைபடம் இப்போது தெளிவாக உள்ளது. எல்லாச் செய்திகளும் ஒரே மணியில் உள்ளன.
+• அடுத்த அறுவடை எப்போது என்பதையும் மணி காட்டும்.
+</ta-IN>
+<ko-KR>
+• 수확은 기다려 주지 않아요. 알림을 켜면 밭이 익거나 누군가 내 땅에 가격을 제안할 때 알려 드립니다.
+• 지도가 깔끔해졌습니다. 모든 소식은 종 하나에 모입니다.
+• 다음 수확 시간도 종에서 볼 수 있습니다.
+</ko-KR>
+<fil>
+• Hindi naghihintay ang ani: i-on ang mga abiso at sasabihan ka namin kapag hinog na ang bukid o may nag-alok para sa lupa mo.
+• Malinis na ang mapa. Nasa iisang kampana ang lahat ng balita.
+• Ipinapakita rin ng kampana kung kailan ang susunod mong ani.
+</fil>
+<it-IT>
+• Il raccolto non aspetta: attiva le notifiche e ti avviseremo quando un campo è maturo o qualcuno fa un’offerta per il tuo terreno.
+• La mappa è libera: tutte le novità sono in una campanella.
+• La campanella mostra anche quando sarà maturo il prossimo raccolto.
+</it-IT>
+<bg>
+• Реколтата не чака: включете известията и ще ви кажем, когато нивата узрее или някой предложи цена за земята ви.
+• Картата вече е чиста. Всички новини са в една камбанка.
+• Камбанката показва и кога узрява следващата ви реколта.
+</bg>
