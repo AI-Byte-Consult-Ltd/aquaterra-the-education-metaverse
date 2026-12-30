@@ -11,6 +11,7 @@ import {
   bankSet, buyBoat, canGo, collectBonus, comb, fetchSea, haul, sail, sellFind, setProgress,
   type Collection, type Sea as S, type SeaError, type SeaResult,
 } from "@/game/sea/api";
+import Sticker from "@/game/shop/Sticker";
 import { seaStrings } from "@/game/sea/strings";
 
 type Tab = "fishing" | "finds" | "collections";
@@ -150,7 +151,7 @@ export default function Sea() {
                 return (
                   <div key={b.key} className={`rounded-xl border p-4 ${own ? "border-sky-400/40 bg-sky-500/10" : "border-border bg-card/60"}`}>
                     <div className="flex items-center gap-3">
-                      <span className="text-4xl" style={trip ? { animation: "bob 2.4s ease-in-out infinite" } : undefined}>{t.boatIcon[b.key]}</span>
+                      <span className="shrink-0" style={trip ? { animation: "bob 2.4s ease-in-out infinite" } : undefined}><Sticker of={`thing:${b.key}`} className="h-16 w-20" /></span>
                       <div>
                         <p className="font-semibold">{t.boats[b.key]}</p>
                         <p className="text-xs text-muted-foreground">{t.boatNote(b.catchMult, b.findBonus)}</p>

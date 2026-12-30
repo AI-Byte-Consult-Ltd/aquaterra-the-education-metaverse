@@ -144,6 +144,9 @@ import AwayCard from "@/game/away/AwayCard";
 import { awayWorthShowing, fetchAway, type Away } from "@/game/away/api";
 import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
 import { packStrings } from "@/game/exchange/packs";
+import LoginOffer from "@/game/shop/LoginOffer";
+import { offerDue } from "@/game/shop/loginOffer";
+import { shopStrings } from "@/game/shop/strings";
 import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
 import VisitPanel from "@/game/home/VisitPanel";
 import { nextGoal, visitedToday, type GoalKey } from "@/game/home/goals";
@@ -1257,6 +1260,15 @@ const City = () => {
     void economy.refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first.data]);
+  // the full-screen offer at sign-in comes first of all, over an untouched map; never in the first minutes or from a link to a place
+  const [loginOffer, setLoginOffer] = useState(false);
+  const offerAsked = useRef(false);
+  const offerReady = !!session && !!player && status === "signed-in" && !!first.data && !firstOn && finale === null;
+  useEffect(() => {
+    if (!offerReady || !session || offerAsked.current) return;
+    offerAsked.current = true;
+    if (!quietRef.current && offerDue(session)) setLoginOffer(true);
+  }, [offerReady, session]);
   // the Starter Pack offer comes once, to residents with land and no home of their own yet
   // in the first minutes it waits until the first field grows, never between two taps
   const offerTime = finale === null && (first.data?.stage === "done" || first.data?.stage === "grow");
@@ -1491,6 +1503,15 @@ const City = () => {
           <Cpu className="h-4 w-4 text-cyan-300" />
           <span className="hidden xl:inline">NICS AI</span>
         </NicsChatButton>
+        <Link
+          to="/shop"
+          title={shopStrings(language).title}
+          aria-label={shopStrings(language).title}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 border-amber-950/70 bg-gradient-to-b from-[#ffe25f] to-[#ff9a1a] px-2.5 text-sm font-extrabold text-[#3b1d00] shadow-[inset_0_-2px_0_rgba(150,70,0,0.35)] hover:brightness-110"
+        >
+          <Store className="h-4 w-4" />
+          <span className="hidden lg:inline">{shopStrings(language).title}</span>
+        </Link>
         {player && <TideChip className="hidden md:flex" />}
         {player && (
           <Link
@@ -1763,6 +1784,13 @@ const City = () => {
           <StarterOffer session={session} email={player.email} onClose={() => setOfferOpen(false)}
             onBought={() => {
               toast(tpack.homeReady);
+              void loadBuilt();
+            }} />
+        )}
+
+        {loginOffer && session && (
+          <LoginOffer session={session} onClose={() => setLoginOffer(false)}
+            onStarter={() => {
               void loadBuilt();
             }} />
         )}

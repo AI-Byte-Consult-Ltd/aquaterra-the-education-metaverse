@@ -43,6 +43,7 @@ const pages = [
   ["/census", "District Rating of AquaTerra", "Which district of AquaTerra is the most alive? A weekly census of residents and jobs, with a prize for the landowners of the best districts."],
   ["/contest", "Season Cup of AquaTerra: free to enter", "Farm, fish, travel and build. Every finished season mission is XP, and the three residents with the most XP win Tide and plots of land."],
   ["/newyear", "New Year Land in AquaTerra World", "Buy new plots from the city and collect winter things for your land: every step has a reward, the same for everyone."],
+  ["/shop", "Shop of AquaTerra World", "Tide packs, the one-of-a-kind wonders of Expo Park and Expo Hills, decor for your land, vehicles and boats, all on one page."],
   ["/decor", "Decor and Atelier of AquaTerra", "Make your land beautiful, design your own decor in the Atelier and earn a royalty on every copy."],
   ["/plus", "Resident+ of AquaTerra World", "A small monthly subscription for comfort and beauty: a bigger storehouse, a colour for your name and a new decoration every month. No extra income, no extra votes."],
   ["/kitchen", "Forest and Kitchen of AquaTerra", "Gather mushrooms, berries and nuts in the forest, cook them with your own harvest and take a plate to a neighbour. Idea by Bex."],
