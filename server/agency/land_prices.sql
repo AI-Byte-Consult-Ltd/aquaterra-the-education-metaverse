@@ -3,6 +3,8 @@
 -- all TIDE asked, divided by all square metres offered. One cell of the map is 400 square metres.
 -- Water plots have no district of their own (they are all "Open water"), so each counts for the nearest district.
 -- State = the registry price, shown where nobody sells.
+-- goods (1.9.6, page /prices): the average price of one unit of each good in the deals between residents of the last 30 days,
+-- weighted by units. A good without a deal is left out: the page then shows the price the city pays.
 CREATE OR REPLACE FUNCTION aquaterra_land_prices() RETURNS jsonb LANGUAGE sql STABLE AS $fn$
   WITH d AS (
     SELECT id, name, cx, cy FROM aquaterra_districts WHERE merged_into IS NULL
@@ -17,6 +19,9 @@ CREATE OR REPLACE FUNCTION aquaterra_land_prices() RETURNS jsonb LANGUAGE sql ST
     SELECT district, round(sum(price)::numeric / sum(tiles * 400), 2) AS avg FROM aquaterra_plots GROUP BY 1
   )
   SELECT jsonb_build_object('ok', true, 'tileM2', 400,
+    'goods', COALESCE((SELECT jsonb_agg(jsonb_build_object('key', g.crop, 'avg', g.avg, 'units', g.units) ORDER BY g.crop)
+      FROM (SELECT crop, round(sum(price * qty) / sum(qty), 2) AS avg, sum(qty) AS units FROM aquaterra_farm_trades
+        WHERE at > now() - interval '30 days' AND qty > 0 GROUP BY crop) g), '[]'::jsonb),
     'waterState', (SELECT avg FROM reg WHERE district = 'Open water'),
     'districts', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', d.name, 'land', a.avg, 'landN', COALESCE(a.n, 0), 'state', reg.avg,
         'water', w.avg, 'waterN', COALESCE(w.n, 0)) ORDER BY d.name)

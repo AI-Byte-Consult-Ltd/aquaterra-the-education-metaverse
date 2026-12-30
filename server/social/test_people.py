@@ -144,6 +144,11 @@ def plot(pid, district, owner, x=0):
 for pid, d, x, price in [(9101, "Alpha", 0, 800), (9102, "Alpha", 0, 2400), (9103, "Open water", 290, 400)]:
     plot(pid, d, "bob", x)
     psql(f"INSERT INTO aquaterra_agency_listings (kind, ref, seller, title, price, status) VALUES ('plot', '{pid}', 'bob@x', 'Lot', {price}, 'open')")
+check(J("SELECT aquaterra_land_prices()")["goods"] == [], "no deals, no average")
+psql("""INSERT INTO aquaterra_farm_trades (crop, price, qty, tide, tax, buyer, seller, at) VALUES
+('rose', 1, 30, 30, 3, 'bob@x', 'cat@x', now()), ('rose', 2, 10, 20, 2, 'bob@x', 'cat@x', now() - interval '29 days'),
+('rose', 90, 10, 900, 90, 'bob@x', 'cat@x', now() - interval '31 days')""")
+check(J("SELECT aquaterra_land_prices()")["goods"] == [{"key": "rose", "avg": 1.25, "units": 40}], "average by units, 30 days, no names")
 d = {x["name"]: x for x in J("SELECT aquaterra_land_prices()")["districts"]}
 check(d["Alpha"]["land"] == 2 and d["Alpha"]["landN"] == 2 and d["Alpha"]["water"] is None, f"3200 TIDE over 1600 square metres {d['Alpha']}")
 check(d["Beta"]["water"] == 0.5 and d["Beta"]["land"] is None, f"water counts for the nearest district {d['Beta']}")
