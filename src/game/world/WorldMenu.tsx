@@ -1,9 +1,11 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, ChevronUp, Globe, Heart, LayoutGrid } from "lucide-react";
+import { ChevronDown, ChevronUp, Globe, LayoutGrid } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { worldStrings } from "./strings";
 import { Garland, WinterMenuHead } from "@/game/winter/Festive";
+import { placePicture } from "@/game/shop/art/places";
+import Sticker from "@/game/shop/Sticker";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
 /** Colour family of a tile; matches the chips the top bar used before. */
@@ -12,7 +14,6 @@ export type MenuTone = "amber" | "emerald" | "sky" | "pink" | "indigo" | "violet
 export type MenuItem = {
   to: string;
   label: string;
-  icon: ComponentType<{ className?: string }>;
   tone: MenuTone;
   /** small text under the label, e.g. "64%" or "here · 1h 20m" */
   note?: string;
@@ -22,26 +23,48 @@ export type MenuItem = {
   live?: boolean;
 };
 
-/** compact: a short list of small links instead of big tiles (quieter places). */
-export type MenuSection = { title: string; items: MenuItem[]; compact?: boolean };
+export type MenuSection = { title: string; items: MenuItem[] };
 
 const ALL_KEY = "aquaterra-menu-all";
 
-const TONE: Record<MenuTone, { tile: string; icon: string }> = {
-  amber: { tile: "border-amber-400/40 from-amber-400/20 hover:border-amber-300", icon: "bg-amber-400/20 text-amber-200" },
-  emerald: { tile: "border-emerald-400/40 from-emerald-400/20 hover:border-emerald-300", icon: "bg-emerald-400/20 text-emerald-200" },
-  sky: { tile: "border-sky-400/40 from-sky-400/20 hover:border-sky-300", icon: "bg-sky-400/20 text-sky-200" },
-  pink: { tile: "border-pink-400/40 from-pink-400/20 hover:border-pink-300", icon: "bg-gradient-to-br from-rose-500/30 via-amber-400/30 to-violet-500/30 text-pink-100" },
-  indigo: { tile: "border-indigo-400/40 from-indigo-400/20 hover:border-indigo-300", icon: "bg-indigo-400/20 text-indigo-200" },
-  violet: { tile: "border-violet-400/40 from-violet-400/20 hover:border-violet-300", icon: "bg-violet-400/20 text-violet-200" },
-  orange: { tile: "border-orange-400/40 from-orange-400/20 hover:border-orange-300", icon: "bg-orange-400/20 text-orange-200" },
-  cyan: { tile: "border-cyan-400/40 from-cyan-400/20 hover:border-cyan-300", icon: "bg-cyan-400/20 text-cyan-200" },
-  fuchsia: { tile: "border-fuchsia-400/40 from-fuchsia-400/20 hover:border-fuchsia-300", icon: "bg-fuchsia-400/20 text-fuchsia-200" },
+/** The sky behind the picture on a tile. */
+const TONE: Record<MenuTone, string> = {
+  amber: "from-[#ffe08a] to-[#fff6d8]",
+  emerald: "from-[#8fe3b4] to-[#e6faee]",
+  sky: "from-[#8fd0fb] to-[#e5f5ff]",
+  pink: "from-[#ffb3d1] to-[#ffeef6]",
+  indigo: "from-[#a9b6ff] to-[#edf0ff]",
+  violet: "from-[#cdb2ff] to-[#f4edff]",
+  orange: "from-[#ffc08a] to-[#fff0e0]",
+  cyan: "from-[#86e3ee] to-[#e4fafd]",
+  fuchsia: "from-[#f0aef8] to-[#fdeeff]",
 };
+
+/** A word that would break in the middle on a narrow tile at the usual size. */
+const longWord = (label: string) => label.split(/[\s-]+/).some((w) => w.length > 10);
+
+/** A place of the city as a picture with its name under it; the look of the cards of the shop. */
+const Tile = ({ it, wide, onGo }: { it: MenuItem; wide: boolean; onGo: () => void }) => (
+  <Link
+    to={it.to}
+    onClick={onGo}
+    className="relative flex min-w-0 flex-col rounded-2xl border-[2.5px] border-[#17203a] bg-white text-center shadow-[0_4px_0_rgba(5,12,32,0.55)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+  >
+    <span className={`flex items-end justify-center rounded-t-[13px] bg-gradient-to-b px-1.5 pb-0.5 pt-2 ${wide ? "h-[92px]" : "h-[76px]"} ${TONE[it.tone]}`}>
+      <Sticker of={placePicture(it.to)} className="h-full w-full" />
+    </span>
+    <span className="flex min-h-9 flex-1 flex-col items-center justify-center rounded-b-[13px] px-1 py-1">
+      <span className={`w-full break-words font-display font-extrabold leading-[1.1] text-[#1450b8] ${wide ? "text-sm" : longWord(it.label) ? "text-[10px] tracking-tight" : "text-[11.5px]"}`}>{it.label}</span>
+      {it.note && <span className="mt-0.5 text-[10px] font-semibold leading-tight text-[#0b7a4b]">{it.note}</span>}
+    </span>
+    {it.live && <span className="absolute -left-1 -top-1 h-3.5 w-3.5 animate-pulse rounded-full border-2 border-[#17203a] bg-emerald-400" />}
+    {it.count ? <span className="absolute -right-1.5 -top-2 min-w-6 rounded-full border-2 border-[#17203a] bg-rose-500 px-1.5 text-xs font-extrabold leading-5 text-white">{it.count}</span> : null}
+  </Link>
+);
 
 /**
  * The world's main menu: one button in the top bar opens a panel with every
- * place in the city as a tile, grouped. Replaces the long row of chips that
+ * place in the city as a picture, grouped. Replaces the long row of chips that
  * took half the screen on small phones.
  */
 const WorldMenu = ({
@@ -108,7 +131,7 @@ const WorldMenu = ({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="right"
-          className="pt-safe flex w-[88vw] max-w-sm flex-col gap-0 overflow-y-auto border-l border-primary/30 bg-background/95 p-0 backdrop-blur-xl sm:max-w-sm"
+          className="pt-safe flex w-[88vw] max-w-sm flex-col gap-0 overflow-y-auto border-l-[2.5px] border-[#17203a] bg-gradient-to-b from-[#0f4c81] via-[#0c2f5c] to-[#081a38] p-0 text-white sm:max-w-sm"
         >
           <div className="relative shrink-0 overflow-hidden border-b border-border/60 py-4 pl-4 pr-12">
             <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-primary/25 blur-3xl" />
@@ -119,53 +142,13 @@ const WorldMenu = ({
             {top && <div className="relative mt-3 flex flex-wrap items-center gap-2">{top}</div>}
             <WinterMenuHead />
           </div>
-          <nav className="flex shrink-0 flex-col gap-4 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <nav className="flex shrink-0 flex-col gap-6 px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             {shown.map((s) => (
               <section key={s.title}>
-                {s.title && <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{s.title}</h3>}
-                {s.compact ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {s.items.map((it) => {
-                      const Icon = it.icon;
-                      return (
-                        <Link
-                          key={it.to}
-                          to={it.to}
-                          onClick={() => setOpen(false)}
-                          className="flex h-8 items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 text-xs font-medium text-foreground/90 hover:border-primary/60"
-                        >
-                          <Icon className={`h-3.5 w-3.5 ${TONE[it.tone].icon.split(" ").pop()}`} />
-                          {it.label}
-                          {it.note && <span className="text-muted-foreground">{it.note}</span>}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                ) : (
-                <div className={`grid gap-2 ${s.items.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
-                  {s.items.map((it) => {
-                    const tone = TONE[it.tone];
-                    const Icon = it.icon;
-                    return (
-                      <Link
-                        key={it.to}
-                        to={it.to}
-                        onClick={() => setOpen(false)}
-                        className={`relative flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-xl border bg-gradient-to-b to-transparent px-1 py-2 text-center transition-transform active:scale-95 ${tone.tile} ${it.live ? "animate-pulse" : ""}`}
-                      >
-                        <span className={`flex h-9 w-9 items-center justify-center rounded-full ${tone.icon}`}>
-                          <Icon className="h-[18px] w-[18px]" />
-                        </span>
-                        <span className="break-words text-[11.5px] font-semibold leading-tight tracking-tight text-foreground">{it.label}</span>
-                        {it.note && <span className="text-[10px] leading-none text-muted-foreground">{it.note}</span>}
-                        {it.count ? (
-                          <span className="absolute right-1.5 top-1.5 rounded-full bg-emerald-400 px-1.5 text-[11px] font-bold text-black">{it.count}</span>
-                        ) : null}
-                      </Link>
-                    );
-                  })}
+                {s.title && <h3 className="mb-2.5 font-display text-lg font-extrabold leading-tight text-white">{s.title}</h3>}
+                <div className={`grid gap-x-2.5 gap-y-3 ${s.items.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
+                  {s.items.map((it) => <Tile key={it.to} it={it} wide={s.items.length === 4} onGo={() => setOpen(false)} />)}
                 </div>
-                )}
               </section>
             ))}
             {starter && (
@@ -173,7 +156,7 @@ const WorldMenu = ({
                 <button
                   type="button"
                   onClick={() => showAll(!all)}
-                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/50 text-sm font-semibold text-primary hover:bg-primary/10"
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border-2 border-white/40 bg-white/10 text-sm font-bold text-white hover:bg-white/20"
                 >
                   {all ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   {all ? starter.less : starter.more(hidden)}
@@ -188,9 +171,9 @@ const WorldMenu = ({
                   setOpen(false);
                   support.onOpen();
                 }}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-300/50 bg-gradient-to-r from-rose-400/20 to-amber-300/10 px-3 text-sm font-semibold text-rose-100 hover:border-rose-200"
+                className="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl border-[2.5px] border-[#17203a] bg-gradient-to-b from-[#ffd95e] to-[#ff9f1c] px-3 font-display font-extrabold text-[#3b1d00] shadow-[0_4px_0_rgba(5,12,32,0.55),inset_0_-3px_0_rgba(150,70,0,0.35)]"
               >
-                <Heart className="h-4 w-4 shrink-0 text-rose-300" />
+                <Sticker of="place:support" className="h-10 w-10 shrink-0" />
                 {support.label}
               </button>
             )}

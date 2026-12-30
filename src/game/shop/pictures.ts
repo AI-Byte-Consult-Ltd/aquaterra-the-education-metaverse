@@ -1,4 +1,5 @@
-/** What stands on a shop card, by key: thing:car, thing:bench:#fb7185 (in that colour), mon:pagoda, set:2, coins:1..3 (pouch, chest, vault), coin:, home:, work: and crew: (src/game/crew/pictures.ts). */
+/** What stands on a shop card, by key: thing:car, thing:bench:#fb7185 (in that colour), mon:pagoda, set:2, coins:1..3 (pouch, chest, vault), coin:, home:,
+ * good:rose (goods of the market), place:farm (the menu), land:desert (a district), civic:bank, work: and crew: (src/game/crew/pictures.ts). */
 import { drawThing } from "@/game/home/sprites";
 import { line, lit, oval, poly, type C } from "@/game/home/thingParts";
 import { isHill } from "@/game/founders/hills";
@@ -7,6 +8,11 @@ import { drawMonument, type MonumentId } from "@/game/founders/monuments";
 import { drawStele, type SteleId } from "@/game/founders/steles";
 import { cottagePalette, drawCottage, type Cottage } from "@/game/world/cottages";
 import { workPicture } from "@/game/crew/pictures";
+import { drawCivic, type CivicId } from "@/game/world/civic";
+import { inBox } from "./art/brush";
+import { GOODS } from "./art/goods";
+import { land } from "./art/land";
+import { PLACES } from "./art/places";
 import type { Draw } from "./sticker";
 
 const STELE: Record<string, SteleId> = { 1: "rome", 2: "egypt", 3: "washington", 4: "arch" };
@@ -172,11 +178,19 @@ export interface Picture { draw: Draw; reach: number }
 
 export function picture(key: string): Picture {
   const [kind, id, color] = key.split(":");
+  // a car and a boat of the market are the very ones that drive and sail
+  if (key === "good:car") return picture("thing:car");
+  if (key === "good:boat") return picture("thing:yacht");
   if (kind === "mon") return { draw: (c) => (isHill(id) ? drawHill(c, id, 0, 0, false, 1) : drawMonument(c, id as MonumentId, 0, 0, false, 1)), reach: isHill(id) ? 170 : 130 };
   if (kind === "set") return { draw: (c) => drawStele(c, STELE[id], 0, 0, false), reach: 110 };
   if (kind === "coins") return { draw: id === "1" ? pouch : id === "2" ? chest : vault, reach: 60 };
   if (kind === "coin") return { draw: (c) => coin(c, 0, 0, 10, 0.94, 1.4), reach: 30 };
   if (kind === "work" || kind === "crew") return workPicture(kind, id, color);
+  // Orbit goods come down as "skyIron" and the like: all of them by satellite
+  if (kind === "good") return { draw: inBox(GOODS[id] ?? (id.startsWith("sky") ? GOODS.satellite : GOODS.materials)), reach: 66 };
+  if (kind === "place") return { draw: inBox(PLACES[id] ?? PLACES.other), reach: 66 };
+  if (kind === "land") return { draw: inBox(land(id)), reach: 66 };
+  if (kind === "civic") return { draw: (c) => drawCivic(c, id as CivicId, 0, 0, false, false, false), reach: 80 };
   if (kind === "home") return { draw: home, reach: 120 };
   return { draw: (c) => drawThing(c, id, 0, 0, 1, 1000, { hue: 205, unit: 1, color }), reach: 60 };
 }
