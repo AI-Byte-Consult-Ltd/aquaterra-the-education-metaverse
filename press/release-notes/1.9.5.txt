@@ -1,0 +1,125 @@
+<en-US>
+• New shop: packs, Tide, wonders, decor, vehicles and boats in one place. Open it with the gold button on the map.
+• Decor, vehicles and boats are drawn anew, in the shop and on the map.
+• Invite a friend: you both receive Tide while your friend plays.
+</en-US>
+<zh-CN>
+• 全新商店：礼包、Tide、奇观、装饰、车辆和船只都在一处。点击地图上的金色按钮即可打开。
+• 装饰、车辆和船只全部重新绘制，商店和地图上都能看到。
+• 邀请好友：好友游玩时，你们双方都会获得 Tide。
+</zh-CN>
+<zh-TW>
+• 全新商店：禮包、Tide、奇觀、裝飾、車輛和船隻都在一處。點擊地圖上的金色按鈕即可開啟。
+• 裝飾、車輛和船隻全部重新繪製，商店和地圖上都能看到。
+• 邀請好友：好友遊玩時，你們雙方都會獲得 Tide。
+</zh-TW>
+<hi-IN>
+• नई दुकान: पैक, Tide, अजूबे, सजावट, गाड़ियाँ और नावें एक ही जगह। मानचित्र पर सुनहरे बटन से खोलें।
+• सजावट, गाड़ियाँ और नावें नए सिरे से बनाई गई हैं, दुकान में भी और मानचित्र पर भी।
+• दोस्त को बुलाएँ: दोस्त के खेलने पर आप दोनों को Tide मिलता है।
+</hi-IN>
+<es-ES>
+• Nueva tienda: packs, Tide, maravillas, decoración, vehículos y barcos en un solo lugar. Ábrela con el botón dorado del mapa.
+• Decoración, vehículos y barcos con dibujos nuevos, en la tienda y en el mapa.
+• Invita a un amigo: los dos recibís Tide mientras tu amigo juega.
+</es-ES>
+<es-419>
+• Nueva tienda: paquetes, Tide, maravillas, decoración, vehículos y barcos en un solo lugar. Ábrela con el botón dorado del mapa.
+• Decoración, vehículos y barcos con dibujos nuevos, en la tienda y en el mapa.
+• Invita a un amigo: ambos reciben Tide mientras tu amigo juega.
+</es-419>
+<ar>
+• متجر جديد: حزم وTide وعجائب وزينة ومركبات وقوارب في مكان واحد. افتحه بالزر الذهبي على الخريطة.
+• رسومات جديدة للزينة والمركبات والقوارب، في المتجر وعلى الخريطة.
+• ادعُ صديقًا: تحصلان معًا على Tide عندما يلعب صديقك.
+</ar>
+<fr-FR>
+• Nouvelle boutique : packs, Tide, merveilles, décors, véhicules et bateaux au même endroit. Ouvrez-la avec le bouton doré de la carte.
+• Décors, véhicules et bateaux redessinés, dans la boutique et sur la carte.
+• Invitez un ami : vous recevez tous les deux des Tide quand il joue.
+</fr-FR>
+<bn-BD>
+• নতুন দোকান: প্যাক, Tide, বিস্ময়, সাজসজ্জা, গাড়ি ও নৌকা এক জায়গায়। মানচিত্রের সোনালি বোতামে খুলুন।
+• সাজসজ্জা, গাড়ি ও নৌকা নতুন করে আঁকা হয়েছে, দোকানে ও মানচিত্রে।
+• বন্ধুকে আমন্ত্রণ জানান: বন্ধু খেললে আপনারা দুজনেই Tide পাবেন।
+</bn-BD>
+<pt-BR>
+• Nova loja: pacotes, Tide, maravilhas, decoração, veículos e barcos em um só lugar. Abra pelo botão dourado do mapa.
+• Decoração, veículos e barcos com desenhos novos, na loja e no mapa.
+• Convide um amigo: vocês dois recebem Tide enquanto ele joga.
+</pt-BR>
+<pt-PT>
+• Nova loja: pacotes, Tide, maravilhas, decoração, veículos e barcos num só lugar. Abra-a com o botão dourado do mapa.
+• Decoração, veículos e barcos com desenhos novos, na loja e no mapa.
+• Convide um amigo: ambos recebem Tide enquanto ele joga.
+</pt-PT>
+<ur>
+• نئی دکان: پیک، Tide، عجائبات، سجاوٹ، گاڑیاں اور کشتیاں ایک ہی جگہ۔ نقشے پر سنہری بٹن سے کھولیں۔
+• سجاوٹ، گاڑیاں اور کشتیاں نئے سرے سے بنائی گئی ہیں، دکان میں بھی اور نقشے پر بھی۔
+• دوست کو بلائیں: دوست کے کھیلنے پر آپ دونوں کو Tide ملتا ہے۔
+</ur>
+<id>
+• Toko baru: paket, Tide, keajaiban, dekorasi, kendaraan, dan perahu di satu tempat. Buka lewat tombol emas di peta.
+• Dekorasi, kendaraan, dan perahu digambar ulang, di toko dan di peta.
+• Undang teman: kalian berdua menerima Tide saat temanmu bermain.
+</id>
+<de-DE>
+• Neuer Shop: Pakete, Tide, Wunder, Deko, Fahrzeuge und Boote an einem Ort. Öffne ihn mit dem goldenen Knopf auf der Karte.
+• Deko, Fahrzeuge und Boote sind neu gezeichnet, im Shop und auf der Karte.
+• Lade Freunde ein: Ihr bekommt beide Tide, wenn dein Freund spielt.
+</de-DE>
+<ja-JP>
+• 新しいショップ：パック、Tide、ワンダー、飾り、乗り物、船がひとつの場所に。マップの金色のボタンから開けます。
+• 飾り、乗り物、船の絵を描き直しました。ショップでもマップでも見られます。
+• 友だちを招待すると、友だちが遊ぶことで二人とも Tide をもらえます。
+</ja-JP>
+<mr-IN>
+• नवीन दुकान: पॅक, Tide, आश्चर्ये, सजावट, वाहने आणि बोटी एकाच ठिकाणी. नकाशावरील सोनेरी बटणाने उघडा.
+• सजावट, वाहने आणि बोटी नव्याने रेखाटल्या आहेत, दुकानात आणि नकाशावर.
+• मित्राला बोलवा: मित्र खेळला की तुम्हा दोघांना Tide मिळते.
+</mr-IN>
+<vi>
+• Cửa hàng mới: gói quà, Tide, kỳ quan, đồ trang trí, xe và thuyền ở cùng một nơi. Mở bằng nút vàng trên bản đồ.
+• Đồ trang trí, xe và thuyền được vẽ lại, trong cửa hàng và trên bản đồ.
+• Mời bạn bè: cả hai cùng nhận Tide khi bạn của bạn chơi.
+</vi>
+<te-IN>
+• కొత్త దుకాణం: ప్యాక్‌లు, Tide, అద్భుతాలు, అలంకరణ, వాహనాలు, పడవలు ఒకే చోట. మ్యాప్‌లోని బంగారు బటన్‌తో తెరవండి.
+• అలంకరణ, వాహనాలు, పడవలు కొత్తగా గీయబడ్డాయి, దుకాణంలోనూ మ్యాప్‌లోనూ.
+• స్నేహితుడిని ఆహ్వానించండి: వారు ఆడితే మీ ఇద్దరికీ Tide వస్తుంది.
+</te-IN>
+<tr-TR>
+• Yeni mağaza: paketler, Tide, harikalar, süsler, araçlar ve tekneler tek yerde. Haritadaki altın düğmeyle aç.
+• Süsler, araçlar ve tekneler yeniden çizildi, hem mağazada hem haritada.
+• Arkadaşını davet et: arkadaşın oynadıkça ikiniz de Tide alırsınız.
+</tr-TR>
+<th>
+• ร้านค้าใหม่: แพ็ก Tide สิ่งมหัศจรรย์ ของตกแต่ง ยานพาหนะ และเรือ รวมไว้ในที่เดียว เปิดได้จากปุ่มสีทองบนแผนที่
+• วาดของตกแต่ง ยานพาหนะ และเรือใหม่ทั้งหมด ทั้งในร้านและบนแผนที่
+• ชวนเพื่อน: คุณและเพื่อนจะได้รับ Tide เมื่อเพื่อนเล่นเกม
+</th>
+<ta-IN>
+• புதிய கடை: தொகுப்புகள், Tide, அதிசயங்கள், அலங்காரம், வாகனங்கள், படகுகள் ஒரே இடத்தில். வரைபடத்தின் தங்க பொத்தானால் திறக்கவும்.
+• அலங்காரம், வாகனங்கள், படகுகள் புதிதாக வரையப்பட்டுள்ளன, கடையிலும் வரைபடத்திலும்.
+• நண்பரை அழையுங்கள்: அவர் விளையாடும்போது இருவருக்கும் Tide கிடைக்கும்.
+</ta-IN>
+<ko-KR>
+• 새 상점: 패키지, Tide, 불가사의, 장식, 탈것, 배를 한곳에 모았습니다. 지도의 금색 버튼으로 여세요.
+• 장식, 탈것, 배를 새로 그렸습니다. 상점과 지도에서 볼 수 있습니다.
+• 친구를 초대하세요. 친구가 플레이하면 두 사람 모두 Tide를 받습니다.
+</ko-KR>
+<fil>
+• Bagong tindahan: mga pack, Tide, wonder, dekorasyon, sasakyan at bangka sa iisang lugar. Buksan sa gintong button sa mapa.
+• Bagong guhit ang mga dekorasyon, sasakyan at bangka, sa tindahan at sa mapa.
+• Mag-imbita ng kaibigan: pareho kayong makakatanggap ng Tide kapag naglaro siya.
+</fil>
+<it-IT>
+• Nuovo negozio: pacchetti, Tide, meraviglie, decorazioni, veicoli e barche in un solo posto. Aprilo con il pulsante dorato sulla mappa.
+• Decorazioni, veicoli e barche ridisegnati, nel negozio e sulla mappa.
+• Invita un amico: ricevete entrambi Tide mentre il tuo amico gioca.
+</it-IT>
+<bg>
+• Нов магазин: пакети, Tide, чудеса, декор, превозни средства и лодки на едно място. Отваря се със златния бутон на картата.
+• Декорът, превозните средства и лодките са нарисувани наново, в магазина и на картата.
+• Поканете приятел: и двамата получавате Tide, докато приятелят ви играе.
+</bg>

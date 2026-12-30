@@ -33,10 +33,18 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     ],
   },
   {
+    id: "playgames",
+    title: "Google Play Games (Android app)",
+    body: [
+      "If you have a Google Play Games profile, Google signs you in to it when the Android app starts. The app then tells Google Play Games which AquaTerra achievements you have reached and how far you are with the others. We do not send your email, your AquaTerra name or your Tide, and we do not store your Play Games name or number.",
+      "Who sees your Play Games profile and achievements is set in the Google Play Games app. There you can also turn off automatic sign-in and delete your Play Games data. AquaTerra works fully without it.",
+    ],
+  },
+  {
     id: "share",
     title: "Who we share it with",
     body: [
-      "Only the services that make AquaTerra work: our own servers, the email service that sends sign-in codes, Revolut, Microsoft and Google for payments, and public blockchains for crypto transactions you make yourself.",
+      "Only the services that make AquaTerra work: our own servers, the email service that sends sign-in codes, Revolut, Microsoft and Google for payments, Google Play Games for achievements in the Android app, and public blockchains for crypto transactions you make yourself.",
     ],
   },
   {
@@ -77,7 +85,7 @@ const Privacy = () => (
         <ShieldCheck className="h-6 w-6 text-primary" />
         Privacy Policy
       </h1>
-      <p className="mb-6 text-xs text-muted-foreground">Updated 27 December 2026</p>
+      <p className="mb-6 text-xs text-muted-foreground">Updated 30 December 2026</p>
       {SECTIONS.map((s) => (
         <section key={s.id} id={s.id} className="mb-6 scroll-mt-4">
           <h2 className="mb-2 font-display text-lg font-bold">{s.title}</h2>

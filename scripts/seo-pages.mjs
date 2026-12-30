@@ -35,6 +35,7 @@ const pages = [
   ["/roads", "Roads of AquaTerra: own a road and earn its fares", "Every road between two districts can be owned. The owner earns the fare of every car trip on it and keeps it in repair."],
   ["/orbit", "Orbit: mine the Solar System above AquaTerra", "Planets, moons and asteroids above AquaTerra World hold 10,000 mining claims. Bring a claim home and mine its resource every day."],
   ["/market", "City Market of AquaTerra", "Harvest, sea food, resources, building materials and crafted goods in one market. Residents set their own prices."],
+  ["/prices", "Average prices in AquaTerra: land, harvest, resources", "Average price of land in every district of AquaTerra World, and of each harvest, resource and crafted good, updated from the deals of residents."],
   ["/industry", "Industry of AquaTerra: camps, mines and works", "Set up a company on your land: timber camps, quarries, mines and oil wells take what the ground holds, and works turn it into brick, steel and glass."],
   ["/workshop", "Workshop: discover recipes in AquaTerra", "Turn simple goods into complex ones: timber and iron into furniture, steel and copper into an engine, an engine into a car or a boat."],
   ["/sea", "Sea and Finds: fishing in AquaTerra World", "Send your boat to the fishing grounds, bring home fish, shrimp and mussels, and collect shipwreck treasures for the Museum of the Sea."],

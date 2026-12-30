@@ -1,0 +1,125 @@
+<en-US>
+• Google Play Games: 30 achievements for land, homes, harvests, factories and sailing. Your progress so far counts.
+• New Prices page: average land price in every district, plus harvest and resources. Find it at the top of the menu.
+• Make an offer right on any resident’s plot. The owner gets a notification.
+</en-US>
+<zh-CN>
+• Google Play 游戏：30 项成就，涵盖土地、房屋、收成、工厂和航海。已有的进度也会计入。
+• 新增“价格”页面：各区土地均价，以及收成和资源的价格。就在菜单顶部。
+• 在其他居民的地块上可直接出价，地主会收到通知。
+</zh-CN>
+<zh-TW>
+• Google Play 遊戲：30 項成就，涵蓋土地、房屋、收成、工廠和航海。已有的進度也會計入。
+• 新增「價格」頁面：各區土地均價，以及收成與資源的價格。就在選單頂端。
+• 在其他居民的地塊上可直接出價，地主會收到通知。
+</zh-TW>
+<hi-IN>
+• Google Play Games: ज़मीन, घर, फ़सल, कारखानों और समुद्री यात्रा के लिए 30 उपलब्धियाँ। आपकी अब तक की प्रगति गिनी जाती है।
+• नया कीमतों वाला पेज: हर इलाके में ज़मीन की औसत कीमत, साथ में फ़सल और संसाधन। यह मेन्यू में सबसे ऊपर है।
+• किसी भी निवासी के प्लॉट पर सीधे कीमत की पेशकश करें। मालिक को सूचना मिलती है।
+</hi-IN>
+<es-ES>
+• Google Play Juegos: 30 logros por terrenos, casas, cosechas, fábricas y navegación. Tu progreso anterior cuenta.
+• Nueva página de precios: precio medio del terreno en cada distrito, y de cosechas y recursos. Está arriba en el menú.
+• Haz una oferta directamente en la parcela de otro residente. El dueño recibe un aviso.
+</es-ES>
+<es-419>
+• Google Play Juegos: 30 logros por terrenos, casas, cosechas, fábricas y navegación. Tu progreso anterior cuenta.
+• Nueva página de precios: precio promedio del terreno en cada distrito, y de cosechas y recursos. Está arriba en el menú.
+• Haz una oferta directamente en la parcela de otro residente. El dueño recibe un aviso.
+</es-419>
+<ar>
+• ألعاب Google Play: 30 إنجازًا للأراضي والمنازل والمحاصيل والمصانع والإبحار. تقدمك السابق محسوب.
+• صفحة أسعار جديدة: متوسط سعر الأرض في كل حي، مع أسعار المحاصيل والموارد. تجدها في أعلى القائمة.
+• قدّم عرضًا مباشرة على قطعة أي ساكن، ويصل إشعار إلى المالك.
+</ar>
+<fr-FR>
+• Google Play Jeux : 30 succès pour les terrains, maisons, récoltes, usines et la navigation. Vos progrès passés comptent.
+• Nouvelle page Prix : prix moyen des terrains dans chaque quartier, des récoltes et des ressources. Elle est en haut du menu.
+• Faites une offre directement sur la parcelle d’un résident. Le propriétaire reçoit une notification.
+</fr-FR>
+<bn-BD>
+• Google Play Games: জমি, বাড়ি, ফসল, কারখানা ও নৌযাত্রার জন্য ৩০টি অর্জন। আপনার আগের অগ্রগতিও গণনা হয়।
+• নতুন দামের পাতা: প্রতিটি এলাকায় জমির গড় দাম, সঙ্গে ফসল ও সম্পদ। মেনুর একেবারে উপরে আছে।
+• যেকোনো বাসিন্দার প্লটে সরাসরি দাম প্রস্তাব করুন। মালিক বিজ্ঞপ্তি পাবেন।
+</bn-BD>
+<pt-BR>
+• Google Play Games: 30 conquistas por terrenos, casas, colheitas, fábricas e navegação. Seu progresso anterior conta.
+• Nova página de preços: preço médio do terreno em cada distrito, das colheitas e dos recursos. Fica no topo do menu.
+• Faça uma oferta direto no lote de outro morador. O dono recebe um aviso.
+</pt-BR>
+<pt-PT>
+• Google Play Games: 30 conquistas por terrenos, casas, colheitas, fábricas e navegação. O progresso anterior conta.
+• Nova página de preços: preço médio do terreno em cada distrito, das colheitas e dos recursos. Está no topo do menu.
+• Faça uma oferta diretamente no lote de outro residente. O dono recebe um aviso.
+</pt-PT>
+<ur>
+• Google Play Games: زمین، گھروں، فصلوں، کارخانوں اور جہاز رانی کے لیے 30 کامیابیاں۔ آپ کی پچھلی پیش رفت بھی شمار ہوتی ہے۔
+• قیمتوں کا نیا صفحہ: ہر علاقے میں زمین کی اوسط قیمت، ساتھ فصل اور وسائل۔ یہ مینو میں سب سے اوپر ہے۔
+• کسی بھی رہائشی کے پلاٹ پر براہ راست قیمت پیش کریں۔ مالک کو اطلاع ملتی ہے۔
+</ur>
+<id>
+• Google Play Game: 30 pencapaian untuk lahan, rumah, panen, pabrik, dan pelayaran. Kemajuanmu sebelumnya ikut dihitung.
+• Halaman Harga baru: harga rata-rata lahan di setiap distrik, juga hasil panen dan sumber daya. Ada di bagian atas menu.
+• Ajukan tawaran langsung di lahan warga lain. Pemiliknya mendapat pemberitahuan.
+</id>
+<de-DE>
+• Google Play Spiele: 30 Erfolge für Land, Häuser, Ernten, Fabriken und Seefahrt. Dein bisheriger Fortschritt zählt.
+• Neue Seite Preise: Durchschnittspreis für Land in jedem Bezirk, dazu Ernte und Rohstoffe. Du findest sie oben im Menü.
+• Mach direkt auf dem Grundstück eines Bewohners ein Angebot. Der Besitzer wird benachrichtigt.
+</de-DE>
+<ja-JP>
+• Google Play ゲーム：土地、家、収穫、工場、航海の30の実績。これまでの進み具合も反映されます。
+• 新しい「価格」ページ：地区ごとの土地の平均価格と、収穫物や資源の価格。メニューの一番上にあります。
+• ほかの住民の区画に直接、価格を提示できます。所有者に通知が届きます。
+</ja-JP>
+<mr-IN>
+• Google Play Games: जमीन, घरे, पीक, कारखाने आणि समुद्रप्रवासासाठी 30 यश. तुमची आधीची प्रगती मोजली जाते.
+• किमतींचे नवीन पान: प्रत्येक भागातील जमिनीची सरासरी किंमत, तसेच पीक आणि संसाधने. ते मेनूमध्ये सर्वात वर आहे.
+• कोणत्याही रहिवाशाच्या भूखंडावर थेट किंमत सुचवा. मालकाला सूचना मिळते.
+</mr-IN>
+<vi>
+• Google Play Trò chơi: 30 thành tích về đất, nhà, thu hoạch, nhà máy và đi biển. Tiến trình trước đây vẫn được tính.
+• Trang Giá cả mới: giá đất trung bình ở từng khu, cùng nông sản và tài nguyên. Trang nằm ở đầu menu.
+• Trả giá ngay trên lô đất của cư dân khác. Chủ đất sẽ nhận được thông báo.
+</vi>
+<te-IN>
+• Google Play Games: భూమి, ఇళ్లు, పంటలు, కర్మాగారాలు, సముద్రయానం కోసం 30 విజయాలు. మీ ఇప్పటి వరకు పురోగతి లెక్కించబడుతుంది.
+• కొత్త ధరల పేజీ: ప్రతి ప్రాంతంలో భూమి సగటు ధర, పంటలు, వనరుల ధరలు. ఇది మెనూలో పైభాగంలో ఉంది.
+• ఇతర నివాసి ప్లాట్‌పై నేరుగా ధర ప్రతిపాదించండి. యజమానికి నోటిఫికేషన్ వస్తుంది.
+</te-IN>
+<tr-TR>
+• Google Play Games: arsa, ev, hasat, fabrika ve denizcilik için 30 başarı. Önceki ilerlemen sayılır.
+• Yeni Fiyatlar sayfası: her bölgede ortalama arsa fiyatı, ayrıca hasat ve kaynaklar. Menünün en üstünde.
+• Başka bir sakinin arsasına doğrudan teklif ver. Sahibine bildirim gider.
+</tr-TR>
+<th>
+• Google Play Games: ความสำเร็จ 30 รายการสำหรับที่ดิน บ้าน ผลผลิต โรงงาน และการเดินเรือ ความคืบหน้าเดิมของคุณนับด้วย
+• หน้าราคาใหม่: ราคาที่ดินเฉลี่ยในแต่ละเขต พร้อมราคาผลผลิตและทรัพยากร อยู่บนสุดของเมนู
+• เสนอราคาได้ทันทีบนที่ดินของผู้อยู่อาศัยคนอื่น เจ้าของจะได้รับการแจ้งเตือน
+</th>
+<ta-IN>
+• Google Play Games: நிலம், வீடுகள், அறுவடை, தொழிற்சாலைகள், கடற்பயணத்திற்கு 30 சாதனைகள். உங்கள் முந்தைய முன்னேற்றமும் கணக்கிடப்படும்.
+• புதிய விலைப் பக்கம்: ஒவ்வொரு பகுதியிலும் நிலத்தின் சராசரி விலை, அறுவடை மற்றும் வளங்களின் விலை. மெனுவின் மேலே உள்ளது.
+• மற்ற குடியிருப்பாளரின் மனையில் நேரடியாக விலை கூறுங்கள். உரிமையாளருக்கு அறிவிப்பு வரும்.
+</ta-IN>
+<ko-KR>
+• Google Play 게임: 땅, 집, 수확, 공장, 항해에 관한 업적 30개. 지금까지의 진행도 반영됩니다.
+• 새 시세 페이지: 지역별 평균 땅값과 수확물, 자원 가격. 메뉴 맨 위에 있습니다.
+• 다른 주민의 부지에서 바로 가격을 제안하세요. 소유자에게 알림이 갑니다.
+</ko-KR>
+<fil>
+• Google Play Games: 30 achievement para sa lupa, bahay, ani, pabrika at paglalayag. Bilang ang dati mong progreso.
+• Bagong pahina ng Presyo: karaniwang presyo ng lupa sa bawat distrito, pati ani at mga yaman. Nasa itaas ito ng menu.
+• Mag-alok ng presyo mismo sa lote ng ibang residente. Makakatanggap ng abiso ang may-ari.
+</fil>
+<it-IT>
+• Google Play Giochi: 30 obiettivi per terreni, case, raccolti, fabbriche e navigazione. I progressi già fatti contano.
+• Nuova pagina Prezzi: prezzo medio dei terreni in ogni distretto, dei raccolti e delle risorse. È in cima al menu.
+• Fai un’offerta direttamente sul lotto di un altro residente. Il proprietario riceve una notifica.
+</it-IT>
+<bg>
+• Google Play Игри: 30 постижения за земя, домове, реколта, фабрики и плаване. Напредъкът ви досега се зачита.
+• Нова страница Цени: средна цена на земята във всеки район, както и на реколтата и ресурсите. Намира се най-горе в менюто.
+• Направете оферта направо на парцела на друг жител. Собственикът получава известие.
+</bg>

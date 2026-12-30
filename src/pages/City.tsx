@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen, Handshake, Vote } from "lucide-react";
+import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen, Handshake, Vote, ChartNoAxesColumn } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -112,6 +112,7 @@ import PlotStepper from "@/game/build/PlotStepper";
 import { isAbroad, plotPath } from "@/game/build/plotPath";
 import type { OwnedPlot } from "@/game/economy/api";
 import { stepWords } from "@/game/ui/stepWords";
+import { priceWords } from "@/game/market/priceWords";
 import { RoadsHere } from "@/game/roads/RoadsHere";
 import { useBankT } from "@/game/bank/ui";
 import { avatarOf, fetchResidents, type ResidentsMap } from "@/game/residents/api";
@@ -248,10 +249,10 @@ const City = () => {
   const tt = travelStrings(language);
   // open votes, for the lights on the plaza buildings and their cards
   const [openVotes, setOpenVotes] = useState<Proposal[]>([]);
-  const [who, setWho] = useState<string | null>(null);
+  const [who, setWho] = useState<{ handle: string; plotId?: number } | null>(null);
   const [dealsWaiting, setDealsWaiting] = useState(0);
   const openResident = useRef<(handle: string) => void>(() => undefined);
-  openResident.current = (handle) => (session ? setWho(handle) : settleIn());
+  openResident.current = (handle) => (session ? setWho({ handle }) : settleIn());
   useEffect(() => {
     if (session && !who) void fetchDeals(session).then((r) => r.ok && setDealsWaiting(waiting(r.data)));
   }, [session, who]);
@@ -970,7 +971,10 @@ const City = () => {
     select({ kind: "plot", plot }, true);
   };
   /** Selling and buying, the same on the card of the map and in the window of the plot; for my own land also the way to my next plot. */
-  const plotTrade = (plot: Plot) => (
+  const plotTrade = (plot: Plot) => {
+    const owner = economy.owners.get(plot.id);
+    const seller = owner && !owner.mine ? handleIn(owner.name) : null;
+    return (
     <>
       {economy.owners.get(plot.id)?.mine && <PlotStepper plots={economy.wallet?.plots ?? []} current={plot.id} label={t.menuPlots} onGo={goToPlot} />}
       <PlotSale
@@ -985,8 +989,16 @@ const City = () => {
         onExpired={signOut}
         onChanged={async () => void (await Promise.all([sales.refresh(), economy.refresh()]))}
       />
+      {seller && (
+        <button type="button" onClick={() => (session ? setWho({ handle: seller, plotId: plot.id }) : settleIn())}
+          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-amber-300/50 px-3 text-sm font-semibold text-amber-100 hover:bg-amber-300/10">
+          <Handshake className="h-4 w-4 text-amber-300" />
+          {peopleStrings(language).offer}
+        </button>
+      )}
     </>
-  );
+    );
+  };
 
   // --- rotation: buttons, Q / E keys, right-drag, two-finger twist -----------
   const rotate = useCallback((dir: 1 | -1) => rendererRef.current?.rotate(dir), []);
@@ -1571,6 +1583,7 @@ const City = () => {
             ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
             { to: "/state/votes", label: stepWords(language).voting, icon: Vote, tone: "emerald", count: toVote },
             { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan", count: ideasToVote },
+            { to: "/prices", label: priceWords(language).menu, icon: ChartNoAxesColumn, tone: "orange" },
           ]}
           support={canSupport ? { label: tsupport.menu, onOpen: () => setSupportOpen(true) } : undefined}
           sections={[
@@ -1681,7 +1694,7 @@ const City = () => {
             onPier={() => { setShown(null); showPier(myPier); }}
             onVisit={() => { setShown(null); select({ kind: "lanterns", district: myPier }); }} />
         )}
-        {who && session && <ResidentCard handle={who} session={session} onClose={() => setWho(null)} />}
+        {who && session && <ResidentCard key={`${who.handle}:${who.plotId ?? ""}`} handle={who.handle} plotId={who.plotId} session={session} onClose={() => setWho(null)} />}
         {bench && <BenchBar lit={homesOf(city, lanterns.homes, bench).length} home={!!benchHome} onStand={standUp} />}
         {mapFree && voteOpen && (
           <VoteWindow

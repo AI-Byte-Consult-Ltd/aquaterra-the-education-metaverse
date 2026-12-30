@@ -107,3 +107,4 @@ keystore.properties
 
 # Firebase app config: kept outside git (project files + build machine)
 app/google-services.json
+.kotlin/

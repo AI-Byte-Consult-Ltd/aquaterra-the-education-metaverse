@@ -41,6 +41,7 @@ import Quests from "./pages/Quests";
 import Orbit from "./pages/Orbit";
 import Farm from "./pages/Farm";
 import Market from "./pages/Market";
+import Prices from "./pages/Prices";
 import Industry from "./pages/Industry";
 import Tech from "./pages/Tech";
 import Workshop from "./pages/Workshop";
@@ -149,6 +150,7 @@ const App = () => (
             <Route path="/orbit" element={<Orbit />} />
             <Route path="/farm" element={<Farm />} />
             <Route path="/market" element={<Market />} />
+            <Route path="/prices" element={<Prices />} />
             <Route path="/industry" element={<Industry />} />
             <Route path="/tech" element={<Tech />} />
             <Route path="/workshop" element={<Workshop />} />

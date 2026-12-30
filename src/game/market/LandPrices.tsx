@@ -6,7 +6,8 @@ import { askFarm } from "@/game/farm/post";
 import { fill, stepWords } from "@/game/ui/stepWords";
 
 export interface DistrictPrice { name: string; land: number | null; landN: number; state: number | null; water: number | null; waterN: number }
-interface LandPriceList { waterState: number | null; districts: DistrictPrice[] }
+export interface GoodAverage { key: string; avg: number; units: number }
+export interface LandPriceList { waterState: number | null; districts: DistrictPrice[]; goods?: GoodAverage[] }
 
 const fmt = (v: number) => v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

@@ -142,7 +142,7 @@ const WorldMenu = ({
                     })}
                   </div>
                 ) : (
-                <div className="grid grid-cols-3 gap-2">
+                <div className={`grid gap-2 ${s.items.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
                   {s.items.map((it) => {
                     const tone = TONE[it.tone];
                     const Icon = it.icon;

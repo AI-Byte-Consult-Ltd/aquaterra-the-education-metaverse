@@ -8,4 +8,6 @@
     <string name="sc_plots">My plots</string>
     <string name="sc_quests">Quests</string>
     <string name="sc_market">Market</string>
+    <!-- Play Games Services project ID (public, Play Console > Play Games Services > Configuration). 0: switched off. -->
+    <string name="game_services_project_id" translatable="false">492889379270</string>
 </resources>

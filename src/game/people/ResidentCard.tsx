@@ -39,8 +39,8 @@ export function usePeopleFail() {
   }, [signOut, t, ta]);
 }
 
-/** Who this resident is and what they own, with the way to make them an offer. Opens over any page. */
-export default function ResidentCard({ handle, session, onClose }: { handle: string; session: string; onClose: () => void }) {
+/** Who this resident is and what they own, with the way to make them an offer. Opens over any page. plotId: straight to the offer for that plot. */
+export default function ResidentCard({ handle, plotId, session, onClose }: { handle: string; plotId?: number; session: string; onClose: () => void }) {
   const { language } = useLanguage();
   const t = peopleStrings(language);
   const tc = careerStrings(language);
@@ -55,8 +55,13 @@ export default function ResidentCard({ handle, session, onClose }: { handle: str
     let stop = false;
     void fetchResident(session, handle).then((r) => {
       if (stop) return;
-      if (r.ok) setData(r.data);
-      else {
+      if (r.ok) {
+        setData(r.data);
+        if (plotId === undefined) return;
+        const plot = r.data.resident.assets.find((a) => a.kind === "plot" && a.ref === String(plotId));
+        if (plot && !plot.busy) setOffer({ mode: "buy", want: key(plot) });
+        else toast.info(plot ? t.busy : t.gone);
+      } else {
         fail(r.error);
         onClose();
       }

@@ -25,6 +25,7 @@ import { DefenderBadge } from "@/game/storm/DefenderBadge";
 import { fetchStorm } from "@/game/storm/api";
 import { PatronBadge } from "@/game/patrons/PatronBadge";
 import { uiStrings } from "@/game/ui/strings";
+import PlayGamesLink from "@/game/playgames/PlayGamesLink";
 
 const Profile = () => {
   const { language } = useLanguage();
@@ -233,6 +234,7 @@ const Profile = () => {
             </button>
           </div>
 
+          <PlayGamesLink />
           <Link to="/delete-account" className="inline-flex items-center gap-1.5 self-start text-xs text-muted-foreground hover:text-rose-300">
             <Trash2 className="h-3.5 w-3.5" />
             {t.deleteAccount}
