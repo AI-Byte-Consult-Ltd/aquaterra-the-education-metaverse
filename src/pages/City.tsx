@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { BadgePlus, ChefHat, ArrowLeft, Brain, Building2, Coins, Cpu, Crown, Droplet, Gamepad2, Footprints, HelpCircle, Sailboat, Home, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, Sparkles, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Trophy, Rainbow, Orbit as OrbitIcon, Sprout, Factory, ClipboardList, Lightbulb, Tent, Hammer, FlaskConical, Cog, Store, Anchor, Award, Fish, Compass, CalendarHeart, BarChart3, Flower2, Car, CloudLightning, Briefcase, MessagesSquare, TrainFront, Newspaper, Shield, Castle, Frame, Gem, Gavel, Gift, BookOpen, Handshake, Vote, ChartNoAxesColumn } from "lucide-react";
+import { ArrowLeft, Building2, Coins, Cpu, Crown, Gamepad2, Footprints, HelpCircle, Sailboat, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Tent, Hammer, Store, Frame, Gem, Handshake } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
 import SoundButton from "@/game/sound/SoundButton";
@@ -1231,7 +1231,7 @@ const City = () => {
   };
   // a new resident sees a short menu; everything opens once they own land and have built or bought a few things
   // New Year Land leads both menus while it runs
-  const landItem = landDriveShown() ? [{ to: "/newyear", label: tland.title, icon: Gift, tone: "emerald" as const, note: landDrive ? landDriveNote(tland, landDrive) : undefined }] : [];
+  const landItem = landDriveShown() ? [{ to: "/newyear", label: tland.title, tone: "emerald" as const, note: landDrive ? landDriveNote(tland, landDrive) : undefined }] : [];
   const newcomer = !player || myPlotIds.length === 0 || (myBuildings.length === 0 && things.filter((x) => x.mine).length < 2);
   const pendingIncome = myBuildings.reduce((a, b) => a + (b.pending || 0), 0);
   const myFields = fieldList.filter((x) => myPlotIds.includes(x.id));
@@ -1558,16 +1558,16 @@ const City = () => {
                   title: th.menuStart,
                   items: [
                     ...landItem,
-                    { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" as const },
-                    { to: "/sea", label: tsea.short, icon: Fish, tone: "sky" as const },
-                    { to: "/garage", label: tgarage.short, icon: Car, tone: "orange" as const },
-                    { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" as const },
-                    { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" as const },
-                    { to: "/kitchen", label: tforage.short, icon: ChefHat, tone: "orange" as const },
-                    { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" as const },
-                    { to: "/square", label: tsocial.short, icon: MessagesSquare, tone: "emerald" as const },
-                    { to: "/state/codex", label: tcodex.title, icon: BookOpen, tone: "amber" as const },
-                    { to: "/titles", label: ttitles.title, icon: Crown, tone: "amber" as const },
+                    { to: "/market", label: t.menuMarket, tone: "emerald" as const },
+                    { to: "/sea", label: tsea.short, tone: "sky" as const },
+                    { to: "/garage", label: tgarage.short, tone: "orange" as const },
+                    { to: "/decor", label: tdecor.short, tone: "pink" as const },
+                    { to: "/farm", label: tfarm.short, tone: "emerald" as const },
+                    { to: "/kitchen", label: tforage.short, tone: "orange" as const },
+                    { to: "/quests", label: tq.short, tone: "sky" as const },
+                    { to: "/square", label: tsocial.short, tone: "emerald" as const },
+                    { to: "/state/codex", label: tcodex.title, tone: "amber" as const },
+                    { to: "/titles", label: ttitles.title, tone: "amber" as const },
                   ],
                   more: th.menuAll,
                   less: th.menuLess,
@@ -1590,10 +1590,10 @@ const City = () => {
             ) : undefined
           }
           first={[
-            ...(player ? [{ to: "/plots", label: t.menuPlots, icon: MapPin, tone: "amber" as const }] : []),
-            { to: "/state/votes", label: stepWords(language).voting, icon: Vote, tone: "emerald", count: toVote },
-            { to: "/ideas", label: t.menuIdeas, icon: Lightbulb, tone: "cyan", count: ideasToVote },
-            { to: "/prices", label: priceWords(language).menu, icon: ChartNoAxesColumn, tone: "orange" },
+            ...(player ? [{ to: "/plots", label: t.menuPlots, tone: "amber" as const }] : []),
+            { to: "/state/votes", label: stepWords(language).voting, tone: "emerald", count: toVote },
+            { to: "/ideas", label: t.menuIdeas, tone: "cyan", count: ideasToVote },
+            { to: "/prices", label: priceWords(language).menu, tone: "orange" },
           ]}
           support={canSupport ? { label: tsupport.menu, onOpen: () => setSupportOpen(true) } : undefined}
           sections={[
@@ -1601,71 +1601,69 @@ const City = () => {
               title: t.menuEconomy,
               items: [
                 ...landItem,
-                { to: "/market", label: t.menuMarket, icon: Store, tone: "emerald" },
-                { to: "/news", label: tnews.short, icon: Newspaper, tone: "sky" },
-                { to: "/farm", label: tfarm.short, icon: Sprout, tone: "emerald" },
-                { to: "/sea", label: tsea.short, icon: Fish, tone: "sky" },
-                { to: "/industry", label: t.menuIndustry, icon: Factory, tone: "orange" },
-                { to: "/workshop", label: t.menuWorkshop, icon: Cog, tone: "amber" },
-                { to: "/freight", label: tfreight.short, icon: TrainFront, tone: "amber" },
-                { to: "/agency", label: tagency.short, icon: Building2, tone: "amber" },
-                ...(player ? [{ to: "/offers", label: peopleStrings(language).offers, icon: Handshake, tone: "amber" as const, count: dealsWaiting }] : []),
-                { to: "/estates", label: testate.short, icon: Castle, tone: "indigo" },
-                { to: "/decor", label: tdecor.short, icon: Flower2, tone: "pink" },
-                { to: "/kitchen", label: tforage.short, icon: ChefHat, tone: "orange" },
-                { to: "/bonds", label: tbonds.short, icon: Briefcase, tone: "violet" },
+                { to: "/market", label: t.menuMarket, tone: "emerald" },
+                { to: "/news", label: tnews.short, tone: "sky" },
+                { to: "/farm", label: tfarm.short, tone: "emerald" },
+                { to: "/sea", label: tsea.short, tone: "sky" },
+                { to: "/industry", label: t.menuIndustry, tone: "orange" },
+                { to: "/workshop", label: t.menuWorkshop, tone: "amber" },
+                { to: "/freight", label: tfreight.short, tone: "amber" },
+                { to: "/agency", label: tagency.short, tone: "amber" },
+                ...(player ? [{ to: "/offers", label: peopleStrings(language).offers, tone: "amber" as const, count: dealsWaiting }] : []),
+                { to: "/estates", label: testate.short, tone: "indigo" },
+                { to: "/decor", label: tdecor.short, tone: "pink" },
+                { to: "/kitchen", label: tforage.short, tone: "orange" },
+                { to: "/bonds", label: tbonds.short, tone: "violet" },
               ],
             },
             {
               title: t.menuCity,
               items: [
-                ...(player ? [{ to: "/career", label: t.menuCareer, icon: Award, tone: "cyan" as const }] : []),
-                { to: "/state", label: ts.commonwealthShort, icon: Landmark, tone: "amber" },
-                { to: "/state/codex", label: tcodex.title, icon: BookOpen, tone: "amber" },
-                { to: "/titles", label: ttitles.title, icon: Crown, tone: "amber" },
-                { to: "/tech", label: t.menuTech, icon: FlaskConical, tone: "cyan" },
-                { to: "/quests", label: tq.short, icon: Sparkles, tone: "sky" },
-                { to: "/hunt", label: thunt.short, icon: Compass, tone: "amber" },
-                { to: "/contest", label: tcontest.short, icon: Trophy, tone: "amber" },
-                { to: "/plus", label: tplus.title, icon: BadgePlus, tone: "amber" },
-                { to: "/founders", label: tfound.short, icon: Gem, tone: "amber" },
-                { to: "/naming", label: tnaming.short, icon: Gavel, tone: "amber" },
-                { to: "/season", label: tseason.short, icon: CalendarHeart, tone: "violet" },
-                { to: "/census", label: tcensus.short, icon: BarChart3, tone: "emerald" },
-                { to: "/guilds", label: tguild.short, icon: Shield, tone: "fuchsia" },
-                { to: "/garage", label: tgarage.short, icon: Car, tone: "orange" },
-                { to: "/storm", label: tstorm.short, icon: CloudLightning, tone: "sky" },
-                { to: "/square", label: tsocial.short, icon: MessagesSquare, tone: "emerald" },
-                { to: "/museum", label: tmuseum.short, icon: Frame, tone: "cyan" },
+                ...(player ? [{ to: "/career", label: t.menuCareer, tone: "cyan" as const }] : []),
+                { to: "/state", label: ts.commonwealthShort, tone: "amber" },
+                { to: "/state/codex", label: tcodex.title, tone: "amber" },
+                { to: "/titles", label: ttitles.title, tone: "amber" },
+                { to: "/tech", label: t.menuTech, tone: "cyan" },
+                { to: "/quests", label: tq.short, tone: "sky" },
+                { to: "/hunt", label: thunt.short, tone: "amber" },
+                { to: "/contest", label: tcontest.short, tone: "amber" },
+                { to: "/plus", label: tplus.title, tone: "amber" },
+                { to: "/founders", label: tfound.short, tone: "amber" },
+                { to: "/naming", label: tnaming.short, tone: "amber" },
+                { to: "/season", label: tseason.short, tone: "violet" },
+                { to: "/census", label: tcensus.short, tone: "emerald" },
+                { to: "/guilds", label: tguild.short, tone: "fuchsia" },
+                { to: "/garage", label: tgarage.short, tone: "orange" },
+                { to: "/storm", label: tstorm.short, tone: "sky" },
+                { to: "/square", label: tsocial.short, tone: "emerald" },
+                { to: "/museum", label: tmuseum.short, tone: "cyan" },
                 {
                   to: "/caravan",
                   label: tcar.short,
-                  icon: Tent,
                   tone: "violet",
                   live: !!caravan?.here,
                   note: caravan?.here ? `${t.menuHere} · ${tcar.span(caravan.until - nowTick / 1000)}` : undefined,
                 },
-                { to: "/arcade", label: tg.arcade, icon: Gamepad2, tone: "fuchsia" },
-                { to: "/mind", label: t.menuMind, icon: Brain, tone: "cyan" },
+                { to: "/arcade", label: tg.arcade, tone: "fuchsia" },
+                { to: "/mind", label: t.menuMind, tone: "cyan" },
               ],
             },
             {
               title: t.menuHeritageGroup,
               items: [
-                ...(isPlayBuild ? [] : [{ to: "/heritage", label: t.menuHeritage, icon: Anchor, tone: "cyan" as const }]),
-                ...(isPlayBuild ? [] : [{ to: "/nft", label: nftStrings(language).short, icon: Sparkles, tone: "amber" as const }]),
-                { to: "/rainbowland", label: rainbowStrings(language).title, icon: Rainbow, tone: "pink" },
-                { to: "/orbit", label: to.short, icon: OrbitIcon, tone: "indigo" },
+                ...(isPlayBuild ? [] : [{ to: "/heritage", label: t.menuHeritage, tone: "cyan" as const }]),
+                ...(isPlayBuild ? [] : [{ to: "/nft", label: nftStrings(language).short, tone: "amber" as const }]),
+                { to: "/rainbowland", label: rainbowStrings(language).title, tone: "pink" },
+                { to: "/orbit", label: to.short, tone: "indigo" },
               ],
             },
             {
               title: t.menuMore,
-              compact: true,
               items: [
-                { to: "/projects", label: tp.short, icon: Hammer, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
-                { to: "/roads", label: tr.title, icon: RoadIcon, tone: "emerald" },
-                { to: "/orders", label: t.menuOrders, icon: ClipboardList, tone: "sky" },
-                { to: "/rich", label: t.menuRich, icon: Trophy, tone: "amber" },
+                { to: "/projects", label: tp.short, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
+                { to: "/roads", label: tr.title, tone: "emerald" },
+                { to: "/orders", label: t.menuOrders, tone: "sky" },
+                { to: "/rich", label: t.menuRich, tone: "amber" },
               ],
             },
           ]}

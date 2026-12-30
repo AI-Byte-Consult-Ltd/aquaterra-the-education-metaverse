@@ -24,11 +24,12 @@ function left(iso: string) {
   return h > 0 ? `${h} h ${m} min` : `${m} min`;
 }
 
-/** Name with icon of any good in the storehouse: crops, materials and Orbit goods (sky + resource). */
-export function goodName(t: { crops: Record<string, string>; icons: Record<string, string> }, k: string) {
-  if (!t.crops[k] && k.startsWith("sky")) return `🛰️ ${k.slice(3, 4).toUpperCase()}${k.slice(4)} (Orbit)`;
-  return `${t.icons[k] ?? ""} ${t.crops[k] ?? k}`;
-}
+/** Name of any good in the storehouse: crops, materials and Orbit goods (sky + resource). */
+export const goodLabel = (t: { crops: Record<string, string> }, k: string) =>
+  t.crops[k] ?? (k.startsWith("sky") ? `${k.slice(3, 4).toUpperCase()}${k.slice(4)} (Orbit)` : k);
+/** The same with its icon. */
+export const goodName = (t: { crops: Record<string, string>; icons: Record<string, string> }, k: string) =>
+  `${t.icons[k] ?? (!t.crops[k] && k.startsWith("sky") ? "🛰️" : "")} ${goodLabel(t, k)}`;
 
 const en = {
   n,
