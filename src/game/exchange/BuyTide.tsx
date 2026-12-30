@@ -1,5 +1,6 @@
 import { packStrings } from "./packs";
 import PackArt from "./PackArt";
+import Sticker from "@/game/shop/Sticker";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Bitcoin, Copy, CreditCard, Gift, Landmark, Loader2, Store, Wallet as WalletIcon } from "lucide-react";
@@ -164,7 +165,7 @@ const BuyTidePanel = () => {
 
   const PackGrid = ({ price, action }: { price: (p: Pack) => string | null; action: (p: Pack) => void }) => (
     <div className="grid gap-3 sm:grid-cols-3">
-      {packs.map((p) => {
+      {packs.map((p, i) => {
         const label = price(p);
         const d = discount(p);
         return (
@@ -176,6 +177,7 @@ const BuyTidePanel = () => {
             className="relative rounded-xl border border-cyan-400/30 bg-background/60 p-4 text-left transition hover:border-cyan-300 disabled:opacity-50"
           >
             {p.pack === 3 && <span className="absolute end-3 top-3 rounded-full bg-amber-400/90 px-2 py-0.5 text-[10px] font-bold text-slate-950">{t.bestValue}</span>}
+            <Sticker of={`coins:${Math.min(3, i + 1)}`} className="mb-2 h-24 w-28" />
             <div className="font-display text-2xl font-bold">{p.tide.toLocaleString("en")}</div>
             <div className="text-xs text-muted-foreground">TIDE</div>
             {promoBonus(promo, p.tide) > 0 && <div className="mt-1 text-xs font-semibold text-amber-300">{t.store.bonus(promoBonus(promo, p.tide).toLocaleString("en"))}</div>}

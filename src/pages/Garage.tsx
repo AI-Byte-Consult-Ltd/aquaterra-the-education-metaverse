@@ -6,6 +6,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { Shell } from "@/game/state/ui";
 import { buyVehicle, enterRace, fetchGarage, finishRoutes, startRoute, type Garage as G, type GarageError, type GarageResult } from "@/game/garage/api";
+import Sticker from "@/game/shop/Sticker";
 import { garageStrings } from "@/game/garage/strings";
 import { farmStrings } from "@/game/farm/strings";
 import { stepWords } from "@/game/ui/stepWords";
@@ -105,7 +106,7 @@ export default function Garage() {
             const mine = me?.garage.includes(v.key);
             return (
               <div key={v.key} className={`flex flex-col items-center rounded-xl border p-3 text-center ${mine ? "border-orange-400/60 bg-orange-500/10" : "border-border bg-card/60"}`}>
-                <span className="text-5xl">{t.emoji[v.key]}</span>
+                <Sticker of={`thing:${v.key}`} className="h-24 w-full" />
                 <p className="mt-2 font-semibold">{t.vehicle[v.key]}</p>
                 <p className="text-xs text-muted-foreground">{t.speed(v.speed)}</p>
                 <p className="text-xs text-muted-foreground">{t.hold(v.hold)}</p>

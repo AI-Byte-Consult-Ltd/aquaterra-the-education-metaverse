@@ -12,6 +12,7 @@ import TidePromoBanner, { promoBonus, type TidePromo } from "./TidePromo";
 import { buyStorePack, loadStorePacks, isSetSku, settleStorePurchases, WINTER_SKU, type StorePack } from "./storeBilling";
 import { packStrings } from "./packs";
 import PackArt from "./PackArt";
+import Sticker from "@/game/shop/Sticker";
 import { foundersStrings } from "@/game/founders/strings";
 import { WINTER_END } from "@/game/winter/season";
 import { accountLocale } from "@/game/account/strings";
@@ -131,7 +132,7 @@ const StoreTide = () => {
       ))}
       {packs && enabled && (
         <div className="grid gap-3 sm:grid-cols-3">
-          {packs.filter((p) => !p.starter && p.sku !== WINTER_SKU && !isSetSku(p.sku)).map((p) => (
+          {packs.filter((p) => !p.starter && p.sku !== WINTER_SKU && !isSetSku(p.sku)).map((p, i) => (
             <button
               key={p.sku}
               type="button"
@@ -139,6 +140,7 @@ const StoreTide = () => {
               onClick={() => void buy(p)}
               className="flex flex-col items-start gap-1 rounded-xl border border-cyan-400/30 bg-background/60 p-4 text-start transition hover:border-cyan-300 disabled:opacity-50"
             >
+              <Sticker of={`coins:${Math.min(3, i + 1)}`} className="mb-1 h-24 w-28" />
               <span className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground"><Coins className="h-3.5 w-3.5" />{p.label}</span>
               <span className="font-display text-2xl font-bold tabular-nums">{p.tide.toLocaleString("en")} <span className="text-sm text-cyan-300">TIDE</span></span>
               {promoBonus(promo, p.tide) > 0 && <span className="text-xs font-semibold text-amber-300">{t.bonus(promoBonus(promo, p.tide).toLocaleString("en"))}</span>}
