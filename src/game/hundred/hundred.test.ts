@@ -57,7 +57,7 @@ describe("100 Founders of 2027", () => {
       decor: [{ id: 7, item: "goldlight", design: null, name: null, color: null, plotId: a.id, bonusPct: 0, tier: 4 }],
       gallery: [{ plotId: b.id, address: "", district: "", owner: "", bonus: 0, pieces: [{ item: "goldlight", color: null }, { item: "bench", color: null }] }],
       lights: [{ n: 3, name: "Me", plotId: a.id, decorId: 7 }, { n: 4, name: "Vic", plotId: b.id, decorId: null }, { n: 5, name: "Wes", plotId: null, decorId: null }],
-    } as Parameters<typeof layoutThings>[1]).filter((t) => t.group === "decor");
+    } as unknown as Parameters<typeof layoutThings>[1]).filter((t) => t.group === "decor");
     expect(things.map((t) => [t.kind, t.n, t.name, t.mine]).sort()).toEqual([["bench", undefined, null, false], ["goldlight", 3, "#3 · Me", true], ["goldlight", 4, "#4 · Vic", false]].sort());
   });
 });
