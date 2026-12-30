@@ -14,6 +14,8 @@ export interface ThingLook {
   ready?: boolean;
   selected?: boolean;
   dim?: boolean;
+  /** For a cut-out picture: no light beams, their edge would be drawn around. */
+  still?: boolean;
   /** Golden lighthouse: its number. */
   n?: number;
 }

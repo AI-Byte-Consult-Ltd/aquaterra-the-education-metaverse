@@ -18,7 +18,7 @@ const star = (ctx: C, x: number, y: number, r: number, points = 8, inner = 0.42,
   ctx.closePath();
 };
 
-export function drawGoldLight(ctx: C, time: number, { n }: ThingLook) {
+export function drawGoldLight(ctx: C, time: number, { n, still }: ThingLook) {
   shadow(ctx, 12, 4);
   slab(ctx, 0, 10.5, 3.6, 2.4, "#c98a1c", "#ffe08a");
   slab(ctx, -2.4, 8.2, 2.8, 2.2, "#e9e2d2", "#fffaf0");
@@ -42,7 +42,7 @@ export function drawGoldLight(ctx: C, time: number, { n }: ThingLook) {
   line(ctx, "#ffd96b", 0.6, -4.7, -34.5, 4.7, -34.5);
   // the light turns: two soft beams that grow and shrink with the angle
   const a = time / 1500;
-  for (const s of [0, Math.PI]) {
+  for (const s of still ? [] : [0, Math.PI]) {
     const dx = Math.cos(a + s);
     const w = 26 * dx;
     const g = ctx.createLinearGradient(0, 0, w || 0.1, 0);

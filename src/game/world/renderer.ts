@@ -11,7 +11,7 @@ import { RIM_SEA, inRing, onDisk, tileAt, tileCount, tileX, tileY } from "./tile
 import { CIVIC, civicHit, drawCivic, type CivicId } from "./civic";
 import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { MONUMENTS, PARK, PARK_MID, PARK_NAME, PARK_ZOOM, inPark, monumentHit, type MonumentId } from "../founders/monuments";
-import { drawPark, monumentSpots, parkFront, wallSpot } from "../founders/park";
+import { drawPark, monumentSpots, parkFront, WALL_ZOOM, wallSpot } from "../founders/park";
 import { drawFireworks, WALL } from "../hundred/art";
 import { drawCrystalBridge, type ExpoUse } from "../founders/expoGround";
 import { HILLS_MID, HILLS_NAME, inHills, isHill, type AnyMonument } from "../founders/hills";
@@ -923,7 +923,7 @@ export class WorldRenderer {
     for (const { b, px, py } of steles) if (steleHit(b, wx, wy, px, py)) return { kind: "stele", id: b.id };
     if (this.wall) {
       const { px, py } = wallSpot((x, y) => this.seaPoint(x, y));
-      if (monumentHit(WALL, wx, wy, px, py)) return { kind: "wall" };
+      if (monumentHit(WALL, wx, wy, px, py, WALL_ZOOM)) return { kind: "wall" };
     }
     const plate = this.monumentPosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
     if (plate) return { kind: "monument", id: plate.id };
@@ -1045,7 +1045,7 @@ export class WorldRenderer {
     this.drawStelePosts();
     if (this.fireworks && this.isNight && !this.still && s > 0.1) {
       const { px, py } = this.at(this.world.center, this.world.center);
-      drawFireworks(ctx, px, py - TOWER_HEIGHT * 0.55, Math.max(1, 0.62 / s), time);
+      drawFireworks(ctx, px, py - TOWER_HEIGHT * 0.8, Math.max(1.2, 1.5 / s), time);
     }
     // my vehicles on the road go over the street names, like the traveller
     if (things) this.drawThings(time, things.filter((p) => p.spot));

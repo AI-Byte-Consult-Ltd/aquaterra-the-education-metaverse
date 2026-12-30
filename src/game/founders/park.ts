@@ -25,7 +25,9 @@ export const monumentSpots = (at: AtPoint): { m: Monument; px: number; py: numbe
   }).sort((p, q) => p.py - q.py);
 
 /** The wall of the 100 Founders of 2027 closes the avenue at its far end from the bridge. */
-export const WALL_AT = { dx: 9.1, dy: 0 };
+export const WALL_AT = { dx: 9.2, dy: 0 };
+/** Narrow enough to stand between its two neighbours. */
+export const WALL_ZOOM = 0.95;
 export const wallSpot = (at: AtPoint): Spot => {
   const { px, py } = at(PARK_MID.x + WALL_AT.dx, PARK_MID.y + WALL_AT.dy);
   return { px, py: py - QUAY };
@@ -157,7 +159,7 @@ export function drawPark(ctx: CanvasRenderingContext2D, at: AtPoint, o: { night:
   if (o.wall) {
     const { px, py } = wallSpot(at);
     const taken = o.wall;
-    items.push({ y: py, draw: () => drawWall(ctx, px, py, { taken, night, zoom: PARK_ZOOM }) });
+    items.push({ y: py, draw: () => drawWall(ctx, px, py, { taken, night, zoom: WALL_ZOOM }) });
   }
   // fields lie flat, so everything on the next tile stands in front of them
   for (const s of spots) {

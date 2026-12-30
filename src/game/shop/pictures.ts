@@ -176,5 +176,5 @@ export function picture(key: string): Picture {
   if (kind === "coins") return { draw: id === "1" ? pouch : id === "2" ? chest : vault, reach: 60 };
   if (kind === "coin") return { draw: (c) => coin(c, 0, 0, 10, 0.94, 1.4), reach: 30 };
   if (kind === "home") return { draw: home, reach: 120 };
-  return { draw: (c) => drawThing(c, id, 0, 0, 1, 1000, { hue: 205, unit: 1, color }), reach: 60 };
+  return { draw: (c) => drawThing(c, id, 0, 0, 1, 1000, { hue: 205, unit: 1, color, still: true }), reach: 60 };
 }
