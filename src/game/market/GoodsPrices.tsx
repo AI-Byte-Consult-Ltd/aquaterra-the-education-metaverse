@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Loader2, Wheat } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { Panel } from "@/game/bank/ui";
 import { fetchMarket, type Crop, type FarmError } from "@/game/farm/api";
 import { askFarm } from "@/game/farm/post";
-import { farmStrings, goodName } from "@/game/farm/strings";
+import { farmStrings, goodLabel } from "@/game/farm/strings";
+import ShopCard from "@/game/shop/ShopCard";
 import { fill } from "@/game/ui/stepWords";
 import type { GoodAverage, LandPriceList } from "./LandPrices";
 import { goodsRows } from "./goodsRows";
@@ -31,31 +30,26 @@ export default function GoodsPrices() {
   }, []);
 
   return (
-    <Panel title={w.goods} icon={Wheat}>
-      <p className="text-xs text-muted-foreground">{w.note}</p>
-      {error && <p className="text-sm text-destructive">{fs.errors[error]}</p>}
-      {!crops && !error && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+    <section className="mb-8">
+      <h2 className="font-display text-xl font-extrabold text-white">{w.goods}</h2>
+      <p className="mt-0.5 max-w-2xl text-sm text-sky-100/80">{w.note}</p>
+      {error && <p className="mt-4 rounded-xl bg-white/10 p-4 text-sm">{fs.errors[error]}</p>}
+      {!crops && !error && <Loader2 className="mx-auto my-8 h-8 w-8 animate-spin text-white" />}
       {goodsRows(crops ?? [], averages, Object.keys(fs.sections)).map(({ section, rows }) => (
-        <section key={section}>
-          <h3 className="flex items-baseline justify-between gap-2 px-2 pb-1 pt-2 text-sm font-semibold">
+        <section key={section} className="mt-5">
+          <h3 className="flex items-baseline justify-between gap-2 font-display text-base font-extrabold text-amber-200">
             <span>{fs.sections[section]}</span>
-            <span className="text-xs font-normal text-muted-foreground">{w.unit}</span>
+            <span className="font-sans text-xs font-normal text-sky-100/80">{w.unit}</span>
           </h3>
-          <ul className="sm:grid sm:grid-cols-2 sm:gap-x-4">
+          <div className="mt-3 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-6">
             {rows.map((r) => (
-              <li key={r.key} className="border-t border-border">
-                <Link to={`/market?good=${r.key}`} className="flex min-h-11 items-center justify-between gap-2 px-2 py-1.5 text-sm hover:bg-white/5">
-                  <span className="min-w-0 font-medium">{goodName(fs, r.key)}</span>
-                  <span className="shrink-0 text-end">
-                    <span className={r.units ? "font-semibold text-amber-200" : "text-muted-foreground"}>{fmt(r.price)}</span>
-                    <span className="block text-[11px] text-muted-foreground">{r.units ? fill(w.sold, r.units.toLocaleString("en")) : w.city}</span>
-                  </span>
-                </Link>
-              </li>
+              <ShopCard key={r.key} pictures={[`good:${r.key}`]} name={goodLabel(fs, r.key)} to={`/market?good=${r.key}`}
+                sub={<span className={r.units ? "" : "font-medium text-slate-500"}>{r.units ? fill(w.sold, r.units.toLocaleString("en")) : w.city}</span>}
+                price={<>{fmt(r.price)} <span className="ms-1 text-[10px]">TIDE</span></>} />
             ))}
-          </ul>
+          </div>
         </section>
       ))}
-    </Panel>
+    </section>
   );
 }

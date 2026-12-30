@@ -14,6 +14,7 @@ import { installOffline } from "./offline";
 import { remindersFrom } from "./notify";
 import { playGamesSoon } from "./playgames";
 import { initPush } from "./push";
+import { GOOD_MOMENT, countMoment, rateDue, rateOpened, startPlaying } from "@/game/rate/when";
 
 export const isNativeApp = Capacitor.isNativePlatform();
 const SITE = "https://aquaterra.aibyteconsult.com";
@@ -64,27 +65,20 @@ export const nativeShare = async (data: { title?: string; text?: string; url?: s
 };
 
 /*
- * Google Play's own rating window (In-App Review), once per install, after the resident's
- * second good moment (a harvest or collected income) and not on the first day.
- * Google decides whether it really shows; we never ask again ourselves.
+ * Good moments of a resident (a harvest, collected income). On Android the game then shows its own banner that
+ * opens Google Play (game/rate); on iOS the App Store's rating window comes once, not on the first day.
  */
 const REVIEW_MOMENTS = new Set(["harvest", "collect"]);
-const REVIEW_KEY = "aq_review";
-const maybeAskReview = async () => {
-  try {
-    const st = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}") as { first?: number; moments?: number; asked?: boolean };
-    if (st.asked) return;
-    st.first ??= Date.now();
-    st.moments = (st.moments ?? 0) + 1;
-    const ready = st.moments >= 2 && Date.now() - st.first > 864e5;
-    if (ready) st.asked = true;
-    localStorage.setItem(REVIEW_KEY, JSON.stringify(st));
-    if (!ready) return;
-    const { InAppReview } = await import("@capacitor-community/in-app-review");
-    setTimeout(() => void InAppReview.requestReview().catch(() => undefined), 1500);
-  } catch {
-    /* never mind */
+const goodMoment = async () => {
+  countMoment();
+  if (Capacitor.getPlatform() === "android") {
+    window.dispatchEvent(new Event(GOOD_MOMENT));
+    return;
   }
+  if (!rateDue()) return;
+  rateOpened();
+  const { InAppReview } = await import("@capacitor-community/in-app-review");
+  setTimeout(() => void InAppReview.requestReview().catch(() => undefined), 1500);
 };
 
 /** First path the app opens. */
@@ -96,14 +90,9 @@ export async function initNative() {
   if (location.pathname === "/" || location.pathname === "/index.html") history.replaceState({}, "", nativeStartPath);
 
   await installOffline();
-  try {
-    const st = JSON.parse(localStorage.getItem(REVIEW_KEY) || "{}");
-    if (!st.first) localStorage.setItem(REVIEW_KEY, JSON.stringify({ ...st, first: Date.now() }));
-  } catch {
-    /* private mode */
-  }
+  startPlaying();
 
-  // Reminders from the resident's own farm and buildings; the Play rating window after good moments.
+  // Reminders from the resident's own farm and buildings; a request for a rating after good moments.
   const before = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const res = await before(input, init);
@@ -117,7 +106,7 @@ export async function initNative() {
       if (url.includes("/webhook/aquaterra-") && typeof init?.body === "string") {
         const action = (JSON.parse(init.body) as { action?: string }).action ?? "";
         if (REVIEW_MOMENTS.has(action))
-          res.clone().json().then((d: { ok?: boolean }) => d?.ok && void maybeAskReview()).catch(() => undefined);
+          res.clone().json().then((d: { ok?: boolean }) => d?.ok && void goodMoment()).catch(() => undefined);
       }
     } catch {
       /* never break a request */

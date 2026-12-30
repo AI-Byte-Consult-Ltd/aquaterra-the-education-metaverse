@@ -10,7 +10,9 @@ import { btnMain, btnSoft } from "@/game/bank/ui";
 import { mapLink } from "@/game/arcade/registry";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { loadStaff } from "@/game/orders/workers";
-import { fetchCrews, hireCrew, maxCrew, oneMore, rateWith, sendCrew, type CrewPlace, type CrewView, type Result } from "./api";
+import { fetchCrews, hireCrew, maxCrew, oneMore, rateWith, sendAllCrews, sendCrew, type CrewPlace, type CrewView, type Result } from "./api";
+import SendAllButton from "./SendAllButton";
+import { canSendAll } from "./plan";
 import { crewStrings } from "./strings";
 
 /** My crews, and the two things to do with them. view is null while loading or when the server does not know crews yet. */
@@ -47,6 +49,7 @@ export function useCrews(session: string | null, onChanged?: () => void) {
     busy,
     reload,
     send: (plotId: number, w: number) => session && act(`send:${plotId}`, sendCrew(session, plotId, w), t.sent(w)),
+    sendAll: (plan: string, done: string) => session && act("all", sendAllCrews(session, plan), done),
     hire: (plotId: number, price: number) => session && act(`hire:${plotId}`, hireCrew(session, plotId, price), t.hired),
   };
 }
@@ -132,6 +135,7 @@ export function CrewBoard({ crews }: { crews: Crews }) {
   return (
     <div className="space-y-3">
       <p className="flex items-center gap-2 text-lg font-bold"><Users className="h-5 w-5 text-orange-300" />{t.free(view.free, view.people)}</p>
+      {canSendAll(view) && <SendAllButton />}
       <CrewHelp view={view} />
       <h3 className="text-sm font-semibold">{t.places}</h3>
       {view.places.length === 0 ? <p className="text-sm text-muted-foreground">{t.noPlaces} <Link to="/farm" className="text-primary underline">{farmStrings(language).short}</Link></p> : (

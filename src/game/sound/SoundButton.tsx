@@ -64,6 +64,8 @@ export default SoundButton;
 /** On game pages without their own speaker in the bar: a small one bottom-left. */
 export const FloatingSoundButton = () => {
   const { pathname } = useLocation();
-  if (sceneFor(pathname.replace(/\/+$/, "") || "/") !== "game") return null;
+  const path = pathname.replace(/\/+$/, "") || "/";
+  // the big button of /workers stands there
+  if (sceneFor(path) !== "game" || path === "/workers") return null;
   return <SoundButton dark className="fixed bottom-4 left-4 z-40 shadow-lg" />;
 };

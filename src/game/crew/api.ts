@@ -25,6 +25,10 @@ export interface CrewPlace {
   /** the whole harvest, or a day of the company, at 100% */
   full: number | null;
   ripe: boolean | null;
+  /** When the field ripens; null for a company. Missing on a server older than 1.9.8. */
+  readyAt?: string | null;
+  /** Tide a day at 100% and the Reserve price. Missing on a server older than 1.9.8. */
+  worth?: number;
   hire: Hire | null;
 }
 export interface CrewView {
@@ -50,6 +54,8 @@ async function call(body: Record<string, unknown>): Promise<Result<CrewView>> {
 
 export const fetchCrews = (session: string) => call({ action: "crews", session });
 export const sendCrew = (session: string, plotId: number, units: number) => call({ action: "crew", session, plotId, units });
+/** Many crews at once, see plan.ts. */
+export const sendAllCrews = (session: string, plan: string) => call({ action: "crewall", session, plan });
 /** price: the most I agreed to pay, as shown on the button. */
 export const hireCrew = (session: string, plotId: number, price: number) => call({ action: "crewhire", session, plotId, price });
 
