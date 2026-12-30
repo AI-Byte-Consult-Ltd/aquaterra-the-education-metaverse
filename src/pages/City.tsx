@@ -148,8 +148,10 @@ import { syncFirstSteps, type FirstSteps } from "@/game/home/firstSteps";
 import { packStrings } from "@/game/exchange/packs";
 import LoginOffer from "@/game/shop/LoginOffer";
 import { offerDue } from "@/game/shop/loginOffer";
+import { useRateBanner } from "@/game/rate/useRateBanner";
 import PromoPill from "@/game/exchange/PromoPill";
 import PushBanner from "@/game/push/PushBanner";
+import RateBanner from "@/game/rate/RateBanner";
 import { shopStrings } from "@/game/shop/strings";
 import StarterOffer, { starterOfferSeen } from "@/game/home/StarterOffer";
 import VisitPanel from "@/game/home/VisitPanel";
@@ -1353,6 +1355,8 @@ const City = () => {
   }, [storyLink, !!story]);
   const myPier = myHome && hasPier(city.districts[myHome.district]?.name) ? city.districts[myHome.district].name : PIER_DISTRICT;
   const mapFree = shown === null && !bench && !!player && status !== "guest" && !!first.data && !firstOn && !awayShown && !briefingShown && !tourOpen && !offerOpen && !selection && !plotOpen && !walking;
+  // in the app: a request for a rating, after a good moment on a free map
+  const rate = useRateBanner(mapFree && !voteOpen, loginOffer || pushBanner || offerOpen);
   useEffect(() => {
     if (!mapFree || !votes || voteAsked.current || quietRef.current) return;
     const v = nextVote(votes);
@@ -1829,6 +1833,7 @@ const City = () => {
         )}
 
         {pushBanner && session && <PushBanner session={session} onClose={() => setPushBanner(false)} />}
+        {rate.open && <RateBanner onClose={rate.close} />}
 
         {tourOpen && player && !selection && !plotOpen && (
           <Tour email={player.email} balance={economy.wallet?.balance ?? null} onFindMe={findMe} onClose={() => setTourOpen(false)} />
