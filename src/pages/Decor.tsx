@@ -11,6 +11,7 @@ import {
 } from "@/game/decor/api";
 import { decorStrings } from "@/game/decor/strings";
 import { Choice } from "@/components/Choice";
+import Sticker from "@/game/shop/Sticker";
 import { ResaleMarket, SellPiece, useResale } from "@/game/agency/DecorResale";
 
 const TIER = ["", "border-slate-500/40", "border-emerald-400/40", "border-sky-400/50", "border-amber-400/60"];
@@ -18,11 +19,9 @@ const TABS = ["shop", "atelier", "plots", "bundles"] as const;
 type Tab = (typeof TABS)[number];
 
 function Piece({ item, color, size = "text-3xl" }: { item: string; color?: string | null; size?: string }) {
-  const t = decorStrings("en");
   return (
     <span className={`relative inline-flex items-center justify-center ${size}`}>
-      {color && <span className="absolute inset-0 -z-0 rounded-full opacity-40 blur-md" style={{ background: COLOR_HEX[color] }} />}
-      <span className="relative">{t.emoji[item] ?? "✨"}</span>
+      <Sticker of={`thing:${item}${color ? `:${COLOR_HEX[color]}` : ""}`} className="h-[1.4em] w-[1.5em]" />
     </span>
   );
 }
@@ -110,7 +109,7 @@ export default function Decor() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {data.items.map((i) => (
               <div key={i.key} className={`flex flex-col items-center rounded-xl border bg-card/60 p-3 text-center ${TIER[i.tier]}`}>
-                <Piece item={i.key} size="text-4xl" />
+                <Sticker of={`thing:${i.key}`} className="h-24 w-full" />
                 <p className="mt-2 font-semibold">{t.items[i.key]}</p>
                 <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{t.tiers[i.tier]}</p>
                 <p className="mt-1 text-xs text-emerald-300">{t.bonus(i.bonusPct)}</p>

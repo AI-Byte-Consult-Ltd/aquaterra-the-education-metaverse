@@ -9,6 +9,20 @@ import { isSeated, onSeat } from "@/game/lanterns/seat";
 
 const SEEN = "aq-promo-seen";
 const TOAST = "tide-promo";
+const seenPromo = () => {
+  try {
+    return localStorage.getItem(SEEN);
+  } catch {
+    return null;
+  }
+};
+export const markPromoSeen = (id: number) => {
+  try {
+    localStorage.setItem(SEEN, String(id));
+  } catch {
+    /* private mode */
+  }
+};
 
 /**
  * Tells every visitor (site and app) about a running Tide bonus event once per event per device:
@@ -32,25 +46,19 @@ const PromoNotice = () => {
       const r = await fetchExchange(null);
       const promo = r.ok ? readPromo(r.data.promo) : null;
       if (stop || !promo) return;
-      try {
-        if (localStorage.getItem(SEEN) === String(promo.id)) return;
-      } catch {
-        /* private mode: show it anyway */
-      }
+      if (seenPromo() === String(promo.id)) return;
       show = () => {
         show = null;
-        try {
-          localStorage.setItem(SEEN, String(promo.id));
-        } catch {
-          /* private mode */
-        }
+        // the offer at sign-in may have told it meanwhile
+        if (seenPromo() === String(promo.id)) return;
+        markPromoSeen(promo.id);
         // the event title is written in English on the server: other languages get a translated one
         const u = uiStrings(language);
         toast(language === "en" ? `${promo.title}: +${promo.bonusPct}% Tide` : u.promoTitle(promo.bonusPct), {
           description: u.promoToast(promo.bonusPct, (5000).toLocaleString("en"), (5000 + promoBonus(promo, 5000)).toLocaleString("en")),
           id: TOAST,
           duration: 6000,
-          action: { label: u.promoGet, onClick: () => navigate("/wallet") },
+          action: { label: u.promoGet, onClick: () => navigate("/shop") },
         });
       };
       if (!isSeated()) show();
