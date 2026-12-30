@@ -27,17 +27,7 @@ const post = (body: Record<string, unknown>) =>
 
 let registeredFor: string | null = null;
 
-/** The phone's own question comes after a tap (askNativePush), or by itself from the second day on. */
-const FIRST_OPEN = "aq_first_open";
-const secondDay = () => {
-  try {
-    const at = Number(localStorage.getItem(FIRST_OPEN));
-    if (!at) localStorage.setItem(FIRST_OPEN, String(Date.now()));
-    return !!at && Date.now() - at > 20 * 3600_000;
-  } catch {
-    return false;
-  }
-};
+/** The phone's own question comes only after a tap (askNativePush): the first field, or the banner on the map. */
 const pushPlugin = async () => (await import("@capacitor/push-notifications")).PushNotifications;
 
 /** ask: the phone can still ask; on or off: it has been answered. */
@@ -58,7 +48,7 @@ const register = async (ask = false) => {
   if (!s || registeredFor === key) return;
   const PushNotifications = await pushPlugin();
   let p = await PushNotifications.checkPermissions();
-  if ((ask || secondDay()) && (p.receive === "prompt" || p.receive === "prompt-with-rationale")) p = await PushNotifications.requestPermissions();
+  if (ask && (p.receive === "prompt" || p.receive === "prompt-with-rationale")) p = await PushNotifications.requestPermissions();
   if (p.receive !== "granted") return;
   registeredFor = key;
   await PushNotifications.register();

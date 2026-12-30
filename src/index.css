@@ -350,3 +350,11 @@
 @keyframes art-dig { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
 @keyframes art-pour { from { transform: rotate(-6deg); } to { transform: rotate(-1deg); } }
 @media (prefers-reduced-motion: reduce) { [class^="art-"], [class*=" art-"] { animation: none; } }
+
+/* the bell of the notification banner */
+@keyframes aq-ring {
+  0%, 55%, 100% { transform: rotate(0); }
+  62%, 78% { transform: rotate(9deg); }
+  70%, 86% { transform: rotate(-9deg); }
+  93% { transform: rotate(3deg); }
+}
