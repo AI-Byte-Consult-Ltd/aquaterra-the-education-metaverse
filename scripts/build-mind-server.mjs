@@ -11,7 +11,7 @@ await build({
 import { NicsTokenizer } from "./src/game/mind/tokenizer";
 import { promptIds } from "./src/game/mind/prompt";
 // the server returns the raw text; the site runs the answer checks (strict or experimental)
-const ask = (model, tok, topic, question, _facts, maxNew = 96) => {
+const ask = (model, tok, topic, question, _facts, maxNew = 160) => {
   const ids = promptIds(tok, topic, question);
   const room = Math.min(maxNew, model.cfg.max_seq_len - ids.length);
   const out = room > 0 ? model.generate(ids, room, { stop: [tok.id("<|end|>"), tok.id("<eos>")] }) : [];

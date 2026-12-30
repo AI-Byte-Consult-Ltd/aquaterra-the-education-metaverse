@@ -1,4 +1,5 @@
 -- AquaTerra World: buying Tide inside the Microsoft Store app.
+-- Then run server/funnel/gifts.sql again: it adds gift Tide to aquaterra_locked.
 -- One-off migration, safe to run again. Needs economy.sql (and, if present, heritage.sql) first.
 --
 -- How it works:

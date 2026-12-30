@@ -73,7 +73,7 @@ export const th: EconomyStrings = {
     market_return: "คืนจากตลาด",
     market_buy: "ซื้อจากตลาด",
     token_withdraw: "ถอนไป Cronos",
-    streak_prize: "รางวัลเล่นต่อเนื่องทั้งสัปดาห์", first_steps: "ก้าวแรกกับ NICS", daily_chest: "หีบรายวัน",
+    gift: "ของขวัญ", streak_prize: "รางวัลเล่นต่อเนื่องทั้งสัปดาห์", first_steps: "ก้าวแรกกับ NICS", daily_chest: "หีบรายวัน",
     explore_prize: "รางวัลนักสำรวจ", title: "ยศ",
   } satisfies Record<LedgerKind, string>,
   // plot card

@@ -73,7 +73,7 @@ export const ja: EconomyStrings = {
     market_return: "マーケットから返却",
     market_buy: "マーケットで購入",
     token_withdraw: "Cronosへ出金",
-    streak_prize: "週間連続ボーナス", first_steps: "NICSと最初の一歩", daily_chest: "毎日の宝箱",
+    gift: "プレゼント", streak_prize: "週間連続ボーナス", first_steps: "NICSと最初の一歩", daily_chest: "毎日の宝箱",
     explore_prize: "探検家の賞金", title: "称号",
   },
   price: "価格",

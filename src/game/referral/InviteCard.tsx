@@ -56,6 +56,10 @@ const InviteCard = () => {
       <p className="mt-1 text-sm text-muted-foreground">
         {viaPlay ? t.viaPlay(info.handle, info.inviteeTide, info.referrerTide) : t.viaLink(info.inviteeTide, info.referrerTide)}
       </p>
+      {!!info.bonusTide && !!info.activeTide && (
+        <p className="mt-1 text-sm text-muted-foreground">{t.play(info.bonusTide, info.bonusDays ?? 0, info.activeTide, info.activeDays ?? 0)}</p>
+      )}
+      {!!info.payDays && <p className="mt-1 text-xs text-muted-foreground">{t.rules(info.payDays)}</p>}
       <div className="mt-3 flex items-center gap-2 rounded-lg bg-background/70 px-3 py-2">
         <span className="min-w-0 flex-1 truncate font-mono text-sm">{viaPlay ? `@${info.handle}` : link}</span>
         <button type="button" onClick={copy} className="rounded-lg border border-border px-2 py-1.5 hover:bg-muted" aria-label={t.copy}>

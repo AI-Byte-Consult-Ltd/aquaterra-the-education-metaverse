@@ -1,6 +1,6 @@
 /*
  * "Bring a neighbour" referrals. Backend: n8n "[68 PUBLIC] AquaTerra Exchange" routes ref_claim / ref_info
- * to the Postgres function aquaterra_referral() (server/funnel/funnel.sql). The server pays every reward;
+ * to the Postgres function aquaterra_referral() (server/funnel/gifts.sql). The server pays every reward;
  * this file only remembers who sent the link and asks.
  */
 import { EXCHANGE_ENDPOINT } from "@/game/exchange/api";
@@ -18,6 +18,13 @@ export interface RefInfo {
   earned: number;
   max: number;
   invitedBy: string | null;
+  /** The rest comes from server/funnel/gifts.sql; a creator (partner) has no rewards for playing. */
+  partner?: boolean;
+  bonusTide?: number;
+  bonusDays?: number;
+  activeTide?: number;
+  activeDays?: number;
+  payDays?: number;
 }
 
 type Answer<T> = { ok: true; data: T } | { ok: false; error: string };

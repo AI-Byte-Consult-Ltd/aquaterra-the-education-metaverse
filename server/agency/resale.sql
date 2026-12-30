@@ -1,4 +1,5 @@
 -- AquaTerra 1.8.0: residents sell decorations, and a plot together with the decorations on it (approved by Alexander, 2026-12-23).
+-- Then run server/funnel/gifts.sql again: it adds gift Tide to aquaterra_locked.
 -- One-off migration, safe to run again. Run after agency.sql, decor.sql, landdrive.sql, msstore.sql, packs.sql and spend.sql.
 -- After a new run of agency.sql or msstore.sql run this file again.
 -- n8n quirks: no double-dollar quotes (use $fn$), no positional parameters in the text,

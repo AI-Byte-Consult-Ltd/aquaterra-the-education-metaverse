@@ -73,7 +73,7 @@ export const tr: EconomyStrings = {
     market_return: "Pazardan döndü",
     market_buy: "Pazardan alındı",
     token_withdraw: "Cronos'a çekildi",
-    streak_prize: "Haftalık seri ödülü", first_steps: "NICS ile ilk adımlar", daily_chest: "Günlük sandık",
+    gift: "Hediye", streak_prize: "Haftalık seri ödülü", first_steps: "NICS ile ilk adımlar", daily_chest: "Günlük sandık",
     explore_prize: "Kâşif ödülü", title: "Unvan",
   } satisfies Record<LedgerKind, string>,
   // plot card
