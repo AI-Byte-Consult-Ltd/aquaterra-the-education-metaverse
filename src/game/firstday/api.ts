@@ -35,10 +35,6 @@ export async function fetchFirstDay(session: string, skip: number[] = []): Promi
   }
 }
 
-/** Other cards that open by themselves wait while this is true. */
-let busy = false;
-export const firstDayBusy = () => busy || new URLSearchParams(window.location.search).get("welcome") === "1";
-
 /** Null while it loads. An older server or no connection: done, the game goes on as before. */
 export function useFirstDay(session: string | null) {
   const [data, setData] = useState<FirstDay | null>(null);
@@ -55,11 +51,5 @@ export function useFirstDay(session: string | null) {
     void reload();
   }, [session, reload]);
   const on = !!data && data.stage !== "done";
-  useEffect(() => {
-    busy = on;
-    return () => {
-      busy = false;
-    };
-  }, [on]);
   return { data, on, reload };
 }

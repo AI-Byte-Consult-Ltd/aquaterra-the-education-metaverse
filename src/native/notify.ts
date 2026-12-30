@@ -4,7 +4,6 @@
  * (actions "me" of aquaterra-farm / aquaterra-build), the ready times it already shows are
  * scheduled on the device, and stale reminders are removed. Works offline too.
  */
-import { firstDayBusy } from "@/game/firstday/api";
 import { nativeStrings } from "./strings";
 
 const FARM = 100_000_000;
@@ -22,18 +21,10 @@ const lang = () => {
 };
 const nice = (key: string) => key.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 
-let asked: Promise<boolean> | null = null;
+/** The phone's question belongs to the banner on the map (PushBanner); here it is only looked up. */
 const allowed = async () => {
-  // the first minutes ask on their own card, once there is something to wait for
-  if (firstDayBusy()) return false;
   const { LocalNotifications } = await import("@capacitor/local-notifications");
-  asked ??= (async () => {
-    const p = await LocalNotifications.checkPermissions();
-    if (p.display === "granted") return true;
-    if (p.display === "denied") return false;
-    return (await LocalNotifications.requestPermissions()).display === "granted";
-  })().catch(() => false);
-  return asked;
+  return (await LocalNotifications.checkPermissions()).display === "granted";
 };
 
 /** Replace every pending reminder in [base, base + 1e8) with plans. */

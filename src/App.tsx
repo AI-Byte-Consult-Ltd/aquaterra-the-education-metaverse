@@ -88,8 +88,7 @@ import Start from "./pages/Start";
 import { LaunchGate } from "@/game/start/launch";
 import { SoundScene } from "@/game/sound/hooks";
 import { FloatingSoundButton } from "@/game/sound/SoundButton";
-import PromoNotice from "@/game/exchange/PromoNotice";
-import WebPushPrompt from "@/game/push/WebPushPrompt";
+import WebPushSync from "@/game/push/WebPushSync";
 // three.js comes only with the museum page
 const Museum = lazy(() => import("./pages/Museum"));
 
@@ -115,9 +114,8 @@ const App = () => (
           <SoundScene />
           {isNativeApp && <OfflineBanner />}
           <FloatingSoundButton />
-          <PromoNotice />
           <ReferralWatcher />
-          {!isNativeApp && <WebPushPrompt />}
+          {!isNativeApp && <WebPushSync />}
           <Routes>
             <Route path="/" element={isStoreBuild ? <Navigate to="/world" replace /> : <Index />} />
             {/* the same page in one language: /vi/, /id/, ... for search engines and shared links */}

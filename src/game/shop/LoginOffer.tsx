@@ -9,7 +9,6 @@ import { Clock, Loader2, Store, X } from "lucide-react";
 import { packStrings } from "@/game/exchange/packs";
 import { lastDay } from "@/game/exchange/StoreTide";
 import { exchangeStrings } from "@/game/exchange/strings";
-import { markPromoSeen } from "@/game/exchange/PromoNotice";
 import { promoBonus } from "@/game/exchange/TidePromo";
 import { isHill } from "@/game/founders/hills";
 import { monumentStrings, onHillsWords } from "@/game/founders/monumentStrings";
@@ -40,8 +39,6 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
       const d = pickOffer(c.deals, offersShown());
       if (!d) return onClose();
       markOffer(session);
-      // the bonus event is on this screen: no second message about it
-      if (c.promo) markPromoSeen(c.promo.id);
       setData(c);
       setDeal(d);
     });

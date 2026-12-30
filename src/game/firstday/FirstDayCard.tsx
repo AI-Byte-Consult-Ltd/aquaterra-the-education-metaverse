@@ -1,6 +1,6 @@
 /** The first minutes on the map: one card, one button, the next step after each tap (server/firstday/firstday.sql). */
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronDown, ChevronUp, Gift, Loader2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Gift, Loader2, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -8,7 +8,6 @@ import { buyPlot } from "@/game/economy/api";
 import { economyStrings } from "@/game/economy/strings";
 import { harvest, plant, sellToReserve } from "@/game/farm/api";
 import { farmStrings, goodName } from "@/game/farm/strings";
-import { askPush, pushAsked } from "@/game/push/ask";
 import type { FirstDay } from "./api";
 import { firstDayStrings } from "./strings";
 
@@ -39,7 +38,6 @@ export default function FirstDayCard({ session, name, data, reload, onShow, onCh
   const tf = farmStrings(language);
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState(0);
-  const [canAsk, setCanAsk] = useState(false);
   const [folded, setFolded] = useState(false);
   const seen = useRef<number[]>([]);
   const target = data.stage === "plot" ? data.plot?.id : data.plant?.plotId ?? data.field?.plotId;
@@ -72,10 +70,6 @@ export default function FirstDayCard({ session, name, data, reload, onShow, onCh
   }, [data, seconds, reload]);
   const onChangedRef = useRef(onChanged);
   onChangedRef.current = onChanged;
-
-  useEffect(() => {
-    if (finale !== null) void pushAsked().then((x) => setCanAsk(!x));
-  }, [finale]);
 
   /** One step: do it, say what went wrong, then ask the server what comes next. */
   const step = async (act: () => Promise<{ ok: boolean; error?: string }>, errors: Record<string, string>) => {
@@ -127,16 +121,7 @@ export default function FirstDayCard({ session, name, data, reload, onShow, onCh
 
   if (finale !== null)
     return shell(t.finaleTitle, t.finaleText(finale),
-      canAsk
-        ? main(t.notify, () => {
-            setBusy(true);
-            void askPush(session).then((ok) => {
-              setBusy(false);
-              if (ok) toast.success(t.notifyOn);
-              onClose();
-            });
-          }, <Bell className="h-5 w-5" />)
-        : main(t.close, onClose),
+      main(t.close, onClose),
       giftNote, onClose);
 
   const { plot, plant: p, field, sale } = data;

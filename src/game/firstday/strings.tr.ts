@@ -37,7 +37,5 @@ export const tr: FirstDayStrings = {
   finaleText: (h) => `Sonraki hasat ${h} saat sonra olgunlaşır.`,
   gift: "Yarın günlük sandığında arsan için bir ateş böceği ağacı da olacak.",
   gotGift: "Sandıktan bir ateş böceği ağacı çıktı! Deponda bekliyor.",
-  notify: "Olgunlaşınca haber ver",
-  notifyOn: "Olgunlaşınca sana haber vereceğiz.",
   close: "Kapat",
 };
