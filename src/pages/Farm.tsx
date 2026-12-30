@@ -16,6 +16,7 @@ import { Choice } from "@/components/Choice";
 import { CropFooter, cropOptions } from "@/game/farm/CropPicker";
 import { FarmNotes, HarvestOrders, PlantAll } from "@/game/farm/GrowthPanels";
 import { growthStrings, type GrowthStrings } from "@/game/farm/growthStrings";
+import SendAllButton from "@/game/crew/SendAllButton";
 import { crewStrings, type CrewStrings } from "@/game/crew/strings";
 import { fetchRefInfo, type RefInfo } from "@/game/referral/api";
 import { shareInvite, shareUrl, viaPlay } from "@/game/referral/share";
@@ -190,6 +191,7 @@ const Farm = () => {
                         {busy === "harvest" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Tractor className="h-4 w-4" />}{t.harvestAll}
                       </button>
                     )}
+                    {plots.some((p) => p.field) && <SendAllButton />}
                     {me.growth && (
                       <>
                         <PlantAll crops={crops} plots={plots} free={me.free} growth={me.growth} t={t} g={g} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy}

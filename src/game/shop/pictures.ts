@@ -1,4 +1,4 @@
-/** What stands on a shop card, by key: thing:car, thing:bench:#fb7185 (in that colour), mon:pagoda, set:2, coins:1..3 (pouch, chest, vault), coin:, home:. */
+/** What stands on a shop card, by key: thing:car, thing:bench:#fb7185 (in that colour), mon:pagoda, set:2, coins:1..3 (pouch, chest, vault), coin:, home:, work: and crew: (src/game/crew/pictures.ts). */
 import { drawThing } from "@/game/home/sprites";
 import { line, lit, oval, poly, type C } from "@/game/home/thingParts";
 import { isHill } from "@/game/founders/hills";
@@ -6,6 +6,7 @@ import { drawHill } from "@/game/founders/hillsArt";
 import { drawMonument, type MonumentId } from "@/game/founders/monuments";
 import { drawStele, type SteleId } from "@/game/founders/steles";
 import { cottagePalette, drawCottage, type Cottage } from "@/game/world/cottages";
+import { workPicture } from "@/game/crew/pictures";
 import type { Draw } from "./sticker";
 
 const STELE: Record<string, SteleId> = { 1: "rome", 2: "egypt", 3: "washington", 4: "arch" };
@@ -175,6 +176,7 @@ export function picture(key: string): Picture {
   if (kind === "set") return { draw: (c) => drawStele(c, STELE[id], 0, 0, false), reach: 110 };
   if (kind === "coins") return { draw: id === "1" ? pouch : id === "2" ? chest : vault, reach: 60 };
   if (kind === "coin") return { draw: (c) => coin(c, 0, 0, 10, 0.94, 1.4), reach: 30 };
+  if (kind === "work" || kind === "crew") return workPicture(kind, id, color);
   if (kind === "home") return { draw: home, reach: 120 };
   return { draw: (c) => drawThing(c, id, 0, 0, 1, 1000, { hue: 205, unit: 1, color }), reach: 60 };
 }
