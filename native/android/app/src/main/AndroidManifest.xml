@@ -49,9 +49,6 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_aquaterra" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/colorAccent" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="world" />
-        <!-- Videos for a reward (Google AdMob). Nothing is measured before the resident asks for a video. -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />
-        <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />
         <!-- Google Play Games. No profile is made by itself at the first start: only when the resident taps the button in the profile. -->
         <meta-data android:name="com.google.android.gms.games.APP_ID" android:value="@string/game_services_project_id" />
         <meta-data android:name="com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION" android:value="true" />

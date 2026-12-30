@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Coins, History, Leaf, Loader2, Shovel, Sprout, Store, Tractor, Warehouse } from "lucide-react";
 import { toast } from "sonner";
@@ -20,16 +20,14 @@ import { crewStrings, type CrewStrings } from "@/game/crew/strings";
 import { fetchRefInfo, type RefInfo } from "@/game/referral/api";
 import { shareInvite, shareUrl, viaPlay } from "@/game/referral/share";
 import { uiStrings } from "@/game/ui/strings";
-import { VideoBoost } from "@/game/ads/VideoBoost";
-import { useAds } from "@/game/ads/useAds";
 
 /** Languages of the rice countries: rice is the first crop offered on a free field. */
 const RICE_FIRST = new Set(["vi", "zh", "id"]);
 
 const fmt = (v: number | null) => (v === null || v === undefined ? "–" : v.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
 
-function FieldCard({ p, crops, t, g, tc, kelp, first, busy, highlight, video, onPlant, onHarvest, onClear, onFeed }: {
-  p: FarmPlot; crops: Crop[]; t: FarmStrings; g: GrowthStrings; tc: CrewStrings; /** seaweed in the barn */ kelp: number; first?: string; busy: string | null; highlight: boolean; /** a video that makes this field ripe sooner */ video?: ReactNode;
+function FieldCard({ p, crops, t, g, tc, kelp, first, busy, highlight, onPlant, onHarvest, onClear, onFeed }: {
+  p: FarmPlot; crops: Crop[]; t: FarmStrings; g: GrowthStrings; tc: CrewStrings; /** seaweed in the barn */ kelp: number; first?: string; busy: string | null; highlight: boolean;
   onPlant: (plotId: number, crop: string) => void; onHarvest: (plotId: number) => void; onClear: (plotId: number) => void; onFeed: (plotId: number) => void;
 }) {
   const fits = crops.filter((x) => (x.source ?? "farm") === "farm" && !!x.water === !!p.water);
@@ -80,7 +78,6 @@ function FieldCard({ p, crops, t, g, tc, kelp, first, busy, highlight, video, on
                 {busy === "feed:" + p.plotId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Leaf className="h-4 w-4 text-emerald-300" />}{tc.feedOne(f.feed.kelp, f.feed.extra)}
               </button>
             )}
-            {!ripe && video}
           </div>
         </div>
       )}
@@ -163,7 +160,6 @@ const Farm = () => {
   };
 
   const plots = useMemo(() => me?.plots ?? [], [me]);
-  const ads = useAds(session, me);
   const kelp = me?.barn.find((b) => b.crop === "kelp")?.units ?? 0;
   const hungry = plots.filter((p) => p.field?.feed && new Date(p.field.readyAt).getTime() > Date.now()).map((p) => p.field!.feed!);
   const feedAll = hungry.reduce((s, f) => ({ kelp: s.kelp + f.kelp, extra: s.extra + f.extra }), { kelp: 0, extra: 0 });
@@ -210,8 +206,6 @@ const Farm = () => {
                     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {plots.map((p) => (
                         <FieldCard key={p.plotId} p={p} crops={crops} t={t} g={g} tc={tc} kelp={kelp} first={RICE_FIRST.has(language) ? "rice" : undefined} busy={busy} highlight={p.plotId === focus}
-                          video={<VideoBoost ads={ads} session={session} kind="field" plotId={p.plotId} disabled={busy !== null}
-                            onDone={async () => { const r = await fetchMyFarm(session); if (r.ok) setMe(r.data); }} />}
                           onPlant={(id, c) => void act("plant:" + id, () => plant(session, id, c), (d) => t.planted(d.seed ?? 0))}
                           onHarvest={(id) => void act("harvest:" + id, () => harvest(session, id), harvestMsg)}
                           onFeed={(id) => void act("feed:" + id, () => feedFields(session, id), fedMsg)}

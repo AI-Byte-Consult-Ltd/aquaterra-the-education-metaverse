@@ -60,8 +60,6 @@ import HomePanel from "@/game/home/HomePanel";
 import type { HomeData } from "@/game/home/useHome";
 import NftPlotPanel from "@/game/nft/NftPlotPanel";
 import { BUILDING_KINDS } from "@/game/nft/api";
-import { VideoBoost } from "@/game/ads/VideoBoost";
-import { useAds } from "@/game/ads/useAds";
 
 /** Arrange mode in the plan of the plot: which thing is being moved, and what to do on a tap. */
 export interface Arranging {
@@ -171,7 +169,6 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
   const [busy, setBusy] = useState(false);
   const [arm, setArm] = useState<string | null>(null);
   const crews = useCrews(session, () => void onChanged());
-  const ads = useAds(owner?.mine ? session : null, built);
   const site = crews.view?.sites.find((x) => x.plotId === plot.id);
   const [cat, setCat] = useState<MyIndustry | null>(null);
   useEffect(() => {
@@ -391,7 +388,6 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                 {site?.tide != null && <HireBuilders tide={site.tide} busy={busy || crews.busy !== null} poor={crews.view!.balance < site.tide} onHire={() => void crews.hire(plot.id, site.tide!)} />}
               </div>
             )}
-            {building && b && yours && <VideoBoost ads={ads} session={session} kind="build" plotId={plot.id} disabled={busy} onDone={onChanged} />}
             {mine && !building && (mine.rate > 0 ? <p className="text-xs text-muted-foreground">{t.income(mine.rate, Number(mine.taxPct))}</p> : <p className="text-xs text-muted-foreground">{t.noIncome}</p>)}
             {mine && mine.pending > 0 && (
               <button

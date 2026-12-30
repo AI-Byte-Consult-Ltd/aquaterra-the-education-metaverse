@@ -29,17 +29,7 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     id: "use",
     title: "How we use it",
     body: [
-      "To run the game and your account, to process purchases, to keep the world fair (limits, fraud checks), and to improve AquaTerra and NICS AI. We do not sell your account or game data.",
-    ],
-  },
-  {
-    id: "ads",
-    title: "Videos for a reward (Android app)",
-    body: [
-      "The website and the Microsoft Store app show no third-party advertising. In the Android app you can choose to watch a short video ad to speed up a field or a building. No ad is loaded until you tap that button, and the game works fully without it.",
-      "The videos come from Google AdMob. When you ask for one, Google and its advertising partners receive data from your device, such as the advertising ID, IP address (which shows the approximate region), device and app information and how you interact with the ad. They use it to show and measure ads and to prevent fraud. How Google uses data: policies.google.com/technologies/partner-sites.",
-      "In the European Economic Area, the United Kingdom and Switzerland Google first asks for your consent. You can change your choice at any time in the app under Profile → Ad privacy choices. You can also delete or reset the advertising ID in the settings of your phone.",
-      "We send Google only a random number for each video, never your email or name. Google tells our server that the video was watched, and we keep that number, the time and the plot it was used on so that each reward is given once.",
+      "To run the game and your account, to process purchases, to keep the world fair (limits, fraud checks), and to improve AquaTerra and NICS AI. We do not sell personal data and we do not show third-party advertising.",
     ],
   },
   {
@@ -54,7 +44,7 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     id: "share",
     title: "Who we share it with",
     body: [
-      "Only the services that make AquaTerra work: our own servers, the email service that sends sign-in codes, Revolut, Microsoft and Google for payments, Google AdMob for videos you choose to watch in the Android app, Google Play Games for achievements in the Android app, and public blockchains for crypto transactions you make yourself.",
+      "Only the services that make AquaTerra work: our own servers, the email service that sends sign-in codes, Revolut, Microsoft and Google for payments, Google Play Games for achievements in the Android app, and public blockchains for crypto transactions you make yourself.",
     ],
   },
   {
