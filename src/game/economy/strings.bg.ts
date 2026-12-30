@@ -73,7 +73,7 @@ export const bg: EconomyStrings = {
     market_return: "Върнато от пазара",
     market_buy: "Купено на пазара",
     token_withdraw: "Изтеглено в Cronos",
-    streak_prize: "Награда за поредна седмица", first_steps: "Първи стъпки с NICS", daily_chest: "Дневен сандък",
+    gift: "Подарък", streak_prize: "Награда за поредна седмица", first_steps: "Първи стъпки с NICS", daily_chest: "Дневен сандък",
     explore_prize: "Награда за изследовател", title: "Титла",
   } satisfies Record<LedgerKind, string>,
   price: "Цена",

@@ -26,7 +26,14 @@ export function promptIds(tok: NicsTokenizer, topic: Topic, question: string, la
 export const trainingText = (topic: Topic, question: string, answer: string, lang = "en") =>
   `<|task:chat|><|lang:${lang}|><|in|>${topic}<|sep|>${question}<|sep|>${TOPIC_FACTS[topic].map((k) => `{${k}}`).join(" ")}<|out|>${answer}<|end|>`;
 
-export function ask(model: NicsModel, tok: NicsTokenizer, topic: Topic, question: string, facts: Facts, maxNew = 96): { raw: string; text: string | null } {
+/**
+ * Most tokens one answer may have, on the exam and on the server (server/mind/answer.js, n8n [75]).
+ * 2026-12-29: the longest phrases (treasury, council, buy land) need about 125 tokens; 96 cut them.
+ * One limit for both, so the exam checks what residents get.
+ */
+export const ANSWER_MAX_TOKENS = 160;
+
+export function ask(model: NicsModel, tok: NicsTokenizer, topic: Topic, question: string, facts: Facts, maxNew = ANSWER_MAX_TOKENS): { raw: string; text: string | null } {
   const ids = promptIds(tok, topic, question);
   const room = Math.min(maxNew, model.cfg.max_seq_len - ids.length);
   const out = room > 0 ? model.generate(ids, room, { stop: [tok.id("<|end|>"), tok.id("<eos>")] }) : [];

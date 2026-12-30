@@ -94,3 +94,9 @@ n8n: `[74 PUBLIC] AquaTerra City Mind` (webhook `aquaterra-mind`) → `aquaterra
   (weights in 6 MB parts + tokenizer), read only by n8n `[75 INTERNAL] AquaTerra City Mind Answer`
   (saves no execution data). `[74]` calls it for an accepted `ask`; at most `asks_per_minute_all`
   answers a minute for the whole city, `asks_per_hour` per resident.
+
+## Answer length (2026-12-29)
+
+One answer may have at most `ANSWER_MAX_TOKENS` = 160 tokens (src/game/mind/prompt.ts), the same on the
+exam and in `server/mind/answer.js` / n8n `[75]` (was 96 on the exam and 64 on the server, which cut the
+longest phrases: treasury, council, buy land need about 125). Alexander agreed to raise it.

@@ -31,6 +31,8 @@ export const es: UiStrings = {
   invite: {
     title: "Trae a un vecino",
     viaPlay: (handle, gift, reward) => `Comparte AquaTerra con un amigo. Cuando se registre y te nombre, @${handle}, recibirá ${n(gift)} Tide al instante. Cuando haga su primera compra, tú recibirás ${n(reward)} Tide.`,
+    play: (b: number, bd: number, a: number, ad: number) => `Si tu amigo juega en ${bd} días distintos, recibe ${n(b)} más. Si juega ${ad} días en sus dos primeras semanas y tiene una parcela, tú también recibes ${n(a)}.`,
+    rules: (d: number) => `La recompensa por la compra llega ${d} días después de la compra. Los Tide de regalo se gastan en el mundo y no se pueden enviar.`,
     viaLink: (gift, reward) => `Un amigo que entra con tu enlace recibe ${n(gift)} Tide al instante. Cuando haga su primera compra, tú recibirás ${n(reward)} Tide.`,
     copy: "Copiar invitación",
     copied: "Copiado",

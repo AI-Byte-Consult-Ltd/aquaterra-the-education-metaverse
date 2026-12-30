@@ -41,6 +41,8 @@ const en = {
   invite: {
     title: "Bring a neighbour",
     viaPlay: (handle: string, gift: number, reward: number) => `Share AquaTerra with a friend. When they sign up and name you, @${handle}, they get ${n(gift)} Tide at once. When they make their first purchase, you get ${n(reward)} Tide.`,
+    play: (b: number, bd: number, a: number, ad: number) => `If your friend plays on ${bd} different days, they get ${n(b)} more. If they play on ${ad} days in their first two weeks and own a plot, you get ${n(a)} too.`,
+    rules: (d: number) => `The purchase reward arrives ${d} days after the purchase. Gift Tide is for spending in the world and cannot be sent on.`,
     viaLink: (gift: number, reward: number) => `A friend who joins with your link gets ${n(gift)} Tide at once. When they make their first purchase, you get ${n(reward)} Tide.`,
     copy: "Copy invite",
     copied: "Copied",
@@ -111,6 +113,8 @@ const vi: UiStrings = {
   },
   invite: {
     title: "Mời hàng xóm", viaPlay: (h, g, r) => `Chia sẻ AquaTerra với bạn bè. Khi họ đăng ký và ghi tên bạn, @${h}, họ nhận ngay ${n(g)} Tide. Khi họ mua lần đầu, bạn nhận ${n(r)} Tide.`,
+    play: (b: number, bd: number, a: number, ad: number) => `Nếu bạn bè chơi trong ${bd} ngày khác nhau, họ nhận thêm ${n(b)}. Nếu họ chơi ${ad} ngày trong hai tuần đầu và có một lô đất, bạn cũng nhận ${n(a)}.`,
+    rules: (d: number) => `Thưởng cho lần mua đến sau khi mua ${d} ngày. Tide quà tặng dùng để chi tiêu trong thế giới và không thể chuyển cho người khác.`,
     viaLink: (g, r) => `Bạn bè tham gia qua liên kết của bạn nhận ngay ${n(g)} Tide. Khi họ mua lần đầu, bạn nhận ${n(r)} Tide.`, copy: "Sao chép lời mời", copied: "Đã sao chép", share: "Chia sẻ",
     shareText: (h, g) => `Cùng chơi AquaTerra World, một thế giới mô phỏng sống động! Tải ứng dụng, đăng ký và ghi tên mình, @${h}, trong Ví → Mời hàng xóm: bạn nhận thêm ${n(g)} Tide.`, shareLink: (g) => `Cùng chơi AquaTerra World, một thế giới mô phỏng sống động! Đăng ký qua liên kết của mình và nhận thêm ${n(g)} Tide:`, placeholder: "Ai mời bạn? @tên của bạn bè", getGift: "Nhận quà",
     gift: (v) => `Quà chào mừng: +${n(v)} Tide`, invitedBy: (w) => `Được ${w} mời`, stats: (j, s, e) => `Tham gia qua lời mời của bạn: ${n(j)} · đã ổn định: ${n(s)} · đã kiếm: ${n(e)} Tide`, youWereInvited: (w) => ` · bạn được ${w} mời`,
@@ -137,6 +141,8 @@ const zh: UiStrings = {
   },
   invite: {
     title: "邀請鄰居", viaPlay: (h, g, r) => `把 AquaTerra 分享給朋友。他們註冊時填上你的名字 @${h}，立刻得到 ${n(g)} Tide。他們第一次購買時，你得到 ${n(r)} Tide。`,
+    play: (b: number, bd: number, a: number, ad: number) => `朋友在 ${bd} 個不同的日子遊玩，會再得到 ${n(b)}。如果他們在頭兩週內玩滿 ${ad} 天並擁有一塊地，你也會得到 ${n(a)}。`,
+    rules: (d: number) => `購買獎勵會在購買 ${d} 天後送達。禮物 Tide 只能在世界中使用，不能轉送。`,
     viaLink: (g, r) => `朋友用你的連結加入，立刻得到 ${n(g)} Tide。他們第一次購買時，你得到 ${n(r)} Tide。`, copy: "複製邀請", copied: "已複製", share: "分享",
     shareText: (h, g) => `一起來玩 AquaTerra World，一個活生生的模擬世界！下載 App、註冊，並在 錢包 → 邀請鄰居 填上我的名字 @${h}：你會額外得到 ${n(g)} Tide。`, shareLink: (g) => `一起來玩 AquaTerra World，一個活生生的模擬世界！用我的連結註冊，額外得到 ${n(g)} Tide：`, placeholder: "誰邀請你？朋友的 @名稱", getGift: "領取禮物",
     gift: (v) => `迎新禮物：+${n(v)} Tide`, invitedBy: (w) => `由 ${w} 邀請`, stats: (j, s, e) => `透過你的邀請加入：${n(j)} · 已定居：${n(s)} · 已賺取：${n(e)} Tide`, youWereInvited: (w) => ` · 你是由 ${w} 邀請的`,
@@ -163,6 +169,8 @@ const id: UiStrings = {
   },
   invite: {
     title: "Ajak tetangga", viaPlay: (h, g, r) => `Bagikan AquaTerra ke teman. Saat mereka mendaftar dan menyebut namamu, @${h}, mereka langsung dapat ${n(g)} Tide. Saat mereka membeli pertama kali, kamu dapat ${n(r)} Tide.`,
+    play: (b: number, bd: number, a: number, ad: number) => `Jika temanmu bermain di ${bd} hari yang berbeda, mereka dapat ${n(b)} lagi. Jika mereka bermain ${ad} hari dalam dua minggu pertama dan punya petak, kamu juga dapat ${n(a)}.`,
+    rules: (d: number) => `Hadiah pembelian tiba ${d} hari setelah pembelian. Tide hadiah dipakai di dalam dunia dan tidak bisa dikirim ke orang lain.`,
     viaLink: (g, r) => `Teman yang bergabung lewat tautanmu langsung dapat ${n(g)} Tide. Saat mereka membeli pertama kali, kamu dapat ${n(r)} Tide.`, copy: "Salin undangan", copied: "Disalin", share: "Bagikan",
     shareText: (h, g) => `Ayo main AquaTerra World, dunia simulasi yang hidup! Unduh aplikasinya, daftar, lalu sebut namaku, @${h}, di Dompet → Ajak tetangga: kamu dapat ${n(g)} Tide tambahan.`, shareLink: (g) => `Ayo main AquaTerra World, dunia simulasi yang hidup! Daftar lewat tautanku dan dapatkan ${n(g)} Tide tambahan:`, placeholder: "Diundang siapa? @nama teman", getGift: "Ambil hadiah",
     gift: (v) => `Hadiah sambutan: +${n(v)} Tide`, invitedBy: (w) => `Diundang oleh ${w}`, stats: (j, s, e) => `Bergabung lewat undanganmu: ${n(j)} · sudah menetap: ${n(s)} · didapat: ${n(e)} Tide`, youWereInvited: (w) => ` · kamu diundang oleh ${w}`,
@@ -189,6 +197,8 @@ const fr: UiStrings = {
   },
   invite: {
     title: "Inviter un voisin", viaPlay: (h, g, r) => `Partagez AquaTerra avec un ami. Quand il s'inscrit et indique votre nom, @${h}, il reçoit tout de suite ${n(g)} Tide. À son premier achat, vous recevez ${n(r)} Tide.`,
+    play: (b: number, bd: number, a: number, ad: number) => `Si votre ami joue ${bd} jours différents, il reçoit ${n(b)} de plus. S'il joue ${ad} jours pendant ses deux premières semaines et possède une parcelle, vous recevez aussi ${n(a)}.`,
+    rules: (d: number) => `La récompense d'achat arrive ${d} jours après l'achat. Les Tide offerts se dépensent dans le monde et ne peuvent pas être envoyés.`,
     viaLink: (g, r) => `Un ami qui rejoint le jeu avec votre lien reçoit tout de suite ${n(g)} Tide. À son premier achat, vous recevez ${n(r)} Tide.`, copy: "Copier l'invitation", copied: "Copié", share: "Partager",
     shareText: (h, g) => `Rejoins-moi dans AquaTerra World, un monde de simulation vivant ! Installe l'appli, inscris-toi et indique mon nom, @${h}, dans Portefeuille → Inviter un voisin : tu reçois ${n(g)} Tide en plus.`, shareLink: (g) => `Rejoins-moi dans AquaTerra World, un monde de simulation vivant ! Inscris-toi avec mon lien et reçois ${n(g)} Tide en plus :`, placeholder: "Invité par ? @nom de l'ami", getGift: "Recevoir le cadeau",
     gift: (v) => `Cadeau de bienvenue : +${n(v)} Tide`, invitedBy: (w) => `Invité par ${w}`, stats: (j, s, e) => `Venus grâce à votre invitation : ${n(j)} · installés : ${n(s)} · gagnés : ${n(e)} Tide`, youWereInvited: (w) => ` · vous avez été invité par ${w}`,
