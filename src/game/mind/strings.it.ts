@@ -43,7 +43,7 @@ export const it: MindStrings = {
   tooMany: "Abbastanza domande per quest'ora. Torna più tardi.",
   failedCheck: "Questa risposta non ha superato i controlli della città, quindi non viene mostrata. Il laboratorio vedrà che questa versione deve ancora imparare.",
   loadError: "La Mente della città non ha potuto rispondere ora. Riprova più tardi.",
-  sample: "Qui si usano numeri di esempio, non i tuoi dati.",
+  sample: "Le risposte usano il tuo nome e i tuoi dati.",
   growTitle: "Come cresce la mente",
   grow: [
     "Il laboratorio addestra NICS Language sui propri computer e invia qui una versione numerata.",

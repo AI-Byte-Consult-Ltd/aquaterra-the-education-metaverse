@@ -8,7 +8,8 @@ import { Shell } from "@/game/state/ui";
 import { Panel, btnSoft } from "@/game/bank/ui";
 import { askMind, fetchMindStatus, type MindStatus } from "@/game/mind/api";
 import { mindStrings } from "@/game/mind/strings";
-import { EXAM, sampleFacts } from "@/game/mind/prompt";
+import { EXAM } from "@/game/mind/prompt";
+import { gatherFacts } from "@/game/nics/facts";
 import type { Topic } from "@/game/nics/topics";
 import { Choice } from "@/components/Choice";
 
@@ -21,7 +22,7 @@ const Num = ({ label, v }: { label: string; v: number }) => (
 
 /** Ask the live release; it runs on the server, the page only gets the checked answer. */
 function TryLive({ t, experimental }: { t: ReturnType<typeof mindStrings>; experimental: boolean }) {
-  const { session } = useAccount();
+  const { session, player } = useAccount();
   const [pick, setPick] = useState(0);
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<string | null | undefined>(undefined);
@@ -32,11 +33,19 @@ function TryLive({ t, experimental }: { t: ReturnType<typeof mindStrings>; exper
     setBusy(true);
     setAnswer(undefined);
     setError(null);
+    // The labels are filled with this resident's own name and live records. The exam's sample facts
+    // must never be shown here: until 2026-12-31 they greeted every resident as "Mira".
+    const facts = await gatherFacts(topic, { session, name: player?.displayName ?? null, locale: "en" });
+    if (!facts) {
+      setBusy(false);
+      setError(t.offline);
+      return;
+    }
     const r = await askMind(session, topic, question);
     setBusy(false);
     if (r.ok === false) setError(r.error === "too_many" ? t.tooMany : r.error === "busy" ? t.busy : t.loadError);
     else if (r.text === null) setAnswer(null);
-    else setAnswer((experimental ? checkExperimentalAnswer : checkModelAnswer)(r.text, topic, sampleFacts(topic)));
+    else setAnswer((experimental ? checkExperimentalAnswer : checkModelAnswer)(r.text, topic, facts));
   };
   return (
     <Panel title={t.tryTitle} icon={Cpu}>
