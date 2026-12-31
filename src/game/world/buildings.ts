@@ -5,6 +5,7 @@ import { region } from "./regions";
 import type { RGB } from "./palette";
 import { cottageDesign, designCottages, type Cottage } from "./cottages";
 import { kitchenFace } from "./kitchenHouse";
+import { signatureOf, type SignatureId } from "./signature";
 import { eraCottage, eraOf, eraTowerLook, ERA_BASE } from "./eras";
 
 export type Roof = "flat" | "gable" | "dome" | "cone" | "pagoda" | "factory" | "mansion" | "deco";
@@ -67,6 +68,8 @@ export interface Tower {
   crown: number;
   /** Building level 0..5: sky gardens up the facade. */
   grade?: number;
+  /** A tower with a shape of its own (./signature), drawn whole instead of tile by tile. */
+  signature?: SignatureId;
 }
 
 export interface Building {
@@ -280,6 +283,18 @@ export function designTower(world: World, plot: Plot, floors: number, design: nu
     const shaped = f >= 10 ? shapeTower(world, b.tower!.tiles, f, look.profile) : null;
     const top = f >= 10 ? look.top : "roofbox";
     return { ...b, tower: { ...b.tower!, ...look, top, ...(shaped ? { heights: shaped.heights, crown: shaped.crown } : {}) } };
+  }
+  const own = signatureOf(design);
+  if (own) {
+    const f = Math.max(1, floors);
+    const tiles = towerFootprint(world, plot);
+    // the foundation is the same slab for all; the shape shows from the first ten floors on
+    return {
+      style: STYLES.spire,
+      floors: f,
+      ...looks(STYLES.spire, hash(plot.id + design), f),
+      tower: { name: own.name, glass: own.glass, frame: own.frame, facade: "bands", top: "roofbox", profile: "slab", tiles, heights: tiles.map(() => f), crown: tiles[0], ...(f >= 10 ? { signature: own.id } : {}) },
+    };
   }
   let c = ((design % TOWER_DESIGNS) + TOWER_DESIGNS) % TOWER_DESIGNS;
   const glass = GLASS[c % GLASS.length];

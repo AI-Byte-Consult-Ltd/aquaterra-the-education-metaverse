@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { builtBuilding, buildingsFor, designTower, hasHouse, isCentre, LEVEL_FLOORS, starterKind, STYLES, TOWER_CHOICES, towerChoice, towerFootprint, TOWER_MAX_SIDE, towerSite } from "./buildings";
+import { builtBuilding, buildingsFor, designTower, hasHouse, isCentre, LEVEL_FLOORS, starterKind, STYLES, TOWER_CHOICES, towerChoice, towerFootprint, TOWER_MAX_SIDE, towerSite, TOWER_DESIGNS } from "./buildings";
+import { ERA_BASE } from "./eras";
+import { SIGNATURES } from "./signature";
+import { signatureRegistry } from "../build/signatureStrings";
 import { DEFAULT_WORLD, generateWorld } from "./generator";
 import { worldStrings } from "./strings";
 import { cottageKey } from "./cottages";
@@ -48,6 +51,25 @@ describe("building preview", () => {
     const c = builtBuilding(world, plot, { kind: "cottage", level: 0, design: 2, readyAt: 0 }, now)!;
     expect(c.cottage).toBeTruthy();
     expect([1, 2]).toContain(c.floors);
+  });
+
+  it("offers eight signature skyscrapers under numbers of their own", () => {
+    const plot = world.plots.find(towerSite)!;
+    // residents' towers are stored under these numbers: they never change
+    expect(SIGNATURES.map((s) => `${s.design} ${s.id}`)).toEqual(["50001 gardens", "50002 spiral", "50003 pagoda", "50004 cathedral", "50005 prow", "50006 lotus", "50007 pearl", "50008 coral"]);
+    for (const s of SIGNATURES) {
+      expect(s.design).toBeGreaterThanOrEqual(TOWER_DESIGNS);
+      expect(s.design).toBeLessThan(ERA_BASE);
+      expect(designTower(world, plot, 1, s.design).tower!.signature).toBeUndefined();
+      for (const floors of [10, 30, 60]) {
+        const t = designTower(world, plot, floors, s.design).tower!;
+        expect(t).toMatchObject({ signature: s.id, name: s.name, tiles: towerFootprint(world, plot) });
+        expect(Math.max(...t.heights)).toBe(floors);
+      }
+      for (const [lang, x] of Object.entries(signatureRegistry)) expect(x!.idea[s.id], `${lang} ${s.id}`).toBeTruthy();
+    }
+    // the glass towers of the founding catalogue stay as they were
+    expect(designTower(world, plot, 60, 3).tower!.signature).toBeUndefined();
   });
 
   it("keeps every skyscraper inside its plot as a compact rectangle", () => {

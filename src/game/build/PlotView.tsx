@@ -32,6 +32,9 @@ import {
   type Built,
 } from "@/game/world/buildings";
 import { cottagePalette, drawCottage } from "@/game/world/cottages";
+import { drawSignature, SIGNATURES, type SignatureId } from "@/game/world/signature";
+import { shade } from "@/game/world/palette";
+import { signatureStrings } from "./signatureStrings";
 import { WorldRenderer } from "@/game/world/renderer";
 import type { WorldStrings } from "@/game/world/strings";
 import type { PlotOwner } from "@/game/economy/EconomyContext";
@@ -162,6 +165,7 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
   const { language } = useLanguage();
   const ui = uiStrings(language);
   const tl = lanternStrings(language);
+  const ts = signatureStrings(language);
   const [arranging, setArranging] = useState(!!arrangeStart);
   const [moving, setMoving] = useState<string | null>(null);
   const here = useMemo(() => things.filter((x) => x.plotId === plot.id), [things, plot.id]);
@@ -533,6 +537,32 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                   ))}
                 </div>
                 <p className="text-xs font-medium text-muted-foreground">{t.buildTower}</p>
+                {towerOk && (
+                  <>
+                    <p className="text-[11px] text-amber-200">{ts.title}</p>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {SIGNATURES.map((x) => {
+                        const on = choice?.kind === "tower" && choice.design === x.design;
+                        return (
+                          <button
+                            key={x.id}
+                            onClick={() => setChoice(on ? null : { kind: "tower", design: x.design })}
+                            aria-pressed={on}
+                            title={ts.idea[x.id]}
+                            className={`flex flex-col rounded-md border p-1 text-center ${on ? "border-cyan-400 bg-cyan-400/10" : "border-amber-300/40 hover:border-primary"}`}
+                          >
+                            <SignatureThumb id={x.id} />
+                            <span className="mt-1 block text-[10px] leading-tight">{x.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {SIGNATURES.filter((x) => choice?.kind === "tower" && choice.design === x.design).map((x) => (
+                      <p key={x.id} className="text-xs leading-snug text-muted-foreground">{ts.idea[x.id]}</p>
+                    ))}
+                    <p className="text-[11px] text-muted-foreground">{ts.glass}</p>
+                  </>
+                )}
                 {towerOk ? (
                   <div className="grid grid-cols-3 gap-1.5">
                     {Array.from({ length: TOWER_CHOICES }, (_, k) => {
@@ -809,6 +839,12 @@ function SideView({ world, plot, built, nft, preview, piers, pierPreview, things
     rRef.current?.setNft(nft ? new Map([[plot.id, nft]]) : new Map());
   }, [built, preview, plot.id, nft]);
 
+  // a chosen skyscraper is shown from its foot to its top
+  const tall = preview?.kind === "tower" ? preview.design : null;
+  useEffect(() => {
+    if (tall !== null) rRef.current?.focusPlot(plot, 2.2);
+  }, [tall, plot]);
+
   useEffect(() => {
     const m = new Map(piers);
     const cur = m.get(plot.id);
@@ -1006,6 +1042,24 @@ function KitchenThumb() {
     drawKitchenHouse(ctx, 0, 0, 32, 16, 0, 1, false);
   }, []);
   return <canvas ref={ref} aria-hidden="true" className="shrink-0 rounded-md bg-sky-300/20" style={{ width: 120, height: 104 }} />;
+}
+
+/** A picture of a signature skyscraper at its full sixty floors. */
+function SignatureThumb({ id }: { id: SignatureId }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    const dpr = 3;
+    c.width = 72 * dpr;
+    c.height = 128 * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.translate(36, 116);
+    ctx.scale(0.52, 0.52);
+    drawSignature(ctx, id, { x: 0, y: 0, a: 1.1, b: 1.1, height: 156, night: false, tone: (k, m = 1) => shade(k, 1, m) });
+  }, [id]);
+  return <canvas ref={ref} aria-hidden="true" className="mx-auto block w-full max-w-[72px] rounded bg-sky-300/15" style={{ aspectRatio: "72 / 128" }} />;
 }
 
 /** A small picture of one cottage design. */
