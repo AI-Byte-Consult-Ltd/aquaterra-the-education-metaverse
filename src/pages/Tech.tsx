@@ -42,6 +42,19 @@ function GoodLabel({ text }: { text: string }) {
   ) : <>{s}</>;
 }
 
+/** What an era gives a resident, from the numbers of server/tech/progress.sql and craft.sql. */
+const RECIPES: Record<number, string> = { 1: "furniture, tools, engine", 2: "appliances, car, boat", 3: "sea pod", 4: "satellite", 5: "NICS core" };
+function eraGives(e: EraState, tree: TechTree) {
+  const start = Math.max(0, ...tree.eras.filter((x) => x.start).map((x) => x.pos));
+  const bonus = Math.max(0, e.pos - start) * 10;
+  return [
+    ...(bonus ? [`🏡 +${bonus}% home income`] : []),
+    `🛠️ Tools: +${e.pos * 4}% output`,
+    ...(RECIPES[e.era] ? [`⚙️ Recipes: ${RECIPES[e.era]}`] : []),
+    ...(e.era === 3 && tree.realm === "founding" ? ["🏝️ Your own island"] : []),
+  ];
+}
+
 function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
   e: EraState; tree: TechTree; t: TechStrings; good: (k: string) => string; session: string | null; busy: string | null; now: number;
   onTide: (era: number, v: number) => void; onGood: (era: number, k: string, v: number) => void;
@@ -74,6 +87,9 @@ function EraCard({ e, tree, t, good, session, busy, onTide, onGood, now }: {
         {e.towers && <div className="hidden shrink-0 sm:block"><EraTowers era={e.era} seed={e.era * 5} /></div>}
       </div>
       <p className="mt-2 text-sm text-white/85">{s.unlocks}</p>
+      <ul className="mt-2 flex flex-wrap gap-1.5 text-xs font-semibold text-white">
+        {eraGives(e, tree).map((x) => <li key={x} className="rounded-full bg-black/35 px-2.5 py-1">{x}</li>)}
+      </ul>
 
       {researching && (
         <div className="mt-3 space-y-1.5 rounded-xl bg-black/30 p-3">
@@ -180,7 +196,18 @@ export default function Tech() {
             </button>
           ))}
         </div>
-        {tab === "eras" && <p className="text-sm text-muted-foreground">{t.intro}</p>}
+        {tab === "eras" && (
+          <section className="rounded-2xl border border-cyan-300/40 bg-cyan-400/10 p-4">
+            <h2 className="text-lg font-bold text-cyan-100">Newer era, richer home</h2>
+            <p className="mt-1 text-sm text-white/85">Residents open eras together. Once an era is open, everyone can use it, even if you gave nothing.</p>
+            <ul className="mt-3 space-y-2 text-sm text-white">
+              <li>🏡 <b>Homes earn more.</b> +10% TIDE for every era opened after the land began.</li>
+              <li>🛠️ <b>Farms and companies make more.</b> +4% for every set of tools.</li>
+              <li>⚙️ <b>New things to craft and build.</b> Recipes, homes and towers.</li>
+            </ul>
+            <button type="button" className={`${btnMain} mt-3 h-11 w-full`} onClick={() => setParams({ tab: "homes" }, { replace: true })}>Upgrade my home</button>
+          </section>
+        )}
         {tab === "homes" && <p className="text-sm text-muted-foreground">{tp.homes}</p>}
         {!session && (
           <p className="text-sm">
