@@ -43,7 +43,7 @@ export const de: MindStrings = {
   tooMany: "Genug Fragen für diese Stunde. Bitte komm später wieder.",
   failedCheck: "Diese Antwort hat die Kontrollen der Stadt nicht bestanden und wird nicht gezeigt. Das Labor sieht, dass diese Version noch lernen muss.",
   loadError: "Der Stadtgeist konnte gerade nicht antworten. Bitte versuch es später erneut.",
-  sample: "Hier werden Beispielzahlen verwendet, nicht deine Daten.",
+  sample: "Die Antworten verwenden deinen Namen und deine eigenen Daten.",
   growTitle: "Wie der Geist wächst",
   grow: [
     "Das Labor trainiert NICS Language auf eigenen Rechnern und schickt eine nummerierte Version hierher.",

@@ -43,7 +43,7 @@ export const tr: MindStrings = {
   tooMany: "Bu saat için bu kadar soru yeter. Lütfen sonra yine gel.",
   failedCheck: "Bu yanıt şehrin denetiminden geçmedi, bu yüzden gösterilmiyor. Laboratuvar bu sürümün daha öğrenmesi gerektiğini görecek.",
   loadError: "Şehir Aklı şu anda yanıt veremedi. Lütfen sonra tekrar dene.",
-  sample: "Burada senin kayıtların değil, örnek sayılar kullanılır.",
+  sample: "Yanıtlarda senin adın ve kendi kayıtların kullanılır.",
   growTitle: "Akıl nasıl büyür",
   grow: [
     "Laboratuvar NICS Language'i kendi bilgisayarlarında eğitir ve buraya numaralı bir sürüm gönderir.",

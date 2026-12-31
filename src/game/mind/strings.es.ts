@@ -43,7 +43,7 @@ export const es: MindStrings = {
   tooMany: "Ya son bastantes preguntas por esta hora. Vuelve más tarde.",
   failedCheck: "Esta respuesta no pasó los controles de la ciudad, así que no se muestra. El laboratorio verá que esta versión aún debe aprender.",
   loadError: "La Mente de la Ciudad no pudo responder ahora. Inténtalo más tarde.",
-  sample: "Aquí se usan cifras de ejemplo, no tus registros.",
+  sample: "Las respuestas usan tu nombre y tus propios registros.",
   growTitle: "Cómo crece la mente",
   grow: ["El laboratorio entrena NICS Language en sus propias computadoras y envía aquí una versión numerada.", "El juego examina cada versión con sus propios controles antes de que un ciudadano vea una sola palabra.", "Tus conversaciones, leyes y misiones (con consentimiento) vuelven al laboratorio para la próxima versión.", "Próximamente: minería de la Mente. Tu dispositivo ayudará al laboratorio a entrenar el mismo modelo y ganará Tide por el trabajo verificado."],
   offline: "Los registros de la Mente de la Ciudad no están disponibles ahora.",

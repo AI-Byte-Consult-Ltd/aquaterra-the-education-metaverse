@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkModelAnswer, fill, pickPhrase, readyAnswer, slots } from "./answer";
+import { gatherFacts } from "./facts";
 import { phraseBank } from "./phrases";
 import { MENU, TOPICS, TOPIC_FACTS, classify, type Facts, type Topic } from "./topics";
 
@@ -78,5 +79,20 @@ describe("classify", () => {
   });
   it("menu topics all have phrases", () => {
     for (const t of MENU) expect(bank[t].length).toBeGreaterThan(0);
+  });
+});
+
+describe("greeting", () => {
+  it("calls a resident by their own name, never by the exam's sample name", async () => {
+    for (const name of ["Alexander", "Voyage R"]) {
+      const facts = await gatherFacts("greeting", { session: "s", name, locale: "en" });
+      expect(checkModelAnswer("Welcome, {name}. Good to see you.", "greeting", facts!)).toBe(`Welcome, ${name}. Good to see you.`);
+    }
+    expect(await gatherFacts("greeting", { session: "s", name: null, locale: "en" })).toEqual({ name: "citizen" });
+  });
+  it("the City Mind page fills answers with live facts, not samples", async () => {
+    const page = (await import("@/pages/Mind.tsx?raw")).default as string;
+    expect(page).toContain("gatherFacts(");
+    expect(page).not.toContain("sampleFacts(");
   });
 });

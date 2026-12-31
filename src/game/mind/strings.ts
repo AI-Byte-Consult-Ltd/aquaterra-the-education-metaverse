@@ -53,7 +53,7 @@ const en = {
   tooMany: "That is enough questions for this hour. Please come back later.",
   failedCheck: "This answer did not pass the city's checks, so it is not shown. The lab will see that this version still needs to learn.",
   loadError: "The City Mind could not answer right now. Please try again later.",
-  sample: "Sample numbers are used here, not your records.",
+  sample: "Answers use your own name and records.",
   growTitle: "How the mind grows",
   grow: [
     "The lab trains NICS Language on its own computers and sends a numbered version here.",
@@ -88,7 +88,7 @@ const vi: MindStrings = {
   signIn: "Đăng nhập để trò chuyện với Bộ não Thành phố.", ready: "Chọn một câu hỏi và hỏi.", ask: "Hỏi", thinking: "Đang suy nghĩ",
   tooMany: "Đã đủ câu hỏi cho giờ này. Vui lòng quay lại sau.",
   failedCheck: "Câu trả lời này không qua kiểm tra của thành phố nên không được hiển thị. Phòng thí nghiệm sẽ thấy phiên bản này vẫn cần học thêm.",
-  loadError: "Bộ não Thành phố hiện không trả lời được. Vui lòng thử lại sau.", sample: "Ở đây dùng số liệu mẫu, không phải dữ liệu của bạn.",
+  loadError: "Bộ não Thành phố hiện không trả lời được. Vui lòng thử lại sau.", sample: "Câu trả lời dùng tên và dữ liệu của chính bạn.",
   growTitle: "Bộ não lớn lên thế nào",
   grow: [
     "Phòng thí nghiệm huấn luyện NICS Language trên máy tính riêng và gửi phiên bản đánh số tới đây.",
@@ -121,7 +121,7 @@ const zh: MindStrings = {
   signIn: "登入後與城市大腦對話。", ready: "選一個問題並提問。", ask: "提問", thinking: "思考中",
   tooMany: "這一小時的提問已經夠多了。請稍後再來。",
   failedCheck: "這個回答沒有通過城市的檢查，所以不顯示。實驗室會知道這個版本還需要學習。",
-  loadError: "城市大腦目前無法回答。請稍後再試。", sample: "這裡使用範例數字，不是你的紀錄。",
+  loadError: "城市大腦目前無法回答。請稍後再試。", sample: "回答會使用你自己的名字和紀錄。",
   growTitle: "大腦如何成長",
   grow: [
     "實驗室在自己的電腦上訓練 NICS Language，並把編號版本送到這裡。",
@@ -154,7 +154,7 @@ const id: MindStrings = {
   signIn: "Masuk untuk bicara dengan Otak Kota.", ready: "Pilih pertanyaan dan tanyakan.", ask: "Tanya", thinking: "Berpikir",
   tooMany: "Pertanyaan untuk jam ini sudah cukup. Silakan kembali nanti.",
   failedCheck: "Jawaban ini tidak lulus pemeriksaan kota, jadi tidak ditampilkan. Lab akan melihat bahwa versi ini masih perlu belajar.",
-  loadError: "Otak Kota tidak bisa menjawab saat ini. Silakan coba lagi nanti.", sample: "Di sini dipakai angka contoh, bukan catatanmu.",
+  loadError: "Otak Kota tidak bisa menjawab saat ini. Silakan coba lagi nanti.", sample: "Jawaban memakai nama dan catatanmu sendiri.",
   growTitle: "Bagaimana otak ini tumbuh",
   grow: [
     "Lab melatih NICS Language di komputernya sendiri dan mengirim versi bernomor ke sini.",
@@ -203,7 +203,7 @@ const fr: MindStrings = {
   tooMany: "Assez de questions pour cette heure. Revenez plus tard.",
   failedCheck: "Cette réponse n'a pas passé les contrôles de la ville, elle n'est donc pas affichée. Le laboratoire verra que cette version doit encore apprendre.",
   loadError: "L'Esprit de la ville n'a pas pu répondre pour le moment. Réessayez plus tard.",
-  sample: "Des chiffres d'exemple sont utilisés ici, pas vos données.",
+  sample: "Les réponses utilisent votre nom et vos propres données.",
   growTitle: "Comment l'esprit grandit",
   grow: [
     "Le laboratoire entraîne NICS Language sur ses propres ordinateurs et envoie ici une version numérotée.",
