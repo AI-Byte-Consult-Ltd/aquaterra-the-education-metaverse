@@ -19,6 +19,7 @@
 import { KINDS, type Kind, type World } from "../world/generator";
 import { onDisk, tileAt, tileCount, tileX, tileY } from "../world/tiles";
 import { MinHeap } from "../world/noise";
+import { bridgeSite } from "../world/fog";
 
 export type Mode = "walk" | "car" | "train" | "ferry" | "plane" | "boat";
 /** Modes of the lines between districts (travel.json routes). */
@@ -54,7 +55,10 @@ export interface Network {
 export const HUB_FOR: Record<TransitMode, HubKind | null> = { car: null, train: "station", ferry: "port", plane: "airport" };
 
 /** Fare rules: base + per 100 tiles, whole TIDE. The server keeps the live values; these are the starting ones. */
-export type FareParams = Record<`${PaidMode}_base` | `${PaidMode}_per100`, number>;
+export type FareParams = Record<`${PaidMode}_base` | `${PaidMode}_per100`, number> & {
+  /** Toll of the Bridge to Terra Incognita, on top of the car fare (server/roads/bridge.sql); absent: no toll yet. */
+  bridge_base?: number;
+};
 export const DEFAULT_FARES: FareParams = {
   car_base: 2,
   car_per100: 8,
@@ -70,6 +74,14 @@ export const DEFAULT_FARES: FareParams = {
 
 export const fare = (mode: Mode, dist: number, p: FareParams = DEFAULT_FARES): number =>
   mode === "walk" ? 0 : (p[`${mode}_base`] ?? DEFAULT_FARES[`${mode}_base`]) + Math.floor((dist * (p[`${mode}_per100`] ?? DEFAULT_FARES[`${mode}_per100`])) / 100 + 0.5);
+
+/** The Bridge to Terra Incognita as a road: the districts at its two ends (fixed ids, the server knows it by them). */
+export const BRIDGE_ENDS = { a: 3, b: 51 } as const;
+export const BRIDGE_ROAD = `road:${BRIDGE_ENDS.a}-${BRIDGE_ENDS.b}`;
+const isBridge = (r: { mode: Mode; a: number; b: number }) => r.mode === "car" && r.a === BRIDGE_ENDS.a && r.b === BRIDGE_ENDS.b;
+
+/** Fare of a line between two districts, with the toll where it crosses the Bridge. */
+export const routeFare = (r: Route, p: FareParams = DEFAULT_FARES): number => fare(r.mode, r.dist, p) + (isBridge(r) ? p.bridge_base ?? 0 : 0);
 
 /** Travel tax, the share of each fare that goes to the State Treasury (same rule as the server). */
 export const travelTax = (amount: number, pct: number): number =>
@@ -153,12 +165,25 @@ export function isleAt(world: World, x: number, y: number): number {
 export const boatDist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
   Math.max(1, Math.round(Math.hypot(Math.round(a.x) - Math.round(b.x), Math.round(a.y) - Math.round(b.y))));
 
+const spans = new WeakMap<World, Set<number>>();
+/** Tiles under the Bridge to Terra Incognita, shore to shore: a car drives over them, along the bridge only. */
+export function bridgeSpan(world: World): Set<number> {
+  const hit = spans.get(world);
+  if (hit) return hit;
+  const out = new Set<number>();
+  const site = bridgeSite(world);
+  if (site) for (let x = site.to.x; x <= site.from.x; x++) out.add(tileAt(world.size, x, site.from.y));
+  spans.set(world, out);
+  return out;
+}
+
 /** Cheapest path on the tile grid (4 neighbours). Returns tile indices from start to goal, or null. */
 export function tilePath(world: World, mode: Mode, from: number, to: number, maxCost = Infinity): number[] | null {
   const n = world.size;
   const N = tileCount(n);
   if (from === to) return [from];
   const cost = COST[mode];
+  const span = mode === "car" ? bridgeSpan(world) : null;
   const g = new Float64Array(N).fill(Infinity);
   const came = new Int32Array(N).fill(-1);
   const heap = new MinHeap();
@@ -179,7 +204,7 @@ export function tilePath(world: World, mode: Mode, from: number, to: number, max
       const j = tileAt(n, nx, ny);
       if (j < 0 || !onDisk(n, nx, ny)) continue;
       // the goal tile itself may be off the network (a town square, a plot): step on at a fixed price
-      const c = j === to ? Math.min(cost(world.kind[j]), 4) : cost(world.kind[j]);
+      const c = span?.has(j) ? 1 : j === to ? Math.min(cost(world.kind[j]), 4) : cost(world.kind[j]);
       if (c === Infinity) continue;
       const nd = gi + c;
       if (nd < g[j]) {
@@ -309,6 +334,12 @@ export function buildNetwork(world: World): Network {
     add("car", a, b, p ?? Math.hypot(D[a].x - D[b].x, D[a].y - D[b].y) * 1.3);
   }
 
+  // --- the Bridge to Terra Incognita: the only road to that land
+  if (bridgeSpan(world).size) {
+    const p = steps(tilePath(world, "car", centreTile(world, BRIDGE_ENDS.a), centreTile(world, BRIDGE_ENDS.b)));
+    if (p !== null) add("car", BRIDGE_ENDS.a, BRIDGE_ENDS.b, p);
+  }
+
   // --- railway: every station to every other
   const stations = hubs.filter((h) => h.kind === "station");
   for (let i = 0; i < stations.length; i++)
@@ -388,7 +419,7 @@ export function planTrips(routes: Route[], from: number, to: number, fares: Fare
         const w = (dist.get(d) ?? 0) + weight(r);
         if (w < (dist.get(o) ?? Infinity)) {
           dist.set(o, w);
-          back.set(o, { mode: r.mode, from: d, to: o, dist: r.dist, fare: fare(r.mode, r.dist, fares) });
+          back.set(o, { mode: r.mode, from: d, to: o, dist: r.dist, fare: routeFare(r, fares) });
           heap.push(w, o);
         }
       }
@@ -398,7 +429,7 @@ export function planTrips(routes: Route[], from: number, to: number, fares: Fare
     for (let d = to; d !== from; d = back.get(d)!.from) legs.unshift(back.get(d)!);
     return { legs, fare: legs.reduce((s, l) => s + l.fare, 0), seconds: legs.reduce((s, l) => s + legSeconds(l.mode, l.dist), 0) };
   };
-  const cheap = best((r) => fare(r.mode, r.dist, fares) + 0.01);
+  const cheap = best((r) => routeFare(r, fares) + 0.01);
   const fast = best((r) => legSeconds(r.mode, r.dist) + 0.8);
   const out = [cheap, fast].filter((p): p is Plan => p !== null);
   if (out.length === 2 && out[0].legs.map((l) => l.mode + l.to).join() === out[1].legs.map((l) => l.mode + l.to).join()) out.pop();

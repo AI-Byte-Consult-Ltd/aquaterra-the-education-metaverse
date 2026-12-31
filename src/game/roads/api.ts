@@ -28,7 +28,14 @@ export interface Road {
   revenue: number;
   repairs: number;
   boughtAt: string | null;
+  /** "bridge": the Bridge to Terra Incognita: no wear, bought from anywhere (server/roads/bridge.sql). */
+  kind?: "road" | "bridge";
+  /** TIDE one car pays for the whole road, toll included, and what of it the owner gets. */
+  fare?: number;
+  income?: number;
 }
+
+export const isBridgeRoad = (r: Road) => r.kind === "bridge";
 
 export type RoadLaws = Partial<Record<
   | "road_price_base" | "road_price_per_tile" | "road_max_per_citizen" | "road_decay_day_pct" | "road_wear_trip_pct"
