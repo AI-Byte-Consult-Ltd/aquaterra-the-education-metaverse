@@ -10,9 +10,11 @@ import { Choice } from "@/components/Choice";
 import AvatarPreview from "@/game/residents/AvatarPreview";
 import { useNobles } from "@/game/nobility/hooks";
 import { NobleMark } from "@/game/nobility/NobleMark";
-import { FounderBadge } from "@/game/founders/FounderBadge";
+import { FounderBadge, GOLD_FRAME } from "@/game/founders/FounderBadge";
 import { DefenderBadge } from "@/game/storm/DefenderBadge";
-import { tierOf, useFounders } from "@/game/founders/useFounders";
+import { framed, tierOf, useFounders } from "@/game/founders/useFounders";
+import { numberOf } from "@/game/hundred/state";
+import { hundredStrings } from "@/game/hundred/strings";
 import { careerStrings } from "@/game/career/strings";
 import { agencyStrings } from "@/game/agency/strings";
 import { fetchMine, type AssetKind } from "@/game/agency/api";
@@ -92,7 +94,7 @@ export default function ResidentCard({ handle, plotId, session, onClose }: { han
         ) : (
           <>
             <div className="flex items-center gap-3 pe-6">
-              <AvatarPreview avatar={{ style: r.style ?? "drop", hue: r.hue ?? 190 }} size={84} rank={r.rank ?? 0} className="shrink-0 rounded-xl bg-gradient-to-b from-sky-400/20 to-emerald-400/10" />
+              <AvatarPreview avatar={{ style: r.style ?? "drop", hue: r.hue ?? 190 }} size={84} rank={r.rank ?? 0} className={`m-1 shrink-0 rounded-xl bg-gradient-to-b from-sky-400/20 to-emerald-400/10 ${framed(founders, r.handle) ? GOLD_FRAME : ""}`} />
               <div className="min-w-0 flex-1 space-y-1">
                 <DialogTitle className="flex items-center gap-1.5 font-display text-lg font-bold leading-tight">
                   {r.founder && <Crown className="h-4 w-4 shrink-0 text-amber-300" />}
@@ -110,6 +112,7 @@ export default function ResidentCard({ handle, plotId, session, onClose }: { han
                   {rankKey && <span className="rounded-full border border-cyan-300/40 bg-cyan-300/10 px-2 py-0.5 text-cyan-100">{tc.rankName(rankKey)}</span>}
                   {office && <span className="rounded-full border border-amber-300/50 bg-amber-300/10 px-2 py-0.5 text-amber-100">{office}</span>}
                   <FounderBadge tier={tierOf(founders, r.handle)} />
+                  {numberOf(founders?.hundred, r.handle) > 0 && <span className="rounded-full border border-amber-300/60 bg-amber-300/15 px-2 py-0.5 font-semibold text-amber-200">{hundredStrings(language).title} · #{numberOf(founders?.hundred, r.handle)}</span>}
                   <DefenderBadge storms={r.stormsDefended} />
                 </p>
                 {noble && <NobleMark noble={noble} />}

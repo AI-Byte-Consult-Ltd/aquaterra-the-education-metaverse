@@ -193,5 +193,5 @@ export function picture(key: string): Picture {
   if (kind === "civic") return { draw: (c) => drawCivic(c, id as CivicId, 0, 0, false, false, false), reach: 80 };
   if (kind === "work" || kind === "crew") return workPicture(kind, id, color);
   if (kind === "home") return { draw: home, reach: 120 };
-  return { draw: (c) => drawThing(c, id, 0, 0, 1, 1000, { hue: 205, unit: 1, color }), reach: 60 };
+  return { draw: (c) => drawThing(c, id, 0, 0, 1, 1000, { hue: 205, unit: 1, color, still: true }), reach: 60 };
 }

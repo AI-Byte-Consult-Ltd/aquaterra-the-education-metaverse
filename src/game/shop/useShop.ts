@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
-import { buyByCard, fetchExchange, fetchFounders, type ExchangeError } from "@/game/exchange/api";
+import { buyByCard, fetchExchange, fetchFounders, holdFounder, type ExchangeError } from "@/game/exchange/api";
 import { packStrings } from "@/game/exchange/packs";
 import { buyStorePack, isSetSku, loadStorePacks, SET_SKU, settleStorePurchases, WINTER_SKU } from "@/game/exchange/storeBilling";
 import { exchangeStrings } from "@/game/exchange/strings";
@@ -16,6 +16,9 @@ import { isHill, type AnyMonument } from "@/game/founders/hills";
 import { hillStrings } from "@/game/founders/hillStrings";
 import { monumentStrings } from "@/game/founders/monumentStrings";
 import { foundersStrings } from "@/game/founders/strings";
+import { leftOf, phaseOf } from "@/game/hundred/state";
+import { hundredStrings } from "@/game/hundred/strings";
+import { forgetFounders } from "@/game/founders/useFounders";
 import { useLanguage } from "@/i18n/LanguageContext";
 import type { Language } from "@/i18n/translations";
 import { isStoreBuild } from "@/lib/storeBuild";
@@ -23,7 +26,7 @@ import { WINTER_END } from "@/game/winter/season";
 
 export interface Deal {
   id: string;
-  kind: "starter" | "winter" | "tide" | "wonder";
+  kind: "hundred" | "starter" | "winter" | "tide" | "wonder";
   /** Keys of pictures.ts. */
   pictures: string[];
   tide: number;
@@ -37,6 +40,9 @@ export interface Deal {
   best?: boolean;
   held?: boolean;
   endsAt?: number;
+  /** hundred: lighthouses left, of how many. */
+  left?: number;
+  seats?: number;
   /** wonder: its name and the page that tells about it. */
   name?: string;
   to?: string;
@@ -79,6 +85,15 @@ export async function loadCatalogue(session: string | null, language: Language):
       const save = Math.round((1 - p.eurCents / p.tide / (base.eurCents / base.tide)) * 100);
       add({ id: `tide${p.pack}`, kind: "tide", tide: p.tide, price: price(p.eurCents), sku: "", pack: p.pack, save: save > 0 ? save : undefined, best: i > 0 && i === x.packs.length - 1 }, [`coins:${Math.min(3, i + 1)}`]);
     });
+  }
+  // the 100 Founders of 2027: the big pack comes with a lighthouse, so it moves from the shelf of Tide to the first place
+  const h = park.ok ? park.data.hundred : null;
+  if (h && h.open && phaseOf(h) === "on") {
+    const i = deals.findIndex((d) => d.kind === "tide" && (d.sku === h.sku || d.pack === h.pack));
+    if (i >= 0) {
+      const [d] = deals.splice(i, 1);
+      deals.unshift({ ...d, id: "hundred", kind: "hundred", save: undefined, best: undefined, pictures: ["thing:goldlight", "coins:3"], left: leftOf(h), seats: h.seats, endsAt: h.endsAt * 1000 });
+    }
   }
   if (park.ok && park.data.founders?.enabled) {
     const f = park.data.founders;
@@ -124,6 +139,7 @@ export function useBuy(promo: TidePromo | null) {
   const [busy, setBusy] = useState<string | null>(null);
   const t = exchangeStrings(language);
   const tp = packStrings(language);
+  const th = hundredStrings(language);
 
   // a purchase paid earlier whose answer was lost arrives now
   useEffect(() => {
@@ -144,6 +160,15 @@ export function useBuy(promo: TidePromo | null) {
     }
     if (isStoreBuild) {
       setBusy(d.id);
+      if (d.kind === "hundred") {
+        // a number is kept for this resident before the store takes the money
+        const held = await holdFounder(session, d.sku);
+        if (!held.ok) {
+          setBusy(null);
+          toast.error(held.error === "founder_closed" ? th.busy : t.errors[held.error!]);
+          return false;
+        }
+      }
       const r = await buyStorePack(session, d.sku);
       setBusy(null);
       if (typeof r === "string") {
@@ -153,6 +178,10 @@ export function useBuy(promo: TidePromo | null) {
       const tide = r.tide ?? d.tide;
       toast.success(t.store.added((tide + promoBonus(promo, tide)).toLocaleString("en")));
       if (d.kind === "starter") toast(tp.homeReady, { action: { label: tp.buildHome, onClick: () => navigate("/world") }, duration: 6000 });
+      if (d.kind === "hundred") {
+        forgetFounders();
+        toast(th.thanks, { action: { label: th.place, onClick: () => navigate("/decor") }, duration: 8000 });
+      }
       if (d.kind === "winter") toast(tp.winterReady, { action: { label: tp.toDecor, onClick: () => navigate("/decor") }, duration: 6000 });
       void refresh();
       return true;
@@ -161,6 +190,16 @@ export function useBuy(promo: TidePromo | null) {
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     setBusy(d.id);
+    if (d.kind === "hundred") {
+      const now = await fetchFounders(session);
+      if (!now.ok || !now.data.hundred?.open) {
+        tab?.close();
+        setBusy(null);
+        toast.error(now.ok ? th.busy : t.errors[now.error!]);
+        return false;
+      }
+      forgetFounders();
+    }
     const r = await buyByCard(session, d.pack);
     setBusy(null);
     const url = r.ok ? r.data.order.checkoutUrl : null;

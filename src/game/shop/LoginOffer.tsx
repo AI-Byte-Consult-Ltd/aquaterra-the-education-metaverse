@@ -12,6 +12,8 @@ import { exchangeStrings } from "@/game/exchange/strings";
 import { promoBonus } from "@/game/exchange/TidePromo";
 import { isHill } from "@/game/founders/hills";
 import { monumentStrings, onHillsWords } from "@/game/founders/monumentStrings";
+import { dayOf } from "@/game/hundred/HundredPanel";
+import { hundredStrings } from "@/game/hundred/strings";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { markOffer, offersShown, pickOffer } from "./loginOffer";
 import Sticker from "./Sticker";
@@ -27,6 +29,7 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
   const t = shopStrings(language);
   const te = exchangeStrings(language);
   const tp = packStrings(language);
+  const th = hundredStrings(language);
   const navigate = useNavigate();
   const [data, setData] = useState<Catalogue | null>(null);
   const [deal, setDeal] = useState<Deal | null>(null);
@@ -59,12 +62,12 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
 
   if (!deal || !data) return null;
   const bonus = promoBonus(data.promo, deal.tide);
-  const head = { starter: tp.offerTitle, winter: tp.winterTitle, tide: t.tideHead, wonder: t.wonderHead }[deal.kind];
+  const head = { hundred: th.head, starter: tp.offerTitle, winter: tp.winterTitle, tide: t.tideHead, wonder: t.wonderHead }[deal.kind];
   const plate = monumentStrings(language).gets[0];
   // on the shelf these lines begin with a plus; here they stand alone
   const alone = (x: string) => x.replace(/^\+\s*/, "");
-  const text = { starter: `${te.starterTitle}: ${alone(tp.home)}`, winter: alone(tp.winterItems), tide: t.tideText, wonder: isHill(deal.id) ? onHillsWords(plate) : deal.id.startsWith("set") ? t.wondersNote : plate }[deal.kind];
-  const ribbon = deal.kind === "wonder" ? t.once : deal.kind === "tide" ? (deal.save ? te.save(deal.save) : null) : tp.once;
+  const text = { hundred: th.gets.join(". ") + ".", starter: `${te.starterTitle}: ${alone(tp.home)}`, winter: alone(tp.winterItems), tide: t.tideText, wonder: isHill(deal.id) ? onHillsWords(plate) : deal.id.startsWith("set") ? t.wondersNote : plate }[deal.kind];
+  const ribbon = deal.kind === "hundred" ? th.left(deal.left ?? 0, deal.seats ?? 100) : deal.kind === "wonder" ? t.once : deal.kind === "tide" ? (deal.save ? te.save(deal.save) : null) : tp.once;
   const pictures = deal.kind === "winter" ? [...deal.pictures, "coins:2"] : deal.pictures;
   const go = (to: string) => {
     onClose(true);
@@ -100,7 +103,7 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
               <X className="h-5 w-5" strokeWidth={3} />
             </Dialog.Close>
             <Dialog.Title className="mt-1 text-balance text-center font-display text-[clamp(1.9rem,9vw,3.2rem)] font-black leading-[1.08] text-[#ffe04a]" style={inked(3)}>{head}</Dialog.Title>
-            {deal.name && <p className="mt-3 text-center font-display text-xl font-extrabold" style={inked(2)}>{deal.name}</p>}
+            {(deal.name || deal.kind === "hundred") && <p className="mt-3 text-center font-display text-xl font-extrabold" style={inked(2)}>{deal.name ?? th.title}</p>}
 
             <div className="relative my-3 flex min-h-0 w-full flex-1 items-center justify-center">
               <div className={`flex w-full items-end justify-center ${pictures.length === 1 ? "h-full max-h-[24rem]" : "h-full max-h-[19rem]"}`}>
@@ -113,10 +116,11 @@ export default function LoginOffer({ session, onClose, onStarter }: { session: s
 
             <div className="flex flex-wrap items-center justify-center gap-2 font-display text-2xl font-black" style={inked(2)}>
               <Sticker of="coin:" className="h-9 w-9" />
-              {deal.kind !== "tide" && "+ "}{n(deal.tide)} TIDE
+              {deal.kind !== "tide" && deal.kind !== "hundred" && "+ "}{n(deal.tide)} TIDE
               {bonus > 0 && <span className="text-[#ffe04a]">{te.store.bonus(n(bonus))}</span>}
             </div>
             <Dialog.Description className="mt-1.5 max-w-sm text-balance text-center text-base font-semibold leading-snug">{text}</Dialog.Description>
+            {deal.kind === "hundred" && deal.endsAt && <p className="mt-1 flex items-center gap-1.5 text-sm text-sky-100"><Clock className="h-3.5 w-3.5" />{th.until(dayOf(language, deal.endsAt / 1000, true))}</p>}
             {deal.kind === "winter" && <p className="mt-1 flex items-center gap-1.5 text-sm text-sky-100"><Clock className="h-3.5 w-3.5" />{tp.winterUntil(lastDay(language, deal.endsAt))}</p>}
 
             <button type="button" disabled={!!busy} onClick={() => void act()}
