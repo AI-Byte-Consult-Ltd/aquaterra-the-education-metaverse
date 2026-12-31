@@ -20,7 +20,7 @@ import { agencyStrings } from "@/game/agency/strings";
 import { fetchMine, type AssetKind } from "@/game/agency/api";
 import { bankStrings } from "@/game/bank/strings";
 import { btnMain, btnSoft } from "@/game/bank/ui";
-import { mapLink } from "@/game/arcade/registry";
+import { plotPath } from "@/game/build/plotPath";
 import { stateLocale } from "@/game/state/strings";
 import { dutyOf, fetchResident, makeDeal, netOf, type CardAsset, type DealsView, type PeopleError, type ResidentInfo } from "./api";
 import { peopleStrings } from "./strings";
@@ -135,7 +135,7 @@ export default function ResidentCard({ handle, plotId, session, onClose }: { han
                       <span className="block truncate font-medium">{a.title}</span>
                       <span className="block truncate text-[11px] text-muted-foreground">{a.price ? <span className="text-amber-200">{t.forSale(a.price)}</span> : a.busy ? t.busy : a.place}</span>
                     </span>
-                    {a.kind === "plot" && <Link to={mapLink(a.title)} onClick={onClose} aria-label={a.title} className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><MapPin className="h-4 w-4" /></Link>}
+                    {a.kind === "plot" && <Link to={plotPath({ id: Number(a.ref), address: a.title })} onClick={onClose} aria-label={a.title} className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><MapPin className="h-4 w-4" /></Link>}
                     {!r.mine && !a.busy && <button type="button" aria-label={`${t.offer}: ${a.title}`} title={t.offer} onClick={() => setOffer({ mode: "buy", want: key(a) })} className="rounded-md border border-amber-300/50 p-2 text-amber-200 hover:bg-amber-300/15"><Handshake className="h-4 w-4" /></button>}
                   </li>
                 ))}
