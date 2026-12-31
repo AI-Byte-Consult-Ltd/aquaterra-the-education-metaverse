@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { visibleLanguages } from "@/i18n/translations";
 import { rateWords } from "./rateWords";
-import { countMoment, rateDue, rateLater, rateOpened, startPlaying } from "./when";
+import { announceMoment, countMoment, momentUsed, momentWaiting, rateDue, rateLater, rateOpened, startPlaying } from "./when";
 
 const DAY = 86_400_000;
 const now = 1_798_000_000_000;
@@ -37,6 +37,14 @@ describe("the rating banner", () => {
       at += 31 * DAY;
     }
     expect(rateDue(at + 365 * DAY)).toBe(false);
+  });
+  it("keeps a good moment from any page until the map uses it", () => {
+    vi.stubGlobal("window", { dispatchEvent: vi.fn() });
+    expect(momentWaiting()).toBe(false);
+    announceMoment();
+    expect(momentWaiting()).toBe(true);
+    momentUsed();
+    expect(momentWaiting()).toBe(false);
   });
   it("never comes back once Google Play was opened", () => {
     startPlaying(now);

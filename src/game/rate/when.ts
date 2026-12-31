@@ -14,6 +14,17 @@ const TIMES = 3;
 export const AFTER_BANNER = 2 * 60_000;
 export const GOOD_MOMENT = "aq-good-moment";
 
+/** A good moment on any page (the farm, bonds) waits here until the resident is back on the map. */
+let waiting = false;
+export const momentWaiting = () => waiting;
+export const momentUsed = () => {
+  waiting = false;
+};
+export const announceMoment = () => {
+  waiting = true;
+  window.dispatchEvent(new Event(GOOD_MOMENT));
+};
+
 type State = { first?: number; moments?: number; asked?: boolean; later?: number; times?: number; opened?: boolean };
 
 const read = (): State => JSON.parse(localStorage.getItem(KEY) || "{}") as State;
