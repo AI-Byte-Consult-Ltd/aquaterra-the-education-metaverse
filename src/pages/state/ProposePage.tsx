@@ -7,7 +7,8 @@ import { fetchDistricts, fetchLaws, fetchState, propose, type Kind, type Post } 
 import { Shell, useLoad, useStateT } from "@/game/state/ui";
 import { Choice } from "@/components/Choice";
 
-const KINDS: Kind[] = ["resolution", "set_param", "budget", "building", "skyscraper", "new_district", "district_merge", "district_split", "strategy", "charter", "appoint_director", "dismiss", "repeal"];
+// No "building" or "skyscraper": residents build on their own plots without a vote. Old proposals of these kinds still show.
+const KINDS: Kind[] = ["resolution", "set_param", "budget", "new_district", "district_merge", "district_split", "strategy", "charter", "appoint_director", "dismiss", "repeal"];
 const POSTS: Post[] = ["president", "treasury", "works", "civic"];
 
 const input = "h-10 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus:border-primary";
@@ -35,8 +36,6 @@ const ProposePage = () => {
     switch (kind) {
       case "set_param": return { key: f.key, value: f.value };
       case "budget": return { amount: f.amount, ...(f.district ? { district: f.district } : {}) };
-      case "building":
-      case "skyscraper": return { district: f.district, address: f.address, floors: f.floors };
       case "new_district": return { name: f.name, land: f.land, climate: f.climate };
       case "district_merge": return { district: f.district, into: f.into, name: f.name };
       case "district_split": return { district: f.district };
@@ -117,9 +116,6 @@ const ProposePage = () => {
           </label>
         )}
         {kind === "budget" && (<>{text("amount", t.amountLabel, "number", { min: 1, step: 1 })}{districtSelect("district", `${t.districtLabel} (optional)`)}</>)}
-        {(kind === "building" || kind === "skyscraper") && (
-          <>{districtSelect("district", t.districtLabel)}{text("address", t.addressLabel)}{text("floors", t.floorsLabel, "number", kind === "building" ? { min: 11, max: 39 } : { min: 40, max: 1200 })}</>
-        )}
         {kind === "new_district" && (<>{text("name", t.districtNameLabel)}{text("land", t.landLabel)}{text("climate", t.climateLabel)}</>)}
         {kind === "district_merge" && (
           <>{districtSelect("district", t.districtLabel, (d) => !d.governedBy)}{districtSelect("into", t.intoLabel, (d) => !d.governedBy)}{text("name", t.newNameLabel)}</>

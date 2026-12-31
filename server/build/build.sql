@@ -48,7 +48,7 @@ INSERT INTO aquaterra_build_params (key, value, note) VALUES
   ('hours_1', 6, 'Hours to build up to 10 floors'),
   ('hours_2', 12, 'Hours to build up to 30 floors'),
   ('hours_3', 24, 'Hours to build up to 60 floors'),
-  ('max_towers_per_citizen', 5, 'Skyscrapers one resident may own'),
+  ('max_towers_per_citizen', 1000000, 'Skyscrapers one resident may own (1000000: no limit)'),
   ('rush_pct', 10, 'Finish now: fee to skip the whole build time, percent of the construction cost (less once part of the time has passed), to the State Treasury'),
   ('rush_min', 5, 'Finish now: smallest fee, TIDE')
 ON CONFLICT (key) DO NOTHING;
