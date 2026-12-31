@@ -6,7 +6,8 @@ import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { fetchMe, googleSignIn, requestCode, safeNext, validEmail, verifyCode, type AccountError, type Player } from "@/game/account/api";
-import { googleAvailable, googleIdToken } from "@/game/account/google";
+import { GOOGLE_WEB_CLIENT_ID, googleAvailable, googleIdToken, prepareGoogle } from "@/game/account/google";
+import { googleRedirectUrl, takeGoogleReturn } from "@/game/account/googleRedirect";
 import { loginChallenge, walletLogin } from "@/game/heritage/api";
 import { connectWallet, hasWalletApp, signText } from "@/game/heritage/wallet";
 import { heritageStrings } from "@/game/heritage/strings";
@@ -105,12 +106,44 @@ const Login = () => {
   };
 
   // A new resident gets a name and a home by themselves and lands on the map; the sign-up screen is only the fallback.
-  const enter = async (session: string, player: Player) => {
+  const enter = async (session: string, player: Player, to = next) => {
     const ready = player.displayName ? player : await settle(session);
     clearPendingCode();
     signIn({ session, player: ready ?? player });
-    navigate(ready ? next : `/profile?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
+    navigate(ready ? to : `/profile?welcome=1&next=${encodeURIComponent(to)}`, { replace: true });
   };
+
+  const finishGoogle = async (token: string, to: string) => {
+    const r = await googleSignIn(token);
+    if (!r.ok) {
+      count("google-refused");
+      return setError(r.error === "network" ? "network" : "google");
+    }
+    count("google-ok");
+    await enter(r.data.session, r.data.player, to);
+  };
+
+  // back from Google in the same tab; the token leaves the address at once
+  const returned = useRef(false);
+  useEffect(() => {
+    if (returned.current) return;
+    returned.current = true;
+    const back = takeGoogleReturn(window.location.hash);
+    if (!back) {
+      if (!isNativeBuild && googleAvailable()) prepareGoogle();
+      return;
+    }
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    if (!back.token) {
+      count("google-failed");
+      setError("google");
+      return;
+    }
+    setBusy(true);
+    void finishGoogle(back.token, safeNext(back.next)).finally(() => setBusy(false));
+    // once, when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Google: one tap, no password and no code; the same email means the same account
   const withGoogle = async () => {
@@ -123,13 +156,15 @@ const Login = () => {
         count("google-failed");
         return setError("google");
       }
-      const r = await googleSignIn(token);
-      if (!r.ok) {
-        count("google-refused");
-        return setError(r.error === "network" ? "network" : "google");
+      if (token === "blocked") {
+        // Google's window did not open: the same sign-in in this tab. Not inside another app, where Google may refuse it for good.
+        const url = inApp ? null : googleRedirectUrl(GOOGLE_WEB_CLIENT_ID, window.location.origin, next);
+        count(url ? "google-redirect" : "google-blocked");
+        if (!url) return setError("google");
+        window.location.assign(url);
+        return;
       }
-      count("google-ok");
-      await enter(r.data.session, r.data.player);
+      await finishGoogle(token, next);
     } finally {
       setBusy(false);
     }
