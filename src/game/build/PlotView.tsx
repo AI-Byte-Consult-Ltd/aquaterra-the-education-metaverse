@@ -56,8 +56,9 @@ import { uiStrings } from "@/game/ui/strings";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { ERAS, ERA_CHOICES, eraDesign, type Era } from "@/game/world/eras";
 import { fetchTech, openEras, type TechTree } from "@/game/tech/api";
+import { eraGives } from "@/game/tech/gives";
 import { techStrings } from "@/game/tech/strings";
-import { eraTone } from "@/game/tech/EraArt";
+import { eraTone } from "@/game/tech/eraTone";
 import { isCoastal, pierDraw, type Pier, type PierRules } from "./piers";
 import type { Thing } from "@/game/home/things";
 import { thingIcon } from "@/game/home/names";
@@ -187,7 +188,10 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
     void fetchTech(null, null, plot.id).then((r) => r.ok && setTech(r.data));
   }, [plot.id]);
   const opened = openEras(tech);
-  const tt = techStrings("en");
+  const tt = techStrings(language);
+  /** Extra income of a home of this era on this land, percent. */
+  const eraPlus = (e: number) => (tech ? eraGives(tech, e).home : 0);
+  const newest = tech?.eras.filter((e) => e.done).pop();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 30000);
@@ -586,13 +590,18 @@ export default function PlotView({ world, plot, built, rules, freeHome, mine, ow
                 )}
                 {/* designs of the eras of the city technology tree */}
                 <p className="pt-1 text-xs font-medium text-muted-foreground">{tt.buildEra}</p>
+                {newest && eraPlus(newest.era) > 0 && (
+                  <button type="button" onClick={() => setEra(newest.era)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border-[2.5px] border-[#17203a] bg-gradient-to-b from-[#fff6cf] to-[#ffd257] px-3 font-display text-sm font-extrabold text-[#17203a]">
+                    <span>{tt.eraName(newest.era)}</span><span>+{eraPlus(newest.era)}% TIDE</span>
+                  </button>
+                )}
                 <div className="flex gap-1 overflow-x-auto pb-1">
                   {(tech ? tech.eras.map((x) => x.era) : [...ERAS]).map((e) => {
                     return (
                       <button key={e} type="button" onClick={() => setEra(e)} aria-pressed={era === e}
                         className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${era === e ? `${eraTone(e).ring} ${eraTone(e).text}` : "border-border text-muted-foreground"}`}
                         style={era === e ? { background: `linear-gradient(135deg, ${eraTone(e).from}, ${eraTone(e).to})` } : undefined}>
-                        {!opened.has(e) && <span aria-hidden>🔒</span>}{tt.eraName(e)}
+                        {!opened.has(e) && <span aria-hidden>🔒</span>}{tt.eraName(e)}{eraPlus(e) > 0 && <span className="text-emerald-300">+{eraPlus(e)}%</span>}
                       </button>
                     );
                   })}
