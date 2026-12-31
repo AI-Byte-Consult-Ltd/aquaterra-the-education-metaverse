@@ -21,8 +21,11 @@ const init = () =>
     google: { webClientId: GOOGLE_WEB_CLIENT_ID, mode: "online", redirectUrl: redirectUrl() } as { webClientId: string; mode: "online" },
   }));
 
-/** The Google ID token of the account the player picked, or null when they closed the window or it failed. */
-export async function googleIdToken(): Promise<string | null> {
+/** Loads the sign-in before the tap: phones let a page open a window only right after a tap, not after a download. */
+export const prepareGoogle = () => void init().catch(() => (ready = null));
+
+/** The Google ID token of the account the player picked, null when they closed the window or it failed, "blocked" when it could not open. */
+export async function googleIdToken(): Promise<string | "blocked" | null> {
   if (!googleAvailable()) return null;
   try {
     await init();
@@ -30,7 +33,8 @@ export async function googleIdToken(): Promise<string | null> {
     const r = await SocialLogin.login({ provider: "google", options: {} });
     const res = r.result as { idToken?: string | null };
     return typeof res.idToken === "string" && res.idToken.length > 20 ? res.idToken : null;
-  } catch {
+  } catch (e) {
+    if (/failed to open popup/i.test(String((e as Error | null)?.message))) return "blocked";
     ready = null;
     return null;
   }
