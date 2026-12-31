@@ -34,6 +34,7 @@ import { fogLand, isFogTile } from "./fog";
 import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
 import { convoys, thingAt, type Thing } from "../home/things";
 import { winterOn } from "../winter/season";
+import { drawSignature } from "./signature";
 import { drawFir, drawLights, drawSnowfall, snowed } from "../winter/draw";
 
 export const TW = 32;
@@ -124,6 +125,8 @@ export class WorldRenderer {
    * map page closes, so coming back to the map, turning back or a refresh that changed nothing draws nothing anew.
    */
   private static overviews = new WeakMap<World, Map<string, HTMLCanvasElement>>();
+  /** Pictures of signature skyscrapers, the one used last at the end. */
+  private static signatures = new Map<string, HTMLCanvasElement>();
   private builtKey = "";
   private overviewOrigin = { x: 0, y: 0 };
   private kinds: Kind[];
@@ -721,7 +724,7 @@ export class WorldRenderer {
     }
     const b = this.buildings[plot.id];
     const floors = b?.tower ? Math.max(...b.tower.heights) : 0;
-    y0 -= LIFT_PX + (floors ? floors * TOWER_FLOOR_PX + 24 : 28);
+    y0 -= LIFT_PX + (floors ? floors * TOWER_FLOOR_PX + (b?.tower?.signature ? 50 : 24) : 28);
     const scale = Math.min(this.width / (x1 - x0 + 16), this.height / (y1 - y0 + 8), maxScale);
     this.camera = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, scale: clamp(scale, MIN_SCALE, MAX_SCALE) };
   }
@@ -1875,6 +1878,7 @@ export class WorldRenderer {
    * (px, py) is the top corner of the tile.
    */
   private drawTowerColumn(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number, t: Tower) {
+    if (t.signature) return this.drawSignatureStrip(ctx, px, py, x, y, t);
     // x, y are view tiles: the neighbours that matter are the ones next to it on screen
     const i = this.worldAt(x, y);
     const id = this.towerAt[i];
@@ -2023,6 +2027,87 @@ export class WorldRenderer {
       if (!same(x + 1, y)) drawLights(ctx, [[c11.x, c11.y + 1], [c10.x, c10.y + 1]], night, i + 2);
     }
     if (i === t.crown) this.drawTowerTop(ctx, P(0.5, 0.5, H), t, (u1 - u0) * hw, (v1 - v0) * hh);
+  }
+
+  /**
+   * A tower with a shape of its own is one drawing over its whole footprint. Each tile along its two front
+   * edges paints the strip of it that no other tile of the tower stands before, so what is behind and in
+   * front of the tower on the map keeps its place. (px, py) is the top corner of the tile.
+   */
+  private drawSignatureStrip(ctx: CanvasRenderingContext2D, px: number, py: number, x: number, y: number, t: Tower) {
+    const at = t.tiles.map((i) => this.viewOf(i));
+    const x0 = Math.min(...at.map((p) => p.x)), x1 = Math.max(...at.map((p) => p.x));
+    const y0 = Math.min(...at.map((p) => p.y)), y1 = Math.max(...at.map((p) => p.y));
+    const left = y === y1; // the left half of this tile's strip is free
+    const right = x === x1;
+    if (!left && !right) return;
+    const hw = TW / 2;
+    const hh = TH / 2;
+    const w = x1 - x0 + 1, d = y1 - y0 + 1;
+    const cu = (x0 + x1 + 1) / 2 - x, cv = (y0 + y1 + 1) / 2 - y;
+    // roofs, leaves and lights reach a little over the outer edges
+    // strips meet on whole screen pixels: no gap and no overlap between them
+    const m = ctx.getTransform();
+    const snap = (v: number) => (Math.round(m.a * v + m.e) - m.e) / m.a;
+    const from = snap(left ? px - hw - (x === x0 ? 10 : 0) : px);
+    const to = snap(right ? px + hw + (y === y0 ? 10 : 0) : px);
+    const height = Math.max(...t.heights) * TOWER_FLOOR_PX;
+    // one level floor for the whole tower: on a slope it stands on a terrace as high as its highest tile
+    const i = this.worldAt(x, y);
+    const rise = Math.max(...t.tiles.map((j) => this.elev[j])) - this.elev[i];
+    const foot = py - rise + (cu + cv) * hh;
+    const o = this.viewOf(tileAt(this.world.size, 1, 1));
+    const e = this.viewOf(tileAt(this.world.size, 2, 1));
+    const s = this.viewOf(tileAt(this.world.size, 1, 2));
+    const a = w / 2 - TOWER_INSET, b = d / 2 - TOWER_INSET;
+    const [ux, uy, vx, vy] = [e.x - o.x, e.y - o.y, s.x - o.x, s.y - o.y];
+    // drawn once at a size close to the screen's, then stamped: moving the map costs no redrawing
+    const px1 = Math.abs(m.a);
+    const res = Math.min(8, Math.pow(2, Math.ceil(Math.log2(Math.max(0.5, px1)) * 2) / 2));
+    const box = { x: (w + d) * hw * 0.5 + 12, up: height + 70, down: ((w + d) / 2) * hh + 6 };
+    const key = [t.signature, w, d, height, ux, uy, t.grade ?? 0, this.day, res].join("|");
+    let pic = WorldRenderer.signatures.get(key);
+    if (pic) WorldRenderer.signatures.delete(key);
+    else {
+      pic = document.createElement("canvas");
+      pic.width = Math.ceil(box.x * 2 * res);
+      pic.height = Math.ceil((box.up + box.down) * res);
+      const g = pic.getContext("2d")!;
+      g.setTransform(res, 0, 0, res, box.x * res, box.up * res);
+      drawSignature(g, t.signature!, {
+        x: 0, y: 0, a, b, height, night: this.isNight, grade: t.grade,
+        tone: (c, k = 1) => shade(c, this.day, k),
+        turn: (u, v) => [u * ux + v * vx, u * uy + v * vy],
+      });
+      // the oldest pictures go once they fill about 50 MB
+      let sum = pic.width * pic.height;
+      for (const c of WorldRenderer.signatures.values()) sum += c.width * c.height;
+      for (const [k, c] of WorldRenderer.signatures) {
+        if (sum <= 12e6) break;
+        sum -= c.width * c.height;
+        WorldRenderer.signatures.delete(k);
+      }
+    }
+    WorldRenderer.signatures.set(key, pic);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(from, foot - box.up, to - from, box.up + box.down);
+    ctx.clip();
+    if (Math.max(...t.tiles.map((j) => this.elev[j])) > Math.min(...t.tiles.map((j) => this.elev[j]))) {
+      const quad = (color: string, ...p: [number, number][]) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        p.forEach(([qx, qy], j) => (j ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy)));
+        ctx.closePath();
+        ctx.fill();
+      };
+      const cx = px + (cu - cv) * hw;
+      quad(this.top[i], [cx - ((w - d) * hw) / 2, foot - ((w + d) * hh) / 2], [cx + ((w + d) * hw) / 2, foot + ((w - d) * hh) / 2], [cx + ((w - d) * hw) / 2, foot + ((w + d) * hh) / 2], [cx - ((w + d) * hw) / 2, foot + ((d - w) * hh) / 2]);
+      if (rise > 0 && left) quad(this.left[i], [px - hw, py + hh - rise], [px, py + TH - rise], [px, py + TH], [px - hw, py + hh]);
+      if (rise > 0 && right) quad(this.right[i], [px + hw, py + hh - rise], [px, py + TH - rise], [px, py + TH], [px + hw, py + hh]);
+    }
+    ctx.drawImage(pic, px + (cu - cv) * hw - box.x, foot - box.up, pic.width / res, pic.height / res);
+    ctx.restore();
   }
 
   private drawTowerTop(ctx: CanvasRenderingContext2D, c: { x: number; y: number }, t: Tower, a: number, b: number) {
