@@ -13,6 +13,7 @@ import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { MONUMENTS, PARK, PARK_MID, PARK_NAME, PARK_ZOOM, inPark, monumentHit, type MonumentId } from "../founders/monuments";
 import { drawPark, monumentSpots, parkFront, WALL_ZOOM, wallSpot } from "../founders/park";
 import { drawFireworks, WALL } from "../hundred/art";
+import { drawStraitBridge, straitBridgeTop } from "./straitBridge";
 import { drawCrystalBridge, type ExpoUse } from "../founders/expoGround";
 import { HILLS_MID, HILLS_NAME, inHills, isHill, type AnyMonument } from "../founders/hills";
 import { HillsIsland, hillSpots } from "../founders/hillsIsland";
@@ -3283,7 +3284,12 @@ export class WorldRenderer {
     return sx + sr > 0 && sy + sr > 0 && sx - sr < width && sy - sr < height;
   }
 
-  /** The bridge across the strait: the finished span solid, the rest dashed, a sign with the progress. */
+  /** Height of the ground at a point of the world, world pixels. */
+  private elevAt(p: Point): number {
+    return this.elev[tileAt(this.world.size, Math.round(p.x), Math.round(p.y))] ?? 0;
+  }
+
+  /** The bridge across the strait: finished, a suspension bridge; before that the built span solid, the rest dashed. A sign with its name. */
   private drawBridge(time: number) {
     const b = this.bridge;
     if (!b) return;
@@ -3291,6 +3297,7 @@ export class WorldRenderer {
     const k = 1 / this.camera.scale;
     const a = this.atPoint(b.from.x, b.from.y);
     const z = this.atPoint(b.to.x, b.to.y);
+    if (!this.onScreen((a.px + z.px) / 2, (a.py + z.py) / 2, Math.hypot(z.px - a.px, z.py - a.py) / 2 + 240 + 60 * k)) return;
     const lift = 10;
     const built = b.pct >= 1;
     const mx = a.px + (z.px - a.px) * Math.min(1, b.pct);
@@ -3298,16 +3305,14 @@ export class WorldRenderer {
     ctx.save();
     ctx.lineCap = "round";
     if (built) {
-      // the finished bridge: a deck with its rails, open to the charted land
-      ctx.strokeStyle = "rgba(70,52,30,0.9)";
-      ctx.lineWidth = Math.max(11, 5.5 * k);
-      ctx.beginPath();
-      ctx.moveTo(a.px, a.py - lift);
-      ctx.lineTo(z.px, z.py - lift);
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(236,214,160,1)";
-      ctx.lineWidth = Math.max(7, 3.5 * k);
-      ctx.stroke();
+      drawStraitBridge(ctx, (x, y) => this.seaPoint(x, y), b.from, b.to, {
+        scale: this.camera.scale,
+        day: this.day,
+        night: this.isNight,
+        time,
+        still: this.still,
+        ends: [this.elevAt(b.from), this.elevAt(b.to)],
+      });
     } else {
       ctx.lineWidth = Math.max(6, 3 * k);
       ctx.strokeStyle = "rgba(255,214,120,0.55)";
@@ -3338,7 +3343,8 @@ export class WorldRenderer {
     ctx.textBaseline = "middle";
     const tw = ctx.measureText(text).width + 14 * k;
     const cx = (a.px + z.px) / 2;
-    const cy = (a.py + z.py) / 2 - lift - 26 * k;
+    // over the towers of the finished bridge, so that the name hides none of it
+    const cy = (a.py + z.py) / 2 - (built ? straitBridgeTop(this.camera.scale) + 14 * k : lift + 26 * k);
     ctx.fillStyle = "rgba(40,28,6,0.82)";
     roundRect(ctx, cx - tw / 2, cy - 11 * k, tw, 22 * k, 11 * k);
     ctx.fill();

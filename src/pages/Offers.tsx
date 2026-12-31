@@ -8,7 +8,7 @@ import { useEconomy } from "@/game/economy/EconomyContext";
 import { Shell } from "@/game/state/ui";
 import { stateLocale } from "@/game/state/strings";
 import { Panel, btnMain, btnSoft } from "@/game/bank/ui";
-import { mapLink } from "@/game/arcade/registry";
+import { plotPath } from "@/game/build/plotPath";
 import AvatarPreview from "@/game/residents/AvatarPreview";
 import { agencyStrings } from "@/game/agency/strings";
 import { answerDeal, fetchDeals, sideOf, type Deal, type DealThing, type DealsView } from "@/game/people/api";
@@ -56,7 +56,7 @@ const Offers = () => {
       {x && (
         <p className="text-sm font-semibold">
           <span aria-hidden>{KIND_ICON[x.kind]} </span>
-          {x.kind === "plot" ? <Link to={mapLink(x.title)} className="hover:underline">{x.title}</Link> : x.title}
+          {x.kind === "plot" ? <Link to={plotPath({ id: Number(x.ref), address: x.title })} className="hover:underline">{x.title}</Link> : x.title}
         </p>
       )}
       {tide > 0 && <p className="font-display text-base font-bold text-amber-200">{x ? "+ " : ""}{ta.tide(tide)}</p>}
