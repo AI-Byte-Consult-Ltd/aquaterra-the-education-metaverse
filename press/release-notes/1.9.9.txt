@@ -1,0 +1,125 @@
+<en-US>
+• Eight new skyscrapers for your plots, from the Jade Pagoda to the Coral Palace.
+• The Bridge is now a great red suspension bridge. Own it and earn from every crossing.
+• Technology now comes in pictures and shows what each era gives you.
+</en-US>
+<zh-CN>
+• 八座全新摩天大楼可建在你的地块上，从翡翠宝塔到珊瑚宫。
+• 大桥变成了宏伟的红色悬索桥。拥有它，每次通行都有收入。
+• “科技”页面配上了图画，并说明每个时代带来什么。
+</zh-CN>
+<zh-TW>
+• 八座全新摩天大樓可建在你的地塊上，從翡翠寶塔到珊瑚宮。
+• 大橋變成了宏偉的紅色懸索橋。擁有它，每次通行都有收入。
+• 「科技」頁面配上了圖畫，並說明每個時代帶來什麼。
+</zh-TW>
+<hi-IN>
+• आपके प्लॉट के लिए आठ नई गगनचुंबी इमारतें, जेड पगोडा से कोरल पैलेस तक।
+• पुल अब एक भव्य लाल झूला पुल है। इसके मालिक बनें और हर पारगमन से कमाएँ।
+• टेक्नोलॉजी अब तस्वीरों में है और बताती है कि हर युग क्या देता है।
+</hi-IN>
+<es-ES>
+• Ocho rascacielos nuevos para tus parcelas, de la Pagoda de Jade al Palacio de Coral.
+• El Puente es ahora un gran puente colgante rojo. Hazte con él y gana con cada cruce.
+• Tecnología ahora tiene ilustraciones y muestra qué te da cada era.
+</es-ES>
+<es-419>
+• Ocho rascacielos nuevos para tus parcelas, de la Pagoda de Jade al Palacio de Coral.
+• El Puente ahora es un gran puente colgante rojo. Sé su dueño y gana con cada cruce.
+• Tecnología ahora tiene ilustraciones y muestra qué te da cada era.
+</es-419>
+<ar>
+• ثماني ناطحات سحاب جديدة لأراضيك، من باغودا اليشم إلى قصر المرجان.
+• أصبح الجسر جسرًا معلقًا أحمر رائعًا. امتلكه واربح من كل عبور.
+• صفحة التكنولوجيا أصبحت بالصور وتوضح ما يمنحك إياه كل عصر.
+</ar>
+<fr-FR>
+• Huit nouveaux gratte-ciel pour vos parcelles, de la Pagode de jade au Palais de corail.
+• Le Pont est maintenant un grand pont suspendu rouge. Possédez-le et gagnez à chaque passage.
+• La Technologie est illustrée et montre ce que chaque ère vous apporte.
+</fr-FR>
+<bn-BD>
+• আপনার প্লটের জন্য আটটি নতুন আকাশচুম্বী ভবন, জেড প্যাগোডা থেকে কোরাল প্যালেস।
+• সেতুটি এখন এক বিশাল লাল ঝুলন্ত সেতু। এর মালিক হোন আর প্রতিটি পারাপারে আয় করুন।
+• প্রযুক্তি এখন ছবিতে, আর দেখায় প্রতিটি যুগ কী দেয়।
+</bn-BD>
+<pt-BR>
+• Oito novos arranha-céus para seus terrenos, do Pagode de Jade ao Palácio de Coral.
+• A Ponte agora é uma grande ponte suspensa vermelha. Seja o dono e ganhe a cada travessia.
+• Tecnologia agora tem ilustrações e mostra o que cada era oferece.
+</pt-BR>
+<pt-PT>
+• Oito novos arranha-céus para os seus terrenos, do Pagode de Jade ao Palácio de Coral.
+• A Ponte é agora uma grande ponte suspensa vermelha. Seja o dono e ganhe em cada travessia.
+• A Tecnologia tem agora ilustrações e mostra o que cada era oferece.
+</pt-PT>
+<ur>
+• آپ کے پلاٹوں کے لیے آٹھ نئی فلک بوس عمارتیں، جیڈ پگوڈا سے کورل پیلس تک۔
+• پل اب ایک شاندار سرخ معلق پل ہے۔ اس کے مالک بنیں اور ہر گزر سے کمائیں۔
+• ٹیکنالوجی اب تصویروں میں ہے اور بتاتی ہے کہ ہر دور کیا دیتا ہے۔
+</ur>
+<id>
+• Delapan pencakar langit baru untuk lahanmu, dari Pagoda Giok hingga Istana Karang.
+• Jembatan kini menjadi jembatan gantung merah yang megah. Miliki dan dapatkan hasil dari setiap penyeberangan.
+• Teknologi kini bergambar dan menunjukkan manfaat setiap era.
+</id>
+<de-DE>
+• Acht neue Wolkenkratzer für deine Grundstücke, von der Jadepagode bis zum Korallenpalast.
+• Die Brücke ist jetzt eine große rote Hängebrücke. Besitze sie und verdiene an jeder Überfahrt.
+• Technologie hat jetzt Bilder und zeigt, was dir jede Ära bringt.
+</de-DE>
+<ja-JP>
+• 区画に建てられる新しい超高層ビルが8種類。翡翠の塔から珊瑚の宮殿まで。
+• 橋が大きな赤い吊り橋になりました。所有すると、通行のたびに収入が入ります。
+• テクノロジーが絵つきになり、各時代で得られるものがわかります。
+</ja-JP>
+<mr-IN>
+• तुमच्या प्लॉटसाठी आठ नवीन गगनचुंबी इमारती, जेड पॅगोडापासून कोरल पॅलेसपर्यंत.
+• पूल आता एक भव्य लाल झुलता पूल आहे. त्याचे मालक व्हा आणि प्रत्येक प्रवासातून कमवा.
+• तंत्रज्ञान आता चित्रांत आहे आणि प्रत्येक युग काय देते ते दाखवते.
+</mr-IN>
+<vi>
+• Tám tòa nhà chọc trời mới cho lô đất của bạn, từ Chùa Ngọc Bích đến Cung điện San hô.
+• Cây Cầu nay là cầu treo đỏ hùng vĩ. Hãy sở hữu và kiếm tiền từ mỗi lượt qua cầu.
+• Công nghệ giờ có hình minh họa và cho thấy mỗi thời đại mang lại gì.
+</vi>
+<te-IN>
+• మీ ప్లాట్ల కోసం ఎనిమిది కొత్త ఆకాశహర్మ్యాలు, జేడ్ పగోడా నుండి కోరల్ ప్యాలెస్ వరకు.
+• వంతెన ఇప్పుడు గొప్ప ఎర్రటి వేలాడే వంతెన. దాన్ని సొంతం చేసుకుని ప్రతి ప్రయాణంపై సంపాదించండి.
+• టెక్నాలజీ ఇప్పుడు బొమ్మలతో ఉంది, ప్రతి యుగం ఏమి ఇస్తుందో చూపిస్తుంది.
+</te-IN>
+<tr-TR>
+• Arsaların için sekiz yeni gökdelen: Yeşim Pagoda’dan Mercan Saray’a.
+• Köprü artık büyük, kırmızı bir asma köprü. Sahibi ol, her geçişten kazan.
+• Teknoloji artık resimli ve her çağın sana ne verdiğini gösteriyor.
+</tr-TR>
+<th>
+• ตึกระฟ้าใหม่ 8 แบบสำหรับที่ดินของคุณ ตั้งแต่เจดีย์หยกถึงวังปะการัง
+• สะพานกลายเป็นสะพานแขวนสีแดงที่ยิ่งใหญ่ เป็นเจ้าของแล้วรับรายได้ทุกครั้งที่มีคนข้าม
+• หน้าเทคโนโลยีมีภาพประกอบแล้ว และบอกว่าแต่ละยุคให้อะไร
+</th>
+<ta-IN>
+• உங்கள் மனைகளுக்கு எட்டு புதிய வானளாவிய கட்டிடங்கள், ஜேட் பகோடா முதல் பவள அரண்மனை வரை.
+• பாலம் இப்போது ஒரு பெரிய சிவப்புத் தொங்கு பாலம். அதைச் சொந்தமாக்கி, ஒவ்வொரு கடப்பிலும் சம்பாதியுங்கள்.
+• தொழில்நுட்பம் இப்போது படங்களுடன், ஒவ்வொரு யுகமும் என்ன தருகிறது என்று காட்டுகிறது.
+</ta-IN>
+<ko-KR>
+• 비취 파고다부터 산호 궁전까지, 부지에 지을 수 있는 새 초고층 빌딩 8종.
+• 다리가 웅장한 붉은 현수교가 되었습니다. 소유하면 통행할 때마다 수입이 생깁니다.
+• 기술 페이지에 그림이 생겼고, 각 시대가 무엇을 주는지 보여 줍니다.
+</ko-KR>
+<fil>
+• Walong bagong skyscraper para sa mga lote mo, mula Jade Pagoda hanggang Coral Palace.
+• Ang Tulay ay isa nang malaking pulang suspension bridge. Ariin ito at kumita sa bawat pagtawid.
+• May mga larawan na ang Teknolohiya at ipinapakita kung ano ang bigay ng bawat panahon.
+</fil>
+<it-IT>
+• Otto nuovi grattacieli per i tuoi lotti, dalla Pagoda di Giada al Palazzo di Corallo.
+• Il Ponte ora è un grande ponte sospeso rosso. Diventane il proprietario e guadagna a ogni passaggio.
+• La Tecnologia ora ha le illustrazioni e mostra cosa ti dà ogni era.
+</it-IT>
+<bg>
+• Осем нови небостъргача за вашите парцели: от Нефритената пагода до Кораловия дворец.
+• Мостът вече е голям червен висящ мост. Станете негов собственик и печелете от всяко преминаване.
+• Технологиите вече са с картинки и показват какво дава всяка ера.
+</bg>
