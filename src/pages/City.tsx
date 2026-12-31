@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { isPlayBuild } from "@/lib/storeBuild";
 import { nativeShare } from "@/native/native";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Building2, Coins, Cpu, Crown, Gamepad2, Footprints, HelpCircle, Sailboat, Landmark, Link2, Loader2, Maximize2, MapPin, RotateCcw, RotateCw, Route as RoadIcon, Search, UserRound, Users, Waves, X, ZoomIn, ZoomOut, Tent, Hammer, Store, Frame, Gem, Handshake } from "lucide-react";
 import { NicsChatButton } from "@/game/nics/NicsChat";
 import WorldMenu from "@/game/world/WorldMenu";
@@ -219,6 +219,9 @@ let kept: { r: WorldRenderer; key: string } | null = null;
 
 /** What the map showed when it was last open: it is there at once when the resident comes back, and then refreshed. */
 const seen: { built: Map<number, Built>; nft: Map<number, Building> } = { built: new Map(), nft: new Map() };
+
+/** Marks an address that the map wrote itself, so that it is not read as a link to follow. */
+const OWN_URL = { ownUrl: true };
 
 const City = () => {
   const { language } = useLanguage();
@@ -933,7 +936,7 @@ const City = () => {
       next.delete("from");
       if (s?.kind === "plot") next.set("at", s.plot.address);
       else next.delete("at");
-      setParams(next, { replace: true });
+      setParams(next, { replace: true, state: OWN_URL });
     },
     [params, setParams, city],
   );
@@ -967,13 +970,29 @@ const City = () => {
   };
 
   const fromPlots = useRef(params.get("from") === "plots");
-  // deep link: /world?at=12 Coral Street (older links: ?plot=123)
+  // land of an island is on the map only after the server told of it
+  const islandLink = useRef<string | null>(null);
+  // deep link: /world?at=12 Coral Street (older links: ?plot=123). Links tapped while the map is open count too:
+  // the pin in the card of a resident, a plot in the crew panel, "back" of the browser.
+  const location = useLocation();
+  const navType = useNavigationType();
+  const firstLink = useRef(true);
   useEffect(() => {
-    if (selection) return;
+    const first = firstLink.current;
+    firstLink.current = false;
+    // the map wrote this address itself, after a tap on it
+    if (!first && navType !== "POP" && (location.state as typeof OWN_URL | null)?.ownUrl) return;
     const at = params.get("at");
     const id = Number(params.get("plot"));
     const plot = at ? findPlotByAddress(city, at) : params.get("plot") && Number.isInteger(id) ? city.plots[id] : undefined;
     const pier = at ? pierDistrict(at) : null;
+    const place = !!at && (isPark(at) || isHills(at) || at === "wall");
+    if (!first && (plot || pier || place)) {
+      fromPlots.current = params.get("from") === "plots";
+      setArrangeStart(false);
+      if (!plot || params.get("open") !== "1") setPlotOpen(null);
+    }
+    islandLink.current = !plot && at?.startsWith("Island Lot ") ? at : null;
     if (pier) showPier(pier);
     if (at && isPark(at)) showPark();
     if (at && isHills(at)) showHills();
@@ -981,11 +1000,9 @@ const City = () => {
     if (plot) select({ kind: "plot", plot }, true);
     // from My plots: straight into the plot window
     if (plot && params.get("open") === "1") setPlotOpen(plot);
-    // run once on mount
+    // once for every link
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  // land of an island is on the map only after the server told of it
-  const islandLink = useRef(params.get("at")?.startsWith("Island Lot ") ? params.get("at") : null);
+  }, [location.key]);
   useEffect(() => {
     const plot = landGen && islandLink.current ? findPlotByAddress(city, islandLink.current) : undefined;
     if (!plot) return;
@@ -1378,7 +1395,7 @@ const City = () => {
     storyAsked.current = true;
     const next = new URLSearchParams(params);
     next.delete("story");
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, state: OWN_URL });
     goOn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyLink, !!story]);
