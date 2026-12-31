@@ -44,11 +44,11 @@ const TONE: Record<MenuTone, string> = {
 const longWord = (label: string) => label.split(/[\s-]+/).some((w) => w.length > 10);
 
 /** A place of the city as a picture with its name under it; the look of the cards of the shop. */
-const Tile = ({ it, wide, onGo }: { it: MenuItem; wide: boolean; onGo: () => void }) => (
+const Tile = ({ it, wide, row, onGo }: { it: MenuItem; wide: boolean; row?: boolean; onGo: () => void }) => (
   <Link
     to={it.to}
     onClick={onGo}
-    className="relative flex min-w-0 flex-col rounded-2xl border-[2.5px] border-[#17203a] bg-white text-center shadow-[0_4px_0_rgba(5,12,32,0.55)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+    className={`${row ? "col-span-2 " : ""}relative flex min-w-0 flex-col rounded-2xl border-[2.5px] border-[#17203a] bg-white text-center shadow-[0_4px_0_rgba(5,12,32,0.55)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300`}
   >
     <span className={`flex items-end justify-center rounded-t-[13px] bg-gradient-to-b px-1.5 pb-0.5 pt-2 ${wide ? "h-[92px]" : "h-[76px]"} ${TONE[it.tone]}`}>
       <Sticker of={placePicture(it.to)} className="h-full w-full" />
@@ -143,14 +143,19 @@ const WorldMenu = ({
             <WinterMenuHead />
           </div>
           <nav className="flex shrink-0 flex-col gap-6 px-4 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            {shown.map((s) => (
-              <section key={s.title}>
-                {s.title && <h3 className="mb-2.5 font-display text-lg font-extrabold leading-tight text-white">{s.title}</h3>}
-                <div className={`grid gap-x-2.5 gap-y-3 ${s.items.length === 4 ? "grid-cols-2" : "grid-cols-3"}`}>
-                  {s.items.map((it) => <Tile key={it.to} it={it} wide={s.items.length === 4} onGo={() => setOpen(false)} />)}
-                </div>
-              </section>
-            ))}
+            {shown.map((s, k) => {
+              // The favourites on top are always large; with an odd number the first one takes a whole row.
+              const wide = k === 0 || s.items.length === 4;
+              const lead = k === 0 && s.items.length % 2 === 1;
+              return (
+                <section key={s.title}>
+                  {s.title && <h3 className="mb-2.5 font-display text-lg font-extrabold leading-tight text-white">{s.title}</h3>}
+                  <div className={`grid gap-x-2.5 gap-y-3 ${wide ? "grid-cols-2" : "grid-cols-3"}`}>
+                    {s.items.map((it, i) => <Tile key={it.to} it={it} wide={wide} row={lead && i === 0} onGo={() => setOpen(false)} />)}
+                  </div>
+                </section>
+              );
+            })}
             {starter && (
               <div className="space-y-1.5">
                 <button
