@@ -20,7 +20,7 @@ export const readPromo = (v: unknown): TidePromo | null => {
 /** Extra Tide the server adds to a pack during the event (rounded down, as in SQL). */
 export const promoBonus = (promo: TidePromo | null, tide: number) => (promo ? Math.floor((tide * promo.bonusPct) / 100) : 0);
 
-const left = (ms: number) => {
+export const timeLeft = (ms: number) => {
   const m = Math.max(0, Math.floor(ms / 60000));
   const d = Math.floor(m / 1440);
   const h = Math.floor((m % 1440) / 60);
@@ -46,7 +46,7 @@ const TidePromoBanner = ({ promo }: { promo: TidePromo | null }) => {
           {language === "en" ? `${promo.title}: +${promo.bonusPct}% Tide` : uiStrings(language).promoTitle(promo.bonusPct)}
         </div>
         <p className="text-sm text-muted-foreground">
-          {uiStrings(language).promo(promo.bonusPct, left(ms))}
+          {uiStrings(language).promo(promo.bonusPct, timeLeft(ms))}
         </p>
       </div>
     </div>
