@@ -1694,7 +1694,6 @@ const City = () => {
             {
               title: t.menuMore,
               items: [
-                { to: "/projects", label: tp.short, tone: "amber", note: bridgePct !== null ? `${Math.floor(bridgePct * 100)}%` : undefined },
                 { to: "/roads", label: tr.title, tone: "emerald" },
                 { to: "/orders", label: t.menuOrders, tone: "sky" },
                 { to: "/rich", label: t.menuRich, tone: "amber" },
