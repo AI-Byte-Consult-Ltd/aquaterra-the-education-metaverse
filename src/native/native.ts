@@ -14,7 +14,7 @@ import { installOffline } from "./offline";
 import { remindersFrom } from "./notify";
 import { playGamesSoon } from "./playgames";
 import { initPush } from "./push";
-import { GOOD_MOMENT, countMoment, rateDue, rateOpened, startPlaying } from "@/game/rate/when";
+import { announceMoment, countMoment, rateDue, rateOpened, startPlaying } from "@/game/rate/when";
 
 export const isNativeApp = Capacitor.isNativePlatform();
 const SITE = "https://aquaterra.aibyteconsult.com";
@@ -72,7 +72,7 @@ const REVIEW_MOMENTS = new Set(["harvest", "collect"]);
 const goodMoment = async () => {
   countMoment();
   if (Capacitor.getPlatform() === "android") {
-    window.dispatchEvent(new Event(GOOD_MOMENT));
+    announceMoment();
     return;
   }
   if (!rateDue()) return;

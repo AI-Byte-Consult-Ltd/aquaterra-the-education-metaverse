@@ -1,13 +1,13 @@
 /** Opens the rating banner after a good moment, once the map is free again and any other banner is long closed. */
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { AFTER_BANNER, GOOD_MOMENT, rateDue } from "./when";
+import { AFTER_BANNER, GOOD_MOMENT, momentUsed, momentWaiting, rateDue } from "./when";
 
 const PAUSE = 3000;
 
 export function useRateBanner(mapFree: boolean, otherBanner: boolean) {
   const [open, setOpen] = useState(false);
-  const [moment, setMoment] = useState(false);
+  const [moment, setMoment] = useState(momentWaiting); // a harvest on another page counts too
   const lastBanner = useRef(0);
 
   useEffect(() => {
@@ -31,6 +31,7 @@ export function useRateBanner(mapFree: boolean, otherBanner: boolean) {
       timer = window.setTimeout(() => {
         // a window outside the map (shop, bell, menu) is open: come back a little later
         if (document.querySelector("[role=dialog],[role=menu]")) return wait(PAUSE);
+        momentUsed();
         setMoment(false);
         if (rateDue()) setOpen(true);
       }, ms);
