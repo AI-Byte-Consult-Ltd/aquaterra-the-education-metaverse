@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { isStoreBuild } from "@/lib/storeBuild";
-import { isPlayBuild } from "@/lib/storeBuild";
+import { isNativeBuild, isPlayBuild, isStoreBuild } from "@/lib/storeBuild";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Loader2, Mail, Wallet } from "lucide-react";
+import { Check, ExternalLink, Loader2, Mail, Wallet } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
@@ -12,6 +11,11 @@ import { loginChallenge, walletLogin } from "@/game/heritage/api";
 import { connectWallet, hasWalletApp, signText } from "@/game/heritage/wallet";
 import { heritageStrings } from "@/game/heritage/strings";
 import { accountStrings } from "@/game/account/strings";
+import { loginStrings } from "@/game/account/loginStrings";
+import { isInAppBrowser, openOutsideUrl, ownBrowserPage } from "@/game/account/inApp";
+import { clearPendingCode, readPendingCode, savePendingCode } from "@/game/account/pendingCode";
+import { storedRef } from "@/game/referral/api";
+import { sendHit } from "@/game/visits/api";
 import { settle } from "@/game/firstday/settle";
 import { startStrings } from "@/game/start/strings";
 import { nicsStrings } from "@/game/nics/strings";
@@ -26,16 +30,21 @@ const GoogleMark = () => (
   </svg>
 );
 
+/** Counts the steps of signing in with the visitor counter (never an email or a code): where do people stop? */
+const count = (step: string) => sendHit(`/login/${step}`, null);
+const inApp = !isNativeBuild && typeof navigator !== "undefined" && isInAppBrowser(navigator.userAgent);
+
 const Login = () => {
   const { language } = useLanguage();
   const t = accountStrings(language);
+  const tl = loginStrings(language);
   const { status, signIn } = useAccount();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
 
-  const [step, setStep] = useState<"email" | "code">("email");
-  const [email, setEmail] = useState("");
+  const [step, setStep] = useState<"email" | "code">(() => (readPendingCode() ? "code" : "email"));
+  const [email, setEmail] = useState(() => readPendingCode() ?? "");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AccountError | null>(null);
@@ -49,14 +58,25 @@ const Login = () => {
     if (step === "code") codeRef.current?.focus();
   }, [step]);
 
+  // after the page view itself, which carries where the visitor came from
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      if (inApp) count("inapp");
+      if (readPendingCode()) count("code-back");
+    }, 900);
+    return () => window.clearTimeout(id);
+  }, []);
+
   const send = async (e?: FormEvent) => {
     e?.preventDefault();
     if (!validEmail(email)) return setError("email");
     setBusy(true);
     setError(null);
-    const r = await requestCode(email);
+    const r = await requestCode(email, language);
     setBusy(false);
+    count(r.ok ? "code-sent" : "code-not-sent");
     if (!r.ok) return setError(r.error);
+    savePendingCode(email);
     setCode("");
     setStep("code");
   };
@@ -87,6 +107,7 @@ const Login = () => {
   // A new resident gets a name and a home by themselves and lands on the map; the sign-up screen is only the fallback.
   const enter = async (session: string, player: Player) => {
     const ready = player.displayName ? player : await settle(session);
+    clearPendingCode();
     signIn({ session, player: ready ?? player });
     navigate(ready ? next : `/profile?welcome=1&next=${encodeURIComponent(next)}`, { replace: true });
   };
@@ -95,11 +116,19 @@ const Login = () => {
   const withGoogle = async () => {
     setBusy(true);
     setError(null);
+    count("google");
     try {
       const token = await googleIdToken();
-      if (!token) return setError("google");
+      if (!token) {
+        count("google-failed");
+        return setError("google");
+      }
       const r = await googleSignIn(token);
-      if (!r.ok) return setError(r.error === "network" ? "network" : "google");
+      if (!r.ok) {
+        count("google-refused");
+        return setError(r.error === "network" ? "network" : "google");
+      }
+      count("google-ok");
       await enter(r.data.session, r.data.player);
     } finally {
       setBusy(false);
@@ -112,10 +141,56 @@ const Login = () => {
     setBusy(true);
     setError(null);
     const r = await verifyCode(email, digits);
+    count(r.ok ? "code-ok" : "code-wrong");
     if (r.ok) await enter(r.data.session, r.data.player);
     else setError(r.error);
     setBusy(false);
   };
+
+  const divider = (text: string) => (
+    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+      <span className="h-px flex-1 bg-border" />
+      {text}
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
+  const googleButton = (
+    <button
+      type="button"
+      onClick={withGoogle}
+      disabled={busy}
+      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-border bg-white text-sm font-semibold text-[#1f1f1f] hover:bg-white/90 disabled:opacity-60"
+    >
+      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleMark />}
+      {t.google}
+    </button>
+  );
+  const emailForm = (
+    <>
+      <label className="block space-y-1.5">
+        <span className="text-sm font-medium">{t.emailLabel}</span>
+        <input
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoFocus={!googleAvailable()}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t.emailPlaceholder}
+          className="h-11 w-full rounded-md border border-input bg-background/60 px-3 text-base outline-none focus:border-primary"
+        />
+      </label>
+      {error && <p role="alert" className="text-sm text-destructive">{t.errors[error]}</p>}
+      <button
+        type="submit"
+        disabled={busy}
+        className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+      >
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+        {busy ? t.sending : t.sendCode}
+      </button>
+    </>
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -137,46 +212,31 @@ const Login = () => {
                 <h1 className="font-display text-2xl font-bold">{t.loginTitle}</h1>
                 <p className="text-sm text-muted-foreground">{t.loginIntro}</p>
               </div>
-              {googleAvailable() && (
-                <>
-                  <button
-                    type="button"
-                    onClick={withGoogle}
-                    disabled={busy}
-                    className="flex h-11 w-full items-center justify-center gap-2.5 rounded-md border border-border bg-white text-sm font-semibold text-[#1f1f1f] hover:bg-white/90 disabled:opacity-60"
+              <ul aria-label={tl.perksTitle} className="space-y-1.5 text-sm">
+                {tl.perks.map((p) => (
+                  <li key={p} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+              {inApp && (
+                <div className="space-y-2 rounded-xl border border-primary/40 bg-primary/10 p-3">
+                  <p className="text-sm font-medium">{tl.inAppText}</p>
+                  <a
+                    href={openOutsideUrl(navigator.userAgent, ownBrowserPage(window.location.origin, next, storedRef()))}
+                    onClick={() => count("open-browser")}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-md border border-primary text-sm font-semibold text-primary hover:bg-primary/10"
                   >
-                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleMark />}
-                    {t.google}
-                  </button>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="h-px flex-1 bg-border" />
-                    {t.orEmail}
-                    <span className="h-px flex-1 bg-border" />
-                  </div>
-                </>
+                    <ExternalLink className="h-4 w-4" />
+                    {tl.inAppOpen}
+                  </a>
+                  <p className="text-xs text-muted-foreground">{tl.inAppHow}</p>
+                </div>
               )}
-              <label className="block space-y-1.5">
-                <span className="text-sm font-medium">{t.emailLabel}</span>
-                <input
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  autoFocus={!googleAvailable()}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t.emailPlaceholder}
-                  className="h-11 w-full rounded-md border border-input bg-background/60 px-3 text-base outline-none focus:border-primary"
-                />
-              </label>
-              {error && <p role="alert" className="text-sm text-destructive">{t.errors[error]}</p>}
-              <button
-                type="submit"
-                disabled={busy}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-              >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
-                {busy ? t.sending : t.sendCode}
-              </button>
+              {!inApp && googleAvailable() && <>{googleButton}{divider(t.orEmail)}</>}
+              {emailForm}
+              {inApp && googleAvailable() && <>{divider(tl.orGoogle)}{googleButton}</>}
               {hasWalletApp() && !isPlayBuild && (
                 <div className="space-y-1 border-t border-border pt-4">
                   <button type="button" onClick={withWallet} disabled={busy}
@@ -226,7 +286,7 @@ const Login = () => {
                 {busy ? t.verifying : t.verify}
               </button>
               <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <button type="button" onClick={() => { setStep("email"); setError(null); }} className="text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => { clearPendingCode(); setStep("email"); setError(null); }} className="text-muted-foreground hover:text-foreground">
                   {t.otherEmail}
                 </button>
                 <button type="button" disabled={busy} onClick={() => send()} className="text-primary hover:underline disabled:opacity-60">

@@ -30,6 +30,8 @@ export interface Away {
 }
 
 export interface Thing {
+  /** Golden lighthouse: its number (src/game/hundred). */
+  n?: number;
   /** v:car, b:dinghy, d:12 (decor piece id), o:<plot>:<k> (a neighbour's decor). */
   id: string;
   kind: string;
@@ -85,7 +87,12 @@ export interface Spot {
 }
 export type Arrangement = Record<string, Spot>;
 
+/** The decor of the 100 Founders of 2027. */
+const LIGHT = "goldlight";
+
 export interface HomeInput {
+  /** The wall of the 100 Founders: whose lighthouse stands where. */
+  lights?: { n: number; name: string; plotId: number | null; decorId: number | null }[];
   myPlots: number[];
   built: Map<number, Built>;
   piers: Map<number, Pier>;
@@ -221,6 +228,8 @@ export function routePath(world: World, mode: Mode, from: number, to: number) {
   ];
 }
 
+const plate = (l: { n: number; name: string }) => `#${l.n} · ${l.name}`;
+
 /** Everything that stands on plots, mine and the neighbours' decor. */
 export function layoutThings(world: World, h: HomeInput): Thing[] {
   const out: Thing[] = [];
@@ -256,7 +265,8 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
     if (d.plotId === null || !mine.has(d.plotId) || !world.plots[d.plotId]) continue;
     const id = `d:${d.id}`;
     const s = arranged(id, onLand(d.plotId)) ?? nextSpot(d.plotId);
-    if (s) out.push({ id, kind: d.item, group: "decor", plotId: d.plotId, x: s.x, y: s.y, mine: true, color: hex(d.color), name: d.name });
+    const l = d.item === LIGHT ? h.lights?.find((q) => q.decorId === d.id) : undefined;
+    if (s) out.push({ id, kind: d.item, group: "decor", plotId: d.plotId, x: s.x, y: s.y, mine: true, color: hex(d.color), name: l ? plate(l) : d.name, n: l?.n });
   }
   const nftOf = (x: NftThing) => ({ edition: x.edition, asset: x.asset, index: x.index, copies: x.copies, cover: x.cover });
   for (const d of h.nft ?? []) {
@@ -344,9 +354,16 @@ export function layoutThings(world: World, h: HomeInput): Thing[] {
   for (const g of h.gallery) {
     if (mine.has(g.plotId) || !world.plots[g.plotId]) continue;
     g.pieces.forEach((p, k) => {
+      if (p.item === LIGHT && h.lights) return;
       const s = nextSpot(g.plotId);
       if (s) out.push({ id: `o:${g.plotId}:${k}`, kind: p.item, group: "decor", plotId: g.plotId, x: s.x, y: s.y, mine: false, color: hex(p.color), name: p.name ?? null });
     });
+  }
+  // the golden lighthouses of all residents: the gallery knows only the finest plots
+  for (const l of h.lights ?? []) {
+    if (l.plotId === null || mine.has(l.plotId) || !world.plots[l.plotId]) continue;
+    const s = nextSpot(l.plotId);
+    if (s) out.push({ id: `h:${l.n}`, kind: LIGHT, group: "decor", plotId: l.plotId, x: s.x, y: s.y, mine: false, name: plate(l), n: l.n });
   }
   for (const d of h.nftGallery ?? []) {
     if (mine.has(d.plotId) || !world.plots[d.plotId]) continue;

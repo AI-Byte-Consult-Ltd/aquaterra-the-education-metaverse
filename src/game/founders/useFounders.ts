@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { numberOf } from "@/game/hundred/state";
 import { fetchFounders, type FoundersAnswer } from "@/game/exchange/api";
 
 let roll: { session: string | null; at: number; answer: Promise<FoundersAnswer | null> } | null = null;
@@ -25,6 +26,9 @@ export function useFounders(session: string | null): FoundersAnswer | null {
   }, [session]);
   return data;
 }
+
+/** The golden frame: a Keeper of the Light and the 100 Founders of 2027. */
+export const framed = (d: FoundersAnswer | null, handle: string | null | undefined) => tierOf(d, handle) >= 3 || numberOf(d?.hundred, handle) > 0;
 
 /** The set of a resident by @handle: 0 when there is none. */
 export const tierOf = (d: FoundersAnswer | null, handle: string | null | undefined) => (handle && d?.people?.find((p) => p.handle === handle)?.tier) || 0;

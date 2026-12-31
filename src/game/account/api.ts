@@ -92,7 +92,8 @@ export const validDisplayName = (name: string) => /^[A-Za-z0-9][A-Za-z0-9 ._-]{1
 
 const normalize = (email: string) => email.trim().toLowerCase();
 
-export const requestCode = (email: string) => call<{ ok: true }>({ action: "send_code", email: normalize(email) });
+/** lang: the language of the email (server/account/code_email.js); a server that does not know it yet sends English. */
+export const requestCode = (email: string, lang: string) => call<{ ok: true }>({ action: "send_code", email: normalize(email), lang });
 
 export const verifyCode = (email: string, code: string) =>
   call<{ session: string; player: Player }>({ action: "verify", email: normalize(email), code: code.replace(/\D/g, "") });

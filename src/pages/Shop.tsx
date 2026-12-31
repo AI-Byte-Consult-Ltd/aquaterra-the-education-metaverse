@@ -21,6 +21,8 @@ import { shopStrings } from "@/game/shop/strings";
 import { useBuy, useShop, type Deal } from "@/game/shop/useShop";
 import { stateStrings } from "@/game/state/strings";
 import { uiStrings } from "@/game/ui/strings";
+import { dayOf } from "@/game/hundred/HundredPanel";
+import { hundredStrings } from "@/game/hundred/strings";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { isStoreBuild } from "@/lib/storeBuild";
 
@@ -43,6 +45,7 @@ export default function Shop() {
   const t = shopStrings(language);
   const te = exchangeStrings(language);
   const tp = packStrings(language);
+  const th = hundredStrings(language);
   const { session } = useAccount();
   const { wallet } = useEconomy();
   const { data, reload } = useShop();
@@ -94,8 +97,12 @@ export default function Shop() {
         <TidePromoBanner promo={data?.promo ?? null} />
         {!data && <Loader2 className="mx-auto my-10 h-8 w-8 animate-spin text-white" />}
         {data?.failed && <button type="button" onClick={() => void reload()} className="mb-6 w-full rounded-xl bg-white/10 p-4 text-sm">{t.failed}</button>}
-        {of("starter", "winter").length > 0 && (
+        {of("hundred", "starter", "winter").length > 0 && (
           <Shelf title={t.packs} wide>
+            {of("hundred").map((d) => (
+              <ShopCard key={d.id} big pictures={d.pictures} name={th.title} busy={busy === d.id} disabled={!!busy} price={d.price} onClick={() => pay(d)} badge={th.left(d.left ?? 0, d.seats ?? 100)}
+                sub={<>{n(d.tide)} TIDE{bonus(d) > 0 && ` ${te.store.bonus(n(bonus(d)))}`}<br />+ {decorStrings(language).items.goldlight}</>} until={d.endsAt ? th.until(dayOf(language, d.endsAt / 1000, true)) : undefined} />
+            ))}
             {of("starter", "winter").map((d) => (
               <ShopCard key={d.id} big pictures={d.pictures} name={d.kind === "starter" ? te.starterTitle : tp.winterTitle} busy={busy === d.id} disabled={!!busy} price={d.price} onClick={() => pay(d)}
                 sub={<>{n(d.tide)} TIDE{bonus(d) > 0 && ` ${te.store.bonus(n(bonus(d)))}`}<br />{d.kind === "starter" ? tp.home : tp.winterItems}</>}

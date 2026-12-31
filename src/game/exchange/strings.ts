@@ -155,6 +155,7 @@ export type ExchangeStrings = typeof en;
 
 const vi: ExchangeStrings = {
   ...en,
+  buy: "Mua",
   title: "Nạp Tide",
   intro: "Nạp thêm vào ví. Tide đến ngay khi thanh toán được xác nhận; mọi giao dịch đều có trong lịch sử.",
   tabs: { ...en.tabs, card: "Thẻ", crypto: "Crypto", market: "Chợ" },
@@ -207,6 +208,7 @@ const vi: ExchangeStrings = {
 
 const zh: ExchangeStrings = {
   ...en,
+  buy: "购买",
   title: "取得 Tide",
   intro: "為錢包儲值。付款確認後 Tide 立即到帳；每筆購買都記錄在歷史中。",
   tabs: { ...en.tabs, card: "信用卡", crypto: "加密貨幣", market: "市場" },
@@ -259,6 +261,7 @@ const zh: ExchangeStrings = {
 
 const id: ExchangeStrings = {
   ...en,
+  buy: "Beli",
   title: "Dapatkan Tide",
   intro: "Isi ulang dompetmu. Tide masuk begitu pembayaran dikonfirmasi; setiap pembelian tercatat di riwayat.",
   tabs: { ...en.tabs, card: "Kartu", crypto: "Kripto", market: "Pasar" },

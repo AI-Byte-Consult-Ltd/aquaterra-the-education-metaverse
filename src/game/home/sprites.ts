@@ -5,6 +5,7 @@
  * pixels on screen.
  */
 import { BULBS, drawFir } from "../winter/draw";
+import { drawDawnStar, drawGoldLantern, drawGoldLight } from "../hundred/art";
 import { FINE } from "./fineThings";
 import { body, dust, shadow, type C, type ThingLook } from "./thingParts";
 
@@ -12,7 +13,7 @@ export type { ThingLook };
 
 export const VEHICLE_KINDS = ["scooter", "car", "truck", "jet", "sleigh"] as const;
 export const BOAT_KINDS = ["yacht", "dinghy", "trawler", "explorer"] as const;
-export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree", "frostfir", "garlandarch", "fireflytree", "kitchengarden", "icelantern", "rosearch", "cherrytree"] as const;
+export const DECOR_KINDS = ["flag", "flowerbed", "bench", "lanterns", "palms", "fountain", "gazebo", "statue", "koipond", "carousel", "sculpture", "beacon", "snowman", "icerink", "newyeartree", "frostfir", "garlandarch", "fireflytree", "kitchengarden", "icelantern", "rosearch", "cherrytree", "goldlight", "goldlantern", "dawnstar"] as const;
 
 /** World units of one sprite unit at zoom `scale`. */
 export const thingUnit = (scale: number) => Math.max(0.5, 0.62 / scale);
@@ -100,6 +101,9 @@ export function drawTripLabel(ctx: C, x: number, y: number, scale: number, text:
 const ROAD = new Set<string>(["scooter", "car", "truck"]);
 
 const SPRITES: Record<string, (ctx: C, time: number, look: ThingLook) => number> = {
+  goldlight: drawGoldLight,
+  goldlantern: drawGoldLantern,
+  dawnstar: drawDawnStar,
   ...FINE,
   // rewards of New Year Land (server/landdrive)
   sleigh(ctx, _t, { hue }) {

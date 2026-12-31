@@ -10,9 +10,8 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist --nojekyll --dotfiles",
-    "publish-all": "git add . && git commit -m 'update: site changes' && git push origin main && npm run build && npm run deploy",
+    "deploy": "bash scripts/deploy.sh",
+    "publish-all": "git add . && git commit -m 'update: site changes' && git push origin main && npm run deploy",
     "test": "vitest run",
     "app:build": "npm run build && node scripts/prepare-app.mjs && cap sync",
     "app:sync": "npm run app:build"
