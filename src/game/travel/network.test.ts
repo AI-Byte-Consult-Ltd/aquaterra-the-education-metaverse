@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_WORLD, generateWorld } from "../world/generator";
-import { buildNetwork, fare, planTrips, reachable, travelTax } from "./network";
+import { BRIDGE_ENDS, bridgeSpan, buildNetwork, DEFAULT_FARES, districtCentre, fare, planTrips, reachable, tilePath, travelTax } from "./network";
+import { bridgeSite } from "../world/fog";
+import { tileAt } from "../world/tiles";
 
 const world = generateWorld(DEFAULT_WORLD);
 const net = buildNetwork(world);
@@ -55,5 +57,32 @@ describe("transport network", () => {
     expect(travelTax(60, 10)).toBe(6);
     expect(travelTax(5, 50)).toBe(3);
     expect(travelTax(5, 0)).toBe(0);
+  });
+});
+
+describe("the Bridge to Terra Incognita", () => {
+  const { a, b } = BRIDGE_ENDS;
+  const road = net.routes.find((r) => r.mode === "car" && r.a === a && r.b === b)!;
+
+  it("is a road between the districts where the bridge stands", () => {
+    const site = bridgeSite(world)!;
+    expect(world.district[site.from.y * world.size + site.from.x]).toBe(a);
+    expect(world.district[site.to.y * world.size + site.to.x]).toBe(b);
+    // server/roads/bridge.sql writes the same length
+    expect(road.dist).toBe(103);
+  });
+
+  it("leads the car over the bridge, shore to shore", () => {
+    const [p, q] = [districtCentre(world, a), districtCentre(world, b)];
+    const path = tilePath(world, "car", tileAt(world.size, p.x, p.y), tileAt(world.size, q.x, q.y))!;
+    const span = bridgeSpan(world);
+    expect(path.filter((i) => span.has(i))).toHaveLength(span.size);
+  });
+
+  it("adds the toll to the fare of the crossing only", () => {
+    const fares = { ...DEFAULT_FARES, bridge_base: 10 };
+    const trip = (from: number, to: number) => planTrips([road, { mode: "car", a: 2, b: 3, dist: 100 }], from, to, fares)[0];
+    expect(trip(a, b).fare).toBe(fare("car", road.dist) + 10);
+    expect(trip(b, 2).legs.map((l) => l.fare)).toEqual([20, 10]);
   });
 });

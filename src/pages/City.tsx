@@ -120,6 +120,8 @@ import type { OwnedPlot } from "@/game/economy/api";
 import { stepWords } from "@/game/ui/stepWords";
 import { priceWords } from "@/game/market/priceWords";
 import { RoadsHere } from "@/game/roads/RoadsHere";
+import { BridgeCard } from "@/game/roads/BridgeCard";
+import { BRIDGE_ENDS } from "@/game/travel/network";
 import { useBankT } from "@/game/bank/ui";
 import { avatarOf, fetchResidents, type ResidentsMap } from "@/game/residents/api";
 import { readCachedRank, writeCachedRank } from "@/game/career/api";
@@ -185,6 +187,8 @@ type Selection =
   | { kind: "monument"; id: AnyMonument | null; hills?: boolean }
   /** The wall of the 100 Founders of 2027. */
   | { kind: "wall" }
+  /** The finished Bridge to Terra Incognita: its owner, its toll, for sale. */
+  | { kind: "bridge" }
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
@@ -1114,7 +1118,7 @@ const City = () => {
         // hover (mouse only)
         const pick = r.pick(p.x, p.y);
         r.hoverPlot = pick?.kind === "plot" ? pick.plotId : null;
-        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" || pick?.kind === "monument" || pick?.kind === "park" || pick?.kind === "wall" || pick?.kind === "hills" ? "pointer" : "grab";
+        canvas.style.cursor = pick?.kind === "find" || pick?.kind === "bridge" || pick?.kind === "caravan" || pick?.kind === "lanterns" || pick?.kind === "thing" || pick?.kind === "resident" || pick?.kind === "plot" || pick?.kind === "tower" || pick?.kind === "civic" || pick?.kind === "stele" || pick?.kind === "monument" || pick?.kind === "park" || pick?.kind === "wall" || pick?.kind === "hills" ? "pointer" : "grab";
         return;
       }
       if (pointers.size === 1) {
@@ -1158,6 +1162,7 @@ const City = () => {
       else if (forestRef.current.walk && walkStart.current) return;
       else if (pick?.kind === "resident") openResident.current(pick.handle);
       else if (pick?.kind === "caravan") navigate("/caravan");
+      else if (pick?.kind === "bridge") select({ kind: "bridge" });
       else if (pick?.kind === "lanterns") select({ kind: "lanterns", district: pick.district });
       else if (pick?.kind === "thing") select({ kind: "thing", id: pick.id });
       else if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
@@ -1640,6 +1645,7 @@ const City = () => {
             ) : undefined
           }
           first={[
+            { to: "/tech", label: t.menuTech, tone: "cyan" },
             ...(player ? [{ to: "/plots", label: t.menuPlots, tone: "amber" as const }] : []),
             { to: "/state/votes", label: stepWords(language).voting, tone: "emerald", count: toVote },
             { to: "/ideas", label: t.menuIdeas, tone: "cyan", count: ideasToVote },
@@ -1674,7 +1680,6 @@ const City = () => {
                 { to: "/state", label: ts.commonwealthShort, tone: "amber" },
                 { to: "/state/codex", label: tcodex.title, tone: "amber" },
                 { to: "/titles", label: ttitles.title, tone: "amber" },
-                { to: "/tech", label: t.menuTech, tone: "cyan" },
                 { to: "/quests", label: tq.short, tone: "sky" },
                 { to: "/hunt", label: thunt.short, tone: "amber" },
                 { to: "/contest", label: tcontest.short, tone: "amber" },
@@ -2079,6 +2084,14 @@ const City = () => {
               }} />
             ) : selection.kind === "wall" ? (
               hundred && <HundredPanel data={hundred} />
+            ) : selection.kind === "bridge" ? (
+              <div className="space-y-3 pr-6">
+                <h2 className="font-display text-lg font-bold">🌉 {tp.projects.bridge.name}</h2>
+                <BridgeCard />
+                {me && net && (
+                  <TravelOptions world={city} net={net} me={me} target={me.districtId === BRIDGE_ENDS.b ? BRIDGE_ENDS.a : BRIDGE_ENDS.b} balance={economy.wallet?.balance ?? null} busy={travelling} t={tt} onGo={(legs) => void go(legs, null)} />
+                )}
+              </div>
             ) : selection.kind === "civic" ? (
               <CivicCard id={selection.id} open={civicOpen.get(selection.id) ?? []} ts={ts} />
             ) : selection.kind === "tile" && isFogDistrict(city, selection.district) ? (

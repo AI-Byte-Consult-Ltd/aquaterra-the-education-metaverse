@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
-import { buyRoad, fetchRoads, repairRoad, type Result, type RoadsView } from "./api";
+import { buyRoad, fetchRoads, isBridgeRoad, repairRoad, type Result, type RoadsView } from "./api";
+import { BridgeDeal } from "./BridgeDeal";
 import { roadsStrings } from "./strings";
 
 /** Map card part for a tapped road: the roads that leave this district, with buy and repair. */
@@ -52,8 +53,11 @@ export function RoadsHere({ district }: { district: number }) {
           <li key={r.id} className="rounded-md border border-border/70 bg-muted/30 p-2 text-xs">
             <div className="flex items-baseline justify-between gap-2">
               <span className="truncate font-medium text-foreground">{r.name}</span>
-              <span className="shrink-0 text-muted-foreground">{t.pct(r.cond)}</span>
+              {!isBridgeRoad(r) && <span className="shrink-0 text-muted-foreground">{t.pct(r.cond)}</span>}
             </div>
+            {isBridgeRoad(r) ? (
+              <BridgeDeal road={r} balance={session ? view.balance ?? 0 : null} busy={busy === r.id} onBuy={() => session && void act(r.id, () => buyRoad(session, r.id), t.bought(r.name))} />
+            ) : (<>
             <div className="text-muted-foreground">{t.owner}: {r.mine ? t.yoursShort : r.owner ?? t.stateOwned}</div>
             {!r.owner && session && (standing ? (
               <button disabled={busy !== null} onClick={() => act(r.id, () => buyRoad(session, r.id), t.bought(r.name))}
@@ -69,6 +73,7 @@ export function RoadsHere({ district }: { district: number }) {
                 {busy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Wrench className="h-3.5 w-3.5" />{t.repair(r.repairCost)}</>}
               </button>
             )}
+            </>)}
           </li>
         ))}
       </ul>

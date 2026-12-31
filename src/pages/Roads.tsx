@@ -7,7 +7,8 @@ import { useAccount } from "@/game/account/AccountContext";
 import { useEconomy } from "@/game/economy/EconomyContext";
 import { Shell } from "@/game/state/ui";
 import { Panel, Stat, btnMain, btnSoft } from "@/game/bank/ui";
-import { buyRoad, fetchRoads, repairRoad, type Result, type Road, type RoadsError, type RoadsView } from "@/game/roads/api";
+import { buyRoad, fetchRoads, isBridgeRoad, repairRoad, type Result, type Road, type RoadsError, type RoadsView } from "@/game/roads/api";
+import { BridgeDeal } from "@/game/roads/BridgeDeal";
 import { roadsStrings } from "@/game/roads/strings";
 
 const condColour = (c: number, worn: number, crit: number) => (c < crit + 10 ? "bg-red-500" : c < worn ? "bg-amber-400" : "bg-emerald-400");
@@ -55,9 +56,21 @@ const Roads = () => {
     ...(view?.laws ?? {}),
   };
   const mine = view?.roads.filter((r) => r.mine) ?? [];
-  const list = (view?.roads ?? []).filter((r) => !forSale || !r.owner);
+  const list = (view?.roads ?? []).filter((r) => !forSale || !r.owner)
+    // the Bridge is one of a kind: first in the list
+    .sort((a, b) => Number(isBridgeRoad(b)) - Number(isBridgeRoad(a)));
 
   const card = (r: Road) => {
+    if (isBridgeRoad(r)) return (
+      <li key={r.id} className="space-y-2 rounded-xl border border-amber-400/60 bg-card/60 p-3 text-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="font-semibold">🌉 {r.name}</span>
+          <span className="text-xs text-muted-foreground">{t.length(r.dist)}</span>
+        </div>
+        <BridgeDeal road={r} balance={session ? view?.balance ?? 0 : null} busy={busy === r.id}
+          onBuy={() => session && void act(r.id, () => buyRoad(session, r.id), () => toast.success(t.bought(r.name)))} />
+      </li>
+    );
     const here = view?.here != null && (view.here === r.a || view.here === r.b);
     return (
       <li key={r.id} className="space-y-2 rounded-xl border border-border bg-card/60 p-3 text-sm">

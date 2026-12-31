@@ -36,7 +36,7 @@ const stretch = (scale: number) => Math.max(1, Math.min(1.7, 0.45 / scale));
 export const straitBridgeTop = (scale: number) => TOWER * stretch(scale);
 
 /** Road over the sea at u: up from one shore, a gentle crown over the strait, down to the other. */
-const roadAt = (u: number, [a, b]: [number, number]) =>
+export const roadAt = (u: number, [a, b]: [number, number]) =>
   a + (b - a) * u + RISE * Math.min(ease(u / 0.2), ease((1 - u) / 0.2)) + 3 * Math.sin(Math.PI * u);
 
 /** Main cable over the sea at u: from the anchorage up to a tower, down to the middle, and the same again. */
@@ -49,6 +49,27 @@ export function cableAt(u: number, ends: [number, number], top: number): number 
   const foot = roadAt(u > 0.5 ? 1 : 0, ends) + 3;
   const k = t / T1;
   return foot + (top - foot) * (0.72 * k + 0.28 * k * k);
+}
+
+/** Is a point of the map (world pixels) on the finished bridge: its road, or one of its towers? */
+export function straitBridgeHit(
+  at: (x: number, y: number) => { px: number; py: number },
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  ends: [number, number],
+  scale: number,
+  wx: number,
+  wy: number,
+): boolean {
+  const near = Math.max(9, 12 / scale);
+  const spot = (u: number) => at(from.x + (to.x - from.x) * u, from.y + (to.y - from.y) * u);
+  for (const u of [T1, T2]) {
+    const { px, py } = spot(u);
+    if (Math.abs(wx - px) < near * 1.5 && wy < py + 8 && wy > py - straitBridgeTop(scale)) return true;
+  }
+  const a = spot(0), z = spot(1);
+  const u = (wx - a.px) / (z.px - a.px);
+  return u >= 0 && u <= 1 && Math.abs(wy - (a.py + (z.py - a.py) * u - roadAt(u, ends))) < near;
 }
 
 export function drawStraitBridge(

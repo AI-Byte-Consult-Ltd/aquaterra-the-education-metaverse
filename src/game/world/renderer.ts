@@ -13,7 +13,7 @@ import { STELES, drawStele, steleHit, type SteleId } from "../founders/steles";
 import { MONUMENTS, PARK, PARK_MID, PARK_NAME, PARK_ZOOM, inPark, monumentHit, type MonumentId } from "../founders/monuments";
 import { drawPark, monumentSpots, parkFront, WALL_ZOOM, wallSpot } from "../founders/park";
 import { drawFireworks, WALL } from "../hundred/art";
-import { drawStraitBridge, straitBridgeTop } from "./straitBridge";
+import { drawStraitBridge, roadAt, straitBridgeHit, straitBridgeTop } from "./straitBridge";
 import { drawCrystalBridge, type ExpoUse } from "../founders/expoGround";
 import { HILLS_MID, HILLS_NAME, inHills, isHill, type AnyMonument } from "../founders/hills";
 import { HillsIsland, hillSpots } from "../founders/hillsIsland";
@@ -62,7 +62,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: AnyMonument } | { kind: "park" } | { kind: "wall" } | { kind: "hills" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "bridge" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: AnyMonument } | { kind: "park" } | { kind: "wall" } | { kind: "hills" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 /** From this zoom on the finds of the forest are seen and can be picked. */
 const FIND_SCALE = 0.5;
@@ -240,6 +240,8 @@ export class WorldRenderer {
   private fogTile: Uint8Array;
   /** The bridge being built across the strait (City Projects): progress 0..1, from the server. */
   bridge: { from: Point; to: Point; pct: number; label: string } | null = null;
+  /** Where the sign with its name was drawn last, for taps. */
+  private bridgeSign: { x0: number; y0: number; x1: number; y1: number } | null = null;
   /** Draw a preview house on every plot. */
   private showBuildings = true;
   private buildings: (Building | null)[];
@@ -765,6 +767,16 @@ export class WorldRenderer {
     return { px: isoX(vx, vy), py: isoY(vx, vy) };
   }
 
+  /** Where a car stands: on the ground, or up on the road of the finished Bridge while it crosses the strait. */
+  private carPoint(fx: number, fy: number) {
+    const b = this.bridge;
+    if (b && b.pct >= 1 && Math.abs(fy - b.from.y) < 0.6 && fx >= b.to.x && fx <= b.from.x) {
+      const { px, py } = this.seaPoint(fx, fy);
+      return { px, py: py - roadAt((b.from.x - fx) / (b.from.x - b.to.x), [this.elevAt(b.from), this.elevAt(b.to)]) };
+    }
+    return this.atPoint(fx, fy);
+  }
+
   /** Centre the camera on a point of the world (tile units). */
   focusPoint(x: number, y: number, scale = this.camera.scale) {
     const { px, py } = this.atPoint(x, y);
@@ -920,6 +932,12 @@ export class WorldRenderer {
     if (who) return { kind: "resident", handle: who };
     const th = this.pickThing(wx, wy);
     if (th) return { kind: "thing", id: th };
+    if (this.bridge && this.bridge.pct >= 1) {
+      const { from, to } = this.bridge;
+      const sign = this.bridgeSign;
+      if (sign && wx > sign.x0 && wx < sign.x1 && wy > sign.y0 && wy < sign.y1) return { kind: "bridge" };
+      if (straitBridgeHit((x, y) => this.seaPoint(x, y), from, to, [this.elevAt(from), this.elevAt(to)], this.camera.scale, wx, wy)) return { kind: "bridge" };
+    }
     // the steles are slim and may stand before a building: the nearest to the viewer first
     const steles = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => q.py - p.py);
     const post = this.stelePosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
@@ -1194,7 +1212,7 @@ export class WorldRenderer {
       me.y = st.pos.y;
       lift = st.lift;
       mode = st.mode;
-      const pts = st.ahead.map((q) => this.atPoint(q.x, q.y));
+      const pts = st.ahead.map((q) => (mode === "car" ? this.carPoint(q.x, q.y) : this.atPoint(q.x, q.y)));
       drawTrail(ctx, pts, s, me.hue, time);
       // face the way of travel on screen; keep the old side on straight up/down stretches
       const here = pts[0];
@@ -1204,7 +1222,7 @@ export class WorldRenderer {
     }
     const on = this.trip ? { x: me.x, y: me.y, afloat: false } : this.stand(me.x, me.y);
     if (on.afloat) mode = "boat";
-    const { px, py } = this.atPoint(on.x, on.y);
+    const { px, py } = mode === "car" ? this.carPoint(on.x, on.y) : this.atPoint(on.x, on.y);
     if (this.follow && !this.turning) {
       this.camera.cx += (px - this.camera.cx) * 0.12;
       this.camera.cy += (py - this.camera.cy) * 0.12;
@@ -3347,6 +3365,7 @@ export class WorldRenderer {
     const cy = (a.py + z.py) / 2 - (built ? straitBridgeTop(this.camera.scale) + 14 * k : lift + 26 * k);
     ctx.fillStyle = "rgba(40,28,6,0.82)";
     roundRect(ctx, cx - tw / 2, cy - 11 * k, tw, 22 * k, 11 * k);
+    this.bridgeSign = { x0: cx - tw / 2, y0: cy - 11 * k, x1: cx + tw / 2, y1: cy + 11 * k };
     ctx.fill();
     ctx.fillStyle = "#ffe7a8";
     ctx.fillText(text, cx, cy + 0.5 * k);
