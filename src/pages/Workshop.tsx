@@ -9,7 +9,7 @@ import { btnMain, btnSoft, inputBase } from "@/game/bank/ui";
 import { farmStrings, goodName } from "@/game/farm/strings";
 import { craft, fetchWorkshop, setLine, type CraftError, type CraftResult, type Recipe, type Workshop as WS } from "@/game/tech/craft";
 import { techStrings } from "@/game/tech/strings";
-import { eraTone } from "@/game/tech/EraArt";
+import { eraTone } from "@/game/tech/eraTone";
 import { Choice } from "@/components/Choice";
 
 

@@ -1,6 +1,6 @@
 /** What stands on a shop card, by key: thing:car, thing:bench:#fb7185 (in that colour), mon:pagoda, set:2, coins:1..3 (pouch, chest, vault), coin:, home:,
  * good:rose (goods of the market), place:farm (the menu), land:desert (a district), civic:bank,
- * work: and crew: (src/game/crew/pictures.ts). */
+ * work: and crew: (src/game/crew/pictures.ts), era:, eratower:, house:, tool: and man: (src/game/tech/pictures.ts). */
 import { drawThing } from "@/game/home/sprites";
 import { line, lit, oval, poly, type C } from "@/game/home/thingParts";
 import { isHill } from "@/game/founders/hills";
@@ -14,6 +14,7 @@ import { GOODS } from "./art/goods";
 import { land } from "./art/land";
 import { PLACES } from "./art/places";
 import { workPicture } from "@/game/crew/pictures";
+import { TECH_KINDS, techPicture } from "@/game/tech/pictures";
 import type { Draw } from "./sticker";
 
 const STELE: Record<string, SteleId> = { 1: "rome", 2: "egypt", 3: "washington", 4: "arch" };
@@ -192,6 +193,7 @@ export function picture(key: string): Picture {
   if (kind === "land") return { draw: inBox(land(id)), reach: 66 };
   if (kind === "civic") return { draw: (c) => drawCivic(c, id as CivicId, 0, 0, false, false, false), reach: 80 };
   if (kind === "work" || kind === "crew") return workPicture(kind, id, color);
+  if (TECH_KINDS.includes(kind)) return techPicture(kind, id, color);
   if (kind === "home") return { draw: home, reach: 120 };
   return { draw: (c) => drawThing(c, id, 0, 0, 1, 1000, { hue: 205, unit: 1, color, still: true }), reach: 60 };
 }

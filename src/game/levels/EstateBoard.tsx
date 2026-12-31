@@ -7,7 +7,9 @@ import { useAccount } from "@/game/account/AccountContext";
 import { fetchEstates, upgradeEstate, type EstateError, type EstateResult, type Estates as E } from "@/game/levels/api";
 import { estateStrings } from "@/game/levels/strings";
 import { HomeEraPanel, useProgress } from "@/game/tech/ProgressPanels";
-import { HomePicture } from "@/game/tech/ProgressArt";
+import { housePicture } from "@/game/tech/pictures";
+import { CARD, GOLD, PILL } from "@/game/shop/look";
+import Sticker from "@/game/shop/Sticker";
 
 /** My buildings with their level and era; full: with the introduction and the districts of /estates. */
 export function EstateBoard({ full = false }: { full?: boolean }) {
@@ -46,41 +48,32 @@ export function EstateBoard({ full = false }: { full?: boolean }) {
       ) : (
         <>
           {me && (me.buildings.length === 0 ? <p className="mb-5 text-sm text-muted-foreground">{t.none}</p> : (
-            <div className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="mb-6 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
               {me.buildings.map((b) => {
                 const home = progress.data?.homes.find((h) => h.plotId === b.plotId);
                 return (
-                <article key={b.plotId} className="min-w-0 rounded-2xl border border-indigo-400/30 bg-card/60 p-4">
-                  <div className="flex items-start gap-3">
-                    {home ? <HomePicture plotId={b.plotId} design={home.design} level={b.level} tower={b.kind === "tower"} w={104} h={96} className="shrink-0 rounded-xl bg-gradient-to-b from-sky-400/30 to-emerald-400/20" />
-                      : <span className="text-3xl">{b.kind === "tower" ? "🏙️" : "🏡"}</span>}
-                    <div className="min-w-0 flex-1">
-                      <h3 className="break-words font-semibold leading-snug">{b.address}</h3>
-                      <p className="text-xs text-muted-foreground">{t.kind[b.kind]} · {t.floors(b.floors)} · {t.districtBonus(`${b.district}, ${t.districtName[b.districtLevel]}`, b.districtBonus)}</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="flex justify-end gap-0.5">
-                        {Array.from({ length: data.rules.maxLevel }, (_, i) => (
-                          <Star key={i} className={`h-3.5 w-3.5 ${i < b.level ? "fill-amber-300 text-amber-300" : "text-muted-foreground/40"}`} />
-                        ))}
-                      </div>
-                      <p className="mt-0.5 text-xs font-semibold text-indigo-200">{t.levelName[b.level]}</p>
+                <article key={b.plotId} className={`flex min-w-0 flex-col overflow-hidden ${CARD}`}>
+                  <div className="flex items-center gap-3 p-3">
+                    <Sticker of={home ? housePicture(b.plotId, home.design, b.level, b.kind === "tower") : b.kind === "tower" ? "eratower:2:0" : "home:"} className="h-28 w-28 shrink-0" />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <h3 className="break-words font-display text-lg font-extrabold leading-tight text-[#1450b8]">{b.address}</h3>
+                      <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">
+                        <span className="flex gap-0.5" aria-hidden>{Array.from({ length: data.rules.maxLevel }, (_, i) => <Star key={i} className={`h-4 w-4 stroke-[#17203a] ${i < b.level ? "fill-amber-400" : "fill-white"}`} />)}</span>
+                        {t.levelName[b.level]}
+                      </p>
+                      <p className={`${PILL} bg-emerald-300`}>{t.perDay(b.perDay)}</p>
+                      <p className="text-xs text-slate-600">{t.kind[b.kind]} · {t.floors(b.floors)} · {t.districtBonus(`${b.district}, ${t.districtName[b.districtLevel]}`, b.districtBonus)} · {t.base(b.base)}</p>
+                      {b.pending > 0 && <p className="text-xs font-semibold text-[#8a4b00]">{t.pending(b.pending)}</p>}
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <b className="text-emerald-300">{t.perDay(b.perDay)}</b>
-                    <span className="text-xs text-muted-foreground">{t.base(b.base)}</span>
-                    {b.pending > 0 && <span className="text-xs text-amber-200">{t.pending(b.pending)}</span>}
+                  <div className="px-3 pb-3">
+                    {!b.ready ? <p className="text-sm text-slate-600">{t.notReady}</p> : b.nextPrice === null ? <p className="font-display font-extrabold text-[#0b6b43]">{t.max}</p> : (
+                      <>
+                        <button type="button" disabled={busy} className={GOLD} onClick={async () => { setBusy(true); const r = await upgradeEstate(session!, b.plotId); setBusy(false); show(r); void progress.reload(); }}>{t.up(b.nextPrice)}</button>
+                        <p className="mt-1.5 text-center text-xs text-slate-600">{t.mats(b.nextMaterials ?? 0, me.materials, data.rules.depot)}</p>
+                      </>
+                    )}
                   </div>
-                  {!b.ready ? <p className="mt-3 text-xs text-muted-foreground">{t.notReady}</p> : b.nextPrice === null ? (
-                    <p className="mt-3 text-xs font-semibold text-amber-200">✨ {t.max}</p>
-                  ) : (
-                    <>
-                      <p className="mt-2 text-xs text-muted-foreground">{t.mats(b.nextMaterials ?? 0, me.materials, data.rules.depot)}</p>
-                      <button type="button" disabled={busy} onClick={async () => { setBusy(true); const r = await upgradeEstate(session!, b.plotId); setBusy(false); show(r); void progress.reload(); }}
-                        className="mt-2 rounded-lg bg-indigo-500 px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-40">{t.up(b.nextPrice)}</button>
-                    </>
-                  )}
                   {home && <HomeEraPanel home={home} level={b.level} tower={b.kind === "tower"} ready={b.ready} progress={progress} />}
                 </article>
                 );
