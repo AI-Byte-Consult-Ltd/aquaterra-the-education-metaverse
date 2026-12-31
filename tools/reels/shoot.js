@@ -27,8 +27,10 @@ const kit=function(D){const K={};const cl=K.cl=v=>Math.max(0,Math.min(1,v));
 (async()=>{
  const proxy=process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY}:undefined;
  const b=await chromium.launch();
- const c=await b.newContext({viewport:{width:540,height:960},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'en-US',timezoneId:'Europe/Sofia',proxy});
+ const c=await b.newContext({serviceWorkers:'block',viewport:{width:540,height:960},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'en-US',timezoneId:'Europe/Sofia',proxy});
  const p=await c.newPage();p.on('pageerror',e=>console.log('page:',e.message));
+ // DIST=<folder>: the game's files come from a local build that is not published yet; the server answers stay the live ones
+ if(process.env.DIST)await p.route(u=>u.hostname==='aquaterra.aibyteconsult.com',r=>{const u=decodeURIComponent(new URL(r.request().url()).pathname),f=path.join(process.env.DIST,path.normalize(u));return fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({path:f}):path.extname(u)?r.fulfill({status:404,body:''}):r.fulfill({path:path.join(process.env.DIST,'index.html')})});
  await p.goto('https://aquaterra.aibyteconsult.com/world',{timeout:60000});await p.waitForTimeout(6000);
  const ok=await p.evaluate(()=>{const isR=o=>o&&typeof o==='object'&&o.camera&&typeof o.draw==='function'&&typeof o.focusPoint==='function';
   for(const cv of document.querySelectorAll('canvas')){let f=cv[Object.keys(cv).find(k=>k.startsWith('__reactFiber'))];
