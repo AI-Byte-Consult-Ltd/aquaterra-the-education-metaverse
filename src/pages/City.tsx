@@ -1640,6 +1640,7 @@ const City = () => {
             ) : undefined
           }
           first={[
+            { to: "/tech", label: t.menuTech, tone: "cyan" },
             ...(player ? [{ to: "/plots", label: t.menuPlots, tone: "amber" as const }] : []),
             { to: "/state/votes", label: stepWords(language).voting, tone: "emerald", count: toVote },
             { to: "/ideas", label: t.menuIdeas, tone: "cyan", count: ideasToVote },
@@ -1674,7 +1675,6 @@ const City = () => {
                 { to: "/state", label: ts.commonwealthShort, tone: "amber" },
                 { to: "/state/codex", label: tcodex.title, tone: "amber" },
                 { to: "/titles", label: ttitles.title, tone: "amber" },
-                { to: "/tech", label: t.menuTech, tone: "cyan" },
                 { to: "/quests", label: tq.short, tone: "sky" },
                 { to: "/hunt", label: thunt.short, tone: "amber" },
                 { to: "/contest", label: tcontest.short, tone: "amber" },
