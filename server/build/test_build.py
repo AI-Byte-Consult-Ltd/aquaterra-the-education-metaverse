@@ -200,5 +200,19 @@ check(build("Alexander", action="admin_param", key="nope", value=1)["error"] == 
 a = build("Alexander", action="admin")
 check(a["counts"]["towers"] == 0 and a["counts"]["cottages"] == 1 and a["permits"] > 0, "admin overview")
 
+# --- any number of skyscrapers: a live server that still has the old limit of 5 loses it with no_tower_limit.sql
+taken = set(J("SELECT COALESCE(jsonb_agg(plot_id), '[]') FROM aquaterra_plot_owners"))
+six = [s[0] for s in sites["sites"] if s[1] & 7 == 3 and s[2] == "none" and s[0] not in taken][:6]
+for p in six:
+    give("ben@x", p, 0)
+psql("SELECT aquaterra_move('treasury', 'ben@x', 20000, 'grant', NULL, 'test', NULL)")
+psql("UPDATE aquaterra_build_params SET value = 5 WHERE key = 'max_towers_per_citizen'")
+for p in six[:5]:
+    check(build("Ben", action="build", plotId=p, kind="tower")["ok"], "five skyscrapers under the old limit")
+check(build("Ben", action="build", plotId=six[5], kind="tower")["error"] == "tower_limit", "the old limit stops the sixth")
+for _ in range(2):
+    load(os.path.join(HERE, "no_tower_limit.sql"))
+check(build("Ben", action="build", plotId=six[5], kind="tower")["ok"], "the sixth goes up without the limit")
+
 check(total() == supply, "every TIDE is accounted for")
 print(f"build: {passed} checks passed")
