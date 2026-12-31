@@ -77,7 +77,7 @@ export function progressStrings(lang: Language) {
   return {
     tabs, homes, tools, workers, grades, max, noLand, look, stays,
     trade: (t: Trade) => trades[TRADES.indexOf(t)],
-    boost: (p: number) => `+${n(p)}% ${all}`,
+    boost: (p: number) => `\u2066+${n(p)}%\u2069 ${all}`,
     pay: (t: number) => put(pay, { t: n(t) }),
     study: (t: number, h: number) => put(study, { t: n(t), h: n(h) }),
     ready: (d: string) => put(ready, { d }),
