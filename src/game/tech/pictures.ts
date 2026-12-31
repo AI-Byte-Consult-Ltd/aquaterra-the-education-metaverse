@@ -4,7 +4,8 @@
 import type { Plot } from "@/game/world/generator";
 import { cottageDesign, cottagePalette, drawCottage } from "@/game/world/cottages";
 import { ERA_BASE, eraCottage, eraOf, eraTowerLook } from "@/game/world/eras";
-import type { RGB } from "@/game/world/palette";
+import { shade, type RGB } from "@/game/world/palette";
+import { drawSignature, signatureOf, type SignatureId } from "@/game/world/signature";
 import { drawWorker, TOOL_COLORS } from "@/game/orders/outfits";
 import { line, lit, oval, poly, type C } from "@/game/home/thingParts";
 import type { Picture } from "@/game/shop/pictures";
@@ -88,6 +89,15 @@ const tower = (ctx: C, era: number, k: number, plotId: number) => {
   }
 };
 
+/** A signature skyscraper, the same drawing as on the map. */
+const signature = (ctx: C, id: SignatureId, grade: number) => {
+  ground(ctx, 0);
+  ctx.save();
+  ctx.scale(0.5, 0.5);
+  drawSignature(ctx, id, { x: 0, y: 0, a: 1.1, b: 1.1, height: 156, night: false, grade, tone: (c, k = 1) => shade(c, 1, k) });
+  ctx.restore();
+};
+
 /** An axe and a pick crossed, later with a gear: in the metal of their era. */
 const tools = (ctx: C, step: number) => {
   const steel = TOOL_COLORS[Math.min(step, 7)];
@@ -118,6 +128,8 @@ export function techPicture(kind: string, id: string, rest = ""): Picture {
   if (kind === "house") {
     const [plot, level, high] = rest.split("|");
     const design = Number(id);
+    const own = high ? signatureOf(design) : undefined;
+    if (own) return { draw: (c) => signature(c, own.id, Number(level)), reach: 130 };
     return high ? { draw: (c) => tower(c, eraOf(design) || 2, design % ERA_BASE, Number(plot)), reach: 130 } : { draw: (c) => cottage(c, Number(plot), design, Number(level)), reach: 80 };
   }
   return { draw: (c) => cottage(c, Number(id) * 65 + Number(rest), Number(id) * ERA_BASE + Number(rest), 0), reach: 80 };
