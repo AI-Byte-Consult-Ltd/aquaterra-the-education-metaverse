@@ -7,6 +7,7 @@
  * GOOGLE_WEB_CLIENT_ID is the public OAuth web client of the AquaTerra Play project (not a secret).
  */
 import { SocialLogin } from "@capgo/capacitor-social-login";
+import { isNativeBuild } from "@/lib/storeBuild";
 
 export const GOOGLE_WEB_CLIENT_ID = "492889379270-rsar7p2ng914var98bq8hqe47ikvb202.apps.googleusercontent.com";
 export const googleAvailable = () => GOOGLE_WEB_CLIENT_ID.length > 0;
@@ -24,17 +25,26 @@ const init = () =>
 /** Loads the sign-in before the tap: phones let a page open a window only right after a tap, not after a download. */
 export const prepareGoogle = () => void init().catch(() => (ready = null));
 
+/**
+ * Web only: did Google's window fail before a player could do anything in it? The plugin looks at a closed window once a second,
+ * so a sooner failure is the browser's doing whatever it says: some phones failed at once with another message than "Failed to open popup".
+ */
+export const neverOpened = (e: unknown, ms: number, native = isNativeBuild): boolean =>
+  !native && (ms < 900 || /failed to open popup/i.test(String((e as Error | null)?.message)));
+
 /** The Google ID token of the account the player picked, null when they closed the window or it failed, "blocked" when it could not open. */
 export async function googleIdToken(): Promise<string | "blocked" | null> {
   if (!googleAvailable()) return null;
+  let asked = Date.now();
   try {
     await init();
+    asked = Date.now();
     // no scopes: email and profile come by default (a scopes array needs a modified MainActivity on Android)
     const r = await SocialLogin.login({ provider: "google", options: {} });
     const res = r.result as { idToken?: string | null };
     return typeof res.idToken === "string" && res.idToken.length > 20 ? res.idToken : null;
   } catch (e) {
-    if (/failed to open popup/i.test(String((e as Error | null)?.message))) return "blocked";
+    if (neverOpened(e, Date.now() - asked)) return "blocked";
     ready = null;
     return null;
   }
