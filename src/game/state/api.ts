@@ -237,6 +237,10 @@ export const sign = (session: string, id: number) => call<{ proposal: Proposal }
 export const withdraw = (session: string, id: number) => call<{ proposal: Proposal }>({ action: "withdraw", session, id });
 export const vote = (session: string, id: number, choice: string, reason?: string) =>
   call<{ proposal: Proposal }>({ action: "vote", session, id, choice, ...(reason ? { reason } : {}) });
+/** Amendments that wait for the answer of the signed-in author of this open proposal. */
+export const toAnswer = (p: Proposal) =>
+  p.me?.isAuthor && (p.status === "voting" || p.status === "signatures") ? (p.amendments ?? []).filter((a) => a.status === "pending").length : 0;
+
 export const amend = (session: string, id: number, title: string, body: string, reason: string) =>
   call<{ proposal: Proposal }>({ action: "amend", session, id, title, body, reason });
 /** The author answers an amendment. "yes" changes the text and starts signatures and votes again. */
