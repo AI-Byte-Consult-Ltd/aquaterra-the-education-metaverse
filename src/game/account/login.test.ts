@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { visibleLanguages } from "@/i18n/translations";
 import { codeEmail, TEXT } from "../../../server/account/code_email.js";
+import { neverOpened } from "./google";
 import { googleRedirectUrl, takeGoogleReturn } from "./googleRedirect";
 import { isInAppBrowser, openOutsideUrl, ownBrowserPage } from "./inApp";
 import { loginStrings } from "./loginStrings";
@@ -58,6 +59,13 @@ describe("languages", () => {
 });
 
 describe("Google in the same tab", () => {
+  it("takes over when the window failed at once, whatever the browser says, but not when the player closed it", () => {
+    expect(neverOpened(new Error("Failed to open popup"), 5000, false)).toBe(true);
+    expect(neverOpened(new Error("The operation is insecure."), 40, false)).toBe(true);
+    expect(neverOpened(new Error("Popup closed"), 1000, false)).toBe(false);
+    expect(neverOpened(new Error("no credential"), 40, true)).toBe(false);
+  });
+
   const ask = () => new URL(googleRedirectUrl("client", "https://aquaterra.aibyteconsult.com", "/world?plot=5")!).searchParams;
   const jwt = (nonce: string) => `h.${btoa(JSON.stringify({ nonce }))}.s`;
   it("takes the answer to its own question, once", () => {
