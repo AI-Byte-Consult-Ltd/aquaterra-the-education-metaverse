@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Building, Check, Cpu, Crown, Landmark, Loader2, Map, MinusCircle, Scale, Users, Vote, X } from "lucide-react";
+import { Building, Check, ChevronRight, Cpu, Crown, Landmark, Loader2, Map, MinusCircle, PenLine, Scale, Users, Vote, X } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { toast } from "sonner";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAccount } from "@/game/account/AccountContext";
-import { sign, stand, vote, withdraw, type Body, type Chamber, type GovError, type Proposal, type Result } from "./api";
+import { sign, stand, toAnswer, vote, withdraw, type Body, type Chamber, type GovError, type Proposal, type Result } from "./api";
 import { amendWords } from "./amendWords";
 import { stateLocale, stateStrings, type StateStrings } from "./strings";
 
@@ -297,6 +297,8 @@ export function VoteBox({ p, onChange, compact = false }: { p: Proposal; onChang
 /** One proposal in a list, with its vote box. */
 export function ProposalCard({ p, onChange }: { p: Proposal; onChange: (p: Proposal) => void }) {
   const { t, date } = useStateT();
+  const w = amendWords(useLanguage().language);
+  const waiting = toAnswer(p);
   const nics = p.rollCall?.find((v) => v.ai && v.stage === p.stage);
   return (
     <article className="space-y-3 rounded-xl border border-border bg-card/40 p-4">
@@ -308,6 +310,13 @@ export function ProposalCard({ p, onChange }: { p: Proposal; onChange: (p: Propo
         </div>
         <StatusPill p={p} t={t} />
       </div>
+      {waiting > 0 && (
+        <Link to={`/state/p/${p.id}`} className="flex min-h-12 items-center gap-2 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-black hover:bg-amber-300">
+          <PenLine className="h-5 w-5 shrink-0" />
+          <span className="min-w-0 flex-1">{w.title} ({waiting}): {w.accept} / {w.decline}</span>
+          <ChevronRight className="h-5 w-5 shrink-0" />
+        </Link>
+      )}
       {p.body && <p className="line-clamp-3 whitespace-pre-line text-sm text-muted-foreground">{p.body}</p>}
       <Path p={p} t={t} />
       {nics && (

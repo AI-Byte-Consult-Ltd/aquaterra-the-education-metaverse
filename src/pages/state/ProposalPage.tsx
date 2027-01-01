@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { Cpu, ScrollText } from "lucide-react";
 import { useAccount } from "@/game/account/AccountContext";
-import { fetchProposal } from "@/game/state/api";
+import { fetchProposal, toAnswer } from "@/game/state/api";
 import { Amendments } from "@/game/state/Amendments";
 import { amendWords, fillAll } from "@/game/state/amendWords";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -17,6 +17,9 @@ const ProposalPage = () => {
   const load = useLoad(() => fetchProposal(session, pid), [session, pid]);
   const p = load.data?.proposal;
   const pay = p?.payload ?? {};
+  // an amendment that waits for the author stands first on the page, not under the long text and the vote
+  const first = !!p && toAnswer(p) > 0;
+  const amendments = p && p.kind !== "election" && <Amendments p={p} onChange={(np) => load.setData({ proposal: np })} />;
   return (
     <Shell title={p ? p.title : t.loading} icon={ScrollText} back={{ to: "/state", label: t.backToState }} accent="text-primary">
       {load.error && <ErrorLine error={load.error} retry={load.reload} />}
@@ -28,6 +31,7 @@ const ProposalPage = () => {
             <span>{t.kinds[p.kind]} · #{p.id}</span>
             {p.author && <span>· {t.proposedBy(p.author)} {t.startedAt(date(p.createdAt))}</span>}
           </div>
+          {first && amendments}
           {p.body && <p className="whitespace-pre-line text-sm">{p.body}</p>}
           <Details kind={p.kind} pay={pay} />
           <div>
@@ -42,7 +46,7 @@ const ProposalPage = () => {
             </section>
           )}
 
-          {p.kind !== "election" && <Amendments p={p} onChange={(np) => load.setData({ proposal: np })} />}
+          {!first && amendments}
 
           {p.kind === "election" && (p.candidateList?.length ?? 0) > 0 && (p.status !== "voting" || p.stageBody === "nomination") && (
             <section>

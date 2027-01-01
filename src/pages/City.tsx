@@ -63,7 +63,7 @@ import { plotPrice } from "@/game/economy/pricing";
 import { economyStrings } from "@/game/economy/strings";
 import TideChip from "@/game/economy/TideChip";
 import type { CivicId } from "@/game/world/civic";
-import { fetchCivic, fetchProposals, type Proposal } from "@/game/state/api";
+import { fetchCivic, fetchProposals, toAnswer, type Proposal } from "@/game/state/api";
 import { stateStrings } from "@/game/state/strings";
 import { chamberOf } from "@/game/state/ui";
 import { buyHub, fetchNetwork, guestFee, plotFee, travel, type HubInfo, type Location, type NetworkInfo } from "@/game/travel/api";
@@ -294,6 +294,8 @@ const City = () => {
       window.clearInterval(id);
     };
   }, [session]);
+  // votes still to cast, and amendments to my own proposals that wait for my answer
+  const stateCalls = toVote + openVotes.reduce((n, p) => n + toAnswer(p), 0);
   const civicOpen = useMemo(() => {
     const m = new Map<CivicId, Proposal[]>();
     for (const p of openVotes) {
@@ -1563,7 +1565,7 @@ const City = () => {
         >
           <Landmark className="h-4 w-4 text-amber-300" />
           <span className="hidden xl:inline">{ts.commonwealthShort}</span>
-          {toVote > 0 && <span className="rounded-full bg-emerald-400 px-1.5 text-[11px] font-bold text-black">{toVote}</span>}
+          {stateCalls > 0 && <span className="rounded-full bg-emerald-400 px-1.5 text-[11px] font-bold text-black">{stateCalls}</span>}
         </Link>
         {caravan?.here && (
           <Link
@@ -1606,7 +1608,7 @@ const City = () => {
           label={t.menu}
           title={t.title}
           subtitle={t.menuSubtitle}
-          alert={toVote > 0 || dealsWaiting > 0 || ideasToVote > 0 || !!caravan?.here}
+          alert={stateCalls > 0 || dealsWaiting > 0 || ideasToVote > 0 || !!caravan?.here}
           starter={
             newcomer
               ? {
@@ -1647,7 +1649,7 @@ const City = () => {
           first={[
             { to: "/tech", label: t.menuTech, tone: "cyan" },
             ...(player ? [{ to: "/plots", label: t.menuPlots, tone: "amber" as const }] : []),
-            { to: "/state/votes", label: stepWords(language).voting, tone: "emerald", count: toVote },
+            { to: "/state/votes", label: stepWords(language).voting, tone: "emerald", count: stateCalls },
             { to: "/ideas", label: t.menuIdeas, tone: "cyan", count: ideasToVote },
             { to: "/prices", label: priceWords(language).menu, tone: "orange" },
           ]}
