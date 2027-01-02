@@ -99,8 +99,8 @@ export default function Founders() {
       void load();
       return void toast.error(buyError(r.error));
     }
-    toast.message(t.waitingCrypto);
-    navigate("/wallet");
+    toast.message(pack >= 11 ? tm.waiting : t.waitingCrypto);
+    navigate("/wallet?pay=crypto");
   };
   const payStore = async (sku: string) => {
     if (!session) return;
@@ -156,8 +156,8 @@ export default function Founders() {
     if (!s.open)
       return (
         <div className="space-y-2">
-          {!s.monument && <p className="text-sm text-amber-100">{t.waitingCrypto}</p>}
-          <Link to="/wallet" className={`${btn} w-full bg-white/10 text-white hover:bg-white/20`}><Wallet className="h-4 w-4" />{t.toWallet}</Link>
+          <p className="text-sm text-amber-100">{s.monument ? tm.waiting : t.waitingCrypto}</p>
+          <Link to="/wallet?pay=crypto" className={`${btn} w-full bg-white/10 text-white hover:bg-white/20`}><Wallet className="h-4 w-4" />{t.toWallet}</Link>
         </div>
       );
     return (

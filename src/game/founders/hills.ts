@@ -6,7 +6,7 @@
  */
 import plan from "./hillsPlan.json";
 import { HILL_ART, type HillId } from "./hillsArt";
-import { PARK_MID, type MonumentId } from "./monuments";
+import { MONUMENTS, PARK_MID, type MonumentId } from "./monuments";
 
 export type { HillId } from "./hillsArt";
 export const HILLS_NAME = "Expo Hills";
@@ -32,6 +32,8 @@ export const HILLS: Hill[] = ORDER.map((id) => {
   const [dx, dy, z, zoom] = plan.monuments[id];
   return { id, dx, dy, z, zoom, height: HILL_ART[id].h, half: HILL_ART[id].half };
 });
+/** What a pack of the exchange buys: 11..20 stand in Expo Park (monuments.sql), 21..36 on Expo Hills (hills.sql), both lists in the order of their packs. */
+export const monumentOfPack = (pack: number): AnyMonument | undefined => (pack < 21 ? MONUMENTS[pack - 11]?.id : ORDER[pack - 21]);
 export const isHill = (id: string): id is HillId => (ORDER as string[]).includes(id);
 
 /** The tiles under the island: row, first column, last column. */
