@@ -11,6 +11,7 @@ import { farmStrings, goodName } from "@/game/farm/strings";
 import { industryStrings } from "@/game/industry/strings";
 import { LEVELS, fetchProjects, giveToProject, type CityProject, type ProjectError, type ProjectPart, type ProjectsView } from "@/game/projects/api";
 import { projectStrings } from "@/game/projects/strings";
+import { MistBadge } from "@/game/projects/MistBadge";
 import { isleStrings } from "@/game/projects/isleStrings";
 import { SIGNAL } from "@/game/world/signalIsle";
 
@@ -70,6 +71,12 @@ const Projects = () => {
                       {info.name}
                     </h2>
                     <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{info.body}</p>
+                    {p.key === SIGNAL && (
+                      <div className="mt-2 max-w-2xl space-y-1.5 rounded-xl border border-sky-200/30 bg-sky-200/5 p-3 text-sm">
+                        <p>{isleStrings(language).voluntary}</p>
+                        <p className="text-muted-foreground"><MistBadge on className="me-2 align-middle" />{isleStrings(language).badgeRule}</p>
+                      </div>
+                    )}
                   </div>
                   <span className={`rounded-full px-3 py-1 text-sm font-bold ${p.status === "done" ? "bg-emerald-400/20 text-emerald-200" : "bg-amber-400/20 text-amber-100"}`}>
                     {p.status === "done" ? t.done : t.progress(pct)}
@@ -113,7 +120,7 @@ const Projects = () => {
                       <p className="mt-1 text-xs text-muted-foreground">{t.buildersCount(p.builderCount)}</p>
                     </>
                   )}
-                  {p.mine ? <p className="mt-1 text-sm">{t.mine(p.mine)}</p> : null}
+                  {p.mine ? <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">{t.mine(p.mine)}<MistBadge on={p.key === SIGNAL && p.gave} /></p> : null}
                 </div>
                 <p className="text-xs text-muted-foreground">{t.builderRule(data.laws.builderMin)}</p>
               </section>
@@ -180,7 +187,8 @@ function PartRow({ part, name, have, open, busy, t, onGive }: {
                 value={n}
                 onChange={(e) => setN(e.target.value.replace(/[^0-9]/g, "").slice(0, 9))}
               />
-              <button type="button" className={btnMain} disabled={busy} onClick={() => onGive(Math.min(max, Number(n) || max))}>
+              {/* without an amount the button only fills it in: nothing is given by one tap */}
+              <button type="button" className={btnMain} disabled={busy} onClick={() => (Number(n) ? onGive(Math.min(max, Number(n))) : setN(String(max)))}>
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Hammer className="h-4 w-4" />}
                 {n ? t.give : t.giveAll(max)}
               </button>
