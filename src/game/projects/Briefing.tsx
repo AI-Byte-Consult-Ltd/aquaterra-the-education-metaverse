@@ -5,6 +5,8 @@ import { farmStrings, goodName } from "@/game/farm/strings";
 import { firstDayStrings } from "@/game/firstday/strings";
 import type { Briefing as BriefingData } from "./api";
 import { projectStrings } from "./strings";
+import { isleStrings } from "./isleStrings";
+import { SIGNAL } from "@/game/world/signalIsle";
 
 const KEY = (email: string) => `aquaterra-briefing:${email}`;
 
@@ -39,7 +41,7 @@ const Briefing = ({ data, gift, onClose }: { data: BriefingData; /** The firefly
   if (data.ready > 0) tasks.push({ icon: Sprout, text: tb.ready(data.ready), to: "/farm" });
   if (data.order) tasks.push({ icon: ClipboardList, text: tb.order(data.order.left, goodName(tf, data.order.good), data.order.have), to: "/orders" });
   if (data.questsLeft > 0) tasks.push({ icon: Sparkles, text: tb.quests(data.questsLeft), to: "/quests" });
-  if (data.project) tasks.push({ icon: Hammer, text: tb.project(Math.floor(data.project.pct * 100), data.project.canGive), to: "/projects" });
+  if (data.project) tasks.push({ icon: Hammer, text: (data.project.key === SIGNAL ? isleStrings(language).brief : tb.project)(Math.floor(data.project.pct * 100), data.project.canGive), to: "/projects" });
 
   return (
     <div

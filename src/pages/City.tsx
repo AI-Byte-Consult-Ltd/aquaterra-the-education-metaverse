@@ -121,7 +121,9 @@ import { stepWords } from "@/game/ui/stepWords";
 import { priceWords } from "@/game/market/priceWords";
 import { RoadsHere } from "@/game/roads/RoadsHere";
 import { BridgeCard } from "@/game/roads/BridgeCard";
-import { BRIDGE_ENDS } from "@/game/travel/network";
+import { BRIDGE_ENDS, isleEnds } from "@/game/travel/network";
+import { isleStrings } from "@/game/projects/isleStrings";
+import { ISLE_BRIDGE, ISLE_NAME, SIGNAL } from "@/game/world/signalIsle";
 import { useBankT } from "@/game/bank/ui";
 import { avatarOf, fetchResidents, type ResidentsMap } from "@/game/residents/api";
 import { readCachedRank, writeCachedRank } from "@/game/career/api";
@@ -189,6 +191,8 @@ type Selection =
   | { kind: "wall" }
   /** The finished Bridge to Terra Incognita: its owner, its toll, for sale. */
   | { kind: "bridge" }
+  /** Signal Isle: its cloud, its bridge, its land. */
+  | { kind: "isle" }
   | { kind: "tile"; tile: Kind; district: number }
   | { kind: "hub"; id: string }
   | { kind: "thing"; id: string }
@@ -441,6 +445,10 @@ const City = () => {
   const tpack = packStrings(language);
   const [bridgePct, setBridgePct] = useState<number | null>(null);
   const bridgeRef = useRef<WorldRenderer["bridge"]>(null);
+  // Signal Isle and the stone bridge to it, the same way
+  const tisle = isleStrings(language);
+  const [islePct, setIslePct] = useState<number | null>(null);
+  const isleBridgeRef = useRef<WorldRenderer["isleBridge"]>(null);
   // morning briefing of NICS AI: opening the world counts the day streak; the card shows once a day
   const [briefing, setBriefing] = useState<BriefingData | null>(null);
   const [briefingOpen, setBriefingOpen] = useState(false);
@@ -501,6 +509,7 @@ const City = () => {
     if (status === "guest") void refreshLand();
   }, [status, refreshLand]);
   const city = useMemo(sharedWorld, []);
+  const isle = useMemo(() => isleEnds(city), [city]);
   // a veiled land opens by itself once its city project is done (the Bridge charts Terra Incognita):
   // the mist lifts, its districts are named on the map and its plots can be picked and bought
   const [veilGen, setVeilGen] = useState(0);
@@ -510,6 +519,12 @@ const City = () => {
         rendererRef.current?.refreshFog();
         setVeilGen((g) => g + 1);
       }
+      const sb = r.ok ? r.data.projects.find((p) => p.key === SIGNAL) : undefined;
+      if (sb) {
+        setIslePct(sb.pct);
+        isleBridgeRef.current = { ...ISLE_BRIDGE, pct: sb.pct, label: tisle.label };
+        if (rendererRef.current) rendererRef.current.isleBridge = isleBridgeRef.current;
+      }
       const b = r.ok ? r.data.projects.find((p) => p.key === "bridge") : undefined;
       // the bridge is drawn where it crosses to the veiled land, measured on the world as generated
       const site = bridgeSite(city);
@@ -518,7 +533,7 @@ const City = () => {
       bridgeRef.current = { ...site, pct: b.pct, label: tp.projects.bridge.label };
       if (rendererRef.current) rendererRef.current.bridge = bridgeRef.current;
     });
-  }, [city, tp]);
+  }, [city, tp, tisle]);
   // the Star Caravan: the merchant camps on the plaza while he is in town
   const tcar = caravanStrings(language);
   const caravanRef = useRef<{ x: number; y: number; label: string } | null>(null);
@@ -698,7 +713,7 @@ const City = () => {
 
   // Terra Incognita (under the mist) is not counted until it is charted
   // eslint-disable-next-line react-hooks/exhaustive-deps -- veilGen: the mist lifted
-  const charted = useMemo(() => city.plots.filter((p) => p.tiles.length && !isFogDistrict(city, p.district)), [city, veilGen, landGen]);
+  const charted = useMemo(() => city.plots.filter((p) => p.tiles.length && !isFogDistrict(city, p.district) && p.district !== isle?.b), [city, isle, veilGen, landGen]);
   const landPlots = useMemo(() => charted.filter((p) => !p.water).length, [charted]);
 
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -849,6 +864,8 @@ const City = () => {
     kept = { r, key };
     rendererRef.current = r;
     r.bridge = bridgeRef.current;
+    r.isleBridge = isleBridgeRef.current;
+    r.isleLabels = [tisle.uncharted, tisle.under];
     r.snowfall = snowOn();
     if (import.meta.env.DEV) (window as unknown as { __world?: WorldRenderer }).__world = r;
     r.civicLabels = { council: ts.chambers.council, assembly: ts.chambers.assembly, directorate: ts.chambers.directorate, mayors: ts.chambers.mayors, bank: tBank.bankTitle, museum: tmuseum.title };
@@ -1164,7 +1181,8 @@ const City = () => {
       else if (forestRef.current.walk && walkStart.current) return;
       else if (pick?.kind === "resident") openResident.current(pick.handle);
       else if (pick?.kind === "caravan") navigate("/caravan");
-      else if (pick?.kind === "bridge") select({ kind: "bridge" });
+      else if (pick?.kind === "bridge") select({ kind: pick.isle ? "isle" : "bridge" });
+      else if (isle && ((pick?.kind === "tile" && pick.district === isle.b) || (pick?.kind === "plot" && city.plots[pick.plotId].district === isle.b))) select({ kind: "isle" });
       else if (pick?.kind === "lanterns") select({ kind: "lanterns", district: pick.district });
       else if (pick?.kind === "thing") select({ kind: "thing", id: pick.id });
       else if (pick?.kind === "plot" && towerOnPlot(city, pick.plotId)) select({ kind: "tower", id: "second-light" });
@@ -1210,7 +1228,7 @@ const City = () => {
       canvas.removeEventListener("pointercancel", up);
       canvas.removeEventListener("wheel", wheel);
     };
-  }, [city, select, navigate]);
+  }, [city, isle, select, navigate]);
 
   /** Send a trip to the server; when it is paid, play it on the map. */
   const go = useCallback(
@@ -1909,7 +1927,24 @@ const City = () => {
               <X className="h-4 w-4" />
             </button>
             {selection.kind === "plot" && <PlotPreview world={city} plot={selection.plot} built={built} things={things} hue={hue} className="mb-2 h-36 md:mb-2.5 md:h-44" />}
-            {selection.kind === "plot" ? (
+            {isle && (selection.kind === "isle" || (selection.kind === "plot" && selection.plot.district === isle.b)) ? (
+              <div className="space-y-3 pr-6">
+                <h2 className="font-display text-lg font-bold">{isFogDistrict(city, isle.b) ? tisle.uncharted : ISLE_NAME}</h2>
+                <p className="text-sm text-muted-foreground">{isFogDistrict(city, isle.b) ? tisle.veiled : tisle.open}</p>
+                {islePct !== null && islePct < 1 && (
+                  <Link to="/projects" className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-amber-400 px-3 text-sm font-semibold text-black hover:bg-amber-300">
+                    <Hammer className="h-4 w-4 shrink-0" />
+                    {tisle.name} · {Math.floor(islePct * 100)}%
+                  </Link>
+                )}
+                {!isFogDistrict(city, isle.b) && (
+                  <>
+                    <p className="text-xs text-muted-foreground">{tisle.notForSale}</p>
+                    {me && net && <TravelOptions world={city} net={net} me={me} target={me.districtId === isle.b ? isle.a : isle.b} balance={economy.wallet?.balance ?? null} busy={travelling} t={tt} onGo={(legs) => void go(legs, null)} />}
+                  </>
+                )}
+              </div>
+            ) : selection.kind === "isle" ? null : selection.kind === "plot" ? (
               <>
               {lanterns.founders.has(selection.plot.id) && (
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-amber-200">

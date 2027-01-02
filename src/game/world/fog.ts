@@ -42,14 +42,14 @@ export const isFogDistrict = (w: World, d: number): boolean => {
 export const isFogPlot = (w: World, p: Plot): boolean => isFogDistrict(w, p.district);
 /** Is this tile under the mist (land of a fogged district, or its shore)? */
 export const isFogTile = (w: World, i: number): boolean => isFogDistrict(w, w.district[i]);
-const isFogTileNow = isFogTile;
 
-/** Is this tile part of a veiled land (charted since or not)? */
-const isVeilTile = (w: World, i: number): boolean => veilOf(w, w.district[i]) !== null;
+/** Is this tile part of Terra Incognita (charted since or not)? The other veiled land, Signal Isle, has its own cloud (signalScene.ts). */
+const isVeilTile = (w: World, i: number): boolean => veilOf(w, w.district[i]) === "bridge";
+const isFogTileNow = (w: World, i: number): boolean => isVeilTile(w, i) && isFogTile(w, i);
 
 /**
  * The land still under the mist as a box of tiles, and the middle of its land, or null if there is none.
- * all: every veiled land, charted since or not (where the bridge to it stands).
+ * all: also when it is charted (where the bridge to it stands).
  */
 export function fogLand(w: World, all = false): { x0: number; y0: number; x1: number; y1: number; cx: number; cy: number } | null {
   const n = w.size;

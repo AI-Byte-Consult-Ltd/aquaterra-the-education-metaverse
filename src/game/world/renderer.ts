@@ -14,6 +14,10 @@ import { MONUMENTS, PARK, PARK_MID, PARK_NAME, PARK_ZOOM, inPark, monumentHit, t
 import { drawPark, monumentSpots, parkFront, WALL_ZOOM, wallSpot } from "../founders/park";
 import { drawFireworks, WALL } from "../hundred/art";
 import { drawStraitBridge, roadAt, straitBridgeHit, straitBridgeTop } from "./straitBridge";
+import { drawStoneBridge, stoneBridgeHit, stoneBridgeTop, stoneRoadAt } from "./stoneBridge";
+import { SignalScene } from "./signalScene";
+import { drawBeacon, drawSignalTower, SIGNAL_TOWER } from "./signalTower";
+import { isleTiles, TOWER_AT } from "./signalIsle";
 import { drawCrystalBridge, type ExpoUse } from "../founders/expoGround";
 import { HILLS_MID, HILLS_NAME, inHills, isHill, type AnyMonument } from "../founders/hills";
 import { HillsIsland, hillSpots } from "../founders/hillsIsland";
@@ -31,7 +35,7 @@ import { drawAvatar, drawCompanion, seed, type AvatarStyle } from "../residents/
 import { walkerAt, type Walker } from "../orders/workers";
 import { drawRaft, drawWorker } from "../orders/outfits";
 import { drawCaravan } from "../caravan/draw";
-import { fogLand, isFogTile } from "./fog";
+import { fogLand, isFogDistrict, isFogTile } from "./fog";
 import { drawThing, drawTripLabel, roadUnit, thingUnit } from "../home/sprites";
 import { convoys, thingAt, type Thing } from "../home/things";
 import { winterOn } from "../winter/season";
@@ -62,7 +66,7 @@ export interface Camera {
   scale: number;
 }
 
-export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "bridge" } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: AnyMonument } | { kind: "park" } | { kind: "wall" } | { kind: "hills" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
+export type Pick = { kind: "find"; slot: number } | { kind: "caravan" } | { kind: "bridge"; isle?: boolean } | { kind: "resident"; handle: string } | { kind: "lanterns"; district: string } | { kind: "thing"; id: string } | { kind: "plot"; plotId: number } | { kind: "tower"; id?: "second-light" } | { kind: "civic"; id: CivicId } | { kind: "stele"; id: SteleId } | { kind: "monument"; id: AnyMonument } | { kind: "park" } | { kind: "wall" } | { kind: "hills" } | { kind: "tile"; tile: Kind; x: number; y: number; district: number } | null;
 
 /** From this zoom on the finds of the forest are seen and can be picked. */
 const FIND_SCALE = 0.5;
@@ -240,8 +244,15 @@ export class WorldRenderer {
   private fogTile: Uint8Array;
   /** The bridge being built across the strait (City Projects): progress 0..1, from the server. */
   bridge: { from: Point; to: Point; pct: number; label: string } | null = null;
-  /** Where the sign with its name was drawn last, for taps. */
+  /** The stone bridge to Signal Isle, the same way. */
+  isleBridge: { from: Point; to: Point; pct: number; label: string } | null = null;
+  /** Where the signs with their names were drawn last, for taps. */
   private bridgeSign: { x0: number; y0: number; x1: number; y1: number } | null = null;
+  private isleSign: { x0: number; y0: number; x1: number; y1: number } | null = null;
+  /** Names on the cloud over Signal Isle. */
+  isleLabels: [string, string] = ["UNCHARTED ISLE", "Under the mist"];
+  private isle: SignalScene;
+  private islePicture: { key: string; c: HTMLCanvasElement; x: number; y: number } | null = null;
   /** Draw a preview house on every plot. */
   private showBuildings = true;
   private buildings: (Building | null)[];
@@ -295,6 +306,7 @@ export class WorldRenderer {
     // Expo Park and Expo Hills are drawn as a whole over the sea they stand in
     world.expo?.forEach((e, t) => (this.kinds[t] = KINDS[e.sea]));
     this.elev = new Float32Array(n);
+    this.isle = new SignalScene(world);
     for (let i = 0; i < n; i++) this.elev[i] = this.elevationOf(i);
     this.expoPlots = world.plots.filter((p) => p.ground);
     this.buildings = buildingsFor(world).slice();
@@ -319,6 +331,7 @@ export class WorldRenderer {
     this.fogTile.fill(0);
     this.fog = { puffs: [], label: null };
     for (let i = 0; i < n; i++) if (isFogTile(world, i)) this.fogTile[i] = 1;
+    this.layIsle();
     const land = fogLand(world);
     if (land) {
       this.fog.label = { x: land.cx, y: land.cy };
@@ -337,12 +350,27 @@ export class WorldRenderer {
     }
   }
 
+  /** Signal Isle on the ground: open sea while its cloud hides it, its own land after that. */
+  private layIsle() {
+    const { isle, world } = this;
+    if (isle.district < 0) return;
+    isle.veiled = isFogDistrict(world, isle.district);
+    for (const [i, t] of isle.tiles) {
+      this.fogTile[i] = isle.veiled ? 1 : 0;
+      this.kinds[i] = isle.veiled ? "deep" : t.kind;
+      this.elev[i] = isle.veiled ? 0 : t.z;
+    }
+    for (const [i, k] of isle.coast) this.kinds[i] = isle.veiled ? KINDS[world.kind[i]] : k === 1 ? "shallow" : "ocean";
+  }
+
   /**
    * Re-read which lands are veiled (after setProjectsDone): a land whose city project is done loses its
    * mist and is drawn charted, in its own colours, with its district names; it can be picked.
    */
   refreshFog() {
+    const hidden = this.isle.veiled;
     this.buildFog();
+    if (hidden && !this.isle.veiled) this.isle.lifting = -1;
     this.refreshDaylight();
   }
 
@@ -484,6 +512,11 @@ export class WorldRenderer {
     const lagoon = new Set([1, ...w.expansions.filter((e) => e.lagoon).map((e) => e.zone)]);
     const paint = (i: number) => {
       const k = this.kinds[i];
+      const own = this.isle.colours(i, k, this.day);
+      if (own) {
+        [this.top[i], this.left[i], this.right[i]] = own;
+        return;
+      }
       const d = w.district[i];
       const biome = d >= 0 ? w.districts[d].biome : "temperate";
       // every district has its own slight tint so neighbours of one climate stay distinct
@@ -493,14 +526,14 @@ export class WorldRenderer {
       if (k === "land" && (biome === "palms" || biome === "incognita")) c = fieldColor(i, w.size, w.height[i]) ?? c;
       if (this.winter && !WATER.includes(k)) c = snowed(c, snowShare(k, biome, i));
       // Terra Incognita: the land shows through a pale mist
-      if (this.fogTile?.[i]) c = mist(c, k === "shallow" ? 0.45 : 0.62);
+      if (this.fogTile?.[i] && biome !== "signal") c = mist(c, k === "shallow" ? 0.45 : 0.62);
       this.top[i] = shade(c, this.day, tint);
       this.left[i] = shade(c, this.day, tint * 0.74);
       this.right[i] = shade(c, this.day, tint * 0.6);
       if (k === "forest") this.tree[i] = shade(this.fogTile?.[i] ? mist(treeColor(biome), 0.62) : this.winter ? snowed(treeColor(biome), 0.18) : treeColor(biome), this.day);
     };
     for (let i = 0; i < n; i++) paint(i);
-    for (const t of this.landTiles()) if (inRing(w.size, t)) paint(t);
+    for (const t of [...this.landTiles(), ...this.isle.tiles.keys(), ...this.isle.coast.keys()]) if (inRing(w.size, t)) paint(t);
     const night = this.day < 0.5;
     this.houseColors = this.buildings.map((b) => {
       if (!b) return null;
@@ -774,6 +807,11 @@ export class WorldRenderer {
       const { px, py } = this.seaPoint(fx, fy);
       return { px, py: py - roadAt((b.from.x - fx) / (b.from.x - b.to.x), [this.elevAt(b.from), this.elevAt(b.to)]) };
     }
+    const s = this.isleBridge;
+    if (s && s.pct >= 1 && Math.abs(fy - s.from.y) < 0.6 && fx >= s.to.x && fx <= s.from.x) {
+      const { px, py } = this.seaPoint(fx, fy);
+      return { px, py: py - stoneRoadAt((s.from.x - fx) / (s.from.x - s.to.x), [this.elevAt(s.from), this.elevAt(s.to)]) };
+    }
     return this.atPoint(fx, fy);
   }
 
@@ -880,7 +918,7 @@ export class WorldRenderer {
     const { wx, wy } = this.screenToWorld(this.width / 2, sy);
     // from the highest ground down: the first tile that reaches up to the line of sight is the one seen there, its cliff included
     let i = 0;
-    for (let e = 12 * TH; e >= 0; e -= 2) {
+    for (let e = 16 * TH; e >= 0; e -= 2) {
       const t = this.worldToTile(wx, wy + e);
       i = this.worldAt(Math.floor(t.x), Math.floor(t.y));
       if (i >= 0 && this.elev[i] >= e) break;
@@ -938,6 +976,8 @@ export class WorldRenderer {
       if (sign && wx > sign.x0 && wx < sign.x1 && wy > sign.y0 && wy < sign.y1) return { kind: "bridge" };
       if (straitBridgeHit((x, y) => this.seaPoint(x, y), from, to, [this.elevAt(from), this.elevAt(to)], this.camera.scale, wx, wy)) return { kind: "bridge" };
     }
+    const own = this.pickIsle(wx, wy);
+    if (own) return own;
     // the steles are slim and may stand before a building: the nearest to the viewer first
     const steles = STELES.map((b) => ({ b, ...this.atPoint(c + b.dx, c + b.dy) })).sort((p, q) => q.py - p.py);
     const post = this.stelePosts.find((q) => wx > q.x0 && wx < q.x1 && wy > q.y0 && wy < q.y1);
@@ -998,6 +1038,28 @@ export class WorldRenderer {
     return null;
   }
 
+  /** Signal Isle, its cloud, its tower and its bridge at a point of the map. */
+  private pickIsle(wx: number, wy: number): Pick {
+    const b = this.isleBridge, { isle } = this, sign = this.isleSign;
+    if (isle.district < 0) return null;
+    if (b && sign && wx > sign.x0 && wx < sign.x1 && wy > sign.y0 && wy < sign.y1) return { kind: "bridge", isle: true };
+    if (b && b.pct >= 1 && stoneBridgeHit((x, y) => this.seaPoint(x, y), b.from, b.to, [this.elevAt(b.from), this.elevAt(b.to)], this.camera.scale, wx, wy)) return { kind: "bridge", isle: true };
+    const foot = this.seaPoint(TOWER_AT.x, TOWER_AT.y);
+    const tower = Math.abs(wx - foot.px) < 42 && wy < foot.py - TOWER_AT.z + 10 && wy > foot.py - TOWER_AT.z - SIGNAL_TOWER;
+    const at = tileAt(this.world.size, TOWER_AT.x, TOWER_AT.y);
+    const cloud = { kind: "tile", tile: "deep", x: TOWER_AT.x, y: TOWER_AT.y, district: isle.district } as const;
+    if (tower) return isle.veiled ? cloud : { kind: "plot", plotId: this.world.plotOf[at] };
+    // from the highest ground down: what reaches up to the line of sight first is what is seen there
+    for (let e = 360; e >= 0; e -= 3) {
+      const t = this.worldToTile(wx, wy + e);
+      const i = this.worldAt(Math.floor(t.x), Math.floor(t.y));
+      if (i < 0) continue;
+      if (isle.veiled ? isle.inCloud(i, e) : isle.tiles.has(i) && this.elev[i] >= e) return isle.veiled ? cloud : { kind: "plot", plotId: this.world.plotOf[i] };
+      if (!isle.tiles.has(i) && this.elev[i] >= e && e > 0) return null;
+    }
+    return null;
+  }
+
   draw(time: number) {
     // a window that is just opening has no size yet
     if (!this.canvas.width || !this.canvas.height) return;
@@ -1026,6 +1088,7 @@ export class WorldRenderer {
         g.imageSmoothingEnabled = true;
         g.drawImage(ov, this.overviewOrigin.x, this.overviewOrigin.y, ov.width / OVERVIEW_SCALE, ov.height / OVERVIEW_SCALE);
         this.drawRingPlots(g, false);
+        this.drawIslePicture(g);
       } else {
         g.setTransform(...world);
         this.drawTiles(g, this.visibleRange(), s > 0.55);
@@ -1058,7 +1121,8 @@ export class WorldRenderer {
     if (things) this.drawThings(time, things.filter((p) => !p.spot));
     this.drawTower(time);
     this.drawFog(time);
-    this.drawBridge(time);
+    this.drawIsle(time);
+    if (this.bridge) this.bridgeSign = this.drawBridge(time, this.bridge, false);
     this.drawFounderPosts();
     this.drawSales();
     this.drawFinds(time);
@@ -1492,6 +1556,80 @@ export class WorldRenderer {
     return c;
   }
 
+  /** Signal Isle on the far view, whose picture of the world ends at the charted square. */
+  private drawIslePicture(g: CanvasRenderingContext2D) {
+    const { isle } = this;
+    if (isle.district < 0 || isle.veiled) return;
+    const s = OVERVIEW_SCALE;
+    const key = `${this.rot}|${Math.round(this.day * 20)}`;
+    if (this.islePicture?.key !== key) {
+      const at = [...isle.tiles.keys(), ...isle.coast.keys()].map((t) => this.viewOf(t));
+      let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity], [l, q, u, d] = [Infinity, -Infinity, Infinity, -Infinity];
+      for (const { x, y } of at) {
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        l = Math.min(l, isoX(x, y)); q = Math.max(q, isoX(x, y)); u = Math.min(u, isoY(x, y)); d = Math.max(d, isoY(x, y));
+      }
+      const c = document.createElement("canvas"), X = l - TW, Y = u - 620;
+      c.width = Math.ceil((q + TW - X) * s);
+      c.height = Math.ceil((d + TH * 2 - Y) * s);
+      const o = c.getContext("2d")!;
+      o.setTransform(s, 0, 0, s, -X * s, -Y * s);
+      this.drawTiles(o, { x0, x1, y0, y1 }, false, new Set([...isle.tiles.keys(), ...isle.coast.keys()]));
+      this.islePicture = { key, c, x: X, y: Y };
+    }
+    const { c, x, y } = this.islePicture;
+    g.drawImage(c, x, y, c.width / s, c.height / s);
+  }
+
+  /** The bridge to Signal Isle; while the cloud lies over the isle, the cloud with the tip of the tower in it. */
+  private drawIsle(time: number) {
+    const { isle, ctx } = this;
+    if (isle.district < 0) return;
+    if (isle.lifting !== null && isle.lifting < 0) isle.lifting = time;
+    const sea = (x: number, y: number) => this.seaPoint(x, y);
+    const foot = sea(TOWER_AT.x, TOWER_AT.y);
+    const base = foot.py - TOWER_AT.z;
+    const s = this.camera.scale;
+    // the cloud lifts before the eyes of those who are here when the work is done
+    const gone = isle.veiled ? 0 : isle.lifting === null || this.still ? 1 : clamp((time - isle.lifting) / 7000, 0, 1);
+    if (gone >= 1) isle.lifting = null;
+    const b = this.isleBridge;
+    const bridge = () => { if (b) this.isleSign = this.drawBridge(time, b, true); };
+    if (gone >= 1) bridge();
+    else {
+      const [behind, before] = isle.cloud(sea, this.rot, this.day);
+      const rise = 260 * gone * gone;
+      const sway = this.still ? 0 : Math.sin(time / 9000) * 7;
+      const lay = (c: typeof behind) => {
+        ctx.globalAlpha = 1 - gone;
+        ctx.drawImage(c.img, c.x + sway, c.y - rise, c.w, c.h);
+        ctx.globalAlpha = 1;
+      };
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      // the far end of the bridge runs into the cloud
+      const far = b !== null && sea(b.to.x, b.to.y).py < foot.py;
+      if (far) bridge();
+      lay(behind);
+      if (isle.veiled && this.onScreen(foot.px, base - SIGNAL_TOWER / 2, SIGNAL_TOWER / 2 + 60)) drawSignalTower(ctx, foot.px, base, this.day);
+      if (!far) bridge();
+      lay(before);
+      // a few clouds drifting over the bank
+            const drift = this.still ? 0 : time, all = isleTiles();
+      for (let i = 0; i < 26; i++) {
+        const u = (((i * 0.6180339 + drift / (190000 + i * 9000)) % 1) + 1) % 1, v = (i * 0.7548777) % 1;
+        const p = all[Math.floor(v * (all.length - 1))];
+        const { px, py } = sea(p.x, p.y);
+        const r = 110 + (i % 5) * 34, x = px + (u - 0.5) * 420, y = py - 120 - (i % 4) * 26 - rise;
+        if (!this.onScreen(x, y, r)) continue;
+        ctx.globalAlpha = 0.55 * Math.sin(Math.PI * u) * (1 - gone);
+        ctx.drawImage(before.puff, x - r, y - r * 0.6, r * 2, r * 1.2);
+      }
+      ctx.restore();
+    }
+    if (this.onScreen(foot.px, base - SIGNAL_TOWER, 60 / s)) drawBeacon(ctx, foot.px, base, s, time, this.isNight, this.still);
+  }
+
   /** The seats of the Commonwealth on the tower plaza, back to front for the current view. */
   private drawCivicBuildings(ctx: CanvasRenderingContext2D) {
     const c = this.world.center;
@@ -1665,6 +1803,10 @@ export class WorldRenderer {
     const pale = ((n / 2 + RIM_SEA) * 0.88) ** 2;
     // the tiles around the one being drawn, world numbers; -1 beyond the ring
     const at = (vx: number, vy: number) => this.worldAt(vx, vy);
+    const { isle } = this;
+    const open0 = isle.district >= 0 && !isle.veiled;
+    // the tower of Signal Isle stands over several tiles: it goes up when the last of them is drawn
+    const spire = open0 ? this.viewTile(TOWER_AT.x, TOWER_AT.y) : null;
     // x and y below are view tiles; i is the world tile drawn there
     for (let y = r.y0; y <= r.y1; y++) {
       for (let x = r.x0; x <= r.x1; x++) {
@@ -1712,6 +1854,7 @@ export class WorldRenderer {
         if (!open) ctx.fill();
         // the land itself with its borders, fields and houses: drawExpoPark
         if (expo) continue;
+        if (spire && x === spire.x + 2 && y === spire.y + 2) drawSignalTower(ctx, isoX(spire.x, spire.y), isoY(spire.x, spire.y) + hh - TOWER_AT.z, this.day);
 
         if (!detailed) {
           // from afar a farm is a patch of its colour
@@ -1750,7 +1893,19 @@ export class WorldRenderer {
         // world tile, for details that depend on where the tile is, not where it is drawn
         const wx = tileX(n, i);
         const wy = tileY(n, i);
-        if (k === "forest") this.drawTree(ctx, px, py + hh, i);
+        if (open0 && isle.tiles.has(i)) {
+          // layers of rock in the cliffs
+          ctx.lineWidth = 0.7;
+          for (const [drop, side] of [[e - eL, -1], [e - eR, 1]])
+            for (let z = 7 + (i % 3); z < drop - 2; z += 7 + ((i + z) % 4)) {
+              ctx.strokeStyle = z % 2 ? "rgba(60,44,30,0.28)" : "rgba(255,240,214,0.2)";
+              ctx.beginPath();
+              ctx.moveTo(px + side * hw, py + hh + z);
+              ctx.lineTo(px, py + TH + z);
+              ctx.stroke();
+            }
+          for (const p of isle.plants(i, this.camera.scale > 0.8)) isle.plant(ctx, px, py + hh, p, night);
+        } else if (k === "forest") this.drawTree(ctx, px, py + hh, i);
         else if (k === "rail" || k === "railbridge" || k === "station") this.drawRail(ctx, px, py, wx, wy);
         else if (k === "runway") {
           this.drawRunway(ctx, px, py, wx, wy);
@@ -3308,30 +3463,23 @@ export class WorldRenderer {
   }
 
   /** The bridge across the strait: finished, a suspension bridge; before that the built span solid, the rest dashed. A sign with its name. */
-  private drawBridge(time: number) {
-    const b = this.bridge;
-    if (!b) return;
+  private drawBridge(time: number, b: NonNullable<WorldRenderer["bridge"]>, stone: boolean) {
     const { ctx } = this;
     const k = 1 / this.camera.scale;
     const a = this.atPoint(b.from.x, b.from.y);
     const z = this.atPoint(b.to.x, b.to.y);
-    if (!this.onScreen((a.px + z.px) / 2, (a.py + z.py) / 2, Math.hypot(z.px - a.px, z.py - a.py) / 2 + 240 + 60 * k)) return;
+    if (!this.onScreen((a.px + z.px) / 2, (a.py + z.py) / 2, Math.hypot(z.px - a.px, z.py - a.py) / 2 + 240 + 60 * k)) return null;
     const lift = 10;
     const built = b.pct >= 1;
     const mx = a.px + (z.px - a.px) * Math.min(1, b.pct);
     const my = a.py + (z.py - a.py) * Math.min(1, b.pct);
     ctx.save();
     ctx.lineCap = "round";
-    if (built) {
-      drawStraitBridge(ctx, (x, y) => this.seaPoint(x, y), b.from, b.to, {
-        scale: this.camera.scale,
-        day: this.day,
-        night: this.isNight,
-        time,
-        still: this.still,
-        ends: [this.elevAt(b.from), this.elevAt(b.to)],
-      });
-    } else {
+    const look = { scale: this.camera.scale, day: this.day, night: this.isNight, time, still: this.still, ends: [this.elevAt(b.from), this.elevAt(b.to)] as [number, number] };
+    const sea = (x: number, y: number) => this.seaPoint(x, y);
+    if (stone && b.pct > 0) drawStoneBridge(ctx, sea, b.from, b.to, look, Math.min(1, b.pct));
+    else if (built) drawStraitBridge(ctx, sea, b.from, b.to, look);
+    if (!built) {
       ctx.lineWidth = Math.max(6, 3 * k);
       ctx.strokeStyle = "rgba(255,214,120,0.55)";
       ctx.setLineDash([Math.max(10, 6 * k), Math.max(8, 5 * k)]);
@@ -3341,7 +3489,7 @@ export class WorldRenderer {
       ctx.lineTo(z.px, z.py - lift);
       ctx.stroke();
       ctx.setLineDash([]);
-      if (b.pct > 0) {
+      if (b.pct > 0 && !stone) {
         ctx.strokeStyle = "rgba(255,196,60,0.95)";
         ctx.lineWidth = Math.max(8, 4 * k);
         ctx.beginPath();
@@ -3360,16 +3508,19 @@ export class WorldRenderer {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const tw = ctx.measureText(text).width + 14 * k;
-    const cx = (a.px + z.px) / 2;
+    // the sign of the stone bridge keeps clear of the cloud at its far end
+    const mid = stone ? 0.36 : 0.5;
+    const cx = a.px + (z.px - a.px) * mid;
     // over the towers of the finished bridge, so that the name hides none of it
-    const cy = (a.py + z.py) / 2 - (built ? straitBridgeTop(this.camera.scale) + 14 * k : lift + 26 * k);
+    const cy = a.py + (z.py - a.py) * mid - (stone && b.pct > 0 ? stoneBridgeTop(this.camera.scale) + 18 * k : built ? straitBridgeTop(this.camera.scale) + 14 * k : lift + 26 * k);
     ctx.fillStyle = "rgba(40,28,6,0.82)";
     roundRect(ctx, cx - tw / 2, cy - 11 * k, tw, 22 * k, 11 * k);
-    this.bridgeSign = { x0: cx - tw / 2, y0: cy - 11 * k, x1: cx + tw / 2, y1: cy + 11 * k };
+    const sign = { x0: cx - tw / 2, y0: cy - 11 * k, x1: cx + tw / 2, y1: cy + 11 * k };
     ctx.fill();
     ctx.fillStyle = "#ffe7a8";
     ctx.fillText(text, cx, cy + 0.5 * k);
     ctx.restore();
+    return sign;
   }
 
   private drawFounderPosts() {
@@ -3473,7 +3624,7 @@ export class WorldRenderer {
     if (s < 1.2) {
       const taken: { x: number; y: number }[] = [];
       for (const d of w.districts) {
-        if (d.capital || this.fogTile[d.y * n + d.x]) continue;
+        if (d.capital || this.fogTile[tileAt(n, d.x, d.y)]) continue;
         const { px, py } = at(d.x, d.y);
         if (taken.some((q) => Math.abs(q.x - px) * s < 120 && Math.abs(q.y - py) * s < 24)) continue;
         taken.push({ x: px, y: py });
@@ -3485,6 +3636,11 @@ export class WorldRenderer {
       const { px, py } = at(this.fog.label.x, this.fog.label.y);
       pill("TERRA INCOGNITA", px, py - 30 * k, s > 0.3 ? 15 : 13, "#f4f7ff", "rgba(60,70,100,0.78)");
       pill("Uncharted · under the mist", px, py - 2 * k, 10, "#dfe6f5", "rgba(60,70,100,0.6)");
+    }
+    if (this.isle.veiled) {
+      const { px, py } = this.seaPoint(TOWER_AT.x, TOWER_AT.y);
+      pill(this.isleLabels[0], px, py - 150 - 15 * k, s > 0.3 ? 15 : 12, "#f4f7ff", "rgba(60,70,100,0.78)");
+      if (s > 0.09) pill(this.isleLabels[1], px, py - 150 + 13 * k, 10, "#dfe6f5", "rgba(60,70,100,0.6)");
     }
     // airports and stations
     if (s > 0.12) {

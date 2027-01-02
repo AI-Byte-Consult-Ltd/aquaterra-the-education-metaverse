@@ -266,6 +266,20 @@ export const REGIONS = {
     // charted, wild and green: meadows, fields, forests and mountains, no houses
     unveil: "bridge",
   },
+  signal: {
+    // Signal Isle (signalIsle.ts): cliffs, forests and palm shores in the colours of Expo Hills, under a cloud
+    // until the residents finish the city project of this name. Nobody lives there.
+    names: ["Signal Isle"],
+    ground: g([122, 180, 86], [98, 160, 82], [146, 196, 96], [158, 146, 130], [222, 224, 226], [240, 220, 170], [70, 132, 76]),
+    forest: 0.1,
+    lakes: 0,
+    area: 1,
+    houses: ["cottage"],
+    sea: true,
+    wild: true,
+    fog: true,
+    unveil: "signal",
+  },
 } satisfies Record<string, RegionSpec>;
 
 export type Biome = keyof typeof REGIONS;

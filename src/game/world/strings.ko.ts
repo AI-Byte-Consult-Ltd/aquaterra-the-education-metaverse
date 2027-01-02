@@ -53,6 +53,7 @@ export const ko: WorldStrings = {
     isles: "북쪽 섬",
     palms: "야자수 섬",
     incognita: "Terra Incognita",
+    signal: "Signal Isle",
     woodland: "큰 숲",
     dunes: "큰 사막",
     industrial: "산업 지대",

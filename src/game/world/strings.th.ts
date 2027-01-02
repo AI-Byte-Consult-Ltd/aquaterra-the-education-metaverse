@@ -54,6 +54,7 @@ export const th: WorldStrings = {
     isles: "หมู่เกาะเหนือ",
     palms: "หมู่เกาะปาล์ม",
     incognita: "Terra Incognita",
+    signal: "Signal Isle",
     woodland: "ป่าใหญ่",
     dunes: "ทะเลทรายใหญ่",
     industrial: "เขตอุตสาหกรรม",

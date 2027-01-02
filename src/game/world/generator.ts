@@ -12,6 +12,7 @@
  * The generator is pure and deterministic: the same seed gives the same world.
  */
 import { raiseExpo, type ExpoTile } from "../founders/expoLand";
+import { raiseSignalIsle } from "./signalIsle";
 import { streetNamer } from "./names";
 import { BIOMES, REGIONS, region, type Biome, type RegionSpec } from "./regions";
 import { EXPANSIONS, LATE_FROM, MARGIN, RING_AFTER } from "./expansions";
@@ -1990,6 +1991,7 @@ export function generateWorld(params: WorldParams = DEFAULT_WORLD): World {
     expansions,
   };
   raiseExpo(world, K.land, K.bridge);
+  if (lands >= EXPANSIONS.length) raiseSignalIsle(world, K);
   return world;
 }
 

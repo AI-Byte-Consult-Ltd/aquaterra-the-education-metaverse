@@ -54,6 +54,7 @@ export const ar: WorldStrings = {
     isles: "الجزر الشمالية",
     palms: "جزر النخيل",
     incognita: "الأرض المجهولة",
+    signal: "Signal Isle",
     woodland: "الغابة الكبرى",
     dunes: "الصحراء الكبرى",
     industrial: "صناعي",
