@@ -17,4 +17,6 @@ districts, travel and build-site exports, so they are not on the server and not 
 (`src/game/world/signalIsle.ts`). Run it right after the site with the isle is live. It also takes the 321 water
 plots under the isle out of the catalog and keeps the road over the bridge off sale.
 
+`isle-badge.sql` (one-off, rerun-safe): the badge Mist Lifter for everyone who gave to `signal`.
+
 Test: `python3 server/projects/test_projects.py` (scratch Postgres).

@@ -23,6 +23,9 @@ import { FounderBadge } from "@/game/founders/FounderBadge";
 import { useFounders } from "@/game/founders/useFounders";
 import { DefenderBadge } from "@/game/storm/DefenderBadge";
 import { fetchStorm } from "@/game/storm/api";
+import { fetchProjects } from "@/game/projects/api";
+import { MistBadge } from "@/game/projects/MistBadge";
+import { SIGNAL } from "@/game/world/signalIsle";
 import { PatronBadge } from "@/game/patrons/PatronBadge";
 import { uiStrings } from "@/game/ui/strings";
 import PlayGamesLink from "@/game/playgames/PlayGamesLink";
@@ -37,9 +40,11 @@ const Profile = () => {
   const founder = foundersData?.founders;
   const { wallet } = useEconomy();
   const [storms, setStorms] = useState(0);
+  const [mist, setMist] = useState(false);
   useEffect(() => {
     let live = true;
     if (session) void fetchStorm(session).then((r) => live && r.ok && setStorms(r.data.me?.defended ?? 0));
+    if (session) void fetchProjects(session).then((r) => live && r.ok && setMist(!!r.data.projects.find((p) => p.key === SIGNAL)?.gave));
     return () => {
       live = false;
     };
@@ -108,6 +113,7 @@ const Profile = () => {
                 <FounderBadge tier={founder?.tier ?? 0} n={founder?.mine} />
                 <PatronBadge on={foundersData?.patrons?.mine} />
                 <DefenderBadge storms={storms} />
+                <MistBadge on={mist} />
               </div>
               <p className="text-sm text-muted-foreground">{t.profileIntro}</p>
             </div>

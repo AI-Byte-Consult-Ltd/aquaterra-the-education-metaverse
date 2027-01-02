@@ -11,6 +11,7 @@ import AvatarPreview from "@/game/residents/AvatarPreview";
 import { useNobles } from "@/game/nobility/hooks";
 import { NobleMark } from "@/game/nobility/NobleMark";
 import { FounderBadge, GOLD_FRAME } from "@/game/founders/FounderBadge";
+import { MistBadge } from "@/game/projects/MistBadge";
 import { DefenderBadge } from "@/game/storm/DefenderBadge";
 import { framed, tierOf, useFounders } from "@/game/founders/useFounders";
 import { numberOf } from "@/game/hundred/state";
@@ -114,6 +115,7 @@ export default function ResidentCard({ handle, plotId, session, onClose }: { han
                   <FounderBadge tier={tierOf(founders, r.handle)} />
                   {numberOf(founders?.hundred, r.handle) > 0 && <span className="rounded-full border border-amber-300/60 bg-amber-300/15 px-2 py-0.5 font-semibold text-amber-200">{hundredStrings(language).title} · #{numberOf(founders?.hundred, r.handle)}</span>}
                   <DefenderBadge storms={r.stormsDefended} />
+                  <MistBadge on={r.mistLifter} />
                 </p>
                 {noble && <NobleMark noble={noble} />}
               </div>

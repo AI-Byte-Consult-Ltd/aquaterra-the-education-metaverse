@@ -34,6 +34,8 @@ export interface CityProject {
   builders: { name: string; handle: string | null; value: number; me: boolean }[];
   builderCount: number;
   mine: number | null;
+  /** with a session: I gave something, however small */
+  gave?: boolean;
 }
 export interface DistrictScore { name: string; people: number; jobs: number; score: number; level: number }
 export interface ProjectsView {

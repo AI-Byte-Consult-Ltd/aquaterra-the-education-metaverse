@@ -37,6 +37,8 @@ export interface ResidentInfo {
   founder: boolean;
   /** Storms held out, for the title of a defender. */
   stormsDefended?: number;
+  /** Gave to the bridge to Signal Isle. */
+  mistLifter?: boolean;
   office: string | null;
   /** null: this resident does not show their presence */
   online: boolean | null;
