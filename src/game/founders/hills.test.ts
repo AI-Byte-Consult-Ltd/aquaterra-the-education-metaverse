@@ -1,9 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { languages } from "@/i18n/translations";
 import { DEFAULT_WORLD, generateWorld } from "@/game/world/generator";
 import { tileAt } from "@/game/world/tiles";
-import { HILLS, HILLS_MID, HILLS_TILES, inHills, isHill, isHills } from "./hills";
+import { HILLS, HILLS_MID, HILLS_TILES, inHills, isHill, isHills, monumentOfPack } from "./hills";
 import { hillStrings } from "./hillStrings";
 import land from "./hillsLand.json";
 import { THING_KINDS } from "./hillsThings";
@@ -31,6 +31,14 @@ describe("Expo Hills", () => {
     expect(land.views).toHaveLength(4);
     for (const r of [0, 1, 2, 3]) for (const t of ["day", "night"]) expect(existsSync(`public/expo-hills/${r}-${t}.webp`)).toBe(true);
     for (const t of land.things) expect(THING_KINDS[t[0]]).toBeTruthy();
+  });
+
+  it("knows which monument a pack of the exchange buys", () => {
+    const sql = ["monuments", "hills"].map((f) => readFileSync(`server/founders/${f}.sql`, "utf8")).join("\n");
+    const packs = [...sql.matchAll(/^ {2}\('(\w+)', (\d+), 'mon_/gm)];
+    expect(packs).toHaveLength(26);
+    for (const [, id, pack] of packs) expect(monumentOfPack(Number(pack)), pack).toBe(id);
+    for (const other of [0, 1, 6, 10, 37]) expect(monumentOfPack(other)).toBeUndefined();
   });
 
   it("is found by its name", () => {

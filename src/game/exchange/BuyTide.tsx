@@ -15,6 +15,10 @@ import {
   sellOnMarket, withdrawToken, type ExchangeError, type ExchangeInfo, type Result, type MarketTrade, type Pack, type TideOrder,
 } from "./api";
 import { exchangeStrings } from "./strings";
+import { MonumentArt } from "@/game/founders/FounderArt";
+import { isHill, monumentOfPack } from "@/game/founders/hills";
+import { hillStrings } from "@/game/founders/hillStrings";
+import { monumentStrings } from "@/game/founders/monumentStrings";
 import { isStoreBuild } from "@/lib/storeBuild";
 import StoreTide, { lastDay } from "./StoreTide";
 import TidePromoBanner, { promoBonus, readPromo } from "./TidePromo";
@@ -97,6 +101,13 @@ const BuyTidePanel = () => {
   useEffect(() => {
     if (wantStarter && info) panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [wantStarter, info]);
+  // /wallet?pay=crypto, from a monument or a set that waits for a transfer: straight to the amount and the address, once.
+  const wantPay = params.get("pay") === "crypto";
+  const payBox = useRef<HTMLDivElement | null>(null);
+  const loaded = !!info;
+  useEffect(() => {
+    if (wantPay && loaded) (payBox.current ?? panel.current)?.scrollIntoView({ block: "start" });
+  }, [wantPay, loaded]);
 
   const waiting = (info?.orders ?? []).some((o) => o.status === "pending" && o.method !== "card") || (info?.trades ?? []).some((x) => x.status === "pending");
   useEffect(() => {
@@ -259,18 +270,27 @@ const BuyTidePanel = () => {
     );
   };
 
-  const OrderBox = ({ o }: { o: TideOrder }) => (
-    <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4">
-      <div className="text-sm font-semibold">{o.tide.toLocaleString("en")} TIDE</div>
-      <CopyLine label={t.sendExactly} value={`${micro(o.amount)} ${o.currency}`} />
-      <CopyLine label={t.toAddress} value={o.payTo ?? ""} />
-      <p className="text-xs text-muted-foreground">{t.network}</p>
-      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.until(when(o.expiresAt))}</span>
-        <button type="button" className={ghost} onClick={() => void run(`c${o.id}`, cancelOrder(session, o.id))}>{t.cancel}</button>
+  const OrderBox = ({ o }: { o: TideOrder }) => {
+    const monument = monumentOfPack(o.pack);
+    return (
+      <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4">
+        <div className="flex items-center gap-3">
+          {monument && <MonumentArt id={monument} className="h-16 w-16 shrink-0 rounded-lg" />}
+          <div>
+            {monument && <div className="font-display text-lg font-bold text-amber-100">{(isHill(monument) ? hillStrings(language).items[monument] : monumentStrings(language).items[monument])[0]}</div>}
+            <div className="text-sm font-semibold">{o.tide.toLocaleString("en")} TIDE</div>
+          </div>
+        </div>
+        <CopyLine label={t.sendExactly} value={`${micro(o.amount)} ${o.currency}`} />
+        <CopyLine label={t.toAddress} value={o.payTo ?? ""} />
+        <p className="text-xs text-muted-foreground">{t.network}</p>
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5"><Loader2 className="h-3.5 w-3.5 animate-spin" />{t.until(when(o.expiresAt))}</span>
+          <button type="button" className={ghost} onClick={() => void run(`c${o.id}`, cancelOrder(session, o.id))}>{t.cancel}</button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const TradeBox = ({ x }: { x: MarketTrade }) => (
     <div className="space-y-2 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4">
@@ -319,6 +339,9 @@ const BuyTidePanel = () => {
       {!info ? (
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       ) : (
+        <>
+        {/* an order that waits for a transfer stands over the tabs: nobody has to look for it */}
+        {openCrypto.length > 0 && <div ref={payBox} className="mb-4 scroll-mt-4 space-y-3">{openCrypto.map((o) => <OrderBox key={o.id} o={o} />)}</div>}
         <Tabs defaultValue={info.card ? "card" : info.crypto ? "crypto" : "market"}>
           <TabsList className="mb-4 flex h-auto flex-wrap justify-start">
             <TabsTrigger value="card" className="gap-1.5"><CreditCard className="h-4 w-4" />{t.tabs.card}</TabsTrigger>
@@ -347,7 +370,6 @@ const BuyTidePanel = () => {
                 {coin === "cro" && !info.cro && <span className="text-xs text-amber-300">{t.croOff}</span>}
               </div>
             )}
-            {openCrypto.map((o) => <OrderBox key={o.id} o={o} />)}
             <StarterOffer
               price={(p) => (!info.crypto ? null : coin === "usdt" ? `${usdt(p.usdtMicro)} USDT` : p.croMicro ? `${(p.croMicro / 1e6).toFixed(3)} CRO` : null)}
               action={(p) => void run(`pack${p.pack}`, buyByCrypto(session, p.pack, coin))}
@@ -447,6 +469,7 @@ const BuyTidePanel = () => {
             ))}
           </TabsContent>
         </Tabs>
+        </>
       )}
       {(info?.orders ?? []).length > 0 && (
         <div className="mt-5">

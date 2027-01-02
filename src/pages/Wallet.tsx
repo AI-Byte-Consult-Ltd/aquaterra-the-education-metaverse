@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { isStoreBuild } from "@/lib/storeBuild";
-import { Link } from "react-router-dom";
+import { Link, useNavigationType } from "react-router-dom";
 import { ArrowDownLeft, ArrowUpRight, Coins, Globe2, Loader2, MapPin, Send, Sparkles } from "lucide-react";
 import { plotPath } from "@/game/build/plotPath";
 import { BackLink } from "@/components/BackLink";
@@ -41,6 +41,13 @@ const Wallet = () => {
   const when = (iso: string) =>
     new Date(iso).toLocaleString(accountLocale(language), { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   const pct = useMemo(() => (rules.income_bp_per_day / 100).toLocaleString("en", { maximumFractionDigits: 2 }), [rules.income_bp_per_day]);
+
+  // opened from far down a long page, the wallet still starts at its top; Back keeps its place
+  const navigation = useNavigationType();
+  useEffect(() => {
+    if (navigation !== "POP") window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!session) return null;
 
