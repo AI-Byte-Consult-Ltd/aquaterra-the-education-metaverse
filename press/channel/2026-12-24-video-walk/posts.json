@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>Coat on, where shall we walk? 🧣</b>\n\nAround a small island, through the snowy village, or down the hill to the pier.\n\nShort walk or a long one? And what would you like to find on the way?\n\nAquaTerra World is free, with no ads: browser, Google Play, Microsoft Store.\n\nhttps://aquaterra.aibyteconsult.com",
+  "topic": "video-walk",
+  "due": "2026-12-24",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@cf65fe6e43ecabb5e11627ccfdce3fdfb82b9d0b/press/social/2026-12-24/video/walk-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "Coat on, where shall we walk? 🧣\n\nAround a small island, through the snowy village, or down the hill to the pier.\n\nShort walk or a long one? And what would you like to find on the way?\n\nAquaTerra World is free, with no ads: browser, Google Play, Microsoft Store.\naquaterra.aibyteconsult.com",
+  "topic": "video-walk",
+  "due": "2026-12-24",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@cf65fe6e43ecabb5e11627ccfdce3fdfb82b9d0b/press/social/2026-12-24/video/walk-sound.mp4"
+ }
+]

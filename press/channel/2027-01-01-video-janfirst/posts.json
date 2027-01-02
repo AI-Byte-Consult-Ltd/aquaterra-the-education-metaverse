@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>Good morning, 2027 ☀️</b>\n\n1 January, just before sunrise. The village is still asleep under the snow, the lights are still on, and nobody has walked down the road yet.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nEarly walk or back to sleep?\n\nhttps://aquaterra.aibyteconsult.com",
+  "topic": "video-janfirst",
+  "due": "2027-01-01",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@13f89c9931a4b944079d5ff58dcc5ca91154e2c0/press/social/2026-12-31/video/janfirst-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "Good morning, 2027 ☀️\n\n1 January, just before sunrise. The village is still asleep under the snow, the lights are still on, and nobody has walked down the road yet.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nEarly walk or back to sleep?\n\naquaterra.aibyteconsult.com",
+  "topic": "video-janfirst",
+  "due": "2027-01-01",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@13f89c9931a4b944079d5ff58dcc5ca91154e2c0/press/social/2026-12-31/video/janfirst-sound.mp4"
+ }
+]

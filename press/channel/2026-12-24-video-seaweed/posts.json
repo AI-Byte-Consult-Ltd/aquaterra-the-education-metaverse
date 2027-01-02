@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>Seaweed now grows in AquaTerra 🌿</b>\n\nPlant it on a water plot and it is ready in 8 hours. Then feed it to a field on land: that field gives 20% more, once per crop. No water plot? Buy seaweed on the City Market.\n\nNew today in the browser version.\n\nWhat would you grow with it: wheat, lavender or carrots?\n\nhttps://aquaterra.aibyteconsult.com",
+  "topic": "video-seaweed",
+  "due": "2026-12-24",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@db3abd4d0131bda7522cc147870b27fcdd1fad4d/press/social/2026-12-24/video/seaweed-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "Seaweed now grows in AquaTerra 🌿\n\nPlant it on a water plot and it is ready in 8 hours. Then feed it to a field on land: that field gives 20% more, once per crop. No water plot? Buy seaweed on the City Market.\n\nNew today in the browser version.\n\nWhat would you grow with it: wheat, lavender or carrots?\n\naquaterra.aibyteconsult.com",
+  "topic": "video-seaweed",
+  "due": "2026-12-24",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@db3abd4d0131bda7522cc147870b27fcdd1fad4d/press/social/2026-12-24/video/seaweed-sound.mp4"
+ }
+]

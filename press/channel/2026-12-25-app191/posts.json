@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>The new map is in the Android app 📱</b>\n\nVersion 1.9.1 is out on Google Play. Messages close by themselves or with a tap, news folds into a bell, and the map buttons fold into one. The update reaches phones gradually, so give it a little time.\n\nWhat else should we tidy up next?\n\nhttps://play.google.com/store/apps/details?id=com.aibyteconsult.aquaterra",
+  "topic": "app191",
+  "due": "2026-12-25",
+  "slot": 0,
+  "image_url": "https://raw.githubusercontent.com/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse/550406d2018129084df3d66100ed3b3f7d1f6876/press/channel/2026-12-25-app191/map.jpg"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "The new map is in the Android app 📱\n\nVersion 1.9.1 is out on Google Play. Messages close by themselves or with a tap, news folds into a bell, and the map buttons fold into one. The update reaches phones gradually, so give it a little time.\n\nWhat else should we tidy up next?\n\nhttps://play.google.com/store/apps/details?id=com.aibyteconsult.aquaterra",
+  "topic": "app191",
+  "due": "2026-12-25",
+  "slot": 0,
+  "image_url": "https://raw.githubusercontent.com/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse/550406d2018129084df3d66100ed3b3f7d1f6876/press/channel/2026-12-25-app191/map.jpg"
+ }
+]

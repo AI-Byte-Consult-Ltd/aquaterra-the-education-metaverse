@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>Tap a neighbour and say hello 👋</b>\n\nA card shows who they are and what they own. Then you can offer to buy, sell or swap. If they say no, your TIDE comes back. (Robin in the video is our test neighbour.)\n\nNew today in the browser version.\n\nWhat would you trade first: a house by the sea or a field of wheat?\n\nhttps://aquaterra.aibyteconsult.com",
+  "topic": "video-card",
+  "due": "2026-12-24",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@db3abd4d0131bda7522cc147870b27fcdd1fad4d/press/social/2026-12-24/video/card-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "Tap a neighbour and say hello 👋\n\nA card shows who they are and what they own. Then you can offer to buy, sell or swap. If they say no, your TIDE comes back. (Robin in the video is our test neighbour.)\n\nNew today in the browser version.\n\nWhat would you trade first: a house by the sea or a field of wheat?\n\naquaterra.aibyteconsult.com",
+  "topic": "video-card",
+  "due": "2026-12-24",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@db3abd4d0131bda7522cc147870b27fcdd1fad4d/press/social/2026-12-24/video/card-sound.mp4"
+ }
+]
