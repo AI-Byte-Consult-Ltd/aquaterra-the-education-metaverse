@@ -13,4 +13,8 @@ Terra Incognita itself is client-side: `src/game/world/expansions.ts` (entry "Te
 `incognita` with `fog`), `src/game/world/fog.ts`. Its plots and districts are left out of the land registry,
 districts, travel and build-site exports, so they are not on the server and not on sale.
 
+`isle.sql` (one-off, rerun-safe) opens the second project, `signal`: Signal Isle and its stone bridge
+(`src/game/world/signalIsle.ts`). Run it right after the site with the isle is live. It also takes the 321 water
+plots under the isle out of the catalog and keeps the road over the bridge off sale.
+
 Test: `python3 server/projects/test_projects.py` (scratch Postgres).

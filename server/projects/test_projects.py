@@ -239,4 +239,43 @@ law("district_town", 3)
 d = {x["name"]: x for x in P(action="projects")["districts"]}
 check(d["Greenhaven"]["level"] == 2, f"Greenhaven becomes a Town {d}")
 
+# --- Signal Isle: a second project, its plots leave the catalog, its road is not for sale
+for f in [("roads", "roads.sql"), ("limits", "limits.sql"), ("roads", "bridge.sql")]:
+    load(os.path.join(ROOT, "server", *f))
+ISLE = os.path.join(HERE, "isle.sql")
+psql("""INSERT INTO aquaterra_plots (id, address, district, tiles, price) VALUES
+  (5225, 'Water Plot 10-10', 'Open water', 9, 300), (9454, 'Water Plot 11-10', 'Open water', 9, 300), (5226, 'Water Plot 12-10', 'Open water', 9, 300)""")
+psql("INSERT INTO aquaterra_plot_owners (plot_id, owner, price_paid) VALUES (9454, 'bob@x', 300)")
+r = subprocess.run(BASE + ["-d", DB, "-1", "-f", ISLE], capture_output=True, text=True)
+check(r.returncode and "have an owner" in r.stderr, f"stops when a plot has an owner {r.stderr}")
+check(psql("SELECT count(*) FROM aquaterra_city_projects") == "1", "and changes nothing")
+psql("DELETE FROM aquaterra_plot_owners WHERE plot_id = 9454")
+load(ISLE)
+check(psql("SELECT string_agg(id::text, ',') FROM aquaterra_plots WHERE id > 5000") == "5226", "only the plots under the isle leave")
+psql("INSERT INTO aquaterra_plots (id, address, district, tiles, price) VALUES (5225, 'Signal Isle 1', 'Signal Isle', 50, 3000)")
+load(ISLE)
+check(psql("SELECT count(*) FROM aquaterra_plots WHERE id = 5225") == "1", "a second run leaves the land of the isle alone")
+
+psql("INSERT INTO aquaterra_districts (id, name, biome, land) VALUES (15, 'Goldgrass Plains', 'steppe', 'Continent'), (16, 'Next', 'steppe', 'Continent'), (65, 'Signal Isle', 'signal', 'Signal Isle') ON CONFLICT DO NOTHING")
+psql("INSERT INTO aquaterra_travel_routes (mode, a, b, dist) VALUES ('car', 15, 65, 82), ('car', 15, 16, 30) ON CONFLICT DO NOTHING")
+psql("SELECT aquaterra_roads_sync()")
+check(psql("SELECT count(*) FROM aquaterra_roads WHERE id = 'road:15-65'") == "0", "the road to the isle is not for sale")
+check(psql("SELECT count(*) FROM aquaterra_roads WHERE id = 'road:15-16'") == "1", "other roads still are")
+
+v = P("ann", action="projects")["projects"]
+check([x["key"] for x in v] == ["bridge", "signal"] and v[1]["status"] == "open" and len(v[1]["parts"]) == 8, f"second project open {v}")
+check(P("ann", action="briefing")["project"]["key"] == "signal", "the briefing calls for the open project")
+psql("SELECT aquaterra_move('treasury', 'ann@x', 30000, 'grant', NULL, 'Grant', NULL)")
+for g in ["bricks", "steel", "glass", "concrete", "materials", "wheat", "carrot", "shrimp"]:
+    put("ann", g, 50000)
+parts = {p["good"] or "tide": p["goal"] for p in v[1]["parts"]}
+for i, (g, goal) in enumerate(parts.items()):
+    check(P("ann", action="projects")["projects"][1]["status"] == "open", "the cloud stays until every part is full")
+    r = P("ann", action="give", project="signal", crop=g, units=goal)
+    check(r["ok"], f"give {g} {r}")
+b = P(action="projects")["projects"][1]
+check(b["status"] == "done" and b["doneAt"] and float(b["pct"]) == 1, f"done by itself {b}")
+load(ISLE)
+check(P(action="projects")["projects"][1]["status"] == "done", "a later run does not open it again")
+
 print(f"OK: {passed} checks")

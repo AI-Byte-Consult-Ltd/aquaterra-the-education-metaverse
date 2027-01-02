@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
 import { buildNetwork, isleAt, isleEnds, tilePath } from "../travel/network";
 import { landRegistry, NOT_FOR_SALE } from "../economy/pricing";
@@ -64,5 +65,13 @@ describe("Signal Isle", () => {
     expect(isFogDistrict(w, isle.id)).toBe(true);
     setProjectsDone(["bridge", SIGNAL]);
     expect(isFogDistrict(w, isle.id)).toBe(false);
+  });
+
+  it("the server takes the same plots off sale and the same road", () => {
+    const sql = readFileSync("server/projects/isle.sql", "utf8");
+    const ids = sql.match(/ARRAY\[([\d,\s]+)\]/)![1].split(",").map(Number);
+    expect(ids).toEqual(plots.map((p) => p.id).sort((a, b) => a - b));
+    const e = isleEnds(w)!;
+    expect(sql).toContain(`NOT (r.a = ${e.a} AND r.b = ${e.b})`);
   });
 });
