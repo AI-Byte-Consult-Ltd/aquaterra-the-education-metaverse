@@ -269,6 +269,20 @@ psql("SELECT aquaterra_move('treasury', 'ann@x', 30000, 'grant', NULL, 'Grant', 
 for g in ["bricks", "steel", "glass", "concrete", "materials", "wheat", "carrot", "shrimp"]:
     put("ann", g, 50000)
 parts = {p["good"] or "tide": p["goal"] for p in v[1]["parts"]}
+# --- gifts are voluntary and bring the badge Mist Lifter
+load(os.path.join(ROOT, "server", "residents", "residents.sql"))
+psql("CREATE OR REPLACE FUNCTION aquaterra_resident_card(me text, who text) RETURNS jsonb LANGUAGE sql STABLE AS 'SELECT jsonb_build_object(''founder'', p.role = ''founder'', ''name'', p.display_name) FROM aquaterra_players p WHERE p.email = who'")
+before = psql("SELECT jsonb_object_agg(account, balance) FROM aquaterra_wallets")
+put("bob", "tomato", 5)
+check(P("bob", action="give", project="signal", crop="food", units=1)["ok"], "a tiny gift before the badge exists")
+for _ in range(2):
+    load(os.path.join(HERE, "isle-badge.sql"))
+v2 = P("bob", action="projects")["projects"]
+check(v2[1]["gave"] and v2[0]["gave"], f"bob gave to both {v2[1]}")
+check(not P("ann", action="projects")["projects"][1]["gave"] and not P(action="projects")["projects"][1]["gave"], "ann and guests did not")
+card = lambda who: J(f"SELECT aquaterra_resident_card('ann@x', '{who}@x')")
+check(card("bob")["mistLifter"] and not card("ann")["mistLifter"] and card("bob")["name"] == "Bob", "the badge is on the card of bob only")
+check(psql("SELECT jsonb_object_agg(account, balance) FROM aquaterra_wallets") == before, "the open project takes no Tide from anyone by itself")
 for i, (g, goal) in enumerate(parts.items()):
     check(P("ann", action="projects")["projects"][1]["status"] == "open", "the cloud stays until every part is full")
     r = P("ann", action="give", project="signal", crop=g, units=goal)
