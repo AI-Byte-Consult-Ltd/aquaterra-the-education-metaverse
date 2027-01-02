@@ -1,0 +1,20 @@
+[
+ {
+  "sort": 0,
+  "channel": "tg_channel",
+  "text": "<b>All aboard for the north 🚆</b>\n\nThe train leaves First Light City at four in the afternoon, runs past the chimneys and the white streets, and gets to Ember Fields when the lanterns are already lit. The snow stays until 5 January.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nWhat do you do on a train: read, sleep or look out of the window?\n\nhttps://aquaterra.aibyteconsult.com/world/",
+  "topic": "video-northtrain",
+  "due": "2027-01-02",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@34553c2960a373643c22c001c421a39ede706ed9/press/social/2027-01-03/video/northtrain-sound.mp4"
+ },
+ {
+  "sort": 1,
+  "channel": "threads_aquaterra",
+  "text": "All aboard for the north 🚆\n\nThe train leaves First Light City at four in the afternoon, runs past the chimneys and the white streets, and gets to Ember Fields when the lanterns are already lit. The snow stays until 5 January.\n\nAquaTerra World is free, with no ads. In the browser and in the Android app.\n\nWhat do you do on a train: read, sleep or look out of the window?\n\naquaterra.aibyteconsult.com/world/",
+  "topic": "video-northtrain",
+  "due": "2027-01-02",
+  "slot": 0,
+  "image_url": "https://cdn.jsdelivr.net/gh/AI-Byte-Consult-Ltd/aquaterra-the-education-metaverse@34553c2960a373643c22c001c421a39ede706ed9/press/social/2027-01-03/video/northtrain-sound.mp4"
+ }
+]
