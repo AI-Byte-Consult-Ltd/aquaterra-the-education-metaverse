@@ -1,0 +1,125 @@
+<en-US>
+• An uncharted island has appeared under a cloud. Only the tip of a glass tower blinks above it.
+• Build a stone bridge to it together. Everyone who gives earns a badge, and the mist lifts when all is collected.
+• City Mind now calls you by your own name.
+</en-US>
+<zh-CN>
+• 云雾之下出现了一座未知岛屿，只有玻璃高塔的塔尖在云上闪烁。
+• 一起建造通往它的石桥。每位捐献者都会获得徽章，一切集齐后迷雾便会散去。
+• City Mind 现在会用你自己的名字称呼你。
+</zh-CN>
+<zh-TW>
+• 雲霧之下出現了一座未知島嶼，只有玻璃高塔的塔尖在雲上閃爍。
+• 一起建造通往它的石橋。每位捐獻者都會獲得徽章，一切集齊後迷霧便會散去。
+• City Mind 現在會用你自己的名字稱呼你。
+</zh-TW>
+<hi-IN>
+• बादल के नीचे एक अनजान द्वीप प्रकट हुआ है। ऊपर बस काँच की मीनार का सिरा टिमटिमाता है।
+• मिलकर वहाँ तक पत्थर का पुल बनाएँ। योगदान देने वाले हर व्यक्ति को बैज मिलता है, और सब जमा होने पर धुंध छँट जाती है।
+• City Mind अब आपको आपके अपने नाम से बुलाता है।
+</hi-IN>
+<es-ES>
+• Ha aparecido una isla inexplorada bajo una nube. Solo asoma la punta de una torre de cristal.
+• Construid juntos un puente de piedra hasta ella. Quien aporta gana una insignia, y la niebla se levanta cuando todo está reunido.
+• City Mind ya te llama por tu nombre.
+</es-ES>
+<es-419>
+• Apareció una isla inexplorada bajo una nube. Solo asoma la punta de una torre de cristal.
+• Construyan juntos un puente de piedra hasta ella. Quien aporta gana una insignia, y la niebla se levanta cuando todo está reunido.
+• City Mind ya te llama por tu nombre.
+</es-419>
+<ar>
+• ظهرت جزيرة مجهولة تحت سحابة، ولا يومض فوقها إلا رأس برج زجاجي.
+• ابنوا معًا جسرًا حجريًا إليها. كل من يساهم ينال شارة، وينقشع الضباب حين يكتمل جمع كل شيء.
+• أصبح City Mind يناديك باسمك.
+</ar>
+<fr-FR>
+• Une île inexplorée est apparue sous un nuage. Seule la pointe d'une tour de verre clignote au-dessus.
+• Construisez ensemble un pont de pierre pour la rejoindre. Chaque donateur reçoit un badge, et la brume se lève quand tout est réuni.
+• City Mind vous appelle désormais par votre nom.
+</fr-FR>
+<bn-BD>
+• মেঘের নিচে এক অজানা দ্বীপ দেখা দিয়েছে। উপরে শুধু একটি কাচের টাওয়ারের চূড়া মিটমিট করে।
+• সবাই মিলে সেখানে যাওয়ার পাথরের সেতু গড়ুন। যারা দান করে তারা সবাই ব্যাজ পায়, আর সব জোগাড় হলে কুয়াশা সরে যায়।
+• City Mind এখন আপনাকে আপনার নিজের নামে ডাকে।
+</bn-BD>
+<pt-BR>
+• Uma ilha inexplorada surgiu sob uma nuvem. Só a ponta de uma torre de vidro pisca acima dela.
+• Construam juntos uma ponte de pedra até ela. Quem contribui ganha um emblema, e a névoa se levanta quando tudo estiver reunido.
+• A City Mind agora chama você pelo seu nome.
+</pt-BR>
+<pt-PT>
+• Surgiu uma ilha inexplorada debaixo de uma nuvem. Só a ponta de uma torre de vidro pisca por cima.
+• Construam juntos uma ponte de pedra até ela. Quem contribui ganha um emblema, e a névoa levanta quando tudo estiver reunido.
+• A City Mind trata-o agora pelo seu nome.
+</pt-PT>
+<ur>
+• بادل کے نیچے ایک انجان جزیرہ نمودار ہوا ہے۔ اوپر صرف شیشے کے مینار کی نوک ٹمٹماتی ہے۔
+• مل کر وہاں تک پتھر کا پل بنائیں۔ حصہ ڈالنے والے ہر فرد کو بیج ملتا ہے، اور سب جمع ہونے پر دھند چھٹ جاتی ہے۔
+• City Mind اب آپ کو آپ کے اپنے نام سے پکارتا ہے۔
+</ur>
+<id>
+• Pulau tak terpetakan muncul di bawah awan. Hanya ujung menara kaca yang berkedip di atasnya.
+• Bangun jembatan batu ke sana bersama-sama. Setiap penyumbang mendapat lencana, dan kabut terangkat saat semuanya terkumpul.
+• City Mind kini memanggilmu dengan namamu sendiri.
+</id>
+<de-DE>
+• Unter einer Wolke ist eine unbekannte Insel aufgetaucht. Nur die Spitze eines Glasturms blinkt darüber.
+• Baut gemeinsam eine Steinbrücke dorthin. Wer etwas beisteuert, erhält ein Abzeichen, und der Nebel hebt sich, wenn alles gesammelt ist.
+• City Mind nennt dich jetzt bei deinem Namen.
+</de-DE>
+<ja-JP>
+• 雲の下に未踏の島が現れました。見えるのは、点滅するガラスの塔の先端だけ。
+• みんなで島へ石の橋を架けましょう。寄付した人は全員バッジを獲得。すべて集まると霧が晴れます。
+• City Mind があなたを自分の名前で呼ぶようになりました。
+</ja-JP>
+<mr-IN>
+• ढगाखाली एक अज्ञात बेट दिसले आहे. वर फक्त काचेच्या मनोऱ्याचे टोक लुकलुकते.
+• एकत्र मिळून तिथपर्यंत दगडी पूल बांधा. योगदान देणाऱ्या प्रत्येकाला बॅज मिळतो आणि सर्व जमा झाल्यावर धुके विरते.
+• City Mind आता तुम्हाला तुमच्या नावाने हाक मारतो.
+</mr-IN>
+<vi>
+• Một hòn đảo chưa ai khám phá đã hiện ra dưới đám mây. Chỉ có đỉnh tháp kính nhấp nháy phía trên.
+• Hãy cùng nhau xây cầu đá tới đảo. Ai đóng góp cũng nhận huy hiệu, và sương sẽ tan khi góp đủ mọi thứ.
+• City Mind giờ gọi bạn bằng đúng tên của bạn.
+</vi>
+<te-IN>
+• మేఘం కింద ఒక తెలియని ద్వీపం కనిపించింది. పైన గాజు టవర్ కొన మాత్రమే మెరుస్తోంది.
+• అందరూ కలిసి అక్కడికి రాతి వంతెన నిర్మించండి. విరాళం ఇచ్చిన ప్రతి ఒక్కరికీ బ్యాడ్జ్ వస్తుంది, అన్నీ సమకూరినప్పుడు పొగమంచు తొలగిపోతుంది.
+• City Mind ఇప్పుడు మిమ్మల్ని మీ పేరుతో పిలుస్తుంది.
+</te-IN>
+<tr-TR>
+• Bir bulutun altında keşfedilmemiş bir ada belirdi. Üstünde yalnızca cam bir kulenin ucu yanıp sönüyor.
+• Oraya birlikte taş bir köprü kurun. Katkı veren herkes rozet kazanır, her şey toplandığında sis kalkar.
+• City Mind artık sana kendi adınla sesleniyor.
+</tr-TR>
+<th>
+• เกาะที่ยังไม่มีใครสำรวจปรากฏขึ้นใต้เมฆ เห็นเพียงยอดหอคอยแก้วกะพริบอยู่ด้านบน
+• มาช่วยกันสร้างสะพานหินไปที่เกาะ ทุกคนที่บริจาคได้รับเหรียญตรา และหมอกจะจางไปเมื่อรวบรวมครบ
+• City Mind เรียกคุณด้วยชื่อของคุณเองแล้ว
+</th>
+<ta-IN>
+• மேகத்தின் கீழ் ஒரு அறியப்படாத தீவு தோன்றியுள்ளது. மேலே கண்ணாடிக் கோபுரத்தின் நுனி மட்டும் மின்னுகிறது.
+• அங்கே செல்ல அனைவரும் சேர்ந்து கற்பாலம் கட்டுங்கள். பங்களிக்கும் ஒவ்வொருவருக்கும் பேட்ஜ் கிடைக்கும், எல்லாம் சேர்ந்ததும் மூடுபனி விலகும்.
+• City Mind இப்போது உங்களை உங்கள் பெயரால் அழைக்கிறது.
+</ta-IN>
+<ko-KR>
+• 구름 아래 미지의 섬이 나타났습니다. 유리 탑의 꼭대기만 그 위로 깜박입니다.
+• 섬으로 가는 돌다리를 함께 놓으세요. 기부한 모두가 배지를 받고, 모든 것이 모이면 안개가 걷힙니다.
+• 이제 City Mind가 당신의 이름을 불러 줍니다.
+</ko-KR>
+<fil>
+• May lumitaw na di-pa-nagagalugad na isla sa ilalim ng ulap. Dulo lang ng toreng salamin ang kumikislap sa ibabaw.
+• Sama-samang magtayo ng tulay na bato papunta roon. May badge ang bawat nagbigay, at mapapawi ang hamog kapag naipon na ang lahat.
+• Tinatawag ka na ng City Mind sa sarili mong pangalan.
+</fil>
+<it-IT>
+• Un'isola inesplorata è apparsa sotto una nuvola. Solo la punta di una torre di vetro lampeggia sopra.
+• Costruite insieme un ponte di pietra per raggiungerla. Chi contribuisce riceve un distintivo, e la nebbia si alza quando tutto è raccolto.
+• City Mind ora ti chiama per nome.
+</it-IT>
+<bg>
+• Под облак се появи непознат остров. Над него мига само върхът на стъклена кула.
+• Построете заедно каменен мост до него. Всеки, който даде нещо, получава значка, а мъглата се вдига, когато всичко е събрано.
+• City Mind вече ви нарича с вашето име.
+</bg>
