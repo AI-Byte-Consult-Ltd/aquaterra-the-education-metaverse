@@ -54,6 +54,7 @@ export const tr: WorldStrings = {
     isles: "Kuzey adaları",
     palms: "Palmiye adaları",
     incognita: "Terra Incognita",
+    signal: "Signal Isle",
     woodland: "Büyük orman",
     dunes: "Büyük çöl",
     industrial: "Sanayi",

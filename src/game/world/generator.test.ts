@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ISLE_NAME } from "./signalIsle";
 import { EXPANSIONS, LATE_FROM } from "./expansions";
 import { DEFAULT_WORLD, KINDS, WATER_CELL, findPlotByAddress, findStreets, generateWorld, type Kind } from "./generator";
 import { buildingsFor } from "./buildings";
@@ -7,6 +8,9 @@ import { region } from "./regions";
 const world = generateWorld(DEFAULT_WORLD);
 const n = world.size;
 const kindAt = (i: number): Kind => KINDS[world.kind[i]];
+
+/** Plots that rose as Signal Isle keep their number and lose their address (signalIsle.test.ts). */
+const onIsle = (p: { address: string }) => p.address.startsWith(ISLE_NAME);
 
 describe("world generator", () => {
   it("is deterministic for the same seed and changes with the seed", () => {
@@ -168,7 +172,7 @@ describe("world generator", () => {
     // street plots and islands come first, in the same order as before, so old ?plot=<id> links still work
     const firstLot = world.plots.findIndex((p) => p.address.startsWith("Lot ") || p.water);
     expect(firstLot).toBe(1669);
-    expect(world.plots.slice(firstLot).every((p) => p.address.startsWith("Lot ") || p.water || p.ground)).toBe(true);
+    expect(world.plots.slice(firstLot).every((p) => p.address.startsWith("Lot ") || p.water || p.ground || onIsle(p))).toBe(true);
   });
 
   it("divides all land into plots: nothing buildable is left without one", () => {
@@ -207,7 +211,7 @@ describe("world generator", () => {
 
   it("keeps every plot id when a late land rises (the server's registry is keyed by id)", () => {
     const before = generateWorld({ ...DEFAULT_WORLD, lands: LATE_FROM });
-    for (const p of before.plots) expect(world.plots[p.id].address, String(p.id)).toBe(p.address);
+    for (const p of before.plots) if (!onIsle(world.plots[p.id])) expect(world.plots[p.id].address, String(p.id)).toBe(p.address);
     // water plots under the new islands keep at least four tiles of water
     for (const p of world.plots) if (p.water) expect(p.tiles.length).toBeGreaterThanOrEqual(4);
   });
@@ -257,7 +261,7 @@ describe("world generator", () => {
     const before = generateWorld({ ...DEFAULT_WORLD, lands: 5 });
     for (const p of before.plots) {
       const q = world.plots[p.id];
-      expect(q.address).toBe(p.address);
+      if (!onIsle(q)) expect(q.address).toBe(p.address);
       if (!p.water) expect(q.tiles).toEqual(p.tiles);
       else expect(q.tiles.length).toBeGreaterThanOrEqual(4);
     }

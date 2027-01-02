@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tileX, tileY } from "./tiles";
 import { builtBuilding, buildingsFor, designTower, hasHouse, isCentre, LEVEL_FLOORS, starterKind, STYLES, TOWER_CHOICES, towerChoice, towerFootprint, TOWER_MAX_SIDE, towerSite, TOWER_DESIGNS } from "./buildings";
 import { ERA_BASE } from "./eras";
 import { SIGNATURES } from "./signature";
@@ -78,7 +79,7 @@ describe("building preview", () => {
       const tiles = towerFootprint(world, plot);
       const inside = new Set(plot.tiles);
       expect(tiles.every((t) => inside.has(t)), `plot ${plot.id}`).toBe(true);
-      const xs = tiles.map((t) => t % n), ys = tiles.map((t) => Math.floor(t / n));
+      const xs = tiles.map((t) => tileX(n, t)), ys = tiles.map((t) => tileY(n, t));
       const w = Math.max(...xs) - Math.min(...xs) + 1, d = Math.max(...ys) - Math.min(...ys) + 1;
       expect(w * d).toBe(tiles.length);
       expect(Math.max(w, d)).toBeLessThanOrEqual(TOWER_MAX_SIDE);

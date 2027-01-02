@@ -64,6 +64,7 @@ const SCENES: Record<Biome, Spot[]> = {
   isles: [[peak("#7c8f7a", "#b9d49a"), 54, 54], [tree, 26, 64], [house("#2476c7", "#fffaf0"), 58, 78]],
   palms: [[palm, 50, 48], [palm, 28, 62], [palm, 72, 64], [palm, 48, 80]],
   incognita: [[peak("#7f8a90", "#e6ecf4"), 54, 54], [fir, 26, 64], [tree, 74, 68], [fir, 48, 80]],
+  signal: [[peak("#9e9282", "#dee0e2"), 54, 54], [fir, 26, 64], [tree, 74, 68], [fir, 48, 80]],
 };
 const WET: Biome[] = ["wetland"];
 

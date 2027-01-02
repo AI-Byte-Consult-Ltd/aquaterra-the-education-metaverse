@@ -11,6 +11,8 @@ import { farmStrings, goodName } from "@/game/farm/strings";
 import { industryStrings } from "@/game/industry/strings";
 import { LEVELS, fetchProjects, giveToProject, type CityProject, type ProjectError, type ProjectPart, type ProjectsView } from "@/game/projects/api";
 import { projectStrings } from "@/game/projects/strings";
+import { isleStrings } from "@/game/projects/isleStrings";
+import { SIGNAL } from "@/game/world/signalIsle";
 
 /** /projects: what the whole city builds together (the Bridge to Terra Incognita), district levels and my rank. */
 const Projects = () => {
@@ -57,7 +59,7 @@ const Projects = () => {
           )}
 
           {data.projects.map((p) => {
-            const info = t.projects[p.key] ?? { name: p.key, label: p.key, body: "" };
+            const info = (p.key === SIGNAL ? isleStrings(language) : t.projects[p.key]) ?? { name: p.key, label: p.key, body: "" };
             const pct = Math.floor(p.pct * 100);
             return (
               <section key={p.key} className="space-y-4 overflow-hidden rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/10 via-card/80 to-slate-500/10 p-5">

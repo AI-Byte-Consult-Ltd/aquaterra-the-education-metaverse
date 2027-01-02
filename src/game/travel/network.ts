@@ -17,9 +17,10 @@
  * only plans and animates the trip.
  */
 import { KINDS, type Kind, type World } from "../world/generator";
-import { onDisk, tileAt, tileCount, tileX, tileY } from "../world/tiles";
+import { inRing, onDisk, tileAt, tileCount, tileX, tileY } from "../world/tiles";
 import { MinHeap } from "../world/noise";
 import { bridgeSite } from "../world/fog";
+import { ISLE_BRIDGE, SIGNAL } from "../world/signalIsle";
 
 export type Mode = "walk" | "car" | "train" | "ferry" | "plane" | "boat";
 /** Modes of the lines between districts (travel.json routes). */
@@ -121,20 +122,25 @@ export function isles(world: World): Int32Array {
   const hit = islesCache.get(world);
   if (hit) return hit;
   const n = world.size;
-  const id = new Int32Array(n * n).fill(-1);
+  const N = tileCount(n);
+  const id = new Int32Array(N).fill(-1);
   const q: number[] = [];
-  for (let s = 0; s < n * n; s++) {
-    if (id[s] >= 0 || WATER.has(world.kind[s])) continue;
+  // islands that residents raised in the ring are no land to the travel server
+  const land = (i: number) => !WATER.has(world.kind[i]) && !(inRing(n, i) && world.raised?.has(i));
+  for (let s = 0; s < N; s++) {
+    if (id[s] >= 0 || !land(s)) continue;
     id[s] = s;
     q.push(s);
     while (q.length) {
       const i = q.pop()!;
-      const x = i % n;
-      const y = (i - x) / n;
-      if (x > 0 && id[i - 1] < 0 && !WATER.has(world.kind[i - 1])) (id[i - 1] = s), q.push(i - 1);
-      if (x < n - 1 && id[i + 1] < 0 && !WATER.has(world.kind[i + 1])) (id[i + 1] = s), q.push(i + 1);
-      if (y > 0 && id[i - n] < 0 && !WATER.has(world.kind[i - n])) (id[i - n] = s), q.push(i - n);
-      if (y < n - 1 && id[i + n] < 0 && !WATER.has(world.kind[i + n])) (id[i + n] = s), q.push(i + n);
+      const x = tileX(n, i);
+      const y = tileY(n, i);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const j = tileAt(n, x + dx, y + dy);
+        if (j < 0 || id[j] >= 0 || !land(j)) continue;
+        id[j] = s;
+        q.push(j);
+      }
     }
   }
   islesCache.set(world, id);
@@ -150,13 +156,13 @@ export function isleAt(world: World, x: number, y: number): number {
   const n = world.size;
   const ix = Math.round(x);
   const iy = Math.round(y);
-  if (ix < 0 || iy < 0 || ix >= n || iy >= n) return -1;
+  const here = tileAt(n, ix, iy);
+  if (here < 0) return -1;
   const id = isles(world);
-  if (id[iy * n + ix] >= 0) return id[iy * n + ix];
+  if (id[here] >= 0) return id[here];
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
-    const nx = ix + dx;
-    const ny = iy + dy;
-    if (nx >= 0 && ny >= 0 && nx < n && ny < n && id[ny * n + nx] >= 0) return id[ny * n + nx];
+    const j = tileAt(n, ix + dx, iy + dy);
+    if (j >= 0 && id[j] >= 0) return id[j];
   }
   return -1;
 }
@@ -166,13 +172,22 @@ export const boatDist = (a: { x: number; y: number }, b: { x: number; y: number 
   Math.max(1, Math.round(Math.hypot(Math.round(a.x) - Math.round(b.x), Math.round(a.y) - Math.round(b.y))));
 
 const spans = new WeakMap<World, Set<number>>();
-/** Tiles under the Bridge to Terra Incognita, shore to shore: a car drives over them, along the bridge only. */
+/** The district of Signal Isle, or -1 in a world without it. */
+const isleDistrict = (world: World) => world.districts.findIndex((d) => d.biome === SIGNAL);
+/** The stone bridge to Signal Isle as a road: Goldgrass Plains and the isle. */
+export const isleEnds = (world: World) => {
+  const b = isleDistrict(world);
+  return b < 0 ? null : { a: world.district[tileAt(world.size, ISLE_BRIDGE.from.x, ISLE_BRIDGE.from.y)], b };
+};
+
+/** Tiles under the Bridge to Terra Incognita and the one to Signal Isle, shore to shore: a car drives over them, along the bridge only. */
 export function bridgeSpan(world: World): Set<number> {
   const hit = spans.get(world);
   if (hit) return hit;
   const out = new Set<number>();
   const site = bridgeSite(world);
   if (site) for (let x = site.to.x; x <= site.from.x; x++) out.add(tileAt(world.size, x, site.from.y));
+  if (isleDistrict(world) >= 0) for (let x = ISLE_BRIDGE.to.x; x <= ISLE_BRIDGE.from.x; x++) out.add(tileAt(world.size, x, ISLE_BRIDGE.from.y));
   spans.set(world, out);
   return out;
 }
@@ -256,7 +271,7 @@ const FERRY_RANGE = 180;
 
 const centreTile = (world: World, d: number) => {
   const c = world.districts[d];
-  return c.capital ? (world.center + 5) * world.size + world.center : c.y * world.size + c.x;
+  return c.capital ? (world.center + 5) * world.size + world.center : tileAt(world.size, c.x, c.y);
 };
 
 /** Land of a district: 0 the continent, 1 Oceania, 2+ the lands of expansions.ts. */
@@ -265,7 +280,7 @@ export const landOf = (world: World, d: number) => world.zone[centreTile(world, 
 /** Where a district's drop stands when it is "in town": the town square (for First Light, the plaza in front of the tower). */
 export const districtCentre = (world: World, d: number) => {
   const i = centreTile(world, d);
-  return { x: i % world.size, y: Math.floor(i / world.size) };
+  return { x: tileX(world.size, i), y: tileY(world.size, i) };
 };
 
 export function buildNetwork(world: World): Network {
@@ -283,6 +298,8 @@ export function buildNetwork(world: World): Network {
   // --- harbours: the open-sea shore nearest each town
   const sea = openSea(world);
   for (const d of D) {
+    // nobody lives on Signal Isle: it has no harbour, the way there is the bridge
+    if (d.biome === SIGNAL) continue;
     const c = centreTile(world, d.id);
     const cx = c % n;
     const cy = (c - cx) / n;
@@ -338,6 +355,13 @@ export function buildNetwork(world: World): Network {
   if (bridgeSpan(world).size) {
     const p = steps(tilePath(world, "car", centreTile(world, BRIDGE_ENDS.a), centreTile(world, BRIDGE_ENDS.b)));
     if (p !== null) add("car", BRIDGE_ENDS.a, BRIDGE_ENDS.b, p);
+  }
+
+  // --- the stone bridge, the only road to Signal Isle
+  const isle = isleEnds(world);
+  if (isle) {
+    const p = steps(tilePath(world, "car", centreTile(world, isle.a), centreTile(world, isle.b)));
+    if (p !== null) add("car", isle.a, isle.b, p);
   }
 
   // --- railway: every station to every other

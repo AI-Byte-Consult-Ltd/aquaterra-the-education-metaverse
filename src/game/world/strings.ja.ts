@@ -53,6 +53,7 @@ export const ja: WorldStrings = {
     isles: "北の島々",
     palms: "ヤシの島々",
     incognita: "Terra Incognita",
+    signal: "Signal Isle",
     woodland: "大森林",
     dunes: "大砂漠",
     industrial: "工業地帯",

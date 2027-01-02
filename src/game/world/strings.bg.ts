@@ -54,6 +54,7 @@ export const bg: WorldStrings = {
     isles: "Северни острови",
     palms: "Палмови острови",
     incognita: "Terra Incognita",
+    signal: "Signal Isle",
     woodland: "Голямата гора",
     dunes: "Голямата пустиня",
     industrial: "Индустриален",

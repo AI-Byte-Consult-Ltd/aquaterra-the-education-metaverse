@@ -53,6 +53,7 @@ export const pt: WorldStrings = {
     isles: "Ilhas do norte",
     palms: "Ilhas de palmeiras",
     incognita: "Terra Incognita",
+    signal: "Signal Isle",
     woodland: "Grande floresta",
     dunes: "Grande deserto",
     industrial: "Industrial",

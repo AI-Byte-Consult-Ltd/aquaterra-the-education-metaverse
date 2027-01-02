@@ -1,5 +1,6 @@
 import type { Biome, Plot, World } from "@/game/world/generator";
 import { veilOf } from "@/game/world/fog";
+import { SIGNAL } from "@/game/world/signalIsle";
 
 /**
  * Land prices in Tide (TIDE). The same formula fills the server's land
@@ -34,10 +35,14 @@ export function plotPrice(world: World, plot: Plot): number {
  */
 export type RegistryRow = [number, string, string, number, number] | [number, string, string, number, number, string];
 
+/** Key of the plots of Signal Isle in the registry: they wait until the state decides what becomes of them. */
+export const NOT_FOR_SALE = "signal-land";
+
 export function landRegistry(world: World): RegistryRow[] {
   return world.plots.map((p): RegistryRow => {
     const row: [number, string, string, number, number] = [p.id, p.address, (p.district >= 0 && world.districts[p.district]?.name) || "Open water", p.tiles.length, plotPrice(world, p)];
     const veil = veilOf(world, p.district);
-    return veil ? [...row, veil] : row;
+    // the land of Signal Isle is not for sale, charted or not: no city project has this key
+    return veil ? [...row, veil === SIGNAL ? NOT_FOR_SALE : veil] : row;
   });
 }

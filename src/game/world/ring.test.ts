@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_WORLD, generateWorld } from "./generator";
 import { EXPANSIONS, RING_AFTER } from "./expansions";
-import { RIM_SEA, onDisk, tileAt, tileCount, tileX, tileY } from "./tiles";
+import { ISLE_NAME } from "./signalIsle";
+import { RIM_SEA, inRing, onDisk, tileAt, tileCount, tileX, tileY } from "./tiles";
 import { tilePath } from "../travel/network";
 
 const world = generateWorld(DEFAULT_WORLD);
 const n = world.size;
-const ring = world.plots.filter((p) => p.address.startsWith("Water Plot Outer "));
+const ring = world.plots.filter((p) => inRing(n, p.tiles[p.tiles.length - 1]));
 
 describe("the sea between the charted square and the ice", () => {
   it("numbers its tiles after the square's, both ways", () => {
@@ -29,7 +30,7 @@ describe("the sea between the charted square and the ice", () => {
     expect(ring.every((p, k) => p.id === 7736 + k)).toBe(true);
     expect(ring.filter((p) => p.tiles.length === 64).length).toBe(2104);
     for (const p of ring) {
-      expect(p.water && p.district === -1 && p.landscape === "deepSea").toBe(true);
+      if (!p.address.startsWith(ISLE_NAME)) expect(p.address.startsWith("Water Plot Outer ") && p.water && p.district === -1 && p.landscape === "deepSea").toBe(true);
       expect(p.tiles.includes(tileAt(n, p.anchor.x, p.anchor.y))).toBe(true);
       for (const t of p.tiles) {
         expect(world.plotOf[t]).toBe(p.id);
