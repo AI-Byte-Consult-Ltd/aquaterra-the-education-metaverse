@@ -59,7 +59,8 @@ const Projects = () => {
             </Panel>
           )}
 
-          {data.projects.map((p) => {
+          {/* what can be helped now comes first */}
+          {[...data.projects].sort((a, b) => Number(a.status === "done") - Number(b.status === "done")).map((p) => {
             const info = (p.key === SIGNAL ? isleStrings(language) : t.projects[p.key]) ?? { name: p.key, label: p.key, body: "" };
             const pct = Math.floor(p.pct * 100);
             return (
