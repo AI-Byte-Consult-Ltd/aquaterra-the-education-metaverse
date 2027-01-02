@@ -1,0 +1,94 @@
+AquaTerra World: Proprietary Software License
+Copyright (c) 2011-2027 AI Byte Consult Ltd. All rights reserved.
+
+This repository is NOT open source. It is published for viewing only. That it
+can be seen by the public gives nobody a right to use it.
+
+1. What this license covers
+
+"The Work" means everything in this repository, in its current and all earlier
+versions: source code, server code, database code, smart contracts, game
+rules and balance data, maps, names, stories, texts, translations, pictures,
+video, sound, icons, designs and documentation, and the builds made from them.
+AI Byte Consult Ltd ("the Company") or its licensors own the Work.
+
+2. What you may do
+
+You may read the Work on GitHub, and use the functions of GitHub that the
+GitHub Terms of Service give to every user of a public repository. You receive
+no other right, whether expressly, by implication or otherwise.
+
+3. What you may not do
+
+Without prior written permission from the Company you may not, for any purpose,
+commercial or not, in whole or in part:
+
+  a) use, run, install, host or deploy the Work;
+  b) copy, download for reuse, modify, translate or adapt the Work, or make
+     anything derived from it;
+  c) publish, distribute, sell, rent, lend, sublicense or otherwise pass on the
+     Work;
+  d) use the Work commercially, including in a game, application, website,
+     service, token, NFT or advertisement, paid or free;
+  e) make or run a clone, a private server or a competing product with the Work;
+  f) use the Work to train, test or improve a machine learning model, or
+     include it in a dataset for that purpose; the Company also reserves its
+     rights against text and data mining under Article 4(3) of Directive (EU)
+     2019/790;
+  g) remove or change a copyright notice or this license.
+
+4. Playing the game
+
+This license does not limit players. Anyone may play AquaTerra World on
+https://aquaterra.aibyteconsult.com and in the official applications, which
+run and temporarily store the files that the game needs. Play is governed by
+the Terms of play: https://aquaterra.aibyteconsult.com/terms
+
+Players may take screenshots and record or stream their own play, and share
+and monetise those recordings, unless they suggest that the Company made or
+endorses them.
+
+5. Third-party materials
+
+Some parts belong to others and stay under their own licenses, which this
+license neither limits nor replaces. They include:
+
+  - software packages listed in package.json and the lock files, and the
+    Android, iOS, Gradle and Capacitor components, each under its own license;
+  - interface components based on shadcn/ui (src/components/ui), MIT License;
+  - Lucide icons, ISC License;
+  - map tiles from the "Roguelike pack" by Kenney (kenney.nl), CC0 1.0.
+
+Designs made by players, and NFT works and collections of other owners that the
+game shows, belong to their respective owners.
+
+6. Trademarks
+
+"AquaTerra World", "NICS", "AI Byte Consult" and their logos are names and
+signs of the Company. This license gives no right to use them.
+
+7. Contributions
+
+If you send a change to this repository, you confirm that you have the right
+to do so, and you give the Company a perpetual, worldwide, royalty-free,
+transferable right to use, change, publish and license it as part of the Work.
+
+8. End of permission
+
+Any permission ends at once if you break this license. You must then stop all
+use and delete every copy. The Company may claim damages and any other remedy
+that the law gives.
+
+9. No warranty
+
+The Work is provided "as is", without warranty of any kind. To the extent
+permitted by law, the Company is not liable for any damage that arises from
+the Work.
+
+10. Law
+
+The law of Bulgaria applies. Nothing in this license limits rights that the
+law does not allow to be excluded, including mandatory consumer rights. If one
+part of this license is invalid, the rest stays in force.
+
+Permission and commercial licenses: info@aibyteconsult.com
